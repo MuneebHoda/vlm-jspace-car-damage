@@ -1,0 +1,152 @@
+# Discovering and Manipulating Reasoning Workspaces in Vision-Language Models using J-Space
+
+CCC | UIUC Capstone Project #1 · Fall 2026
+
+## Overview
+
+This project investigates whether a vision-language model (VLM) uses stable,
+verbalizable internal representations while reasoning about vehicle damage. We
+will apply the Jacobian lens (J-lens) to Qwen2.5-VL activations, locate latent
+damage concepts, and test whether steering, suppressing, or swapping those
+directions causally changes the model's conclusions.
+
+The goal is a reproducible mechanistic-interpretability study, not a new damage
+detector. A carefully measured null result is valid; claims will follow the
+pre-registered evidence thresholds in [the milestone plan](docs/milestones.md).
+
+```mermaid
+flowchart LR
+    A[Licensed CarDD images] --> B[Qwen2.5-VL baseline]
+    C[Generic text corpus] --> D[Fit Jacobian lens]
+    B --> E[Capture multimodal residuals]
+    D --> E
+    E --> F[Discover and validate concepts]
+    F --> G[Causal interventions]
+    G --> H[Held-out evaluation and report]
+```
+
+## Research questions
+
+1. Do CarDD damage concepts become readable in Qwen2.5-VL's J-space before the
+   model verbalizes its answer?
+2. At which layers and token positions do those concepts emerge?
+3. Are concept directions stable across images, prompt paraphrases, and lens-fit
+   checkpoints?
+4. Do targeted interventions change the intended damage conclusion more than
+   norm-matched random and wrong-class controls?
+
+### Pre-registered hypotheses
+
+- Damage concepts will outperform shuffled-image and random-label controls in
+  at least two adjacent language-model layers.
+- Direction estimates will converge between the 50- and 100-prompt lens fits.
+- Targeted interventions will change held-out target-label likelihood more than
+  the control interventions while preserving parseable output.
+- Positive evidence requires both discovery and causal criteria for at least
+  four of the six CarDD concepts. Otherwise, we report the result as mixed or
+  null without changing the test after seeing test-set outcomes.
+
+## Team
+
+| Role | Owner |
+|---|---|
+| Integration, reproducibility, project management, weekly reporting | Muneebul |
+| Data preparation, baseline evaluation, statistics, result validation | Chenxin |
+| Jacobian lens, activation analysis, causal interventions | ShangMing |
+| Technical advisors | Prateek Burman and Kasra Darvish |
+
+Every reported result must be reviewed by a second contributor.
+
+## Research design
+
+### Dataset
+
+[CarDD](https://cardd-ustc.github.io/) contains 4,000 vehicle-damage images and
+more than 9,000 annotated instances across six categories: dent, scratch,
+crack, glass shatter, tire flat, and lamp broken.
+
+CarDD requires prior written consent and may not be redistributed. The dataset,
+sample images, annotations obtained under the license, and derived image crops
+must never be committed to this repository. See the official
+[CarDD license](https://cardd-ustc.github.io/docs/CarDD_license.pdf).
+
+The official splits have fixed roles:
+
+- Train: concept discovery.
+- Validation: prompt, layer, and intervention-strength selection.
+- Test: one final held-out evaluation.
+
+### Model and method
+
+- Behavioral and primary interpretability model:
+  [`Qwen/Qwen2.5-VL-7B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct).
+- Fallback interpretability model: Qwen2.5-VL-3B if the measured 7B lens fit
+  exceeds 72 GPU-hours or fails on an 80 GB GPU at `dim_batch=1`.
+- Lens implementation: Anthropic's Apache-licensed
+  [`jacobian-lens`](https://github.com/anthropics/jacobian-lens), pinned as a
+  dependency rather than copied.
+- Compute target: A100 or H100 with 80 GB memory.
+- No VLM fine-tuning is part of the core study.
+
+Two prompt protocols prevent a behavioral benchmark from being confused with
+the interpretability measurement:
+
+- **Label-free:** open-ended damage description without category names in the
+  prompt, used for activation discovery.
+- **Closed-set:** deterministic, machine-parseable JSON classification, used
+  for behavioral and causal evaluation.
+
+The implementation sequence, controls, metrics, risks, and exit criteria are in
+[docs/milestones.md](docs/milestones.md). The dated semester schedule is in
+[planning/weekly-plan.md](planning/weekly-plan.md).
+
+## Semester cadence
+
+- Weekly meeting: Friday, 1–2 PM Central, through December 4, 2026.
+- Internal result freeze: Wednesday, 5 PM Central.
+- Cross-review: Thursday morning.
+- Weekly report submission: Thursday by noon through the
+  [CCC | UIUC Capstone Projects Weekly Report form](https://forms.cloud.microsoft/r/H9YZqCEF2i).
+- Project communication stays in the original capstone email thread.
+
+## Repository map
+
+```text
+.
+├── README.md
+├── LICENSE
+├── docs/
+│   └── milestones.md
+└── planning/
+    └── weekly-plan.md
+```
+
+Code, tests, and locked dependencies begin in week 2 after the CUDA and model
+compatibility spike. Heavy run artifacts remain local; only compact aggregate
+metrics, final figures, and their immutable run manifests will be versioned.
+
+## Current status
+
+- [x] Project scope and research gates defined.
+- [x] Repository and semester plan initialized.
+- [ ] CarDD license form submitted and access approved.
+- [ ] GPU environment validated.
+- [ ] Behavioral baseline completed.
+- [ ] Jacobian lens reproduced and fitted.
+- [ ] Multimodal discovery and causal experiments completed.
+- [ ] Final report and presentation completed.
+
+## References
+
+- Gurnee et al. (2026),
+  [*Verbalizable Representations Form a Global Workspace in Language Models*](https://transformer-circuits.pub/2026/workspace/index.html).
+- Wang, Li, and Wu (2023),
+  [*CarDD: A New Dataset for Vision-Based Car Damage Detection*](https://doi.org/10.1109/TITS.2023.3258480).
+- Bai et al. (2025),
+  [*Qwen2.5-VL Technical Report*](https://arxiv.org/abs/2502.13923).
+
+## License
+
+Project code and original documentation are licensed under the
+[Apache License 2.0](LICENSE). Models, datasets, and third-party dependencies
+remain subject to their own licenses.

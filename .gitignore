@@ -1,0 +1,49 @@
+# macOS and editors
+.DS_Store
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# Secrets and machine-local configuration
+.env
+.env.*
+!.env.example
+*.local.toml
+
+# Licensed datasets and local image material
+data/
+datasets/
+cardd/
+CarDD*/
+
+# Models, lenses, activations, and heavy experiment artifacts
+models/
+checkpoints/
+activations/
+artifacts/
+runs/
+outputs/
+logs/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Tool caches
+.cache/
+.huggingface/
+.ipynb_checkpoints/
+wandb/
+
+# Compact aggregate metrics and final figures belong in results/ and are tracked.
