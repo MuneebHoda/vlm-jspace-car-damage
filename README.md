@@ -7,12 +7,15 @@ CCC | UIUC Capstone Project #1 · Fall 2026
 This project investigates whether a vision-language model (VLM) uses stable,
 verbalizable internal representations while reasoning about vehicle damage. We
 will apply the Jacobian lens (J-lens) to Qwen2.5-VL activations, locate latent
-damage concepts, and test whether steering, suppressing, or swapping those
-directions causally changes the model's conclusions.
+damage concepts, test whether manipulating those directions causally changes
+the model's conclusions, and expose the resulting workflow through a polished
+working demo.
 
-The goal is a reproducible mechanistic-interpretability study, not a new damage
-detector. A carefully measured null result is valid; claims will follow the
-pre-registered evidence thresholds in [the milestone plan](docs/milestones.md).
+The project gives equal weight to a reproducible mechanistic-interpretability
+study and a product-level demonstration of the method. The demo is a research
+tool, not a production insurance decision system. A carefully measured null
+result is valid; claims will follow the pre-registered evidence thresholds in
+[the milestone plan](docs/milestones.md).
 
 ```mermaid
 flowchart LR
@@ -22,7 +25,9 @@ flowchart LR
     D --> E
     E --> F[Discover and validate concepts]
     F --> G[Causal interventions]
-    G --> H[Held-out evaluation and report]
+    G --> H[Held-out evaluation]
+    H --> I[Research report]
+    H --> J[Working product demo]
 ```
 
 ## Research questions
@@ -48,12 +53,8 @@ flowchart LR
 
 ## Team
 
-| Role | Owner |
-|---|---|
-| Integration, reproducibility, project management, weekly reporting | Muneebul |
-| Data preparation, baseline evaluation, statistics, result validation | Chenxin |
-| Jacobian lens, activation analysis, causal interventions | ShangMing |
-| Technical advisors | Prateek Burman and Kasra Darvish |
+- Contributors: Muneeb, Chenxin, and ShangMing.
+- Technical advisors: Prateek Burman and Kasra Darvish.
 
 Every reported result must be reviewed by a second contributor.
 
@@ -100,6 +101,23 @@ The implementation sequence, controls, metrics, risks, and exit criteria are in
 [docs/milestones.md](docs/milestones.md). The dated semester schedule is in
 [planning/weekly-plan.md](planning/weekly-plan.md).
 
+## Product demo
+
+The project will ship a local, GPU-backed Gradio application that uses the same
+versioned experiment functions as the research CLI. It will:
+
+- accept a user-owned or authorized vehicle image;
+- show the baseline damage assessment;
+- visualize the strongest J-space concepts across the selected layer band;
+- let the user steer, suppress, or swap an available concept within validated
+  strength limits;
+- compare baseline and intervened conclusions side by side; and
+- export a result record without persisting the uploaded image.
+
+The demo will include input validation, clear loading and error states, a reset
+path, run/model/lens provenance, and a single-user GPU queue suitable for a live
+presentation. No licensed CarDD image will be bundled with it.
+
 ## Semester cadence
 
 - Weekly meeting: Friday, 1–2 PM Central, through December 4, 2026.
@@ -134,7 +152,8 @@ metrics, final figures, and their immutable run manifests will be versioned.
 - [ ] Behavioral baseline completed.
 - [ ] Jacobian lens reproduced and fitted.
 - [ ] Multimodal discovery and causal experiments completed.
-- [ ] Final report and presentation completed.
+- [ ] Product demo vertical slice completed and stabilized.
+- [ ] Final report, live demo, and presentation completed.
 
 ## References
 
