@@ -48,6 +48,19 @@ def test_missing_real_data_fails_clearly(capsys: pytest.CaptureFixture[str]) -> 
     assert "CARDD_ROOT" in capsys.readouterr().err
 
 
+def test_invalid_real_data_fails_clearly(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert (
+        main(
+            ["--config", str(SMOKE_CONFIG), "data"],
+            environ={"CARDD_ROOT": str(tmp_path)},
+        )
+        == 2
+    )
+    assert "missing required" in capsys.readouterr().err
+
+
 def test_synthetic_smoke_record_is_explicit(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

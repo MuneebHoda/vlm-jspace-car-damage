@@ -53,3 +53,7 @@ implement them.
 
 Environment variables override the matching TOML paths. Loading configuration
 only validates values; it creates no directories and accesses no network.
+
+The explicit local CarDD import and validation commands are documented in
+[CarDD authorization and local import](data-access.md). They require confirmed
+authorization, never download data, and refuse destinations inside a Git worktree.

@@ -9,6 +9,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from .config import ConfigError, load_config
+from .data.acquire import AcquisitionError, import_cardd, validate_cardd_root
 
 UNAVAILABLE_COMMANDS = ("baseline", "lens", "jspace", "intervene", "evaluate")
 
@@ -26,14 +27,33 @@ def build_parser() -> argparse.ArgumentParser:
     doctor.add_argument("--require-cuda", action="store_true")
     data = commands.add_parser("data", help="Check local data or emit a synthetic smoke record")
     data.add_argument("--synthetic", action="store_true", help="Use no licensed or external data")
+    data_actions = data.add_subparsers(dest="data_action")
+    local_import = data_actions.add_parser("import", help="Import an authorized local CarDD copy")
+    local_import.add_argument("source", type=Path, help="Authorized local directory, ZIP, or TAR")
+    local_import.add_argument(
+        "--destination", type=Path, help="External destination; defaults to CARDD_ROOT"
+    )
+    local_import.add_argument(
+        "--authorization-status",
+        required=True,
+        choices=("not_requested", "requested", "approved", "blocked"),
+        help="Redacted authorization state; only approved permits import",
+    )
+    local_import.add_argument("--approval-date", help="Known ISO-8601 approval date (optional)")
+    local_import.add_argument("--expected-sha256", help="Provider-supplied archive SHA-256")
     for name in UNAVAILABLE_COMMANDS:
         commands.add_parser(name, help="Reserved for a later roadmap issue")
     return parser
 
 
-def _data_command(config_path: Path, synthetic: bool, environ: Mapping[str, str] | None) -> int:
+def _data_command(args: argparse.Namespace, environ: Mapping[str, str] | None) -> int:
+    config_path: Path = args.config
     config = load_config(config_path, environ=environ)
-    if synthetic:
+    data_action: str | None = args.data_action
+    if args.synthetic and data_action is not None:
+        print("error: --synthetic cannot be combined with a data action", file=sys.stderr)
+        return 2
+    if args.synthetic:
         from .artifacts import create_synthetic_run
 
         manifest = create_synthetic_run(
@@ -54,24 +74,42 @@ def _data_command(config_path: Path, synthetic: bool, environ: Mapping[str, str]
             )
         )
         return 0
-    if config.paths.cardd_root is None or not config.paths.cardd_root.is_dir():
-        print("error: CARDD_ROOT is not configured as an existing directory", file=sys.stderr)
-        return 2
-    print("error: real data loading is not implemented yet (tracked by issue #10)", file=sys.stderr)
-    return 2
+    if data_action == "import":
+        destination: Path | None = args.destination or config.paths.cardd_root
+        if destination is None:
+            raise AcquisitionError("set CARDD_ROOT or pass --destination")
+        result = import_cardd(
+            args.source,
+            destination,
+            authorization_status=args.authorization_status,
+            expected_sha256=args.expected_sha256,
+            approval_date=args.approval_date,
+        )
+        print(json.dumps(result.to_dict(), sort_keys=True))
+        return 0
+    if config.paths.cardd_root is None:
+        raise AcquisitionError("CARDD_ROOT is not configured")
+    summary = validate_cardd_root(config.paths.cardd_root)
+    print(
+        json.dumps(
+            {"dataset": summary.to_dict(), "record_type": "cardd_root_check", "status": "valid"},
+            sort_keys=True,
+        )
+    )
+    return 0
 
 
 def main(argv: Sequence[str] | None = None, *, environ: Mapping[str, str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "data":
-            return _data_command(args.config, args.synthetic, environ)
+            return _data_command(args, environ)
         if args.command == "doctor":
             from .doctor import main as doctor_main
 
             return doctor_main(["--require-cuda"] if args.require_cuda else [])
         print(f"error: {args.command} is not implemented yet", file=sys.stderr)
         return 2
-    except ConfigError as exc:
+    except (AcquisitionError, ConfigError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
