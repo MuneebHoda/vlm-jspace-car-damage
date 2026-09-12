@@ -133,15 +133,20 @@ presentation. No licensed CarDD image will be bundled with it.
 .
 ├── README.md
 ├── LICENSE
+├── pyproject.toml
+├── configs/
+│   └── smoke.toml
 ├── docs/
-│   └── milestones.md
-└── planning/
-    └── weekly-plan.md
+│   ├── architecture.md
+│   ├── milestones.md
+│   └── setup.md
+├── src/vlm_jspace/
+└── tests/
 ```
 
-Code, tests, and locked dependencies begin in week 2 after the CUDA and model
-compatibility spike. Heavy run artifacts remain local; only compact aggregate
-metrics, final figures, and their immutable run manifests will be versioned.
+See [development setup](docs/setup.md) for the CPU-only install, CLI, and synthetic
+smoke check. Heavy run artifacts remain local; only compact aggregate metrics,
+final figures, and their immutable run manifests will be versioned.
 
 ## Current status
 

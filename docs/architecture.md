@@ -1,0 +1,37 @@
+# Package architecture
+
+The package will hold the canonical research logic used by the CLI, notebooks,
+and a later viewer. Notebooks and interfaces orchestrate package functions rather
+than reimplementing experiments.
+
+```text
+authorized or synthetic data
+  -> model adapter and multimodal token map
+  -> captured residual-stream activations
+  -> J-Lens readout
+  -> sparse J-Space decomposition
+  -> controlled activation intervention
+  -> behavioral and causal metrics
+  -> provenance-linked artifacts
+```
+
+## Boundaries
+
+- **Data:** validates manifests, split roles, image grouping, and local paths.
+- **Model adapter:** owns Qwen processing, token positions, hooks, and no-op logit
+  parity without embedding model-specific logic throughout the project.
+- **Captured states:** residual activations indexed by source layer and token
+  position. Gradients are with respect to activations unless explicitly stated.
+- **J-Lens:** transports an intermediate activation into a target-layer readout.
+  Its scores are intermediate readouts, not model output probabilities.
+- **Sparse J-Space:** decomposes a state using an eligible-vocabulary dictionary.
+  A high-ranked readout token alone is not a sparse decomposition.
+- **Interventions:** adds, removes, or swaps validated directions and compares the
+  actual model change with norm-matched controls. Readability alone is not causal
+  evidence.
+- **Evaluation and artifacts:** distinguish synthetic tests, engineering smoke
+  tests, exploratory experiments, and frozen confirmatory experiments.
+
+Issue #8 implements only configuration, CLI routing, and environment diagnostics.
+Subpackages are added with the roadmap issues that supply their real logic and
+tests; empty placeholder modules are intentionally absent.
