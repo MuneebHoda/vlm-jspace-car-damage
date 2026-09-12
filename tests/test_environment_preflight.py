@@ -1,26 +1,26 @@
 """CPU-only synthetic tests; no model, torch, GPU, or dataset is needed."""
-import importlib.util
+
 import unittest
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-PATH = Path(__file__).resolve().parents[1] / "scripts" / "environment_preflight.py"
-SPEC = importlib.util.spec_from_file_location("environment_preflight", PATH)
-assert SPEC and SPEC.loader
-preflight = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(preflight)
+from vlm_jspace import doctor as preflight
 
 
 class PreflightTests(unittest.TestCase):
     def report_with_torch(self, torch):
-        with patch.object(preflight, "package_versions", return_value={}), \
-             patch.object(preflight.importlib, "import_module", return_value=torch):
+        with (
+            patch.object(preflight, "package_versions", return_value={}),
+            patch.object(preflight.importlib, "import_module", return_value=torch),
+        ):
             return preflight.collect_report()
 
     def test_missing_torch_is_reported_without_private_message(self):
-        with patch.object(preflight, "package_versions", return_value={}), \
-             patch.object(preflight.importlib, "import_module",
-                          side_effect=ImportError("private/local/path")):
+        with (
+            patch.object(preflight, "package_versions", return_value={}),
+            patch.object(
+                preflight.importlib, "import_module", side_effect=ImportError("private/local/path")
+            ),
+        ):
             report = preflight.collect_report()
         self.assertFalse(report["torch_import_ok"])
         self.assertEqual(report["errors"], [{"stage": "import_torch", "type": "ImportError"}])
@@ -70,8 +70,9 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(report["errors"][0]["stage"], "cpu_autograd")
 
     def test_absent_distribution_metadata_is_null(self):
-        with patch.object(preflight.metadata, "version",
-                          side_effect=preflight.metadata.PackageNotFoundError):
+        with patch.object(
+            preflight.metadata, "version", side_effect=preflight.metadata.PackageNotFoundError
+        ):
             versions = preflight.package_versions()
         self.assertEqual(set(versions), set(preflight.PACKAGES))
         self.assertTrue(all(value is None for value in versions.values()))
