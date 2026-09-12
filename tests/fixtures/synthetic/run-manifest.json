@@ -1,0 +1,64 @@
+{
+  "code": {
+    "dependency_lock_hash": null,
+    "git_commit": null,
+    "git_dirty": null
+  },
+  "command": [
+    "vlm-jspace",
+    "data",
+    "--synthetic"
+  ],
+  "compatibility_override": null,
+  "config": {
+    "capture": {
+      "position_policy": "final_user",
+      "source_layers": [
+        1,
+        3
+      ],
+      "target_layer": 5,
+      "token_policy": "label_free"
+    },
+    "model": {
+      "device": "cpu",
+      "dtype": "float32",
+      "id": "example/configured-model",
+      "revision": "configured-not-executed"
+    },
+    "run": {
+      "seed": 7
+    }
+  },
+  "config_hash": "eb7f451c767240fa316378fa41e16833889b9cbf5e4583ee9a72012986a4b540",
+  "created_at_utc": "2026-09-12T00:00:00+00:00",
+  "diagnostic": null,
+  "execution": {
+    "backend": null,
+    "device": null,
+    "dtype": null,
+    "positions": [],
+    "seed": 7,
+    "source_layers": [],
+    "target_layer": null
+  },
+  "lens_fit": null,
+  "parent_run_ids": [],
+  "resources": {
+    "dataset_annotation_hash": null,
+    "dataset_manifest_hash": null,
+    "jspace_dictionary_hash": null,
+    "jspace_dictionary_id": null,
+    "lens_hash": null,
+    "lens_id": null,
+    "model_id": null,
+    "model_revision": null,
+    "processor_revision": null,
+    "tokenizer_revision": null
+  },
+  "run_id": "synthetic-example",
+  "run_kind": "synthetic_test",
+  "schema_version": 1,
+  "status": "completed",
+  "updated_at_utc": "2026-09-12T00:00:01+00:00"
+}

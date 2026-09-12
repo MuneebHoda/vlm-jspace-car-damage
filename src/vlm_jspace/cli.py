@@ -34,12 +34,20 @@ def build_parser() -> argparse.ArgumentParser:
 def _data_command(config_path: Path, synthetic: bool, environ: Mapping[str, str] | None) -> int:
     config = load_config(config_path, environ=environ)
     if synthetic:
+        from .artifacts import create_synthetic_run
+
+        manifest = create_synthetic_run(
+            config,
+            ("vlm-jspace", "--config", str(config_path), "data", "--synthetic"),
+            repo_root=Path.cwd(),
+        )
         print(
             json.dumps(
                 {
                     "record_type": "synthetic_smoke",
+                    "run_id": manifest.run_id,
                     "synthetic": True,
-                    "status": "ok",
+                    "status": manifest.status,
                     "seed": config.run.seed,
                 },
                 sort_keys=True,
