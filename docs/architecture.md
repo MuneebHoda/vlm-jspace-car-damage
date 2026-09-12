@@ -32,6 +32,8 @@ authorized or synthetic data
 - **Evaluation and artifacts:** distinguish synthetic tests, engineering smoke
   tests, exploratory experiments, and frozen confirmatory experiments.
 
-Issue #8 implements only configuration, CLI routing, and environment diagnostics.
-Subpackages are added with the roadmap issues that supply their real logic and
-tests; empty placeholder modules are intentionally absent.
+Issue #9 adds the file-based provenance boundary in `artifacts.py`: future package
+stages write separate outputs beneath a collision-safe run directory, while one
+versioned manifest links them to configuration, code, dependencies, and applicable
+resource identities. Other subpackages are still added only with real logic and
+tests; empty placeholder modules remain intentionally absent.

@@ -1,0 +1,39 @@
+name: CPU CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  cpu:
+    name: Python 3.11 / CPU-only
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - name: Install uv
+        uses: astral-sh/setup-uv@1e862dfacbd1d6d858c55d9b792c756523627244 # v7.1.4
+        with:
+          enable-cache: true
+      - name: Install locked CPU development environment
+        run: uv sync --locked --group dev
+      - name: Check tracked files
+        run: uv run python scripts/check_tracked_files.py
+      - name: Check formatting
+        run: uv run ruff format --check .
+      - name: Lint
+        run: uv run ruff check .
+      - name: Type check
+        run: uv run mypy
+      - name: Run CPU tests
+        run: uv run pytest -q
+        # The test suite is synthetic and requires no CUDA, model, dataset, or credentials.
+      - name: Run offline synthetic CLI smoke test
+        env:
+          VLM_JSPACE_ARTIFACT_ROOT: ${{ runner.temp }}/vlm-jspace-runs
+        run: uv run python -m vlm_jspace --config configs/smoke.toml data --synthetic
