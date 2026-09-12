@@ -1,1 +1,1 @@
-"""Authorized local dataset acquisition."""
+"""Authorized dataset acquisition and validation."""
