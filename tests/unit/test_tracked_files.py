@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from scripts.check_tracked_files import MAX_TRACKED_BYTES, find_violations
+from vlm_jspace.tracked_files import MAX_TRACKED_BYTES, find_violations
 
 
 def test_tracked_file_policy_flags_local_sensitive_and_large_files(tmp_path: Path) -> None:
