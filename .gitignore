@@ -22,10 +22,10 @@ build/
 *.local.toml
 
 # Licensed datasets and local image material
-data/
-datasets/
-cardd/
-CarDD*/
+/data/
+/datasets/
+/cardd/
+/CarDD*/
 
 # Models, lenses, activations, and heavy experiment artifacts
 models/

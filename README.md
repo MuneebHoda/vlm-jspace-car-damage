@@ -148,12 +148,14 @@ presentation. No licensed CarDD image will be bundled with it.
 See [development setup](docs/setup.md) for the CPU-only install, CLI, and synthetic
 smoke check. Heavy run artifacts remain local; only compact aggregate metrics,
 final figures, and their immutable run manifests will be versioned.
+Authorized CarDD copies are handled through the documented
+[local import boundary](docs/data-access.md), never through repository storage.
 
 ## Current status
 
 - [x] Project scope and research gates defined.
 - [x] Repository and semester plan initialized.
-- [ ] CarDD license form submitted and access approved.
+- [x] CarDD authorization confirmed and safe local import route implemented.
 - [ ] GPU environment validated.
 - [ ] Behavioral baseline completed.
 - [ ] Jacobian lens reproduced and fitted.

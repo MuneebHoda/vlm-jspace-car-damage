@@ -17,7 +17,11 @@ authorized or synthetic data
 
 ## Boundaries
 
-- **Data:** validates manifests, split roles, image grouping, and local paths.
+- **Data acquisition:** `data/acquire.py` safely stages and verifies an explicitly
+  authorized local CarDD archive or directory. It owns no network behavior and
+  does not interpret annotations.
+- **Data research layer:** issue #10 will validate annotations, split roles, image
+  grouping, regions, and research manifests.
 - **Model adapter:** owns Qwen processing, token positions, hooks, and no-op logit
   parity without embedding model-specific logic throughout the project.
 - **Captured states:** residual activations indexed by source layer and token
@@ -37,3 +41,7 @@ stages write separate outputs beneath a collision-safe run directory, while one
 versioned manifest links them to configuration, code, dependencies, and applicable
 resource identities. Other subpackages are still added only with real logic and
 tests; empty placeholder modules remain intentionally absent.
+
+Top-level modules hold cross-cutting application infrastructure (`cli`, `config`,
+`doctor`, `artifacts`, and `tracked_files`). Research-domain logic is introduced
+under its named package only when an issue adds working code and tests.
