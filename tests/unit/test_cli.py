@@ -48,15 +48,16 @@ def test_missing_real_data_fails_clearly(capsys: pytest.CaptureFixture[str]) -> 
     assert "CARDD_ROOT" in capsys.readouterr().err
 
 
-def test_synthetic_smoke_record_is_explicit(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["--config", str(SMOKE_CONFIG), "data", "--synthetic"], environ={}) == 0
+def test_synthetic_smoke_record_is_explicit(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    environment = {"VLM_JSPACE_ARTIFACT_ROOT": str(tmp_path / "runs")}
+    assert main(["--config", str(SMOKE_CONFIG), "data", "--synthetic"], environ=environment) == 0
     record = json.loads(capsys.readouterr().out)
-    assert record == {
-        "record_type": "synthetic_smoke",
-        "seed": 0,
-        "status": "ok",
-        "synthetic": True,
-    }
+    assert record["record_type"] == "synthetic_smoke"
+    assert record["status"] == "completed"
+    assert record["synthetic"] is True
+    assert (tmp_path / "runs" / record["run_id"] / "manifest.json").is_file()
 
 
 def test_import_creates_no_files(tmp_path: Path) -> None:

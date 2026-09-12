@@ -39,6 +39,10 @@ logs/
 *.pth
 *.ckpt
 *.safetensors
+*.npy
+*.npz
+*.pem
+*.key
 
 # Tool caches
 .cache/

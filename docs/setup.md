@@ -16,6 +16,7 @@ uv run pytest -q
 uv run ruff format --check .
 uv run ruff check .
 uv run mypy
+uv run python scripts/check_tracked_files.py
 ```
 
 The default package has no runtime dependencies. The development group contains
@@ -37,10 +38,12 @@ Run the synthetic engineering smoke check:
 uv run python -m vlm_jspace --config configs/smoke.toml data --synthetic
 ```
 
-Its JSON sets `record_type` to `synthetic_smoke` and `synthetic` to `true`. It is
-not a model, dataset, or scientific result. Commands for `baseline`, `lens`,
-`jspace`, `intervene`, and `evaluate` are visible but fail until their roadmap
-issues implement them.
+Its JSON sets `record_type` to `synthetic_smoke` and `synthetic` to `true`, then
+identifies the completed run manifest beneath the ignored artifact root. It is not
+a model, dataset, or scientific result. See [reproducibility and
+provenance](reproducibility.md). Commands for `baseline`, `lens`, `jspace`,
+`intervene`, and `evaluate` are visible but fail until their roadmap issues
+implement them.
 
 ## Local paths
 
