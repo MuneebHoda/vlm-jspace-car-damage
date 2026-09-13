@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "run_id": "jlens-text-20260913T023938Z-b8451568",
+  "run_id": "jlens-text-20260913T024155Z-6d02ef40",
   "status": "completed",
   "evidence_scope": "engineering reproduction; no semantic claim",
   "provenance": {
-    "git_commit": "38e4b282c588810986d1610faaffe07e429c2e3d",
+    "git_commit": "4513ab56f4998be06f0a26554243d9e64d9e9ef1",
     "git_dirty": true,
     "dependency_lock_sha256": "77e5b64f651908f235daee6f69c8edc4e5fc46c692451c2016c8f003036d37ec",
     "config_sha256": "3f7b0ca24db24d3a72608ebd9d421cf64670f567d7a3749250653786423e2b69",
@@ -51,10 +51,10 @@
     "observer_noop_model_logits_max_abs_error": 0.0
   },
   "resources_used": {
-    "model_load_seconds": 0.8904778329888359,
-    "fit_and_readout_seconds": 2.1639645410032244,
-    "total_elapsed_seconds": 3.056371541999397,
-    "peak_process_rss_bytes": 1070858240,
+    "model_load_seconds": 1.1093464579898864,
+    "fit_and_readout_seconds": 2.4250330409995513,
+    "total_elapsed_seconds": 3.5395877079863567,
+    "peak_process_rss_bytes": 1035173888,
     "gpu_memory_bytes": null
   },
   "readouts": [
