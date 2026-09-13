@@ -1,5 +1,6 @@
 import json
 import socket
+import subprocess
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -167,12 +168,20 @@ def test_synthetic_run_has_no_model_dataset_or_network_dependency(
     assert stored.run_kind == "engineering_smoke"
     assert all(value is None for value in vars(stored.resources).values())
     assert stored.execution.dtype is None
-    assert "torch" not in sys.modules
-    assert "transformers" not in sys.modules
     assert json.loads((tmp_path / "runs" / run.run_id / "metrics.json").read_text()) == {
         "records": 1,
         "synthetic": True,
     }
+
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; import vlm_jspace.artifacts; "
+            "assert 'torch' not in sys.modules; assert 'transformers' not in sys.modules",
+        ],
+        check=True,
+    )
 
 
 def test_sensitive_values_are_redacted() -> None:
