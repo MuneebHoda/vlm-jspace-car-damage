@@ -22,8 +22,10 @@ authorized or synthetic data
   does not interpret annotations.
 - **Data research layer:** issue #10 starts with strict annotation/reference,
   multi-label, and region validation in `data/cardd.py`. Expensive byte decoding,
-  exact identity, and bounded visual/split diagnostics live in `data/audit.py`;
-  the final slice adds research manifests and deterministic subsets.
+  exact identity, and bounded visual/split diagnostics live in `data/audit.py`.
+  `data/manifest.py` combines those verified boundaries into private manifests,
+  fixed research roles, deterministic subsets, eligibility summaries, independent
+  fit-corpus inventories, and reversible region-resize metadata.
 - **Model adapter:** owns Qwen processing, token positions, hooks, and no-op logit
   parity without embedding model-specific logic throughout the project.
 - **Captured states:** residual activations indexed by source layer and token

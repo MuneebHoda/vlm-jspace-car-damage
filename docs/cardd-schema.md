@@ -20,5 +20,6 @@ An image with no damage annotation is retained with an empty label set and the
 explicit exclusion reason `no_damage_annotations`; it is not relabeled as a
 healthy car. Image decoding, dimension checks, content identity, and split-integrity
 diagnostics are documented in [CarDD image and split integrity](cardd-integrity.md).
-Private manifests, deterministic research subsets, and resize metadata remain the
-final issue #10 slice.
+Private manifests, deterministic research subsets, eligibility summaries, and
+reversible resize metadata are documented in
+[CarDD research manifests](cardd-manifests.md); none are inferred by this loader.
