@@ -170,6 +170,7 @@ def reference_readouts(
     prompt: str,
     *,
     layer: int,
+    target_layer: int,
     position: int,
     max_seq_len: int,
 ) -> ReadoutTensors:
@@ -180,6 +181,10 @@ def reference_readouts(
         raise JacobianContractError("readout layer must precede the final transformer block")
 
     final_layer = model.n_layers - 1
+    if target_layer != final_layer:
+        raise JacobianContractError(
+            "reference readout requires the final pre-normalization target layer"
+        )
     input_ids = model.encode(prompt, max_length=max_seq_len)
     sequence_length = input_ids.shape[1]
     if not -sequence_length <= position < sequence_length:

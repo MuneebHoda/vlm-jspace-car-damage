@@ -297,6 +297,7 @@ def run(spec_path: Path, artifact_root: Path) -> RunManifest:
                     model,
                     text,
                     layer=source_layer,
+                    target_layer=target_layer,
                     position=position,
                     max_seq_len=max_seq_len,
                 )
