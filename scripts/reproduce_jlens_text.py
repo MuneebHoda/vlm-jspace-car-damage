@@ -8,7 +8,9 @@ import importlib.metadata
 import json
 import logging
 import re
+import resource
 import shutil
+import sys
 import tempfile
 import time
 import uuid
@@ -35,7 +37,7 @@ from vlm_jspace.artifacts import (
     sha256_file,
     stable_hash,
 )
-from vlm_jspace.lens import reference_readouts
+from vlm_jspace.lens import capture_activations, reference_readouts
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SPEC = ROOT / "configs" / "jlens-text-reference.json"
@@ -136,6 +138,11 @@ def _max_abs(left: torch.Tensor, right: torch.Tensor) -> float:
     return float((left - right).abs().max())
 
 
+def _peak_process_rss_bytes() -> int:
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return int(peak if sys.platform == "darwin" else peak * 1024)
+
+
 def _prompt_records(spec: Mapping[str, Any], split: str) -> list[dict[str, Any]]:
     return [
         cast(dict[str, Any], prompt)
@@ -145,6 +152,7 @@ def _prompt_records(spec: Mapping[str, Any], split: str) -> list[dict[str, Any]]
 
 
 def run(spec_path: Path, artifact_root: Path) -> RunManifest:
+    total_started = time.perf_counter()
     spec = load_spec(spec_path)
     model_spec = _mapping(spec["model"], "model")
     execution = _mapping(spec["execution"], "execution")
@@ -183,16 +191,19 @@ def run(spec_path: Path, artifact_root: Path) -> RunManifest:
     if resolved_revision != model_revision:
         raise RuntimeError(f"resolved model revision {resolved_revision!r} != {model_revision}")
     model = from_hf(hf_model, tokenizer, compile=False, force_bos=True)
+    model_load_seconds = time.perf_counter() - total_started
     if (model.n_layers, model.d_model) != (30, 576):
         raise RuntimeError(
             f"unexpected model geometry: layers={model.n_layers}, width={model.d_model}"
         )
     if not 0 <= source_layer < target_layer < model.n_layers:
         raise ValueError("configured layers must satisfy 0 <= source < target < n_layers")
+    if target_layer != model.n_layers - 1:
+        raise ValueError("this reproduction requires the final pre-normalization target block")
 
     fit_records = _prompt_records(spec, "fit")
     evaluation_records = _prompt_records(spec, "evaluation")
-    started = time.perf_counter()
+    fit_started = time.perf_counter()
     with tempfile.TemporaryDirectory(prefix="vlm-jspace-jlens-") as temporary:
         temporary_root = Path(temporary)
         fit_checkpoint = temporary_root / "fit-checkpoint.pt"
@@ -274,6 +285,7 @@ def run(spec_path: Path, artifact_root: Path) -> RunManifest:
 
         readouts: list[dict[str, object]] = []
         maxima = {"logit_lens": 0.0, "jacobian_lens": 0.0, "model_logits": 0.0}
+        observer_max_error = 0.0
         store = RunStore(artifact_root)
         with store.track(manifest) as run_directory:
             shutil.copy2(fit_checkpoint, run_directory / fit_checkpoint.name)
@@ -318,6 +330,27 @@ def run(spec_path: Path, artifact_root: Path) -> RunManifest:
                 if any(error > tolerance for error in errors.values()):
                     raise RuntimeError(f"wrapper/upstream error exceeds {tolerance}: {errors}")
                 maxima = {name: max(maxima[name], error) for name, error in errors.items()}
+                native_input = ours.input_ids.to(model.input_device)
+                with torch.no_grad():
+                    native_logits = (
+                        hf_model(input_ids=native_input, use_cache=False)
+                        .logits[:, position, :]
+                        .float()
+                        .cpu()
+                    )
+                    with capture_activations(model.layers, [source_layer, target_layer]):
+                        observed_native_logits = (
+                            hf_model(input_ids=native_input, use_cache=False)
+                            .logits[:, position, :]
+                            .float()
+                            .cpu()
+                        )
+                observer_error = _max_abs(native_logits, observed_native_logits)
+                if observer_error > tolerance:
+                    raise RuntimeError(
+                        f"observer changed native model logits by {observer_error} > {tolerance}"
+                    )
+                observer_max_error = max(observer_max_error, observer_error)
                 resolved_position = ours.input_ids.shape[1] + position if position < 0 else position
                 input_token_id = int(ours.input_ids[0, resolved_position])
                 readouts.append(
@@ -335,10 +368,11 @@ def run(spec_path: Path, artifact_root: Path) -> RunManifest:
                         "jacobian_lens": _top_tokens(ours.jacobian_lens, tokenizer, top_k),
                         "model_final": _top_tokens(ours.model_logits, tokenizer, top_k),
                         "upstream_max_abs_error": errors,
+                        "observer_noop_model_logits_max_abs_error": observer_error,
                     }
                 )
 
-            elapsed_seconds = time.perf_counter() - started
+            fit_and_readout_seconds = time.perf_counter() - fit_started
             store.write_jsonl(manifest.run_id, "readouts", readouts)
             store.write_metrics(
                 manifest.run_id,
@@ -348,9 +382,14 @@ def run(spec_path: Path, artifact_root: Path) -> RunManifest:
                     "evaluation_prompt_count": len(evaluation_records),
                     "hidden_size": model.d_model,
                     "layer_count": model.n_layers,
-                    "elapsed_seconds": elapsed_seconds,
+                    "model_load_seconds": model_load_seconds,
+                    "fit_and_readout_seconds": fit_and_readout_seconds,
+                    "total_elapsed_seconds": time.perf_counter() - total_started,
+                    "peak_process_rss_bytes": _peak_process_rss_bytes(),
+                    "gpu_memory_bytes": None,
                     "comparison_atol": tolerance,
                     "wrapper_upstream_max_abs_error": maxima,
+                    "observer_noop_model_logits_max_abs_error": observer_max_error,
                     "checkpoint_roundtrip_max_abs_error": checkpoint_error,
                     "checkpoint_sha256": checkpoint_hash,
                     "lens_sha256": lens_hash,
@@ -365,6 +404,7 @@ def run(spec_path: Path, artifact_root: Path) -> RunManifest:
                 "status": completed.status,
                 "artifact_directory": str(artifact_root / completed.run_id),
                 "wrapper_upstream_max_abs_error": maxima,
+                "observer_noop_model_logits_max_abs_error": observer_max_error,
                 "checkpoint_roundtrip_max_abs_error": checkpoint_error,
             },
             indent=2,

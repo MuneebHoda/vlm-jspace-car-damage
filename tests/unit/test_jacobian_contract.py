@@ -237,8 +237,11 @@ def test_reference_readouts_match_upstream_on_identical_state() -> None:
     model = TinyUpstreamModel()
     matrix = CURRENT + 0.5 * FUTURE
     lens = JacobianLens({0: matrix}, n_prompts=1, d_model=3)
+    input_ids = model.encode("abcd", max_length=4)
+    baseline = model.forward(input_ids).last_hidden_state.detach()
 
     ours = reference_readouts(lens, model, "abcd", layer=0, position=-1, max_seq_len=4)
+    after_observer = model.forward(input_ids).last_hidden_state.detach()
     upstream_jacobian, upstream_model, upstream_ids = lens.apply(
         model, "abcd", layers=[0], positions=[-1], max_seq_len=4
     )
@@ -255,6 +258,8 @@ def test_reference_readouts_match_upstream_on_identical_state() -> None:
     torch.testing.assert_close(ours.logit_lens, upstream_logit[0])
     torch.testing.assert_close(ours.jacobian_lens, upstream_jacobian[0])
     torch.testing.assert_close(ours.model_logits, upstream_model)
+    torch.testing.assert_close(after_observer, baseline, rtol=0, atol=0)
+    assert all(not block._forward_hooks for block in model.layers)
 
 
 def test_small_model_fit_and_evaluation_prompts_are_disjoint() -> None:
