@@ -172,7 +172,9 @@ our wrapper computes ordinary logit-lens, J-Lens, and final-model vocabulary
 logits from the same captured state. All three full 49,152-coordinate tensors
 match the pinned upstream `JacobianLens.apply` output with maximum absolute error
 `0.0` (declared tolerance `1e-5`); a saved float32 lens also reloads with error
-`0.0`.
+`0.0`. Identical native forwards with and without observer hooks also match at
+`0.0`. The cached CPU run took 3.06 seconds total and peaked at 1,070,858,240
+bytes of process RSS; GPU memory is not applicable.
 
 The fixed corpus/settings live in `configs/jlens-text-reference.json`. Reviewed,
 path-free top-five readouts and hashes are in
