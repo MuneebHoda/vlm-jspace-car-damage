@@ -181,6 +181,13 @@ path-free top-five readouts and hashes are in
 `results/jlens-text-reference.json`. Local manifests, checkpoints, and downloaded
 weights remain ignored. No upstream patch or compatibility override was needed.
 
+Run from the repository root with an ignored local environment:
+
+```console
+UV_PROJECT_ENVIRONMENT=venv uv sync --locked --group dev --group lens
+venv/bin/python scripts/reproduce_jlens_text.py
+```
+
 ## Reference environment and status
 
 - Python: 3.11.15
