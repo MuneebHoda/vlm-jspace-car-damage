@@ -156,6 +156,38 @@ are rejected.
   this project follows the pinned code and pseudocode: sum target VJPs, then mean
   source positions, then mean prompts.
 
+## Small-model reproduction
+
+The bounded integration run uses
+[`HuggingFaceTB/SmolLM2-135M`](https://huggingface.co/HuggingFaceTB/SmolLM2-135M)
+at immutable revision `93efa2f097d58c2a74874c7e644dbc9b0cee75a2`. The checkpoint is
+Apache-2.0, public, Llama-layout compatible with the upstream HF adapter, and has
+30 blocks with residual width 576. This is engineering reproduction evidence,
+not a semantic model-quality result.
+
+Two project-authored prompts fit the layer-28 to layer-29 Jacobian, using
+`dim_batch=16`, `skip_first=4`, float32, and CPU. Two different project-authored
+prompts are held out for evaluation. At each held-out prompt's final input token,
+our wrapper computes ordinary logit-lens, J-Lens, and final-model vocabulary
+logits from the same captured state. All three full 49,152-coordinate tensors
+match the pinned upstream `JacobianLens.apply` output with maximum absolute error
+`0.0` (declared tolerance `1e-5`); a saved float32 lens also reloads with error
+`0.0`. Identical native forwards with and without observer hooks also match at
+`0.0`. The cached CPU run took 3.54 seconds total and peaked at 1,035,173,888
+bytes of process RSS; GPU memory is not applicable.
+
+The fixed corpus/settings live in `configs/jlens-text-reference.json`. Reviewed,
+path-free top-five readouts and hashes are in
+`results/jlens-text-reference.json`. Local manifests, checkpoints, and downloaded
+weights remain ignored. No upstream patch or compatibility override was needed.
+
+Run from the repository root with an ignored local environment:
+
+```console
+UV_PROJECT_ENVIRONMENT=venv uv sync --locked --group dev --group lens
+venv/bin/python scripts/reproduce_jlens_text.py
+```
+
 ## Reference environment and status
 
 - Python: 3.11.15
@@ -165,9 +197,8 @@ are rejected.
 - Upstream files audited: `jlens/fitting.py`, `hooks.py`, `protocol.py`, `hf.py`,
   `lens.py`, `tests/test_fitting.py`, and `tests/tiny.py`
 - Upstream tests: 32 passed unchanged on CPU
-- Project contract tests: 14 passed on CPU
+- Project contract and readout tests: 16 passed on CPU
 
 The upstream project declares itself unmaintained. The default package profile
 does not include these research dependencies, load models, or perform network
-access. No pretrained model, normalization comparison, or vocabulary readout is
-claimed by this first slice; those remain the held-out small-model reproduction.
+access. The model-backed command is explicit and opt-in; imports remain offline.

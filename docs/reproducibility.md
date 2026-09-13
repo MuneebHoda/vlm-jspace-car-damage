@@ -93,7 +93,8 @@ synthetic CPU tests, and create one offline synthetic run. CI receives read-only
 repository permission and no project secrets.
 
 The CPU suite exercises the synthetic J-Lens mathematical contract and immutable
-upstream source pin. GPU, pretrained-model/J-Lens fitting, Qwen, CarDD,
-authenticated downloads, and provider credentials are not exercised or reported
-as passing. Those integration checks remain explicit local/opt-in work until their
-roadmap issues provide validated environments.
+upstream source pin. The opt-in SmolLM2 engineering reproduction is recorded in
+`results/jlens-text-reference.json`, but CI does not redownload or refit that
+checkpoint. GPU, Qwen, CarDD, authenticated downloads, and provider credentials
+are not exercised or reported as passing. Those integration checks remain
+explicit local work until their roadmap issues provide validated environments.

@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
+from dataclasses import dataclass
 
 import torch
 from jlens.hooks import ActivationRecorder  # type: ignore[import-untyped]
+from jlens.lens import JacobianLens  # type: ignore[import-untyped]
+from jlens.protocol import LensModel  # type: ignore[import-untyped]
 from torch import Tensor, nn
 
 TensorTransform = Callable[[Tensor], Tensor]
@@ -14,6 +17,16 @@ TensorTransform = Callable[[Tensor], Tensor]
 
 class JacobianContractError(ValueError):
     """Raised when tensors cannot represent the audited J-Lens quantity."""
+
+
+@dataclass(frozen=True)
+class ReadoutTensors:
+    """Numerical outputs from one shared captured source state."""
+
+    input_ids: Tensor
+    logit_lens: Tensor
+    jacobian_lens: Tensor
+    model_logits: Tensor
 
 
 def causal_toy_transform(source: Tensor, current: Tensor, future: Tensor) -> Tensor:
@@ -148,6 +161,51 @@ def mean_prompt_jacobians(jacobians: Sequence[Tensor]) -> Tensor:
     result = torch.stack(tuple(jacobians)).mean(dim=0)
     _require_finite(result)
     return result
+
+
+@torch.no_grad()
+def reference_readouts(
+    lens: JacobianLens,
+    model: LensModel,
+    prompt: str,
+    *,
+    layer: int,
+    target_layer: int,
+    position: int,
+    max_seq_len: int,
+) -> ReadoutTensors:
+    """Apply ordinary and Jacobian lenses to the same captured residual."""
+    if layer not in lens.source_layers:
+        raise JacobianContractError(f"layer {layer} is absent from the fitted lens")
+    if not 0 <= layer < model.n_layers - 1:
+        raise JacobianContractError("readout layer must precede the final transformer block")
+
+    final_layer = model.n_layers - 1
+    if target_layer != final_layer:
+        raise JacobianContractError(
+            "reference readout requires the final pre-normalization target layer"
+        )
+    input_ids = model.encode(prompt, max_length=max_seq_len)
+    sequence_length = input_ids.shape[1]
+    if not -sequence_length <= position < sequence_length:
+        raise JacobianContractError("readout position is outside the tokenized prompt")
+
+    with capture_activations(model.layers, [layer, final_layer]) as recorder:
+        model.forward(input_ids)
+        source = recorder.activations[layer][0, position].detach().float().unsqueeze(0)
+        target = recorder.activations[final_layer][0, position].detach().float().unsqueeze(0)
+
+    logit_lens = model.unembed(source).float().cpu()
+    jacobian_lens = model.unembed(lens.transport(source, layer)).float().cpu()
+    model_logits = model.unembed(target).float().cpu()
+    for value in (logit_lens, jacobian_lens, model_logits):
+        _require_finite(value)
+    return ReadoutTensors(
+        input_ids=input_ids.detach().cpu(),
+        logit_lens=logit_lens,
+        jacobian_lens=jacobian_lens,
+        model_logits=model_logits,
+    )
 
 
 @contextmanager

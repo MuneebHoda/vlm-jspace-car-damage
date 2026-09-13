@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 import torch
 from jlens.fitting import jacobian_for_prompt, valid_position_mask
+from jlens.lens import JacobianLens
 from torch import Tensor, nn
 
 from vlm_jspace.lens.reference import (
@@ -16,6 +19,7 @@ from vlm_jspace.lens.reference import (
     central_difference_jacobian,
     explicit_autograd_jacobian,
     mean_prompt_jacobians,
+    reference_readouts,
     upstream_style_vjp_jacobian,
 )
 
@@ -27,6 +31,7 @@ FUTURE = torch.tensor(
     [[0.5, -0.25, 1.0], [1.5, 0.75, -0.5], [-1.0, 0.5, 2.0]],
     dtype=torch.float64,
 )
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def source(seq_len: int = 4) -> Tensor:
@@ -226,3 +231,47 @@ def test_pinned_upstream_estimator_matches_independent_analytic_result() -> None
             dim_batch=2,
             skip_first=0,
         )
+
+
+def test_reference_readouts_match_upstream_on_identical_state() -> None:
+    model = TinyUpstreamModel()
+    matrix = CURRENT + 0.5 * FUTURE
+    lens = JacobianLens({0: matrix}, n_prompts=1, d_model=3)
+    input_ids = model.encode("abcd", max_length=4)
+    baseline = model.forward(input_ids).last_hidden_state.detach()
+
+    ours = reference_readouts(
+        lens, model, "abcd", layer=0, target_layer=1, position=-1, max_seq_len=4
+    )
+    after_observer = model.forward(input_ids).last_hidden_state.detach()
+    upstream_jacobian, upstream_model, upstream_ids = lens.apply(
+        model, "abcd", layers=[0], positions=[-1], max_seq_len=4
+    )
+    upstream_logit, _, _ = lens.apply(
+        model,
+        "abcd",
+        layers=[0],
+        positions=[-1],
+        max_seq_len=4,
+        use_jacobian=False,
+    )
+
+    torch.testing.assert_close(ours.input_ids, upstream_ids)
+    torch.testing.assert_close(ours.logit_lens, upstream_logit[0])
+    torch.testing.assert_close(ours.jacobian_lens, upstream_jacobian[0])
+    torch.testing.assert_close(ours.model_logits, upstream_model)
+    torch.testing.assert_close(after_observer, baseline, rtol=0, atol=0)
+    assert all(not block._forward_hooks for block in model.layers)
+
+    with pytest.raises(JacobianContractError, match="final pre-normalization target"):
+        reference_readouts(lens, model, "abcd", layer=0, target_layer=0, position=-1, max_seq_len=4)
+
+
+def test_small_model_fit_and_evaluation_prompts_are_disjoint() -> None:
+    spec = json.loads((ROOT / "configs" / "jlens-text-reference.json").read_text())
+    fit_ids = {prompt["id"] for prompt in spec["prompts"] if prompt["split"] == "fit"}
+    evaluation_ids = {prompt["id"] for prompt in spec["prompts"] if prompt["split"] == "evaluation"}
+
+    assert fit_ids and evaluation_ids
+    assert fit_ids.isdisjoint(evaluation_ids)
+    assert all(prompt["origin"] == "project-authored" for prompt in spec["prompts"])
