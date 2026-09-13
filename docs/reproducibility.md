@@ -92,6 +92,8 @@ environment, enforce the tracked-file policy, check formatting/lint/types, run t
 synthetic CPU tests, and create one offline synthetic run. CI receives read-only
 repository permission and no project secrets.
 
-GPU, Qwen, Jacobian Lens, CarDD, authenticated downloads, and provider credentials
-are not exercised or reported as passing. Those integration checks remain explicit
-local/opt-in work until their roadmap issues provide validated environments.
+The CPU suite exercises the synthetic J-Lens mathematical contract and immutable
+upstream source pin. GPU, pretrained-model/J-Lens fitting, Qwen, CarDD,
+authenticated downloads, and provider credentials are not exercised or reported
+as passing. Those integration checks remain explicit local/opt-in work until their
+roadmap issues provide validated environments.

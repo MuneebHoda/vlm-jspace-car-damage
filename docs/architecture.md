@@ -30,8 +30,10 @@ authorized or synthetic data
   parity without embedding model-specific logic throughout the project.
 - **Captured states:** residual activations indexed by source layer and token
   position. Gradients are with respect to activations unless explicitly stated.
-- **J-Lens:** transports an intermediate activation into a target-layer readout.
-  Its scores are intermediate readouts, not model output probabilities.
+- **J-Lens:** `lens/reference.py` independently validates the pinned estimator's
+  analytic, autograd, batched-VJP, finite-difference, aggregation, orientation, and
+  graph-lifecycle contract before any pretrained-model adapter is introduced. Its
+  scores are intermediate readouts, not model output probabilities.
 - **Sparse J-Space:** decomposes a state using an eligible-vocabulary dictionary.
   A high-ranked readout token alone is not a sparse decomposition.
 - **Interventions:** adds, removes, or swaps validated directions and compares the
