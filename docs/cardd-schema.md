@@ -18,6 +18,7 @@ instances yield one `scratch` label and two regions.
 
 An image with no damage annotation is retained with an empty label set and the
 explicit exclusion reason `no_damage_annotations`; it is not relabeled as a
-healthy car. Full image decoding and dimension checks, cross-split content/visual
-duplicate audits, private manifests, deterministic research subsets, and resize
-metadata are subsequent issue #10 slices.
+healthy car. Image decoding, dimension checks, content identity, and split-integrity
+diagnostics are documented in [CarDD image and split integrity](cardd-integrity.md).
+Private manifests, deterministic research subsets, and resize metadata remain the
+final issue #10 slice.

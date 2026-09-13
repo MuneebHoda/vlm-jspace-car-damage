@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "VLM J-Space Capstone Team" }]
-dependencies = []
+dependencies = ["pillow>=11.0"]
 
 [project.scripts]
 vlm-jspace = "vlm_jspace.cli:main"
