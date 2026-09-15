@@ -24,6 +24,9 @@ from vlm_jspace.data.cardd import load_cardd_split
 from vlm_jspace.models.hooks import ResidualHookSpec, scoped_decoder_residual_hooks
 from vlm_jspace.models.qwen_vl import (
     PINNED_QWEN_3B,
+    PreparedQwenInput,
+    QwenArchitecture,
+    gradient_logits,
     inspect_qwen_architecture,
     load_qwen_model,
     load_qwen_processor,
@@ -94,6 +97,36 @@ def sweep_layers(
     return sorted(seen)
 
 
+def jacobian_vjp_sensitivity(
+    model: nn.Module,
+    prepared: PreparedQwenInput,
+    architecture: QwenArchitecture,
+    *,
+    source_layer: int,
+    target_token_id: int,
+    final_position: int,
+    device: torch.device,
+) -> Tensor:
+    """One VJP row: d(target token's final logit)/d(source layer's hidden state).
+
+    A genuine local linearization computed directly via autograd on the
+    model's real forward pass -- not the team's fitted-corpus JacobianLens
+    (nothing wraps Qwen2.5-VL in the jlens LensModel protocol yet). This is
+    what docs/methods/jlens-contract.md calls one row of J.
+    """
+    spec = ResidualHookSpec(name="source", layer=source_layer)
+    with scoped_decoder_residual_hooks(
+        architecture.decoder_blocks,
+        [spec],
+        mode="gradient",
+        gradient_root_layer=source_layer,
+    ) as trace:
+        logits = gradient_logits(model, prepared, device=device)
+        target_logit = logits[0, final_position, target_token_id]
+        (gradient,) = torch.autograd.grad(target_logit, trace.activations["source"])
+    return gradient[0, final_position].detach().float().cpu()
+
+
 def main() -> int:
     config_path = Path(__file__).parent / "dev-alex.toml"
     config = load_config(config_path)
@@ -133,6 +166,29 @@ def main() -> int:
         scores = {word: float(logits[token_id]) for word, token_id in candidates.items()}
         ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
         print(f"layer {layer}: {ranked}")
+
+    # Step B: one real Jacobian-VJP probe. Layer 9 (25% depth) and " crack" are
+    # not placeholders -- they're this run's actual result: layer 9 had the
+    # clearest signal (crack led by >0.8 over the next candidate), and crack is
+    # a true label for this image. " scratch" is included as a comparison: it
+    # was NOT a true label but ranked #2 at both layer 9 and 18 in the sweep
+    # above -- does the Jacobian correction pull it apart from crack, or does
+    # it stay just as ambiguous?
+    source_layer = 9
+    probe_words = (" crack", " scratch")
+    print(f"--- Step B: Jacobian VJP sensitivity at layer {source_layer} ---")
+    with torch.enable_grad():
+        for word in probe_words:
+            sensitivity = jacobian_vjp_sensitivity(
+                model,
+                prepared,
+                architecture,
+                source_layer=source_layer,
+                target_token_id=candidates[word],
+                final_position=final_position,
+                device=device,
+            )
+            print(f"{word!r}: ||grad||={float(sensitivity.norm())}")
     return 0
 
 
