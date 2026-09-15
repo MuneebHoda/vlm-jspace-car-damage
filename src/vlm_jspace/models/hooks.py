@@ -62,12 +62,23 @@ def scoped_decoder_residual_hooks(
                     "decoder block output must be a floating [batch, sequence, hidden] tensor"
                 )
             mask = _validated_mask(spec.position_mask, hidden)
+            gradient_source: Tensor | None = None
             if mode == "gradient" and spec.layer == gradient_root_layer and not rooted:
-                hidden = hidden.detach().requires_grad_(True)
+                detached = hidden.detach()
+                if mask is None:
+                    hidden = detached.requires_grad_(True)
+                    gradient_source = hidden
+                else:
+                    gradient_source = detached[mask].requires_grad_(True)
+                    hidden = detached.masked_scatter(
+                        mask.unsqueeze(-1).expand_as(detached), gradient_source.reshape(-1)
+                    )
                 output = _replace_primary(output, hidden)
                 rooted = True
             if spec.capture:
-                selected = hidden if mask is None else hidden[mask]
+                selected = gradient_source
+                if selected is None:
+                    selected = hidden if mask is None else hidden[mask]
                 trace.activations[spec.name] = (
                     selected.detach().cpu() if mode == "observe" else selected
                 )
@@ -126,6 +137,10 @@ def _validate_specs(
         raise ResidualHookError("observation mode cannot create a gradient root")
     if mode == "gradient" and gradient_root_layer not in {spec.layer for spec in specs}:
         raise ResidualHookError("gradient mode requires a hooked gradient_root_layer")
+    if mode == "gradient" and not any(
+        spec.layer == gradient_root_layer and spec.capture for spec in specs
+    ):
+        raise ResidualHookError("gradient root layer must capture its differentiable source")
 
 
 def _validated_mask(mask: Tensor | None, hidden: Tensor) -> Tensor | None:

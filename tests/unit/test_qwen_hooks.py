@@ -149,16 +149,21 @@ def test_gradient_mode_freezes_weights_but_keeps_activation_path_only_in_scope()
     blocks = nn.ModuleList([nn.Linear(3, 3, bias=False, dtype=torch.float64) for _ in range(2)])
     for parameter in blocks.parameters():
         parameter.requires_grad_(False)
+    source_mask = torch.tensor([[False, True]])
+    target_mask = torch.tensor([[False, True]])
     with scoped_decoder_residual_hooks(
         blocks,
-        [ResidualHookSpec("source", 0), ResidualHookSpec("target", 1)],
+        [
+            ResidualHookSpec("source", 0, source_mask),
+            ResidualHookSpec("target", 1, target_mask),
+        ],
         mode="gradient",
         gradient_root_layer=0,
     ) as trace:
         run(blocks, torch.ones(1, 2, 3, dtype=torch.float64))
         source = trace.activations["source"]
         target = trace.activations["target"]
-        assert source.requires_grad and target.grad_fn is not None
+        assert source.shape == (1, 3) and source.requires_grad and target.grad_fn is not None
         gradient = torch.autograd.grad(target.sum(), source)[0]
         assert bool(torch.isfinite(gradient).all()) and bool(gradient.ne(0).any())
         assert all(not parameter.requires_grad for parameter in blocks.parameters())
