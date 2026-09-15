@@ -163,3 +163,20 @@ UV_PROJECT_ENVIRONMENT=venv uv sync --locked --group dev --group lens --group qw
 venv/bin/pytest -q tests/unit/test_qwen_positions.py tests/unit/test_qwen_hooks.py
 venv/bin/python scripts/verify_qwen_adapter.py --device auto
 ```
+
+## Engineering integration evidence
+
+The completed opt-in run is summarized in
+[`results/qwen-adapter-integration.json`](../../results/qwen-adapter-integration.json).
+On Apple arm64 MPS with BF16, the cached model load plus all checks took 26.22
+seconds. Peak process RSS was 3,127,033,856 bytes, and MPS driver allocation at
+the end was 8,705,277,952 bytes; MPS does not expose a resettable peak-allocation
+counter. CUDA was absent and is not claimed as validated.
+
+Text-only, square-image, and wide-image observer/zero-replacement full logits had
+maximum absolute error `0.0`. The square and wide grids were `[1,8,8]` and
+`[1,6,12]`, producing 16 and 18 language visual tokens as predicted by the merge
+formula. A norm-`0.25` coordinate perturbation changed full logits by `0.125` for
+both images. Autograd derivatives `1.0546875` and `1.0390625` agreed with central
+differences `1.046875` and `1.0625`; absolute errors were `0.0078125` and
+`0.0234375`, within the predeclared BF16 tolerance. No hook handles remained.

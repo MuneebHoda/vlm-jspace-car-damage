@@ -19,10 +19,26 @@ uv run mypy
 uv run python scripts/check_tracked_files.py
 ```
 
-The default package has no runtime dependencies. The development group contains
-only pytest, Ruff, and mypy. A model/GPU extra will be added after issue #1 fixes
-tested PyTorch, Transformers, Qwen utility, CUDA, and Jacobian Lens versions; the
-current metadata intentionally makes no GPU compatibility claim.
+The default package remains lightweight and does not install or load a model. The
+development group contains pytest, Ruff, and mypy. The opt-in `lens` group pins
+the reference J-Lens dependencies; the opt-in `qwen` group pins the tested
+Transformers, torchvision, Accelerate, and compatible PyTorch constraints without
+installing a second PyTorch build. `qwen-vl-utils` is unnecessary because the
+official Transformers 5.17 processor handles the supported PIL-image path.
+
+For the model-backed issue #11 engineering check:
+
+```bash
+UV_PROJECT_ENVIRONMENT=venv uv sync --locked --group dev --group lens --group qwen
+venv/bin/python scripts/verify_qwen_adapter.py --device auto
+```
+
+This explicit command may download the pinned 7.51 GB Qwen2.5-VL-3B checkpoint.
+It was validated locally with BF16 on Apple MPS, not CUDA. It uses two deterministic
+project-authored images and writes only ignored run artifacts plus path-free hashes;
+it does not access CarDD. The checkpoint is restricted by the Qwen Research License
+to non-commercial research/evaluation. Issue #1 still owns research-checkpoint and
+CUDA-host validation.
 
 ## Offline commands
 
