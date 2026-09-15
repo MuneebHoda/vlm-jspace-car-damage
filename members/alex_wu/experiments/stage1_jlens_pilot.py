@@ -9,6 +9,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import cast
 
+import torch
+from torch import Tensor, nn
+
 
 def single_token_candidates(tokenizer: object, words: Sequence[str]) -> dict[str, int]:
     """Keep only words that the tokenizer maps to exactly one token ID.
@@ -25,3 +28,15 @@ def single_token_candidates(tokenizer: object, words: Sequence[str]) -> dict[str
     if not kept:
         raise ValueError("no single-token candidates among the given words")
     return kept
+
+
+@torch.no_grad()
+def readout_logits(hidden: Tensor, final_norm: nn.Module, lm_head: nn.Module) -> Tensor:
+    """Apply the model's own final norm + LM head to one hidden vector.
+
+    This is exactly the J=I case named in docs/methods/jlens-contract.md's
+    "Unembedding and readout" section: an ordinary logit lens.
+    """
+    if hidden.ndim != 1:
+        raise ValueError("hidden must be a single [hidden_dim] vector")
+    return cast(Tensor, lm_head(final_norm(hidden)))

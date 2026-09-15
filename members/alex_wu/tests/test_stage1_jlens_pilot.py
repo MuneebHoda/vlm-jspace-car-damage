@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import pytest
+import torch
+from torch import nn
 
-from members.alex_wu.experiments.stage1_jlens_pilot import single_token_candidates
+from members.alex_wu.experiments.stage1_jlens_pilot import readout_logits, single_token_candidates
 
 
 class _FakeTokenizer:
@@ -43,3 +45,26 @@ def test_single_token_candidates_preserves_input_order() -> None:
     )
     result = single_token_candidates(tokenizer, [" scratch", " crack", " dent"])
     assert list(result.keys()) == [" scratch", " crack", " dent"]
+
+
+def test_readout_logits_applies_norm_then_head() -> None:
+    final_norm = nn.LayerNorm(4, elementwise_affine=False)
+    lm_head = nn.Linear(4, 6, bias=False)
+    with torch.no_grad():
+        lm_head.weight.copy_(torch.arange(24, dtype=torch.float32).reshape(6, 4))
+    hidden = torch.tensor([1.0, 2.0, 3.0, 4.0])
+
+    result = readout_logits(hidden, final_norm, lm_head)
+
+    expected = lm_head(final_norm(hidden))
+    assert torch.allclose(result, expected)
+    assert result.shape == (6,)
+
+
+def test_readout_logits_rejects_non_vector_hidden() -> None:
+    final_norm = nn.LayerNorm(4, elementwise_affine=False)
+    lm_head = nn.Linear(4, 6, bias=False)
+    hidden = torch.zeros(2, 4)
+
+    with pytest.raises(ValueError, match="single .* vector"):
+        readout_logits(hidden, final_norm, lm_head)
