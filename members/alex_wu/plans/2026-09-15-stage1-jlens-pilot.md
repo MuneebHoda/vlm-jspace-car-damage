@@ -338,8 +338,10 @@ Fix any `type: ignore` comments that turn out to be unnecessary once mypy actual
 Add a cell to `colab_runner.ipynb` (after the existing Stage 0 cell), or run directly in a fresh cell once `alex-wu` is pulled:
 
 ```bash
-!uv run python members/alex_wu/experiments/stage1_jlens_pilot.py
+!uv run python -m members.alex_wu.experiments.stage1_jlens_pilot
 ```
+
+Run as a module (`-m`), not a script path — this file imports from `members.alex_wu.experiments.stage0_cardd_baseline`, and `python path/to/file.py` only puts that file's own directory on `sys.path`, not the repo root, so the `members` package wouldn't resolve. `-m` uses the current working directory instead. (Discovered the hard way on Colab: `ModuleNotFoundError: No module named 'members'`.)
 
 Expected: prints the candidate single-token words, then one ranked-score line per layer. Read it as: do damage-word scores rise and stabilize before the final layer, or do they only appear at the very last layer (i.e., is there no early "readable" signal at all)? Either answer is a legitimate, reportable pilot finding — a flat/negative result here is real information, not a failure.
 
