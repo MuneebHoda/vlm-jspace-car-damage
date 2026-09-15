@@ -92,9 +92,10 @@ environment, enforce the tracked-file policy, check formatting/lint/types, run t
 synthetic CPU tests, and create one offline synthetic run. CI receives read-only
 repository permission and no project secrets.
 
-The CPU suite exercises the synthetic J-Lens mathematical contract and immutable
-upstream source pin. The opt-in SmolLM2 engineering reproduction is recorded in
-`results/jlens-text-reference.json`, but CI does not redownload or refit that
-checkpoint. GPU, Qwen, CarDD, authenticated downloads, and provider credentials
-are not exercised or reported as passing. Those integration checks remain
-explicit local work until their roadmap issues provide validated environments.
+The CPU suite exercises the synthetic J-Lens contract, Qwen position maps, and
+Qwen hook lifecycle without network access. The opt-in SmolLM2 reproduction is
+recorded in `results/jlens-text-reference.json`; the opt-in Qwen MPS engineering
+check is recorded in `results/qwen-adapter-integration.json`. CI redownloads or
+runs neither checkpoint. CUDA, CarDD, authenticated downloads, and provider
+credentials are not exercised or reported as passing. Issue #1 still owns the
+future research-checkpoint and CUDA-host decision.
