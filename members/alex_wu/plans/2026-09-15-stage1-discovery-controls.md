@@ -56,7 +56,7 @@ All four hold → the layer-9 signal survives this round of scrutiny, worth esca
 **Interfaces:**
 - Produces: `shuffle_image_patches(image: Image.Image, *, grid: int, seed: int) -> Image.Image`, `normalized_sensitivity(gradient_norm: float, lm_head_row_norm: float) -> float`, `_require_tensor(value: object, label: str) -> Tensor` — for Task 2's `run_condition`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Add to `test_stage1_jlens_pilot.py`:
 
@@ -115,7 +115,7 @@ def test_normalized_sensitivity_rejects_non_positive_row_norm() -> None:
 
 `import pytest` already exists at the top of the test file from earlier tasks.
 
-- [ ] **Step 2: Run to verify it fails**
+- [x] **Step 2: Run to verify it fails**
 
 ```bash
 cd ~/Desktop/vlm-jspace-car-damage
@@ -123,7 +123,7 @@ uv run pytest members/alex_wu/tests/test_stage1_jlens_pilot.py -v
 ```
 Expected: FAIL/ERROR — `shuffle_image_patches`/`normalized_sensitivity` not defined.
 
-- [ ] **Step 3: Write the implementation**
+- [x] **Step 3: Write the implementation**
 
 Add to `stage1_jlens_pilot.py` (near the other pure-logic helpers, before `main()`):
 
@@ -180,14 +180,14 @@ def _require_tensor(value: object, label: str) -> Tensor:
     return value
 ```
 
-- [ ] **Step 4: Run to verify it passes**
+- [x] **Step 4: Run to verify it passes**
 
 ```bash
 uv run pytest members/alex_wu/tests/test_stage1_jlens_pilot.py -v
 ```
 Expected: PASS — 16 passed (10 existing + 6 new).
 
-- [ ] **Step 5: Lint, type-check, commit**
+- [x] **Step 5: Lint, type-check, commit**
 
 ```bash
 uv run ruff format members/alex_wu/experiments/stage1_jlens_pilot.py members/alex_wu/tests/test_stage1_jlens_pilot.py
@@ -203,7 +203,7 @@ git commit -m "feat(alex-wu): discovery controls - shuffle + normalized sensitiv
 
 **Context:** This replaces Stage 1's single-condition body of `main()` with a loop over four conditions, reusing the exact same Step A/B logic per condition instead of duplicating it.
 
-- [ ] **Step 1: Add the paraphrase prompt and random-label candidates**
+- [x] **Step 1: Add the paraphrase prompt and random-label candidates**
 
 Add near `DAMAGE_WORD_CANDIDATES`:
 
@@ -219,7 +219,7 @@ LABEL_FREE_PROMPT_PARAPHRASE = "What's wrong with this car, if anything at all?"
 RANDOM_LABEL_CANDIDATES = (" weather", " banana", " elephant")
 ```
 
-- [ ] **Step 2: Add the `PilotCondition` dataclass and `run_condition()`**
+- [x] **Step 2: Add the `PilotCondition` dataclass and `run_condition()`**
 
 ```python
 from dataclasses import dataclass  # add to top-level imports
@@ -292,7 +292,7 @@ def run_condition(
     }
 ```
 
-- [ ] **Step 3: Rewrite `main()` to build the four conditions, loop, and record results**
+- [x] **Step 3: Rewrite `main()` to build the four conditions, loop, and record results**
 
 Replace the body of `main()` from the `prepared = prepare_qwen_input(...)` line onward with:
 
@@ -368,7 +368,7 @@ if __name__ == "__main__":
 
 Add `import json` to the top-level imports. This fully replaces the old single-condition `main()` — delete the old body (the old `prepared = ...` through the old Step B loop) once this is in place; there should be exactly one `def main()` left.
 
-- [ ] **Step 3a: Keep the results file local (not committed)**
+- [x] **Step 3a: Keep the results file local (not committed)**
 
 The JSON file lands under `members/alex_wu/experiments/results/` — a new path, not yet covered by the personal exclude guard set up in Stage 0. Add it before running anything that could stage it:
 
@@ -380,7 +380,7 @@ grep -q "members/alex_wu/experiments/results/" .git/info/exclude || \
 
 Per-image run results are working data for the decision rule above, not a reviewed aggregate — same reasoning as why `runs/` and other experiment output stays out of git repo-wide (see `.gitignore`). If a result later earns a place in a real write-up, copy the specific numbers in by hand rather than committing the raw file.
 
-- [ ] **Step 4: Lint, type-check**
+- [x] **Step 4: Lint, type-check**
 
 ```bash
 uv run ruff format members/alex_wu/experiments/stage1_jlens_pilot.py
@@ -391,13 +391,13 @@ uv run python -m members.alex_wu.experiments.stage1_jlens_pilot
 ```
 Expect the last command to fail only on `set CARDD_ROOT` (no `CARDD_ROOT` on this machine) — same as every prior local check — confirming the import and module structure are sound before it goes to Colab.
 
-- [ ] **Step 5: Add a notebook cell and run on Colab (manual GPU step)**
+- [x] **Step 5: Add a notebook cell and run on Colab (manual GPU step)**
 
 The existing Cell 8 in `colab_runner.ipynb` (`!uv run python -m members.alex_wu.experiments.stage1_jlens_pilot`) runs this unchanged — no new cell needed, same as Stage 1's Task 4. Pull and rerun it.
 
 Expected: four `=== condition: ... ===` blocks, each with its own Step A and Step B (raw, normalized) tables, plus a final `wrote results to ...json` line. Download that JSON (Colab's file browser, left sidebar) and check it against the four-point decision rule in "Experimental design" above — don't eyeball the printed tables alone, since the decision rule is specifically about the *normalized* layer-9 numbers.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add members/alex_wu/experiments/stage1_jlens_pilot.py

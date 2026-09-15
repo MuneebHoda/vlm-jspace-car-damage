@@ -6,8 +6,10 @@ logic, only composition.
 
 from __future__ import annotations
 
+import json
 import random
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
@@ -35,6 +37,16 @@ from vlm_jspace.models.qwen_vl import (
 )
 
 DAMAGE_WORD_CANDIDATES = (" crack", " dent", " scratch", " shattered", " flat", " broken")
+
+# Second label-free paraphrase (docs/milestones.md M3 exit criterion: at least
+# two paraphrases with complete discovery results). Still names no damage class.
+LABEL_FREE_PROMPT_PARAPHRASE = "What's wrong with this car, if anything at all?"
+
+# Genuinely unrelated to vehicles/damage -- not just a wrong damage type
+# (scratch/broken/shattered already cover that). Random-label control from
+# docs/milestones.md's M3 section. At least one is expected to survive the
+# single-token filter; extras are cheap insurance.
+RANDOM_LABEL_CANDIDATES = (" weather", " banana", " elephant")
 
 # Mirrors stage0_cardd_baseline._TORCH_DTYPES (private there, so redefined here
 # rather than importing another module's underscore-prefixed name).
@@ -177,6 +189,76 @@ def jacobian_vjp_sensitivity(
     return gradient[0, final_position].detach().float().cpu()
 
 
+@dataclass(frozen=True)
+class PilotCondition:
+    name: str
+    image: Image.Image
+    prompt: str
+
+
+def run_condition(
+    condition: PilotCondition,
+    *,
+    model: nn.Module,
+    processor: object,
+    architecture: QwenArchitecture,
+    lm_head: nn.Module,
+    lm_head_weight: Tensor,
+    layers: Sequence[int],
+    candidates: dict[str, int],
+    device: torch.device,
+    dtype: torch.dtype,
+) -> dict[str, object]:
+    """Run Step A + Step B for one (image, prompt) condition; print and return a record."""
+    print(f"=== condition: {condition.name} ===")
+    prepared = prepare_qwen_input(processor, model.config, condition.prompt, image=condition.image)
+    final_position = int(prepared.positions.final_user[0].item())
+
+    specs = [ResidualHookSpec(name=f"layer_{layer}", layer=layer) for layer in layers]
+    with scoped_decoder_residual_hooks(architecture.decoder_blocks, specs) as trace:
+        model(**prepared.on(device), use_cache=False, return_dict=True)
+
+    step_a: dict[str, dict[str, float]] = {}
+    for layer in layers:
+        # scoped_decoder_residual_hooks(mode="observe") moves captures to CPU;
+        # final_norm/lm_head still live on `device`, in the model's load dtype,
+        # so match both rather than forcing float32 here.
+        hidden = trace.activations[f"layer_{layer}"][0, final_position].to(device, dtype=dtype)
+        logits = readout_logits(hidden, architecture.final_norm, lm_head).float()
+        scores = {word: float(logits[token_id]) for word, token_id in candidates.items()}
+        step_a[str(layer)] = scores
+        ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
+        print(f"  Step A layer {layer}: {ranked}")
+
+    print("  --- Step B (raw, normalized) ---")
+    step_b: dict[str, dict[str, dict[str, float]]] = {}
+    with torch.enable_grad():
+        for layer in layers:
+            row: dict[str, dict[str, float]] = {}
+            for word, token_id in candidates.items():
+                sensitivity = jacobian_vjp_sensitivity(
+                    model,
+                    prepared,
+                    architecture,
+                    source_layer=layer,
+                    target_token_id=token_id,
+                    final_position=final_position,
+                    device=device,
+                )
+                raw = float(sensitivity.norm())
+                row_norm = float(lm_head_weight[token_id].norm())
+                row[word] = {"raw": raw, "normalized": normalized_sensitivity(raw, row_norm)}
+            step_b[str(layer)] = row
+            print(f"  layer {layer}: {row}")
+
+    return {
+        "condition": condition.name,
+        "prompt": condition.prompt,
+        "step_a": step_a,
+        "step_b": step_b,
+    }
+
+
 def main() -> int:
     config_path = Path(__file__).parent / "dev-alex.toml"
     config = load_config(config_path)
@@ -185,7 +267,7 @@ def main() -> int:
 
     split = load_cardd_split(config.paths.cardd_root, "validation")
     image = pick_sample_image(split)
-    pil_image = Image.open(Path(config.paths.cardd_root) / image.relative_path).convert("RGB")
+    real_image = Image.open(Path(config.paths.cardd_root) / image.relative_path).convert("RGB")
 
     device = resolve_device(config.model.device)
     dtype = _TORCH_DTYPES[config.model.dtype]
@@ -193,56 +275,52 @@ def main() -> int:
     model = load_qwen_model(PINNED_QWEN_3B, device=device, dtype=dtype)
     architecture = inspect_qwen_architecture(model)
     lm_head = _require_module(model.lm_head, "model.lm_head")
+    lm_head_weight = _require_tensor(lm_head.weight, "lm_head.weight")
 
     tokenizer = processor.tokenizer  # type: ignore[attr-defined]
-    candidates = single_token_candidates(tokenizer, DAMAGE_WORD_CANDIDATES)
+    all_words = DAMAGE_WORD_CANDIDATES + RANDOM_LABEL_CANDIDATES
+    candidates = single_token_candidates(tokenizer, all_words)
     print(f"image={image.identity} labels={image.labels}")
     print(f"single-token candidates: {candidates}")
 
-    prepared = prepare_qwen_input(processor, model.config, LABEL_FREE_PROMPT, image=pil_image)
-    final_position = int(prepared.positions.final_user[0].item())
-
     layers = sweep_layers(architecture.num_layers)
-    specs = [ResidualHookSpec(name=f"layer_{layer}", layer=layer) for layer in layers]
-    with scoped_decoder_residual_hooks(architecture.decoder_blocks, specs) as trace:
-        model(**prepared.on(device), use_cache=False, return_dict=True)
+    blank_image = Image.new("RGB", real_image.size, color=(128, 128, 128))
+    shuffled_image = shuffle_image_patches(real_image, grid=8, seed=0)
 
-    for layer in layers:
-        # scoped_decoder_residual_hooks(mode="observe") moves captures to CPU;
-        # final_norm/lm_head still live on `device`, in the model's load dtype,
-        # so match both rather than forcing float32 here.
-        hidden = trace.activations[f"layer_{layer}"][0, final_position].to(device, dtype=dtype)
-        logits = readout_logits(hidden, architecture.final_norm, lm_head).float()
-        scores = {word: float(logits[token_id]) for word, token_id in candidates.items()}
-        ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
-        print(f"layer {layer}: {ranked}")
+    conditions = (
+        PilotCondition("real image, original prompt", real_image, LABEL_FREE_PROMPT),
+        PilotCondition("real image, paraphrase prompt", real_image, LABEL_FREE_PROMPT_PARAPHRASE),
+        PilotCondition("blank image, original prompt", blank_image, LABEL_FREE_PROMPT),
+        PilotCondition("shuffled image, original prompt", shuffled_image, LABEL_FREE_PROMPT),
+    )
 
-    # Step B: real Jacobian-VJP probes across the SAME swept layers as Step A
-    # (not just the single best one) -- the actual question is whether the
-    # rank drop Step A shows at layer 18/27/32 is genuine or a logit-lens
-    # artifact, and that can only be answered by comparing all four, not one.
-    # " crack" is a true label for this image. The other three are comparisons,
-    # not placeholders: " scratch" ranked #2 at layers 9 and 18; " broken" was
-    # Step A's actual #1 at layers 18 and 27; " shattered" was Step A's #1 at
-    # layer 32 -- crack was never compared against the words that actually beat
-    # it at those layers, only against scratch, so this closes that gap.
-    probe_words = (" crack", " scratch", " broken", " shattered")
-    print("--- Step B: Jacobian VJP sensitivity across the same swept layers ---")
-    with torch.enable_grad():
-        for layer in layers:
-            row = {}
-            for word in probe_words:
-                sensitivity = jacobian_vjp_sensitivity(
-                    model,
-                    prepared,
-                    architecture,
-                    source_layer=layer,
-                    target_token_id=candidates[word],
-                    final_position=final_position,
-                    device=device,
-                )
-                row[word] = float(sensitivity.norm())
-            print(f"layer {layer}: {row}")
+    records = [
+        run_condition(
+            condition,
+            model=model,
+            processor=processor,
+            architecture=architecture,
+            lm_head=lm_head,
+            lm_head_weight=lm_head_weight,
+            layers=layers,
+            candidates=candidates,
+            device=device,
+            dtype=dtype,
+        )
+        for condition in conditions
+    ]
+
+    results_dir = Path(__file__).parent / "results"
+    results_dir.mkdir(exist_ok=True)
+    output_path = results_dir / f"discovery-controls-{image.identity.replace(':', '-')}.json"
+    with output_path.open("w") as file:
+        json.dump(
+            {"image": image.identity, "labels": list(image.labels), "conditions": records},
+            file,
+            indent=2,
+            sort_keys=True,
+        )
+    print(f"wrote results to {output_path}")
     return 0
 
 
