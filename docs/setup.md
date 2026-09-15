@@ -10,7 +10,7 @@ future GPU stack has been validated.
 Install `uv`, then run:
 
 ```bash
-uv sync --group dev
+uv sync --locked --extra cpu --group dev
 uv run python -m vlm_jspace --help
 uv run pytest -q
 uv run ruff format --check .
@@ -22,14 +22,16 @@ uv run python scripts/check_tracked_files.py
 The default package remains lightweight and does not install or load a model. The
 development group contains pytest, Ruff, and mypy. The opt-in `lens` group pins
 the reference J-Lens dependencies; the opt-in `qwen` group pins the tested
-Transformers, torchvision, Accelerate, and compatible PyTorch constraints without
-installing a second PyTorch build. `qwen-vl-utils` is unnecessary because the
-official Transformers 5.17 processor handles the supported PIL-image path.
+Transformers and Accelerate versions. Mutually exclusive `cpu` and `cu130` extras
+select the matching locked PyTorch and torchvision index, so Linux CI cannot
+silently acquire a CUDA build and a GPU node cannot silently acquire a CPU build.
+`qwen-vl-utils` is unnecessary because the official Transformers 5.17 processor
+handles the supported PIL-image path.
 
 For the model-backed issue #11 engineering check:
 
 ```bash
-UV_PROJECT_ENVIRONMENT=venv uv sync --locked --group dev --group lens --group qwen
+UV_PROJECT_ENVIRONMENT=venv uv sync --locked --extra cpu --group dev --group lens --group qwen
 venv/bin/python scripts/verify_qwen_adapter.py --device auto
 ```
 
@@ -73,3 +75,6 @@ only validates values; it creates no directories and accesses no network.
 The explicit local CarDD import and validation commands are documented in
 [CarDD authorization and local import](data-access.md). They require confirmed
 authorization, never download data, and refuse destinations inside a Git worktree.
+
+The user-invoked remote GPU workflow is documented in [Manual CloudLab GPU
+workflow](cloudlab.md).

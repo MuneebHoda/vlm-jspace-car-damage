@@ -184,7 +184,7 @@ weights remain ignored. No upstream patch or compatibility override was needed.
 Run from the repository root with an ignored local environment:
 
 ```console
-UV_PROJECT_ENVIRONMENT=venv uv sync --locked --group dev --group lens
+UV_PROJECT_ENVIRONMENT=venv uv sync --locked --extra cpu --group dev --group lens
 venv/bin/python scripts/reproduce_jlens_text.py
 ```
 
