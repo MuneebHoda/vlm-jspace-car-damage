@@ -171,9 +171,12 @@ def main() -> int:
     # (not just the single best one) -- the actual question is whether the
     # rank drop Step A shows at layer 18/27/32 is genuine or a logit-lens
     # artifact, and that can only be answered by comparing all four, not one.
-    # " crack" is a true label for this image; " scratch" is a comparison --
-    # it was NOT a true label but ranked #2 at layers 9 and 18 in the sweep.
-    probe_words = (" crack", " scratch")
+    # " crack" is a true label for this image. The other three are comparisons,
+    # not placeholders: " scratch" ranked #2 at layers 9 and 18; " broken" was
+    # Step A's actual #1 at layers 18 and 27; " shattered" was Step A's #1 at
+    # layer 32 -- crack was never compared against the words that actually beat
+    # it at those layers, only against scratch, so this closes that gap.
+    probe_words = (" crack", " scratch", " broken", " shattered")
     print("--- Step B: Jacobian VJP sensitivity across the same swept layers ---")
     with torch.enable_grad():
         for layer in layers:
