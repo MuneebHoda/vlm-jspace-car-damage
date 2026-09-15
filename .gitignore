@@ -28,7 +28,7 @@ build/
 /CarDD*/
 
 # Models, lenses, activations, and heavy experiment artifacts
-models/
+/models/
 checkpoints/
 activations/
 artifacts/
