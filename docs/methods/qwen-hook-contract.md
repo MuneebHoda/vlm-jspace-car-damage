@@ -141,10 +141,11 @@ issue #17 must handle that mapping explicitly.
 Before execution, the engineering script declares maximum absolute no-op logit
 error `1e-3` for BF16 accelerator runs. A `0.25` one-coordinate perturbation must
 produce a finite nonzero logit change. Gradient sanity compares autograd with a
-central finite difference using epsilon `0.5`, relative tolerance `0.25`, and
-absolute tolerance `0.01`. The relatively large BF16 epsilon avoids rounding a
-nominal perturbation away. Results must report actual errors rather than only pass
-or fail.
+central finite difference for one same-position coordinate between the selected
+source block and final post-block residual, using epsilon `0.5`, relative tolerance
+`0.25`, and absolute tolerance `0.01`. The relatively large BF16 epsilon avoids
+rounding a nominal perturbation away. Results must report actual errors rather than
+only pass or fail.
 
 ## Known limitations
 

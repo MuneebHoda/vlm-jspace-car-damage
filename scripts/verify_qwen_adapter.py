@@ -165,14 +165,15 @@ def _gradient_check(
     source_layer: int,
     target_layer: int,
     source_position: int,
-    target_position: int,
+    logit_target_position: int,
     target_token_id: int,
     baseline: Tensor,
     device: torch.device,
 ) -> dict[str, object]:
     sequence_shape = prepared.positions.image.shape
     source_mask = _single_position_mask(sequence_shape, source_position)
-    target_mask = _single_position_mask(sequence_shape, target_position)
+    gradient_target_position = source_position
+    target_mask = _single_position_mask(sequence_shape, gradient_target_position)
     with (
         torch.enable_grad(),
         scoped_decoder_residual_hooks(
@@ -190,7 +191,10 @@ def _gradient_check(
         target = trace.activations["gradient-target"]
         if source.shape != (1, source.shape[-1]) or target.shape != (1, target.shape[-1]):
             raise RuntimeError("gradient masks must each select exactly one residual vector")
-        scalar = logits[0, target_position, target_token_id]
+        if not logits.requires_grad:
+            raise RuntimeError("gradient forward did not preserve a downstream logit graph")
+        gradient_target_coordinate = 0
+        scalar = target[0, gradient_target_coordinate]
         gradient = torch.autograd.grad(scalar, source)[0][0]
         coordinate = int(gradient.abs().argmax().item())
         autograd_value = float(gradient[coordinate].float().cpu())
@@ -199,20 +203,23 @@ def _gradient_check(
 
     finite_values: list[float] = []
     for sign in (1.0, -1.0):
-        shifted, _ = _forward_with_hook(
-            model,
-            prepared,
+        with scoped_decoder_residual_hooks(
             blocks,
-            ResidualHookSpec(
-                f"finite-difference-{sign:+g}",
-                source_layer,
-                source_mask,
-                replacement=_perturb_coordinate(coordinate, sign * FINITE_DIFFERENCE_EPSILON),
-                capture=False,
-            ),
-            device,
-        )
-        finite_values.append(float(shifted[0, target_position, target_token_id].float().cpu()))
+            [
+                ResidualHookSpec(
+                    f"finite-source-{sign:+g}",
+                    source_layer,
+                    source_mask,
+                    replacement=_perturb_coordinate(coordinate, sign * FINITE_DIFFERENCE_EPSILON),
+                    capture=False,
+                ),
+                ResidualHookSpec("finite-target", target_layer, target_mask),
+            ],
+        ) as trace:
+            inference_logits(model, prepared, device=device)
+            finite_values.append(
+                float(trace.activations["finite-target"][0, gradient_target_coordinate])
+            )
     finite_difference = (finite_values[0] - finite_values[1]) / (2 * FINITE_DIFFERENCE_EPSILON)
     if not torch.isclose(
         torch.tensor(finite_difference),
@@ -242,7 +249,9 @@ def _gradient_check(
         raise RuntimeError("nonzero residual perturbation did not change finite downstream logits")
     return {
         "source_position": source_position,
-        "target_position": target_position,
+        "gradient_target_position": gradient_target_position,
+        "gradient_target_coordinate": gradient_target_coordinate,
+        "logit_target_position": logit_target_position,
         "target_token_id": target_token_id,
         "selected_source_coordinate": coordinate,
         "autograd_derivative": autograd_value,
