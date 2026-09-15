@@ -267,7 +267,9 @@ from members.alex_wu.experiments.stage0_cardd_baseline import (
 DAMAGE_WORD_CANDIDATES = (" crack", " dent", " scratch", " shattered", " flat", " broken")
 
 
-def sweep_layers(num_layers: int, *, fractions: Sequence[float] = (0.25, 0.5, 0.75, 0.9)) -> list[int]:
+def sweep_layers(
+    num_layers: int, *, fractions: Sequence[float] = (0.25, 0.5, 0.75, 0.9)
+) -> list[int]:
     """Pick layer indices at the given fractions through the decoder stack."""
     if num_layers < 2:
         raise ValueError("model must have at least two decoder layers")
@@ -394,8 +396,12 @@ def jacobian_vjp_sensitivity(
 After the Task 3 sweep loop, pick the layer with the strongest signal from the printed ranking (a manual judgment call from Task 3's output — record which layer and why in `notes.md`), then:
 
 ```python
-best_layer = layers[len(layers) // 2]  # placeholder: replace with the layer Task 3's output points to
-best_word, best_token_id = next(iter(candidates.items()))  # placeholder: replace with the chosen word
+best_layer = layers[
+    len(layers) // 2
+]  # placeholder: replace with the layer Task 3's output points to
+best_word, best_token_id = next(
+    iter(candidates.items())
+)  # placeholder: replace with the chosen word
 
 with torch.enable_grad():
     sensitivity = jacobian_vjp_sensitivity(
