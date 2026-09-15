@@ -13,6 +13,16 @@ license-files = ["LICENSE"]
 authors = [{ name = "VLM J-Space Capstone Team" }]
 dependencies = ["pillow>=11.0"]
 
+[project.optional-dependencies]
+cpu = [
+    "torch>=2.7,<3",
+    "torchvision==0.29.0",
+]
+cu130 = [
+    "torch>=2.7,<3",
+    "torchvision==0.29.0",
+]
+
 [project.scripts]
 vlm-jspace = "vlm_jspace.cli:main"
 
@@ -24,23 +34,38 @@ dev = [
 ]
 lens = [
     "jlens @ git+https://github.com/anthropics/jacobian-lens.git@581d398613e5602a5af361e1c34d3a92ea82ba8e",
-    "torch>=2.7,<3",
 ]
 qwen = [
     "accelerate==1.15.0",
-    "torch>=2.7,<3",
-    "torchvision==0.29.0",
     "transformers==5.17.0",
+]
+
+[tool.uv]
+conflicts = [
+    [
+        { extra = "cpu" },
+        { extra = "cu130" },
+    ],
 ]
 
 [tool.uv.sources]
 torch = [
-    { index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu130", extra = "cu130" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu130", extra = "cu130" },
 ]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
 explicit = true
 
 [tool.setuptools.packages.find]

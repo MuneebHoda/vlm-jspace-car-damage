@@ -87,10 +87,10 @@ must state tolerances instead of assuming exact equality.
 
 ## CPU CI boundary
 
-Ordinary pushes and pull requests install the locked Python 3.11 development
-environment, enforce the tracked-file policy, check formatting/lint/types, run the
-synthetic CPU tests, and create one offline synthetic run. CI receives read-only
-repository permission and no project secrets.
+Ordinary pushes and pull requests explicitly select the locked `cpu` dependency
+profile for Python 3.11, enforce the tracked-file policy, check
+formatting/lint/types, run the synthetic CPU tests, and create one offline
+synthetic run. CI receives read-only repository permission and no project secrets.
 
 The CPU suite exercises the synthetic J-Lens contract, Qwen position maps, and
 Qwen hook lifecycle without network access. The opt-in SmolLM2 reproduction is
