@@ -6,7 +6,11 @@ import pytest
 import torch
 from torch import nn
 
-from members.alex_wu.experiments.stage1_jlens_pilot import readout_logits, single_token_candidates
+from members.alex_wu.experiments.stage1_jlens_pilot import (
+    readout_logits,
+    single_token_candidates,
+    sweep_layers,
+)
 
 
 class _FakeTokenizer:
@@ -68,3 +72,28 @@ def test_readout_logits_rejects_non_vector_hidden() -> None:
 
     with pytest.raises(ValueError, match="single .* vector"):
         readout_logits(hidden, final_norm, lm_head)
+
+
+def test_sweep_layers_picks_fractional_depths() -> None:
+    result = sweep_layers(40, fractions=(0.25, 0.5, 0.75, 0.9))
+    assert result == [10, 20, 30, 36]
+
+
+def test_sweep_layers_clamps_to_second_to_last_layer() -> None:
+    result = sweep_layers(4, fractions=(0.9,))
+    assert result == [2]
+
+
+def test_sweep_layers_deduplicates_and_sorts() -> None:
+    result = sweep_layers(10, fractions=(0.5, 0.51))
+    assert result == [5]
+
+
+def test_sweep_layers_rejects_too_few_layers() -> None:
+    with pytest.raises(ValueError, match="at least two"):
+        sweep_layers(1)
+
+
+def test_sweep_layers_rejects_out_of_range_fraction() -> None:
+    with pytest.raises(ValueError, match="strictly between"):
+        sweep_layers(10, fractions=(1.0,))
