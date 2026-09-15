@@ -116,7 +116,9 @@ def main() -> int:
         model(**prepared.on(device), use_cache=False, return_dict=True)
 
     for layer in layers:
-        hidden = trace.activations[f"layer_{layer}"][0, final_position].float()
+        # scoped_decoder_residual_hooks(mode="observe") moves captures to CPU;
+        # final_norm/lm_head still live on `device`, so move the hidden state back.
+        hidden = trace.activations[f"layer_{layer}"][0, final_position].float().to(device)
         logits = readout_logits(hidden, architecture.final_norm, lm_head)
         scores = {word: float(logits[token_id]) for word, token_id in candidates.items()}
         ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
