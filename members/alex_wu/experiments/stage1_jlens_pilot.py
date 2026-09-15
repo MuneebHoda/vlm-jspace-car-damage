@@ -167,28 +167,29 @@ def main() -> int:
         ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
         print(f"layer {layer}: {ranked}")
 
-    # Step B: one real Jacobian-VJP probe. Layer 9 (25% depth) and " crack" are
-    # not placeholders -- they're this run's actual result: layer 9 had the
-    # clearest signal (crack led by >0.8 over the next candidate), and crack is
-    # a true label for this image. " scratch" is included as a comparison: it
-    # was NOT a true label but ranked #2 at both layer 9 and 18 in the sweep
-    # above -- does the Jacobian correction pull it apart from crack, or does
-    # it stay just as ambiguous?
-    source_layer = 9
+    # Step B: real Jacobian-VJP probes across the SAME swept layers as Step A
+    # (not just the single best one) -- the actual question is whether the
+    # rank drop Step A shows at layer 18/27/32 is genuine or a logit-lens
+    # artifact, and that can only be answered by comparing all four, not one.
+    # " crack" is a true label for this image; " scratch" is a comparison --
+    # it was NOT a true label but ranked #2 at layers 9 and 18 in the sweep.
     probe_words = (" crack", " scratch")
-    print(f"--- Step B: Jacobian VJP sensitivity at layer {source_layer} ---")
+    print("--- Step B: Jacobian VJP sensitivity across the same swept layers ---")
     with torch.enable_grad():
-        for word in probe_words:
-            sensitivity = jacobian_vjp_sensitivity(
-                model,
-                prepared,
-                architecture,
-                source_layer=source_layer,
-                target_token_id=candidates[word],
-                final_position=final_position,
-                device=device,
-            )
-            print(f"{word!r}: ||grad||={float(sensitivity.norm())}")
+        for layer in layers:
+            row = {}
+            for word in probe_words:
+                sensitivity = jacobian_vjp_sensitivity(
+                    model,
+                    prepared,
+                    architecture,
+                    source_layer=layer,
+                    target_token_id=candidates[word],
+                    final_position=final_position,
+                    device=device,
+                )
+                row[word] = float(sensitivity.norm())
+            print(f"layer {layer}: {row}")
     return 0
 
 
