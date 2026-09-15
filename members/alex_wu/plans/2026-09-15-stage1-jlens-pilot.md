@@ -32,7 +32,7 @@
 **Interfaces:**
 - Produces: `single_token_candidates(tokenizer: object, words: Sequence[str]) -> dict[str, int]` — for later tasks and for the gradient probe to pick a target token.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 """Unit tests for the Stage 1 J-Lens pilot's pure-logic pieces."""
@@ -82,7 +82,7 @@ def test_single_token_candidates_preserves_input_order() -> None:
     assert list(result.keys()) == [" scratch", " crack", " dent"]
 ```
 
-- [ ] **Step 2: Run to verify it fails**
+- [x] **Step 2: Run to verify it fails**
 
 ```bash
 cd ~/Desktop/vlm-jspace-car-damage
@@ -90,7 +90,7 @@ uv run pytest members/alex_wu/tests/test_stage1_jlens_pilot.py -v
 ```
 Expected: FAIL/ERROR — module does not exist yet.
 
-- [ ] **Step 3: Write the implementation**
+- [x] **Step 3: Write the implementation**
 
 Create `members/alex_wu/experiments/stage1_jlens_pilot.py` with (for now) just this piece:
 
@@ -127,14 +127,14 @@ def single_token_candidates(tokenizer: object, words: Sequence[str]) -> dict[str
     return kept
 ```
 
-- [ ] **Step 4: Run to verify it passes**
+- [x] **Step 4: Run to verify it passes**
 
 ```bash
 uv run pytest members/alex_wu/tests/test_stage1_jlens_pilot.py -v
 ```
 Expected: PASS — 3 passed.
 
-- [ ] **Step 5: Lint and type-check**
+- [x] **Step 5: Lint and type-check**
 
 ```bash
 uv run ruff format members/alex_wu/experiments/stage1_jlens_pilot.py members/alex_wu/tests/test_stage1_jlens_pilot.py
@@ -143,7 +143,7 @@ uv run mypy src members/alex_wu/experiments/stage1_jlens_pilot.py
 ```
 Expected: no findings. (If mypy complains about the `encode` cast, simplify to a plain `Callable[[str, bool], list[int]]` Protocol instead — the cast above is deliberately conservative since `tokenizer` is `object`-typed the same way `qwen_vl.py` treats the processor/tokenizer.)
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add members/alex_wu/experiments/stage1_jlens_pilot.py members/alex_wu/tests/test_stage1_jlens_pilot.py
@@ -158,7 +158,7 @@ git commit -m "feat(alex-wu): stage 1 pilot - single-token candidate selection"
 - Consumes: nothing external (plain tensors + `nn.Module`s).
 - Produces: `readout_logits(hidden: Tensor, final_norm: nn.Module, lm_head: nn.Module) -> Tensor` for Task 3 to call once per captured layer.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Add to `test_stage1_jlens_pilot.py`:
 
@@ -183,14 +183,14 @@ def test_readout_logits_applies_norm_then_head() -> None:
     assert result.shape == (6,)
 ```
 
-- [ ] **Step 2: Run to verify it fails**
+- [x] **Step 2: Run to verify it fails**
 
 ```bash
 uv run pytest members/alex_wu/tests/test_stage1_jlens_pilot.py -v
 ```
 Expected: FAIL — `readout_logits` not defined.
 
-- [ ] **Step 3: Add the implementation**
+- [x] **Step 3: Add the implementation**
 
 Append to `stage1_jlens_pilot.py`:
 
@@ -213,14 +213,14 @@ def readout_logits(hidden: Tensor, final_norm: nn.Module, lm_head: nn.Module) ->
 
 (Add `from typing import cast` to the top-level imports alongside the existing `Sequence` import.)
 
-- [ ] **Step 4: Run to verify it passes**
+- [x] **Step 4: Run to verify it passes**
 
 ```bash
 uv run pytest members/alex_wu/tests/test_stage1_jlens_pilot.py -v
 ```
 Expected: PASS — 4 passed.
 
-- [ ] **Step 5: Lint, type-check, commit**
+- [x] **Step 5: Lint, type-check, commit**
 
 ```bash
 uv run ruff format members/alex_wu/experiments/stage1_jlens_pilot.py members/alex_wu/tests/test_stage1_jlens_pilot.py
@@ -240,7 +240,7 @@ git commit -m "feat(alex-wu): stage 1 pilot - logit-lens readout helper"
 
 **Context:** `QwenArchitecture` (from `inspect_qwen_architecture`) doesn't expose an LM head — that's outside what the adapter needed for inference-only use. Reach into the loaded model directly for it (`model.lm_head`, the standard Hugging Face causal-LM attribute name). If that attribute name turns out to be wrong on the real `Qwen2_5_VLForConditionalGeneration` instance, the manual run will fail loudly with `AttributeError: 'Qwen2_5_VLForConditionalGeneration' object has no attribute 'lm_head'` — check `dir(model)` at that point and adjust; don't guess further in this plan.
 
-- [ ] **Step 1: Append the sweep entry point to `stage1_jlens_pilot.py`**
+- [x] **Step 1: Append the sweep entry point to `stage1_jlens_pilot.py`**
 
 ```python
 from pathlib import Path
@@ -324,7 +324,7 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-- [ ] **Step 2: Lint and type-check**
+- [x] **Step 2: Lint and type-check**
 
 ```bash
 uv run ruff format members/alex_wu/experiments/stage1_jlens_pilot.py
@@ -333,7 +333,7 @@ uv run mypy src members/alex_wu/experiments/stage1_jlens_pilot.py
 ```
 Fix any `type: ignore` comments that turn out to be unnecessary once mypy actually runs against this file — don't leave speculative ignores that aren't needed.
 
-- [ ] **Step 3: Run it on Colab (manual GPU step)**
+- [x] **Step 3: Run it on Colab (manual GPU step)**
 
 Add a cell to `colab_runner.ipynb` (after the existing Stage 0 cell), or run directly in a fresh cell once `alex-wu` is pulled:
 
@@ -345,7 +345,7 @@ Run as a module (`-m`), not a script path — this file imports from `members.al
 
 Expected: prints the candidate single-token words, then one ranked-score line per layer. Read it as: do damage-word scores rise and stabilize before the final layer, or do they only appear at the very last layer (i.e., is there no early "readable" signal at all)? Either answer is a legitimate, reportable pilot finding — a flat/negative result here is real information, not a failure.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add members/alex_wu/experiments/stage1_jlens_pilot.py
@@ -358,7 +358,7 @@ git commit -m "feat(alex-wu): stage 1 pilot - logit-lens layer sweep"
 
 **Context:** Only start this once Task 3's sweep runs and its output makes sense — it picks the most promising layer from Task 3's results as the gradient root, so it's a dead end without Task 3's output to look at first.
 
-- [ ] **Step 1: Append to `stage1_jlens_pilot.py`**
+- [x] **Step 1: Append to `stage1_jlens_pilot.py`**
 
 ```python
 from vlm_jspace.models.qwen_vl import gradient_logits
@@ -393,7 +393,7 @@ def jacobian_vjp_sensitivity(
     return gradient[0, final_position].detach().float().cpu()
 ```
 
-- [ ] **Step 2: Wire it into `main()`**
+- [x] **Step 2: Wire it into `main()`**
 
 After the Task 3 sweep loop, pick the layer with the strongest signal from the printed ranking (a manual judgment call from Task 3's output — record which layer and why in `notes.md`), then:
 
@@ -420,7 +420,7 @@ print(f"VJP sensitivity norm at layer {best_layer} for {best_word!r}: {float(sen
 
 Replace both placeholder lines with the actual choices once Task 3's real output is in hand — don't leave them as placeholders in the committed version.
 
-- [ ] **Step 3: Lint, type-check, run manually on Colab, commit**
+- [x] **Step 3: Lint, type-check, run manually on Colab, commit**
 
 Same pattern as Task 3 Steps 2–4.
 
@@ -431,3 +431,54 @@ Same pattern as Task 3 Steps 2–4.
 - **Spec coverage:** RQ1 (early-layer readability) — Task 3 directly probes this; label-free protocol — reused verbatim from Stage 0; single-token restriction — enforced by `single_token_candidates`, not silently worked around; "don't touch shared code" — every task only adds files under `members/alex_wu/`; "don't duplicate the M2 fitted-lens work" — explicitly named as out of scope in Architecture and Global Constraints, Task 4 is a direct VJP, not a `JacobianLens`/`LensModel` integration.
 - **Placeholder scan:** Task 4 Step 2 contains two intentional placeholders — flagged explicitly as "replace before committing," not silent TODOs, and gated behind Task 3's actual output existing first.
 - **Type consistency:** `single_token_candidates(tokenizer: object, words: Sequence[str]) -> dict[str, int]` and `readout_logits(hidden: Tensor, final_norm: nn.Module, lm_head: nn.Module) -> Tensor` are used identically across tasks and tests.
+
+---
+
+## Outcome (2026-09-15, closed out)
+
+All four tasks ran end-to-end on Colab (T4) against `validation:13` (labels:
+`crack`, `glass shatter`, `tire flat`). Two real bugs surfaced only at actual
+GPU runtime, fixed and documented in commit messages: `mode="observe"` hooks
+hand back CPU tensors while `final_norm`/`lm_head` stay on `device`
+(device mismatch); the model loads in `bfloat16` but the fix above forced
+`float32` (dtype mismatch). Both are now handled by matching `device`+`dtype`
+explicitly before readout — see `main()`.
+
+Task 4's probe set grew from the plan's `(" crack", " scratch")` to
+`(" crack", " scratch", " broken", " shattered")`, run across all four swept
+layers (16 VJP calls, not 2) — the original 2-word/1-layer version only
+checked whether layer 9's crack signal beat scratch; it never asked whether
+the correction changed the *rank drop* Step A showed at 18/27/32, or whether
+crack ever beat the words that actually led Step A's ranking there
+(`broken` at 18/27, `shattered` at 32).
+
+**Actual finding:** crack leads clearly at layer 9 under both Step A and
+Step B. Step A's big swings at layers 18/27/32 (scratch/broken beating crack
+by 2–3×) mostly collapse under Step B's correction (down to single-digit
+percent gaps) — consistent with representational drift, not a real reversal.
+But correction does *not* restore crack's lead everywhere: `" broken"` has
+the highest Step B sensitivity at layers 9, 18, and 27 (edging out crack even
+at layer 9, 1.133 vs 1.069) — not just a Step A artifact. Read as: the pilot
+supports early readability at layer 9 specifically, and shows the naive
+logit-lens swings were partly artifactual, but does not show crack cleanly
+dominating the whole network — a single-image, single-run pilot signal, not
+evidence toward the project's pre-registered thresholds.
+
+**Known unresolved limitation, not chased further on this one image:**
+comparing raw VJP-gradient norms *across different target tokens* (crack vs.
+broken vs. scratch vs. shattered) is confounded by each token's own
+`lm_head` row norm — a token could show a larger gradient simply because its
+unembedding row is larger, independent of image content. Comparing the *same*
+token's VJP norm across layers (e.g. crack at layer 9 vs. crack at layer 18)
+avoids this confound; cross-token comparisons at a fixed layer do not.
+Decided not to normalize for this on a single-image pilot — the fix belongs
+naturally to a proper multi-image, controlled comparison (norm-matched
+controls are already part of the project's M4 causal-intervention design in
+`docs/milestones.md`), not to a deeper pass on this one image.
+
+**Deliberately stopped here.** The pilot's job — prove the pipeline runs
+end-to-end on real data and get one illustrative signal — is done. Further
+depth on this single image (chasing the token-norm confound, adding more
+candidate words) would cost more than it would teach; the next move is
+scaling out (more images, real controls) or checking in with the team on
+M2/M3 status and CloudLab, not scaling deeper on this one result.
