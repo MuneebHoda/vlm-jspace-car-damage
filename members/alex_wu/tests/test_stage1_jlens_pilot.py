@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import pytest
 import torch
+from PIL import Image
 from torch import nn
 
 from members.alex_wu.experiments.stage1_jlens_pilot import (
+    normalized_sensitivity,
     readout_logits,
+    shuffle_image_patches,
     single_token_candidates,
     sweep_layers,
 )
@@ -97,3 +100,47 @@ def test_sweep_layers_rejects_too_few_layers() -> None:
 def test_sweep_layers_rejects_out_of_range_fraction() -> None:
     with pytest.raises(ValueError, match="strictly between"):
         sweep_layers(10, fractions=(1.0,))
+
+
+def _four_quadrant_image() -> Image.Image:
+    image = Image.new("RGB", (4, 4))
+    colors = [(255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0)]
+    for index, color in enumerate(colors):
+        r, c = divmod(index, 2)
+        for y in range(r * 2, r * 2 + 2):
+            for x in range(c * 2, c * 2 + 2):
+                image.putpixel((x, y), color)
+    return image
+
+
+def test_shuffle_image_patches_preserves_size_and_content() -> None:
+    image = _four_quadrant_image()
+    shuffled = shuffle_image_patches(image, grid=2, seed=1)
+    assert shuffled.size == image.size
+    assert sorted(image.get_flattened_data()) == sorted(shuffled.get_flattened_data())
+
+
+def test_shuffle_image_patches_actually_moves_tiles() -> None:
+    image = _four_quadrant_image()
+    shuffled_a = shuffle_image_patches(image, grid=2, seed=1)
+    shuffled_b = shuffle_image_patches(image, grid=2, seed=2)
+    assert list(shuffled_a.get_flattened_data()) != list(shuffled_b.get_flattened_data())
+
+
+def test_shuffle_image_patches_rejects_small_grid() -> None:
+    with pytest.raises(ValueError, match="at least 2"):
+        shuffle_image_patches(_four_quadrant_image(), grid=1, seed=0)
+
+
+def test_shuffle_image_patches_rejects_grid_larger_than_image() -> None:
+    with pytest.raises(ValueError, match="at least grid"):
+        shuffle_image_patches(_four_quadrant_image(), grid=8, seed=0)
+
+
+def test_normalized_sensitivity_divides_by_row_norm() -> None:
+    assert normalized_sensitivity(6.0, 3.0) == 2.0
+
+
+def test_normalized_sensitivity_rejects_non_positive_row_norm() -> None:
+    with pytest.raises(ValueError, match="must be positive"):
+        normalized_sensitivity(1.0, 0.0)

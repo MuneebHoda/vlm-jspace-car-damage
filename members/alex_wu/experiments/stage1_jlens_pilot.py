@@ -6,6 +6,7 @@ logic, only composition.
 
 from __future__ import annotations
 
+import random
 from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
@@ -51,6 +52,55 @@ def _require_module(value: object, label: str) -> nn.Module:
     if not isinstance(value, nn.Module):
         raise TypeError(f"{label} must be a torch module")
     return value
+
+
+def _require_tensor(value: object, label: str) -> Tensor:
+    """Narrow a dynamically-fetched attribute to a Tensor, mirroring _require_module."""
+    if not isinstance(value, Tensor):
+        raise TypeError(f"{label} must be a tensor")
+    return value
+
+
+def shuffle_image_patches(image: Image.Image, *, grid: int, seed: int) -> Image.Image:
+    """Cut the image into a grid x grid tile layout and randomly permute the tiles.
+
+    Destroys spatial structure while preserving the same pixel content -- the
+    shuffled-image control docs/milestones.md's M3 section calls for.
+    """
+    if grid < 2:
+        raise ValueError("grid must be at least 2")
+    width, height = image.size
+    if width < grid or height < grid:
+        raise ValueError("image must be at least grid x grid pixels")
+    col_edges = [round(c * width / grid) for c in range(grid + 1)]
+    row_edges = [round(r * height / grid) for r in range(grid + 1)]
+    tiles = [
+        image.crop((col_edges[c], row_edges[r], col_edges[c + 1], row_edges[r + 1]))
+        for r in range(grid)
+        for c in range(grid)
+    ]
+    rng = random.Random(seed)
+    order = list(range(len(tiles)))
+    rng.shuffle(order)
+    shuffled = Image.new(image.mode, (width, height))
+    for index, position in enumerate(order):
+        r, c = divmod(index, grid)
+        shuffled.paste(tiles[position], (col_edges[c], row_edges[r]))
+    return shuffled
+
+
+def normalized_sensitivity(gradient_norm: float, lm_head_row_norm: float) -> float:
+    """Divide out the target token's own lm_head row scale.
+
+    Raw VJP-gradient magnitudes aren't directly comparable across different
+    target tokens -- a token's own unembedding row norm affects gradient size
+    independent of image content (the confound Stage 1's Outcome section
+    flagged and left unresolved). Dividing by that row's norm gives a
+    per-token-scale-free sensitivity, safe to compare across tokens.
+    """
+    if lm_head_row_norm <= 0:
+        raise ValueError("lm_head_row_norm must be positive")
+    return gradient_norm / lm_head_row_norm
 
 
 def single_token_candidates(tokenizer: object, words: Sequence[str]) -> dict[str, int]:
