@@ -447,3 +447,24 @@ Extended `main()` to run the same four-condition pipeline on a second crack-labe
 **Replicated almost exactly** — including the paraphrase drop landing within 0.3 percentage points of the first image, and `" weather"` beating crack both times. This is a stronger, more specific finding than either single run alone: a random per-image artifact would not be expected to fail the same two checks by the same margin on an unrelated image. The consistency points at the *prompt* and/or something structural about `" weather"`'s sensitivity at this layer, not noise specific to `validation:13`.
 
 **Closing read:** the layer-9 signal is reproducible, but what it reproduces is "sensitive to this exact prompt's wording and to `" weather"` for reasons normalization doesn't explain" — not "reads the crack concept." A real discovery claim would need the signal to survive controls, which it consistently doesn't. Stopping the discovery-controls line here; the two candidate follow-ups (why `" weather"` resists normalization; whether the paraphrase-sensitivity is prompt-specific or general) are open questions for a future round, not committed to next.
+
+### Update — a companion breadth-first scan, then dent as the next candidate
+
+Built a second, separate script (`stage1_class_scan.py`) to answer a different question before digging further into crack: is there a *better* candidate class than crack, one whose signal might actually survive controls? It runs cheap Step A only (no gradients) across all 6 official CarDD classes, one representative image each, over a finer 9-point layer sweep, and reports `first_emergence_layer` — the earliest layer each class's single-token proxy word reaches rank 1 (or top 3) among all six proxies.
+
+Result: `dent` emerged earliest and cleanest of all six — top-1 at layer 3, the very first sampled point (10% depth), versus crack's layer 7 in the same sweep. `tire flat` (proxy `" flat"`) never reached top-3 in any of the 9 layers despite being a true label of its representative image — a concrete case of the single-token-proxy limitation the plan's Global Constraints already named (`" flat"` alone, without `"tire"`, is too generic a word to carry the concept). Also surfaced a code issue worth naming: crack, glass shatter, and tire flat all happened to pick the same representative image (`validation:13`, which carries all three labels), so those three "per-class" results were reading one forward pass three ways, not three independent samples.
+
+`TARGET_CLASS` in `stage1_jlens_pilot.py` was switched from `"crack"` to `"dent"` (a one-constant change) and the layer sweep widened to include layer 3, then run through the full four-condition pipeline on two dent-labeled images (`validation:16`, `validation:34`), same decision rule, same normalized Step B metric:
+
+| # | Check | `validation:16` | `validation:34` |
+|---|---|---|---|
+| 1 | real > blank | PASS (1.09×) | PASS (1.05×) |
+| 2 | real > shuffled | PASS (1.28×) | PASS (1.18×) |
+| 3 | real ≈ paraphrase | FAIL (−40.8%) | **PASS** (+24.3%, no collapse at all) |
+| 4 | real beats all random labels | FAIL (loses to `" weather"` **and** `" banana"`) | FAIL (loses to `" weather"` **and** `" banana"`) |
+
+**Dent does worse than crack, not better — the opposite of what the cheap scan predicted.** The margins on checks 1–2 are much thinner than crack's (1.05–1.28× vs. crack's 1.46–2.02×, i.e. barely clearing the bar), check 4 fails harder (loses to two random words, not one), and check 3 gives genuinely inconsistent answers across the two images (collapses on one, actually strengthens on the other) rather than crack's near-identical failure on both.
+
+**This is the plan's own methodological point, now demonstrated rather than argued:** the cheap, uncorrected Step A scan that ranked dent as the cleanest candidate was not predictive of which candidate would hold up under the real control battery — if anything it pointed the wrong way. A breadth-first scan can suggest where to look next, but cannot substitute for running the full four-condition check; this result is direct evidence for that, not just the plan's stated assumption.
+
+**Stopping here for both candidates.** Neither crack nor dent survives the decision rule. Not pursuing a third class on the same ad hoc basis — the next-worthwhile move, if this line continues, is either (a) treating the class-scan's ranking as actively unreliable and picking the next candidate some other way, or (b) accepting that single-image/few-image discovery-controls checks are not going to find a clean signal with this method, and that the real answer needs the corpus-scale M2/M3 pipeline, not more one-off pilots.
