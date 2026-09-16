@@ -19,11 +19,11 @@ from torch import Tensor, nn
 
 from members.alex_wu.experiments.stage0_cardd_baseline import (
     LABEL_FREE_PROMPT,
-    pick_sample_image,
+    pick_labeled_image,
     resolve_device,
 )
 from vlm_jspace.config import load_config
-from vlm_jspace.data.cardd import load_cardd_split
+from vlm_jspace.data.cardd import CardDImage, load_cardd_split
 from vlm_jspace.models.hooks import ResidualHookSpec, scoped_decoder_residual_hooks
 from vlm_jspace.models.qwen_vl import (
     PINNED_QWEN_3B,
@@ -259,31 +259,23 @@ def run_condition(
     }
 
 
-def main() -> int:
-    config_path = Path(__file__).parent / "dev-alex.toml"
-    config = load_config(config_path)
-    if config.paths.cardd_root is None:
-        raise SystemExit("set CARDD_ROOT before running the Stage 1 pilot")
-
-    split = load_cardd_split(config.paths.cardd_root, "validation")
-    image = pick_sample_image(split)
-    real_image = Image.open(Path(config.paths.cardd_root) / image.relative_path).convert("RGB")
-
-    device = resolve_device(config.model.device)
-    dtype = _TORCH_DTYPES[config.model.dtype]
-    processor = load_qwen_processor(PINNED_QWEN_3B)
-    model = load_qwen_model(PINNED_QWEN_3B, device=device, dtype=dtype)
-    architecture = inspect_qwen_architecture(model)
-    lm_head = _require_module(model.lm_head, "model.lm_head")
-    lm_head_weight = _require_tensor(lm_head.weight, "lm_head.weight")
-
-    tokenizer = processor.tokenizer  # type: ignore[attr-defined]
-    all_words = DAMAGE_WORD_CANDIDATES + RANDOM_LABEL_CANDIDATES
-    candidates = single_token_candidates(tokenizer, all_words)
-    print(f"image={image.identity} labels={image.labels}")
-    print(f"single-token candidates: {candidates}")
-
-    layers = sweep_layers(architecture.num_layers)
+def run_image(
+    image: CardDImage,
+    cardd_root: Path,
+    *,
+    model: nn.Module,
+    processor: object,
+    architecture: QwenArchitecture,
+    lm_head: nn.Module,
+    lm_head_weight: Tensor,
+    layers: Sequence[int],
+    candidates: dict[str, int],
+    device: torch.device,
+    dtype: torch.dtype,
+) -> None:
+    """Build the four conditions for one CarDD image, run them, and write results."""
+    print(f"##### image={image.identity} labels={image.labels} #####")
+    real_image = Image.open(cardd_root / image.relative_path).convert("RGB")
     blank_image = Image.new("RGB", real_image.size, color=(128, 128, 128))
     shuffled_image = shuffle_image_patches(real_image, grid=8, seed=0)
 
@@ -321,6 +313,55 @@ def main() -> int:
             sort_keys=True,
         )
     print(f"wrote results to {output_path}")
+
+
+def main() -> int:
+    config_path = Path(__file__).parent / "dev-alex.toml"
+    config = load_config(config_path)
+    if config.paths.cardd_root is None:
+        raise SystemExit("set CARDD_ROOT before running the Stage 1 pilot")
+    cardd_root = Path(config.paths.cardd_root)
+
+    split = load_cardd_split(config.paths.cardd_root, "validation")
+    # Two crack-labeled images, not one: index=0 is validation:13 (Stage 1's
+    # original pilot image, already checked against the decision rule and
+    # failed 2 of 4). index=1 is a different image with the same true label,
+    # to see whether that same pass/fail pattern replicates elsewhere or was
+    # specific to validation:13.
+    images = (
+        pick_labeled_image(split, "crack", index=0),
+        pick_labeled_image(split, "crack", index=1),
+    )
+
+    device = resolve_device(config.model.device)
+    dtype = _TORCH_DTYPES[config.model.dtype]
+    processor = load_qwen_processor(PINNED_QWEN_3B)
+    model = load_qwen_model(PINNED_QWEN_3B, device=device, dtype=dtype)
+    architecture = inspect_qwen_architecture(model)
+    lm_head = _require_module(model.lm_head, "model.lm_head")
+    lm_head_weight = _require_tensor(lm_head.weight, "lm_head.weight")
+
+    tokenizer = processor.tokenizer  # type: ignore[attr-defined]
+    all_words = DAMAGE_WORD_CANDIDATES + RANDOM_LABEL_CANDIDATES
+    candidates = single_token_candidates(tokenizer, all_words)
+    print(f"single-token candidates: {candidates}")
+
+    layers = sweep_layers(architecture.num_layers)
+
+    for image in images:
+        run_image(
+            image,
+            cardd_root,
+            model=model,
+            processor=processor,
+            architecture=architecture,
+            lm_head=lm_head,
+            lm_head_weight=lm_head_weight,
+            layers=layers,
+            candidates=candidates,
+            device=device,
+            dtype=dtype,
+        )
     return 0
 
 
