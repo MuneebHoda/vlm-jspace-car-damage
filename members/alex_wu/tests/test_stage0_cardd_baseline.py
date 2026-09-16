@@ -9,14 +9,15 @@ import torch
 
 from members.alex_wu.experiments.stage0_cardd_baseline import (
     LABEL_FREE_PROMPT,
+    pick_labeled_image,
     pick_sample_image,
     resolve_device,
 )
 from vlm_jspace.data.cardd import EXPECTED_DAMAGE_CLASSES, CardDImage, CardDSplit
 
 
-def _image(image_id: int, *, eligible: bool) -> CardDImage:
-    labels = ("scratch",) if eligible else ()
+def _image(image_id: int, *, eligible: bool, labels: tuple[str, ...] = ("scratch",)) -> CardDImage:
+    labels = labels if eligible else ()
     return CardDImage(
         image_id=image_id,
         split="validation",
@@ -61,6 +62,53 @@ def test_pick_sample_image_raises_when_index_out_of_range() -> None:
     split = _split((_image(1, eligible=True),))
     with pytest.raises(ValueError, match="out of range"):
         pick_sample_image(split, index=5)
+
+
+def test_pick_labeled_image_returns_first_matching_image() -> None:
+    split = _split(
+        (
+            _image(1, eligible=True, labels=("dent",)),
+            _image(2, eligible=True, labels=("crack",)),
+            _image(3, eligible=True, labels=("crack", "tire flat")),
+        )
+    )
+    picked = pick_labeled_image(split, "crack")
+    assert picked.image_id == 2
+
+
+def test_pick_labeled_image_respects_index() -> None:
+    split = _split(
+        (
+            _image(1, eligible=True, labels=("crack",)),
+            _image(2, eligible=True, labels=("crack",)),
+        )
+    )
+    picked = pick_labeled_image(split, "crack", index=1)
+    assert picked.image_id == 2
+
+
+def test_pick_labeled_image_skips_ineligible_and_non_matching() -> None:
+    split = _split(
+        (
+            _image(1, eligible=False, labels=("crack",)),
+            _image(2, eligible=True, labels=("dent",)),
+            _image(3, eligible=True, labels=("crack",)),
+        )
+    )
+    picked = pick_labeled_image(split, "crack")
+    assert picked.image_id == 3
+
+
+def test_pick_labeled_image_raises_when_no_match() -> None:
+    split = _split((_image(1, eligible=True, labels=("dent",)),))
+    with pytest.raises(ValueError, match="no eligible images with label"):
+        pick_labeled_image(split, "crack")
+
+
+def test_pick_labeled_image_raises_when_index_out_of_range() -> None:
+    split = _split((_image(1, eligible=True, labels=("crack",)),))
+    with pytest.raises(ValueError, match="out of range"):
+        pick_labeled_image(split, "crack", index=5)
 
 
 def test_resolve_device_passes_through_explicit_names() -> None:

@@ -39,6 +39,18 @@ def pick_sample_image(split: CardDSplit, *, index: int = 0) -> CardDImage:
     return eligible[index]
 
 
+def pick_labeled_image(split: CardDSplit, label: str, *, index: int = 0) -> CardDImage:
+    """Return the `index`-th eligible image whose labels include `label`."""
+    matching = [image for image in split.images if image.eligible and label in image.labels]
+    if not matching:
+        raise ValueError(f"no eligible images with label {label!r} in {split.split} split")
+    if index >= len(matching):
+        raise ValueError(
+            f"index {index} out of range for {len(matching)} images with label {label!r}"
+        )
+    return matching[index]
+
+
 def resolve_device(name: str) -> torch.device:
     """Resolve config device strings, including CUDA/MPS auto-detection."""
     if name == "auto":
