@@ -38,6 +38,14 @@ from vlm_jspace.models.qwen_vl import (
 
 DAMAGE_WORD_CANDIDATES = (" crack", " dent", " scratch", " shattered", " flat", " broken")
 
+# Which class this run's decision rule is about. Crack (checked first) failed
+# 2 of 4 on two images -- the class-scan (stage1_class_scan.py) found dent
+# emerges earliest and cleanest of all six classes (top-1 at layer 3, the
+# very first sampled point), making it the next candidate worth the full
+# control treatment. Step A/B themselves score every candidate regardless of
+# this value; it only selects which images get pulled for the four conditions.
+TARGET_CLASS = "dent"
+
 # Second label-free paraphrase (docs/milestones.md M3 exit criterion: at least
 # two paraphrases with complete discovery results). Still names no damage class.
 LABEL_FREE_PROMPT_PARAPHRASE = "What's wrong with this car, if anything at all?"
@@ -323,14 +331,12 @@ def main() -> int:
     cardd_root = Path(config.paths.cardd_root)
 
     split = load_cardd_split(config.paths.cardd_root, "validation")
-    # Two crack-labeled images, not one: index=0 is validation:13 (Stage 1's
-    # original pilot image, already checked against the decision rule and
-    # failed 2 of 4). index=1 is a different image with the same true label,
-    # to see whether that same pass/fail pattern replicates elsewhere or was
-    # specific to validation:13.
+    # Two TARGET_CLASS-labeled images, not one -- same replication logic as
+    # the crack run: index=1 checks whether whatever pattern shows up on the
+    # first image is specific to it or holds on a different image too.
     images = (
-        pick_labeled_image(split, "crack", index=0),
-        pick_labeled_image(split, "crack", index=1),
+        pick_labeled_image(split, TARGET_CLASS, index=0),
+        pick_labeled_image(split, TARGET_CLASS, index=1),
     )
 
     device = resolve_device(config.model.device)
@@ -346,7 +352,10 @@ def main() -> int:
     candidates = single_token_candidates(tokenizer, all_words)
     print(f"single-token candidates: {candidates}")
 
-    layers = sweep_layers(architecture.num_layers)
+    # Includes 0.1 (layer 3) alongside the original 0.25/0.5/0.75/0.9 points --
+    # the class scan found dent's signal emerges right at the earliest sampled
+    # layer, which the original 4-point sweep (tuned around crack) didn't cover.
+    layers = sweep_layers(architecture.num_layers, fractions=(0.1, 0.25, 0.5, 0.75, 0.9))
 
     for image in images:
         run_image(
