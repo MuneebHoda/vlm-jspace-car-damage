@@ -411,3 +411,24 @@ git commit -m "feat(alex-wu): discovery controls - blank/shuffled image, paraphr
 - **Spec coverage:** blank image, shuffled image, prompt paraphrase, random label — one condition/addition each in Task 2; normalized sensitivity — Task 1, addresses the specific gap Stage 1's Outcome section named (not covered by any of the four M3 controls, since it's a per-target-token property, not a per-input one); experimental-group/control distinction, expected direction per condition, and the pre-specified decision rule — "Experimental design" section; recording — Task 2 Step 3/3a (structured JSON per run, kept local like every other experiment output).
 - **Placeholder scan:** none — every step has complete code or exact commands.
 - **Type consistency:** `run_condition`'s keyword-only signature matches exactly what `main()` calls it with; `shuffle_image_patches(image: Image.Image, *, grid: int, seed: int) -> Image.Image` and `normalized_sensitivity(gradient_norm: float, lm_head_row_norm: float) -> float` match test and implementation.
+
+---
+
+## Outcome (2026-09-15, closed out)
+
+Ran on Colab (T4) against the same image, `validation:13`. Checked the pre-specified decision rule against layer 9's **normalized** Step B sensitivity for crack, computed before writing any interpretation:
+
+| # | Check | crack value(s) | Result |
+|---|---|---|---|
+| 1 | real (1.201) > blank (0.607) | 1.98× | **PASS** |
+| 2 | real (1.201) > shuffled (0.786) | 1.53× | **PASS** |
+| 3 | real (1.201) ≈ paraphrase (0.706), should not collapse | −41% | **FAIL** — collapsed |
+| 4 | real crack (1.201) beats every random label | loses to `" weather"` (1.399); beats `" banana"` (0.808), `" elephant"` (0.473) | **FAIL** |
+
+**2 of 4 hold. Per the rule fixed in advance, the layer-9 signal does not survive this round of scrutiny.**
+
+Read honestly: the signal cleared the bar for "depends on the image" (destructive controls both passed with a clear margin) but failed the two checks that would show it's about the *concept* rather than an artifact — it's largely tied to this exact prompt's wording (a different label-free phrasing collapses it by the same magnitude the destructive controls did), and even after Task 1's per-token normalization, a semantically unrelated word (`" weather"`) still outscores the true label. The normalization fix from Stage 1's Outcome section was necessary but evidently not sufficient — something about `" weather"`'s sensitivity at this layer isn't explained by its `lm_head` row scale alone.
+
+**This is exactly the outcome the control step exists to catch**, and catching it here — before any causal intervention was attempted on this direction — is the point, not a setback. Escalating straight to Step C (steering along the layer-9 gradient), as first proposed before this plan, would have produced a misleading "successful" causal result on what turns out to be a mostly prompt-specific, not-clearly-concept-specific direction.
+
+**Not chased further on this image/layer combination.** Candidate next moves, not decided yet: try a second real image with the same true label to see if *any* layer-9-like signal replicates elsewhere; investigate why `" weather"` in particular resists the normalization; or treat this as sufficient evidence that a single-image pilot has reached its useful limit and multi-image work is the necessary next scale, not a nice-to-have.
