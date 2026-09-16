@@ -432,3 +432,18 @@ Read honestly: the signal cleared the bar for "depends on the image" (destructiv
 **This is exactly the outcome the control step exists to catch**, and catching it here — before any causal intervention was attempted on this direction — is the point, not a setback. Escalating straight to Step C (steering along the layer-9 gradient), as first proposed before this plan, would have produced a misleading "successful" causal result on what turns out to be a mostly prompt-specific, not-clearly-concept-specific direction.
 
 **Not chased further on this image/layer combination.** Candidate next moves, not decided yet: try a second real image with the same true label to see if *any* layer-9-like signal replicates elsewhere; investigate why `" weather"` in particular resists the normalization; or treat this as sufficient evidence that a single-image pilot has reached its useful limit and multi-image work is the necessary next scale, not a nice-to-have.
+
+### Update — replicated on a second image (`validation:34`)
+
+Extended `main()` to run the same four-condition pipeline on a second crack-labeled image (`pick_labeled_image(split, "crack", index=1)`, labels `dent, scratch, crack, lamp broken`) rather than digging further into `validation:13` alone. Same decision rule, same layer:
+
+| # | Check | `validation:13` | `validation:34` |
+|---|---|---|---|
+| 1 | real > blank | PASS (1.98×) | PASS (2.02×) |
+| 2 | real > shuffled | PASS (1.53×) | PASS (1.46×) |
+| 3 | real ≈ paraphrase | FAIL (−41.2%) | FAIL (−41.5%) |
+| 4 | real beats all random labels | FAIL (loses to `" weather"`) | FAIL (loses to `" weather"` again) |
+
+**Replicated almost exactly** — including the paraphrase drop landing within 0.3 percentage points of the first image, and `" weather"` beating crack both times. This is a stronger, more specific finding than either single run alone: a random per-image artifact would not be expected to fail the same two checks by the same margin on an unrelated image. The consistency points at the *prompt* and/or something structural about `" weather"`'s sensitivity at this layer, not noise specific to `validation:13`.
+
+**Closing read:** the layer-9 signal is reproducible, but what it reproduces is "sensitive to this exact prompt's wording and to `" weather"` for reasons normalization doesn't explain" — not "reads the crack concept." A real discovery claim would need the signal to survive controls, which it consistently doesn't. Stopping the discovery-controls line here; the two candidate follow-ups (why `" weather"` resists normalization; whether the paraphrase-sensitivity is prompt-specific or general) are open questions for a future round, not committed to next.
