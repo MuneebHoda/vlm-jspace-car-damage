@@ -429,6 +429,15 @@ Ran on Colab (T4) against the same image, `validation:13`. Checked the pre-speci
 
 Read honestly: the signal cleared the bar for "depends on the image" (destructive controls both passed with a clear margin) but failed the two checks that would show it's about the *concept* rather than an artifact — it's largely tied to this exact prompt's wording (a different label-free phrasing collapses it by the same magnitude the destructive controls did), and even after Task 1's per-token normalization, a semantically unrelated word (`" weather"`) still outscores the true label. The normalization fix from Stage 1's Outcome section was necessary but evidently not sufficient — something about `" weather"`'s sensitivity at this layer isn't explained by its `lm_head` row scale alone.
 
+**Checked directly, not just asserted:** at layer 9, real+original condition, normalization does not close the gap — it stays roughly the same size, on the wrong side, whether raw or normalized:
+
+| Comparison | Raw gap | Normalized gap | Ranking changed? |
+|---|---|---|---|
+| crack vs `" weather"` | weather +12.4% | weather +16.5% | No — still loses |
+| crack vs `" broken"` | broken +6.0% | broken +10.8% | No — still loses |
+
+The gap widens slightly after normalization in both cases, not narrows. This means the per-token `lm_head` row-scale confound the normalization was built to fix is not the (or not the only) explanation for why crack loses to these two words — whatever drives their advantage survives dividing out that scale factor. Left open, same as before; not chased on this run.
+
 **This is exactly the outcome the control step exists to catch**, and catching it here — before any causal intervention was attempted on this direction — is the point, not a setback. Escalating straight to Step C (steering along the layer-9 gradient), as first proposed before this plan, would have produced a misleading "successful" causal result on what turns out to be a mostly prompt-specific, not-clearly-concept-specific direction.
 
 **Not chased further on this image/layer combination.** Candidate next moves, not decided yet: try a second real image with the same true label to see if *any* layer-9-like signal replicates elsewhere; investigate why `" weather"` in particular resists the normalization; or treat this as sufficient evidence that a single-image pilot has reached its useful limit and multi-image work is the necessary next scale, not a nice-to-have.
