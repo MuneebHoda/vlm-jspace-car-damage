@@ -165,6 +165,7 @@ Authorized CarDD copies are handled through the documented
 
 ## References
 
+
 - Gurnee et al. (2026),
   [*Verbalizable Representations Form a Global Workspace in Language Models*](https://transformer-circuits.pub/2026/workspace/index.html).
 - Wang, Li, and Wu (2023),
