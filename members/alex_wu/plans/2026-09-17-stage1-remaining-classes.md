@@ -692,3 +692,34 @@ Paste the console output and/or summary JSON back for the plan doc's own Outcome
 - **Spec coverage:** four remaining classes run through the same four-condition pipeline — Task 3; cross-run image exclusion fixing the class-scan's known bug — Task 1; numeric, regression-tested decision rule replacing hand computation — Task 2; runtime and tire-flat-proxy-weakness risks flagged in "Experimental design" rather than left to be discovered mid-run; recording — `run_image()`'s existing per-image JSON plus Task 3's new aggregate summary JSON, same "structured file, not scrollback" pattern as the reference plan.
 - **Placeholder scan:** none — every step has complete code or exact commands; Task 4's Outcome section is explicitly left for real results, not fabricated.
 - **Type consistency:** `pick_distinct_labeled_images(split: CardDSplit, label: str, *, count: int, exclude: frozenset[str]) -> list[CardDImage]` matches its Task 1 test calls and Task 3's `main()` call. `evaluate_decision_rule(results: dict[str, object], target_word: str, *, layer: int) -> DecisionRuleResult` matches Task 2's tests and Task 3's call (`evaluate_decision_rule(record, proxy_word, layer=DECISION_RULE_LAYER)`, `record` being `run_image()`'s now-`dict[str, object]` return value). `CONDITION_*` constants are defined once (Task 2) and consumed in two places (`run_image()`'s conditions tuple and `evaluate_decision_rule()`'s lookups) — the exact drift Task 2 is meant to eliminate.
+
+---
+
+## Outcome (2026-09-17, Colab T4 run)
+
+Ran to completion: 4 classes × 2 images = 8 image-runs, all with genuinely distinct images (Task 1's exclusion held — no repeat of the class-scan's `validation:13` collision). Decision rule checked at the fixed `DECISION_RULE_LAYER=9`, from `results/remaining-classes-decision-rule-summary.json`:
+
+| Class | Image | 1. Beats blank | 2. Beats shuffled | 3. Survives paraphrase | 4. Beats random labels | Passed |
+|---|---|---|---|---|---|---|
+| scratch | validation:17 | PASS | **FAIL** | PASS | FAIL (loses to weather) | 2/4 |
+| scratch | validation:24 | PASS | **FAIL** | FAIL | FAIL (loses to weather) | 1/4 |
+| glass shatter | validation:91 | PASS | PASS | FAIL | FAIL (loses to weather) | 2/4 |
+| glass shatter | validation:103 | PASS | PASS | PASS | FAIL (loses to weather) | 3/4 |
+| **lamp broken** | **validation:35** | PASS | PASS | PASS | FAIL (loses to weather) | **3/4** |
+| **lamp broken** | **validation:38** | PASS | PASS | PASS | FAIL (loses to weather) | **3/4** |
+| tire flat | validation:54 | FAIL | FAIL | FAIL | FAIL (loses to weather) | 0/4 |
+| tire flat | validation:58 | FAIL | PASS | FAIL | FAIL (loses to weather) | 1/4 |
+
+**Three findings from this round:**
+
+1. **lamp broken is the strongest, most consistent candidate found across the entire pilot (crack, dent, and these four included).** Both images score 3/4, passing the *same* three checks each time (destructive controls + paraphrase robustness) — not the internally-contradictory pattern dent showed. It is the only candidate whose only failure is check 4.
+
+2. **scratch fails a check no prior candidate had failed**: it loses to the *shuffled* image (check 2) on both images — meaning its signal doesn't clearly require real spatial structure, a shallower failure mode than crack/dent's (which both cleared checks 1–2 easily and only failed on wording/random-label sensitivity).
+
+3. **tire flat performed worst, as flagged in advance** — consistent with the class scan's finding that its proxy word (`" flat"`) never ranks in the top 3; not a new surprise.
+
+**A fourth, project-wide finding that supersedes the per-class table above:** across all 12 image-runs conducted so far in this pilot (crack ×2, dent ×2, and these 8), **check 4 has failed every single time, always by losing to `" weather"` specifically** — including in the blank-image and shuffled-image conditions, where there is no real content for "weather" to be legitimately relevant to. This means `" weather"`'s advantage is not about image content at all, and Stage 1's earlier normalization fix (dividing out the `lm_head` row norm) was checked and confirmed *not* to explain it either (the gap widened, not narrowed, after normalization — see the discovery-controls plan's Outcome section).
+
+**This puts check 4 itself in question, not just the candidates that fail it.** If `" weather"` carries some layer-9-specific, content-independent advantage this pilot hasn't yet identified, then "loses to weather" cannot currently be read as "the model doesn't represent this concept here" — it may just as well mean "weather wins this particular measurement for reasons unrelated to concept representation." Read in that light, lamp broken's 3/4 — passing every check except the one now suspected of being unreliable — is the most promising result of the entire pilot, not a near-miss.
+
+**Not yet investigated:** why `" weather"` specifically (vs. `" banana"`/`" elephant"`, which lose far less often and by smaller margins); whether the same advantage holds at layers other than 9; whether it is specific to `" weather"` or a broader property of common/generic words the current 3-word random panel doesn't reveal. This is the natural next experiment — diagnosing the check-4 confound — before trusting any further pass/fail verdict built on it.
