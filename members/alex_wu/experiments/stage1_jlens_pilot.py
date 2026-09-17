@@ -19,7 +19,6 @@ from torch import Tensor, nn
 
 from members.alex_wu.experiments.stage0_cardd_baseline import (
     LABEL_FREE_PROMPT,
-    pick_labeled_image,
     resolve_device,
 )
 from vlm_jspace.config import load_config
@@ -38,13 +37,28 @@ from vlm_jspace.models.qwen_vl import (
 
 DAMAGE_WORD_CANDIDATES = (" crack", " dent", " scratch", " shattered", " flat", " broken")
 
-# Which class this run's decision rule is about. Crack (checked first) failed
-# 2 of 4 on two images -- the class-scan (stage1_class_scan.py) found dent
-# emerges earliest and cleanest of all six classes (top-1 at layer 3, the
-# very first sampled point), making it the next candidate worth the full
-# control treatment. Step A/B themselves score every candidate regardless of
-# this value; it only selects which images get pulled for the four conditions.
-TARGET_CLASS = "dent"
+# Mirrors stage1_class_scan.CLASS_PROXY_WORDS -- that module imports FROM
+# this one (readout_logits, single_token_candidates, sweep_layers), so
+# importing back would create a cycle; redefined here instead, same
+# reasoning as _TORCH_DTYPES below.
+CLASS_PROXY_WORDS: dict[str, str] = {
+    "crack": " crack",
+    "dent": " dent",
+    "scratch": " scratch",
+    "glass shatter": " shattered",
+    "tire flat": " flat",
+    "lamp broken": " broken",
+}
+
+# crack and dent already ran through the full discovery-controls pipeline
+# (plans/2026-09-15-stage1-discovery-controls.md) -- both failed the
+# decision rule. These are the four classes that haven't been checked yet.
+REMAINING_CLASSES: tuple[str, ...] = ("scratch", "glass shatter", "lamp broken", "tire flat")
+
+# Images crack and dent's runs already used (crack: validation:13,
+# validation:34; dent: validation:16, validation:34) -- excluded so these
+# four classes read genuinely unexamined forward passes.
+ALREADY_USED_IMAGES: frozenset[str] = frozenset({"validation:13", "validation:34", "validation:16"})
 
 # Second label-free paraphrase (docs/milestones.md M3 exit criterion: at least
 # two paraphrases with complete discovery results). Still names no damage class.
@@ -459,13 +473,6 @@ def main() -> int:
     cardd_root = Path(config.paths.cardd_root)
 
     split = load_cardd_split(config.paths.cardd_root, "validation")
-    # Two TARGET_CLASS-labeled images, not one -- same replication logic as
-    # the crack run: index=1 checks whether whatever pattern shows up on the
-    # first image is specific to it or holds on a different image too.
-    images = (
-        pick_labeled_image(split, TARGET_CLASS, index=0),
-        pick_labeled_image(split, TARGET_CLASS, index=1),
-    )
 
     device = resolve_device(config.model.device)
     dtype = _TORCH_DTYPES[config.model.dtype]
@@ -480,25 +487,70 @@ def main() -> int:
     candidates = single_token_candidates(tokenizer, all_words)
     print(f"single-token candidates: {candidates}")
 
-    # Includes 0.1 (layer 3) alongside the original 0.25/0.5/0.75/0.9 points --
-    # the class scan found dent's signal emerges right at the earliest sampled
-    # layer, which the original 4-point sweep (tuned around crack) didn't cover.
     layers = sweep_layers(architecture.num_layers, fractions=(0.1, 0.25, 0.5, 0.75, 0.9))
-
-    for image in images:
-        run_image(
-            image,
-            cardd_root,
-            model=model,
-            processor=processor,
-            architecture=architecture,
-            lm_head=lm_head,
-            lm_head_weight=lm_head_weight,
-            layers=layers,
-            candidates=candidates,
-            device=device,
-            dtype=dtype,
+    if DECISION_RULE_LAYER not in layers:
+        raise SystemExit(
+            f"DECISION_RULE_LAYER={DECISION_RULE_LAYER} not in swept layers {layers} -- "
+            "architecture changed since this constant was fixed; update it deliberately"
         )
+
+    used_identities = set(ALREADY_USED_IMAGES)
+    summary: dict[str, list[dict[str, object]]] = {}
+
+    for damage_class in REMAINING_CLASSES:
+        images = pick_distinct_labeled_images(
+            split, damage_class, count=2, exclude=frozenset(used_identities)
+        )
+        used_identities.update(image.identity for image in images)
+
+        proxy_word = CLASS_PROXY_WORDS[damage_class]
+        class_summary: list[dict[str, object]] = []
+        print(
+            f"##### class={damage_class!r} proxy={proxy_word!r} "
+            f"images={[i.identity for i in images]} #####"
+        )
+        for image in images:
+            record = run_image(
+                image,
+                cardd_root,
+                model=model,
+                processor=processor,
+                architecture=architecture,
+                lm_head=lm_head,
+                lm_head_weight=lm_head_weight,
+                layers=layers,
+                candidates=candidates,
+                device=device,
+                dtype=dtype,
+            )
+            outcome = evaluate_decision_rule(record, proxy_word, layer=DECISION_RULE_LAYER)
+            print(
+                f"  decision rule for {image.identity}: passed={outcome.passed_count}/4 {outcome}"
+            )
+            class_summary.append(
+                {
+                    "image": image.identity,
+                    "real_value": outcome.real_value,
+                    "blank_value": outcome.blank_value,
+                    "shuffled_value": outcome.shuffled_value,
+                    "paraphrase_value": outcome.paraphrase_value,
+                    "random_label_values": outcome.random_label_values,
+                    "check_1_beats_blank": outcome.check_1_beats_blank,
+                    "check_2_beats_shuffled": outcome.check_2_beats_shuffled,
+                    "check_3_survives_paraphrase": outcome.check_3_survives_paraphrase,
+                    "check_4_beats_random_labels": outcome.check_4_beats_random_labels,
+                    "losing_random_labels": list(outcome.losing_random_labels),
+                    "passed_count": outcome.passed_count,
+                }
+            )
+        summary[damage_class] = class_summary
+
+    results_dir = Path(__file__).parent / "results"
+    results_dir.mkdir(exist_ok=True)
+    summary_path = results_dir / "remaining-classes-decision-rule-summary.json"
+    with summary_path.open("w") as file:
+        json.dump(summary, file, indent=2, sort_keys=True)
+    print(f"wrote decision-rule summary to {summary_path}")
     return 0
 
 
