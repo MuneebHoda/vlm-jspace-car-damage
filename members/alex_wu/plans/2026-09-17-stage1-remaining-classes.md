@@ -723,3 +723,39 @@ Ran to completion: 4 classes × 2 images = 8 image-runs, all with genuinely dist
 **This puts check 4 itself in question, not just the candidates that fail it.** If `" weather"` carries some layer-9-specific, content-independent advantage this pilot hasn't yet identified, then "loses to weather" cannot currently be read as "the model doesn't represent this concept here" — it may just as well mean "weather wins this particular measurement for reasons unrelated to concept representation." Read in that light, lamp broken's 3/4 — passing every check except the one now suspected of being unreliable — is the most promising result of the entire pilot, not a near-miss.
 
 **Not yet investigated:** why `" weather"` specifically (vs. `" banana"`/`" elephant"`, which lose far less often and by smaller margins); whether the same advantage holds at layers other than 9; whether it is specific to `" weather"` or a broader property of common/generic words the current 3-word random panel doesn't reveal. This is the natural next experiment — diagnosing the check-4 confound — before trusting any further pass/fail verdict built on it.
+
+### Update — check-4 confound investigation (2026-09-17, pure re-analysis, no new Colab run)
+
+Two follow-up analyses, both re-reading the 9 already-collected `discovery-controls-*.json` files (crack/dent's `validation:13`/`validation:34` were not downloaded this round, so this covers the other 9 images) — no new model inference.
+
+**1. Step A (logit lens) vs Step B (VJP) rank comparison, every word × every layer × every condition (180 data points per word):**
+
+Average `(Step A rank − Step B rank)` per word — positive means Step B ranks the word *better* than Step A does:
+
+| Word | Avg. rank shift | Reading |
+|---|---|---|
+| weather | +3.82 | strongly favored by Step B |
+| banana | +3.63 | strongly favored by Step B |
+| broken | +2.14 | favored by Step B |
+| flat | +1.83 | favored by Step B |
+| crack | −0.46 | roughly neutral |
+| elephant | −1.09 | roughly neutral |
+| scratch | −1.54 | disfavored |
+| shattered | −2.86 | disfavored |
+| **dent** | **−5.48** | **disfavored most, every layer** |
+
+Not a clean "3 random words vs 6 real words" split — `broken` and `flat` (our own candidate proxy words) pattern with the random words `weather`/`banana`, while `elephant` (also nominally random) patterns with the disfavored group. `dent` is the single most Step-B-disfavored word at every one of the 5 sampled layers, independent of this being a random-label question — a candidate explanation for part of why dent scored worse than crack in the original discovery-controls round, on top of the already-recorded scan-ranking unreliability finding.
+
+**2. Does averaging over more images shrink weather's edge? (testing the source paper's own explanation against our data)**
+
+`transformer-circuits.pub/2026/workspace` (the paper this project's J-Lens method comes from) states explicitly that a single-prompt Jacobian "conflates... the model's general disposition to verbalize a given concept, and the particular use to which that concept is being put in the current context," and that they isolate the former "by averaging within and across [~1000] contexts" — not by any per-token normalization. The paper does not address token-frequency or generic-word bias, and its own baseline/control method (matched-norm perturbations) is used for a different purpose (validating causal ablations), not for cross-token readout comparison — confirming this project's random-label check is the team's own addition, not something borrowed from the paper.
+
+If the weather effect were the kind of context-specific noise the paper describes, its score should be unstable across different images and its gap to the real candidates should shrink as more images are averaged in. Checked directly, across the 9 available images, real condition, layer 9:
+
+- **Weather's coefficient of variation (stdev/mean) across 9 unrelated images is 0.092** — the second-lowest of all 9 words (only `dent` at 0.050 and `flat` at 0.059 are lower). A context-noise-driven score should vary more across unrelated images than this; weather's score is closer to a fixed property of the word than a per-context spike.
+- **Cumulative average from n=1 to n=9 shows no convergence trend**: weather's running average moves from 1.431 (n=1) to 1.338 (n=9) while crack's moves from 0.988 to 0.995 and dent's from 0.606 to 0.647 — the gap between weather and the real candidates stays roughly the same size throughout, not narrowing as the sample grows.
+- Per-image margins (target word vs. weather, real condition, layer 9): dent loses by up to +109%, scratch/tire-flat/glass-shatter lose by 51–75%, but **lamp broken loses by only +0.8% (validation:35) and +0.2% (validation:38)** — essentially tied with weather on both of its images, distinct from every other class.
+
+**Reading, with an honest caveat:** within the n=1–9 range this pilot can test, there is no visible trend toward the paper's predicted convergence — weather's advantage looks stable rather than noisy, which points more toward a structural, token-level property (consistent with the general "rogue/outlier dimension" and outlier-dimensions-driven-by-frequency literature — Timkey & van Schijndel 2021 EMNLP; Puccetti et al. 2022/2023 on frequency-driven outlier dimensions) than toward the paper's own "just needs more averaging" explanation. This is **not proven** — n=9 is two orders of magnitude short of the paper's n=1000, so convergence at much larger scale cannot be ruled out — but nothing in the data collected so far supports it either.
+
+**Not yet done:** isolating which hidden dimensions drive the effect (would require inspecting raw hidden-state vectors, not just the scalar VJP norms currently recorded); testing a per-dimension standardization (z-score) readout instead of the current scalar-norm normalization, which is the correction the outlier-dimension literature actually proposes (our existing `normalized_sensitivity` divides by a single scalar — the target token's `lm_head` row norm — not a per-dimension correction, which may be why it didn't close the gap); expanding the random-word panel beyond 3 words to see how many other words share weather/banana/broken/flat's pattern.
