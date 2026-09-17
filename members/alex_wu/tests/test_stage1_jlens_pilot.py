@@ -10,6 +10,11 @@ from PIL import Image
 from torch import nn
 
 from members.alex_wu.experiments.stage1_jlens_pilot import (
+    CONDITION_BLANK,
+    CONDITION_REAL_ORIGINAL,
+    CONDITION_REAL_PARAPHRASE,
+    CONDITION_SHUFFLED,
+    evaluate_decision_rule,
     normalized_sensitivity,
     pick_distinct_labeled_images,
     readout_logits,
@@ -209,3 +214,85 @@ def test_pick_distinct_labeled_images_raises_when_not_enough_left() -> None:
     split = _split((_image(1, labels=("scratch",)), _image(2, labels=("scratch",))))
     with pytest.raises(ValueError, match="only 1 eligible unused images"):
         pick_distinct_labeled_images(split, "scratch", count=2, exclude=frozenset({"validation:1"}))
+
+
+def _condition(name: str, layer: int, normalized_values: dict[str, float]) -> dict[str, object]:
+    return {
+        "condition": name,
+        "prompt": "irrelevant for this test",
+        "step_a": {},
+        "step_b": {
+            str(layer): {
+                word: {"raw": value, "normalized": value}
+                for word, value in normalized_values.items()
+            }
+        },
+    }
+
+
+def test_evaluate_decision_rule_matches_recorded_crack_validation_13() -> None:
+    """Regression check: reproduces the by-hand result already recorded in
+    plans/2026-09-15-stage1-discovery-controls.md's Outcome section for
+    crack on validation:13 (2 of 4 checks passed)."""
+    results = {
+        "conditions": [
+            _condition(
+                CONDITION_REAL_ORIGINAL,
+                9,
+                {" crack": 1.201, " weather": 1.399, " banana": 0.808, " elephant": 0.473},
+            ),
+            _condition(CONDITION_REAL_PARAPHRASE, 9, {" crack": 0.706}),
+            _condition(CONDITION_BLANK, 9, {" crack": 0.607}),
+            _condition(CONDITION_SHUFFLED, 9, {" crack": 0.786}),
+        ]
+    }
+    outcome = evaluate_decision_rule(results, " crack", layer=9)
+    assert outcome.check_1_beats_blank is True
+    assert outcome.check_2_beats_shuffled is True
+    assert outcome.check_3_survives_paraphrase is False
+    assert outcome.check_4_beats_random_labels is False
+    assert outcome.passed_count == 2
+    assert outcome.losing_random_labels == (" weather",)
+
+
+def test_evaluate_decision_rule_matches_recorded_dent_validation_34_paraphrase_survives() -> None:
+    """dent on validation:34 is the one case where the paraphrase condition rose
+    (+24.3%) instead of collapsing -- confirms check_3 reads a rise as a pass."""
+    results = {
+        "conditions": [
+            _condition(CONDITION_REAL_ORIGINAL, 9, {" dent": 1.0}),
+            _condition(CONDITION_REAL_PARAPHRASE, 9, {" dent": 1.243}),
+            _condition(CONDITION_BLANK, 9, {" dent": 0.9}),
+            _condition(CONDITION_SHUFFLED, 9, {" dent": 0.9}),
+        ]
+    }
+    outcome = evaluate_decision_rule(results, " dent", layer=9)
+    assert outcome.check_3_survives_paraphrase is True
+
+
+def test_evaluate_decision_rule_boundary_margin_exactly_at_threshold_passes() -> None:
+    results = {
+        "conditions": [
+            _condition(CONDITION_REAL_ORIGINAL, 9, {" dent": 1.05}),
+            _condition(CONDITION_REAL_PARAPHRASE, 9, {" dent": 1.05}),
+            _condition(CONDITION_BLANK, 9, {" dent": 1.0}),
+            _condition(CONDITION_SHUFFLED, 9, {" dent": 1.0}),
+        ]
+    }
+    outcome = evaluate_decision_rule(results, " dent", layer=9)
+    assert outcome.check_1_beats_blank is True
+    assert outcome.check_2_beats_shuffled is True
+
+
+def test_evaluate_decision_rule_random_label_tie_counts_as_losing() -> None:
+    results = {
+        "conditions": [
+            _condition(CONDITION_REAL_ORIGINAL, 9, {" dent": 1.0, " weather": 1.0}),
+            _condition(CONDITION_REAL_PARAPHRASE, 9, {" dent": 1.0}),
+            _condition(CONDITION_BLANK, 9, {" dent": 0.5}),
+            _condition(CONDITION_SHUFFLED, 9, {" dent": 0.5}),
+        ]
+    }
+    outcome = evaluate_decision_rule(results, " dent", layer=9)
+    assert outcome.check_4_beats_random_labels is False
+    assert outcome.losing_random_labels == (" weather",)

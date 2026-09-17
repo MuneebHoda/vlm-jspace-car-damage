@@ -56,6 +56,31 @@ LABEL_FREE_PROMPT_PARAPHRASE = "What's wrong with this car, if anything at all?"
 # single-token filter; extras are cheap insurance.
 RANDOM_LABEL_CANDIDATES = (" weather", " banana", " elephant")
 
+CONDITION_REAL_ORIGINAL = "real image, original prompt"
+CONDITION_REAL_PARAPHRASE = "real image, paraphrase prompt"
+CONDITION_BLANK = "blank image, original prompt"
+CONDITION_SHUFFLED = "shuffled image, original prompt"
+
+# Fixed across every candidate class for comparability -- not re-picked per
+# class's own best layer, which would be cherry-picking. 25% depth on the
+# 36-layer 3B model; matches the layer crack and dent were both checked at
+# (plans/2026-09-15-stage1-discovery-controls.md).
+DECISION_RULE_LAYER = 9
+
+# A destructive control (blank/shuffled) counts as "clearly beaten" if the
+# real condition's normalized sensitivity is at least 5% above it -- the
+# smallest margin already accepted as a pass (dent's validation:16 check 1
+# was 1.05x). Below this is noise, not a visible margin.
+DESTRUCTIVE_CONTROL_MARGIN = 1.05
+
+# The paraphrase condition counts as "not collapsed" if it retains at least
+# 80% of the real condition's normalized sensitivity -- chosen to sit cleanly
+# between the two outcomes already on record: dent's validation:34 paraphrase
+# rose 24.3% (ratio 1.243, clearly a pass) and crack's paraphrase on both
+# images dropped ~41% (ratio ~0.59, clearly a fail). 0.80 separates both
+# without being tuned to either.
+PARAPHRASE_COLLAPSE_THRESHOLD = 0.80
+
 # Mirrors stage0_cardd_baseline._TORCH_DTYPES (private there, so redefined here
 # rather than importing another module's underscore-prefixed name).
 _TORCH_DTYPES: dict[str, torch.dtype] = {
@@ -303,18 +328,22 @@ def run_image(
     candidates: dict[str, int],
     device: torch.device,
     dtype: torch.dtype,
-) -> None:
-    """Build the four conditions for one CarDD image, run them, and write results."""
+) -> dict[str, object]:
+    """Build the four conditions for one CarDD image, run them, write results, and
+    return the same result dict written to disk -- so a caller (e.g. main()'s
+    per-class loop) can score it immediately via evaluate_decision_rule()
+    without a Colab round-trip through the JSON file.
+    """
     print(f"##### image={image.identity} labels={image.labels} #####")
     real_image = Image.open(cardd_root / image.relative_path).convert("RGB")
     blank_image = Image.new("RGB", real_image.size, color=(128, 128, 128))
     shuffled_image = shuffle_image_patches(real_image, grid=8, seed=0)
 
     conditions = (
-        PilotCondition("real image, original prompt", real_image, LABEL_FREE_PROMPT),
-        PilotCondition("real image, paraphrase prompt", real_image, LABEL_FREE_PROMPT_PARAPHRASE),
-        PilotCondition("blank image, original prompt", blank_image, LABEL_FREE_PROMPT),
-        PilotCondition("shuffled image, original prompt", shuffled_image, LABEL_FREE_PROMPT),
+        PilotCondition(CONDITION_REAL_ORIGINAL, real_image, LABEL_FREE_PROMPT),
+        PilotCondition(CONDITION_REAL_PARAPHRASE, real_image, LABEL_FREE_PROMPT_PARAPHRASE),
+        PilotCondition(CONDITION_BLANK, blank_image, LABEL_FREE_PROMPT),
+        PilotCondition(CONDITION_SHUFFLED, shuffled_image, LABEL_FREE_PROMPT),
     )
 
     records = [
@@ -333,17 +362,93 @@ def run_image(
         for condition in conditions
     ]
 
+    result: dict[str, object] = {
+        "image": image.identity,
+        "labels": list(image.labels),
+        "conditions": records,
+    }
     results_dir = Path(__file__).parent / "results"
     results_dir.mkdir(exist_ok=True)
     output_path = results_dir / f"discovery-controls-{image.identity.replace(':', '-')}.json"
     with output_path.open("w") as file:
-        json.dump(
-            {"image": image.identity, "labels": list(image.labels), "conditions": records},
-            file,
-            indent=2,
-            sort_keys=True,
-        )
+        json.dump(result, file, indent=2, sort_keys=True)
     print(f"wrote results to {output_path}")
+    return result
+
+
+@dataclass(frozen=True)
+class DecisionRuleResult:
+    real_value: float
+    blank_value: float
+    shuffled_value: float
+    paraphrase_value: float
+    random_label_values: dict[str, float]
+    check_1_beats_blank: bool
+    check_2_beats_shuffled: bool
+    check_3_survives_paraphrase: bool
+    check_4_beats_random_labels: bool
+
+    @property
+    def losing_random_labels(self) -> tuple[str, ...]:
+        return tuple(
+            word for word, value in self.random_label_values.items() if value >= self.real_value
+        )
+
+    @property
+    def passed_count(self) -> int:
+        return sum(
+            [
+                self.check_1_beats_blank,
+                self.check_2_beats_shuffled,
+                self.check_3_survives_paraphrase,
+                self.check_4_beats_random_labels,
+            ]
+        )
+
+
+def evaluate_decision_rule(
+    results: dict[str, object], target_word: str, *, layer: int
+) -> DecisionRuleResult:
+    """Mechanically compute the 4-point discovery-controls decision rule
+    (plans/2026-09-15-stage1-discovery-controls.md's "Experimental design"
+    section) for one run_image() result, replacing hand-computed ratios.
+    """
+    conditions = cast(list[dict[str, object]], results["conditions"])
+    by_name = {cast(str, record["condition"]): record for record in conditions}
+
+    def normalized(condition_name: str, word: str) -> float:
+        condition = by_name[condition_name]
+        step_b = cast(dict[str, dict[str, dict[str, float]]], condition["step_b"])
+        return step_b[str(layer)][word]["normalized"]
+
+    real_value = normalized(CONDITION_REAL_ORIGINAL, target_word)
+    blank_value = normalized(CONDITION_BLANK, target_word)
+    shuffled_value = normalized(CONDITION_SHUFFLED, target_word)
+    paraphrase_value = normalized(CONDITION_REAL_PARAPHRASE, target_word)
+
+    real_step_b = cast(
+        dict[str, dict[str, dict[str, float]]], by_name[CONDITION_REAL_ORIGINAL]["step_b"]
+    )
+    real_layer_scores = real_step_b[str(layer)]
+    random_label_values = {
+        word: scores["normalized"]
+        for word, scores in real_layer_scores.items()
+        if word in RANDOM_LABEL_CANDIDATES
+    }
+
+    return DecisionRuleResult(
+        real_value=real_value,
+        blank_value=blank_value,
+        shuffled_value=shuffled_value,
+        paraphrase_value=paraphrase_value,
+        random_label_values=random_label_values,
+        check_1_beats_blank=real_value >= blank_value * DESTRUCTIVE_CONTROL_MARGIN,
+        check_2_beats_shuffled=real_value >= shuffled_value * DESTRUCTIVE_CONTROL_MARGIN,
+        check_3_survives_paraphrase=paraphrase_value >= real_value * PARAPHRASE_COLLAPSE_THRESHOLD,
+        check_4_beats_random_labels=not any(
+            value >= real_value for value in random_label_values.values()
+        ),
+    )
 
 
 def main() -> int:
