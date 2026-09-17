@@ -23,7 +23,7 @@ from members.alex_wu.experiments.stage0_cardd_baseline import (
     resolve_device,
 )
 from vlm_jspace.config import load_config
-from vlm_jspace.data.cardd import CardDImage, load_cardd_split
+from vlm_jspace.data.cardd import CardDImage, CardDSplit, load_cardd_split
 from vlm_jspace.models.hooks import ResidualHookSpec, scoped_decoder_residual_hooks
 from vlm_jspace.models.qwen_vl import (
     PINNED_QWEN_3B,
@@ -138,6 +138,29 @@ def single_token_candidates(tokenizer: object, words: Sequence[str]) -> dict[str
     if not kept:
         raise ValueError("no single-token candidates among the given words")
     return kept
+
+
+def pick_distinct_labeled_images(
+    split: CardDSplit, label: str, *, count: int, exclude: frozenset[str]
+) -> list[CardDImage]:
+    """Return the first `count` eligible images with `label`, skipping any whose
+    identity is in `exclude`.
+
+    Extends stage0_cardd_baseline.pick_labeled_image with cross-run exclusion,
+    so two different classes never end up reading the same forward pass as if
+    it were an independent sample -- the bug stage1_class_scan.py's first run
+    hit when crack, glass shatter, and tire flat all picked validation:13.
+    """
+    matching = [
+        image
+        for image in split.images
+        if image.eligible and label in image.labels and image.identity not in exclude
+    ]
+    if len(matching) < count:
+        raise ValueError(
+            f"only {len(matching)} eligible unused images with label {label!r}, need {count}"
+        )
+    return matching[:count]
 
 
 @torch.no_grad()

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 import torch
 from PIL import Image
@@ -9,11 +11,13 @@ from torch import nn
 
 from members.alex_wu.experiments.stage1_jlens_pilot import (
     normalized_sensitivity,
+    pick_distinct_labeled_images,
     readout_logits,
     shuffle_image_patches,
     single_token_candidates,
     sweep_layers,
 )
+from vlm_jspace.data.cardd import CardDImage, CardDSplit
 
 
 class _FakeTokenizer:
@@ -144,3 +148,64 @@ def test_normalized_sensitivity_divides_by_row_norm() -> None:
 def test_normalized_sensitivity_rejects_non_positive_row_norm() -> None:
     with pytest.raises(ValueError, match="must be positive"):
         normalized_sensitivity(1.0, 0.0)
+
+
+def _image(image_id: int, *, labels: tuple[str, ...], eligible: bool = True) -> CardDImage:
+    return CardDImage(
+        image_id=image_id,
+        split="validation",
+        relative_path=Path(f"CarDD_COCO/val2017/{image_id:012d}.jpg"),
+        width=640,
+        height=480,
+        labels=labels,
+        regions=(),
+        eligible=eligible,
+        exclusion_reasons=() if eligible else ("no_damage_annotations",),
+    )
+
+
+def _split(images: tuple[CardDImage, ...]) -> CardDSplit:
+    return CardDSplit(split="validation", annotation_sha256="0" * 64, categories=(), images=images)
+
+
+def test_pick_distinct_labeled_images_returns_requested_count() -> None:
+    split = _split(
+        (
+            _image(1, labels=("scratch",)),
+            _image(2, labels=("scratch",)),
+            _image(3, labels=("scratch",)),
+        )
+    )
+    picked = pick_distinct_labeled_images(split, "scratch", count=2, exclude=frozenset())
+    assert [image.image_id for image in picked] == [1, 2]
+
+
+def test_pick_distinct_labeled_images_skips_excluded_identities() -> None:
+    split = _split(
+        (
+            _image(1, labels=("scratch",)),
+            _image(2, labels=("scratch",)),
+            _image(3, labels=("scratch",)),
+        )
+    )
+    picked = pick_distinct_labeled_images(
+        split, "scratch", count=2, exclude=frozenset({"validation:1"})
+    )
+    assert [image.image_id for image in picked] == [2, 3]
+
+
+def test_pick_distinct_labeled_images_skips_ineligible() -> None:
+    split = _split(
+        (
+            _image(1, labels=("scratch",), eligible=False),
+            _image(2, labels=("scratch",)),
+        )
+    )
+    picked = pick_distinct_labeled_images(split, "scratch", count=1, exclude=frozenset())
+    assert [image.image_id for image in picked] == [2]
+
+
+def test_pick_distinct_labeled_images_raises_when_not_enough_left() -> None:
+    split = _split((_image(1, labels=("scratch",)), _image(2, labels=("scratch",))))
+    with pytest.raises(ValueError, match="only 1 eligible unused images"):
+        pick_distinct_labeled_images(split, "scratch", count=2, exclude=frozenset({"validation:1"}))
