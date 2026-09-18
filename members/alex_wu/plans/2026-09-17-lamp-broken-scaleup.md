@@ -199,20 +199,47 @@ git commit -m "feat(alex-wu): lamp broken scale-up - 6 more images, testing the 
 
 ### Task 2: Colab run and combined-sample analysis (manual)
 
-- [ ] **Step 1: Add a Colab cell and run**
+- [x] **Step 1: Add a Colab cell and run**
 
 Add a new cell to `colab_runner.ipynb` running:
 ```
 !uv run python -m members.alex_wu.experiments.stage1_lamp_broken_scaleup
 ```
 
-- [ ] **Step 2: Download and merge with the existing 2 images**
+- [x] **Step 2: Download and merge with the existing 2 images**
 
 Download the 6 new `discovery-controls-validation-*.json` files the same way as the remaining-classes round (zip + `files.download`), drop them into the local `members/alex_wu/experiments/results/` alongside the already-present `validation-35`/`validation-38` files from the prior round.
 
-- [ ] **Step 3: Re-run the check-4 confound analysis on the full 8-image lamp-broken sample**
+- [x] **Step 3: Re-run the check-4 confound analysis on the full 8-image lamp-broken sample**
 
 Same style of pure re-analysis as `2026-09-17-stage1-remaining-classes.md`'s check-4 confound update (word stability, running cumulative average) — restricted to lamp broken's now-8 images instead of the prior pooled-across-classes 9. Append results as a new Outcome section on this plan doc; do not fabricate numbers before the real run.
+
+---
+
+## Outcome (2026-09-17, Colab T4 run, 6 new images + 2 already-collected)
+
+Ran to completion. All 6 new images confirmed distinct from every image used anywhere else in the pilot (Task 1's exclusion held). Full 8-image lamp-broken sample, decision rule at `DECISION_RULE_LAYER=9`:
+
+| Image | Passed | Check 1 (blank) | Check 2 (shuffled) | Check 3 (paraphrase) | Check 4 (random labels) | Weather margin |
+|---|---|---|---|---|---|---|
+| validation:35 (prior round) | 3/4 | PASS | PASS | PASS | FAIL | weather +0.8% |
+| validation:38 (prior round) | 3/4 | PASS | PASS | PASS | FAIL | weather +0.2% |
+| validation:47 | 3/4 | PASS | PASS | PASS | FAIL | weather +2.7% |
+| validation:54 | 2/4 | PASS | PASS | **FAIL** | FAIL | weather +16.8% |
+| validation:80 | 3/4 | PASS | PASS | PASS | FAIL | weather +10.8% |
+| validation:83 | 3/4 | PASS | PASS | PASS | FAIL | weather +11.4% |
+| **validation:102** | **4/4** | PASS | PASS | PASS | **PASS** | **target beats weather by 0.02%** |
+| validation:136 | 3/4 | PASS | PASS | PASS | FAIL | weather +7.4% |
+
+**Three findings, one of which corrects the prior round's framing:**
+
+1. **The 2-image "near-tie" was partly a lucky draw, not a stable near-zero gap.** The mean weather margin across all 8 images is **6.25%** (validation:35/38's 0.2–0.8% margins were the two smallest of the eight, not representative of the average — the 6 new images range from 0.02% ahead of weather up to 16.8% behind it). Scaling the sample changed the picture exactly the way it was supposed to: it replaced two favorable data points with a fuller, more honest distribution.
+
+2. **Despite that correction, lamp broken remains the strongest candidate found in this pilot by a wide margin.** A 6.25% average gap to weather is still an order of magnitude smaller than every other class's average (crack/dent/scratch/glass-shatter/tire-flat all averaged 50–100%+ in the remaining-classes round). Checks 1–2 (destructive controls) passed on all 8/8 images with no exceptions, and check 3 (paraphrase robustness) passed on 7/8 — both far more consistent than any other candidate tested.
+
+3. **validation:102 is the first fully-passing result (4/4) anywhere in this entire pilot** — the target word `" broken"` genuinely outscored `" weather"` on this one image, by a small but real margin (0.02%, not a rounding artifact of the printed precision). One win out of 8 does not establish that lamp broken "passes" check 4 in general, but it is the first direct evidence that a real candidate concept *can* beat the check-4 confound under the right image, not just theoretically.
+
+**Reading, matching the honest-negative-result standard used throughout this pilot:** lamp broken has not "passed" discovery-controls in the clean, unqualified sense — check 4 still fails on 7 of 8 images, and this pilot has separately established (see the remaining-classes plan's check-4 confound update) that check 4 is itself confounded by a content-independent property of certain words. What this round adds is a properly-sized, not-cherry-picked estimate of *how close* lamp broken gets (≈6% short on average, versus 50%+ for every other class) and one concrete existence proof that the gap can be crossed. Whether that is enough to call lamp broken "found" depends on whether check 4 gets fixed or dropped from the decision rule — a call this plan does not make on its own.
 
 ---
 
