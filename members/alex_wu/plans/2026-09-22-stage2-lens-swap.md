@@ -584,7 +584,7 @@ git commit -m "feat(alex-wu): stage 2 lens swap - main experiment, layer sweep o
 
 ### Task 4: Colab run and Outcome (manual GPU step)
 
-- [ ] **Step 1: Add a cell to `colab_runner.ipynb`**
+- [x] **Step 1: Add a cell to `colab_runner.ipynb`**
 
 Add a new markdown + code cell pair at the end of the notebook:
 
@@ -601,11 +601,11 @@ layer-depth sweep (not one fixed late layer), across 8 images. See
 !uv run python -m members.alex_wu.experiments.stage2_lens_swap
 ```
 
-- [ ] **Step 2: Run and collect output**
+- [x] **Step 2: Run and collect output**
 
 Expect one `##### image=... baseline=... target=... #####` block per evaluated image, each followed by one `layer N: swapped_answer=... succeeded=...` line per swept layer, ending with a `##### summary over N evaluated images #####` block showing success rate per layer, then `wrote summary to .../stage2-lens-swap-summary.json`.
 
-- [ ] **Step 3: Append the Outcome section**
+- [x] **Step 3: Append the Outcome section**
 
 Paste the console output and/or the summary JSON back for this plan doc's own Outcome section (append below "Self-review") — a table of success rate per layer-depth, and an honest read of whether any layer depth reliably flips the answer, whether it varies by image, and what that implies for Chenxin's two hypotheses (now testable with real data instead of one malformed-target anecdote). Do not fabricate numbers before the real run.
 
@@ -616,3 +616,28 @@ Paste the console output and/or the summary JSON back for this plan doc's own Ou
 - **Spec coverage:** the two concrete bugs in Chenxin's notebook (malformed multi-token target; single fixed late layer) are fixed in "Experimental design" points 1–2 and implemented in Task 3's `main()` (real `CLASS_PROXY_WORDS` targets via `single_token_candidates`; `sweep_layers` instead of a fixed `[32,33,34,35]`). Scaling to many images — `NUM_IMAGES = 8` in Task 3. bf16-not-quantized — `_TORCH_DTYPES`/`load_qwen_model` in Task 3, same as every prior stage. Forced-choice label-naming departure from Stage 1's label-free protocol is explicitly justified in "Experimental design", not left unexplained.
 - **Placeholder scan:** none — every step has complete code or exact commands; Task 4's Outcome section is explicitly left for real results, not fabricated.
 - **Type consistency:** `pick_distinct_images(split: CardDSplit, *, count: int, exclude: frozenset[str]) -> list[CardDImage]`, `determine_target_class(source_class: str) -> str`, `swap_succeeded(swapped_answer: str, target_class: str) -> bool` (Task 1) all match their Task 3 call sites. `apply_swap(tensor: Tensor, src_direction: Tensor, tgt_direction: Tensor) -> Tensor` and `scoped_swap_hooks(swaps: Mapping[nn.Module, tuple[Tensor, Tensor]])` (Task 2) match Task 3's `scoped_swap_hooks({layer_module: (source_unit, target_unit)})` call — one layer-module key per call, consistent with the tested single-pair case in Task 2's tests (Task 3 only ever swaps one layer at a time per trial, matching the "per-layer success rate" experimental design, not Chenxin's multi-layer-simultaneous approach).
+
+---
+
+## Outcome (2026-09-22, Colab T4 run, 8 images)
+
+Ran to completion (one transient `CUDACachingAllocator` OOM warning at two points in the run — PyTorch's allocator recovered on its own both times; every image still produced complete output, but this is worth watching on future, larger runs). Full per-image, per-layer results, layers `[3, 9, 18, 27, 32]` (fractions 0.1/0.25/0.5/0.75/0.9 of 36 total layers):
+
+| Image | Source → Target | Layer 3 | Layer 9 | Layer 18 | Layer 27 | Layer 32 |
+|---|---|---|---|---|---|---|
+| validation:17 | scratch → crack | FAIL | FAIL | FAIL | FAIL | **PASS** |
+| validation:24 | scratch → crack | FAIL | FAIL | FAIL | FAIL | **PASS** |
+| validation:25 | scratch → crack | FAIL | FAIL | FAIL | FAIL | **PASS** |
+| validation:35 | glass shatter → lamp broken | FAIL | FAIL | FAIL | FAIL | FAIL |
+| validation:38 | lamp broken → tire flat | FAIL | FAIL | FAIL | FAIL | FAIL |
+| validation:47 | lamp broken → tire flat | FAIL | FAIL | FAIL | FAIL | FAIL ("lamp flat") |
+| validation:54 | dent → scratch | FAIL | FAIL | FAIL | FAIL | **PASS** |
+| validation:58 | tire flat → dent | FAIL | FAIL | FAIL | FAIL | FAIL ("tire dent") |
+
+**Success rate by layer: 3→0/8 (0%), 9→0/8 (0%), 18→0/8 (0%), 27→0/8 (0%), 32→4/8 (50%).**
+
+**Finding 1 — a sharp, near-binary depth threshold, not a gradual trend.** Every layer at or below 75% depth produced exactly zero successful swaps across all 8 images with no exceptions. Only the deepest swept layer (32 of 36, ~89% depth) produced any effect at all, and there it worked half the time. This is a much cleaner signal than either of Chenxin's two hypotheses predicted in isolation — it directly supports his "signal concentrates very late" hypothesis specifically, and does so with real data instead of one malformed-target anecdote. It does not by itself rule out his second hypothesis (competing-class interference) — see Finding 2.
+
+**Finding 2 — two "failures" at layer 32 were actually partial, blended answers, not zero effect.** `lamp broken → tire flat` on `validation:47` produced the answer `"lamp flat"`; `tire flat → dent` on `validation:58` produced `"tire dent"` — in both cases the model's own generated text visibly blended the source and target class names, rather than staying cleanly on the source (as every layer-3/9/18/27 trial did) or landing cleanly on the target. The binary success/fail metric this round used undercounts the swap's real effect at layer 32 — a softer metric (e.g. "target word appears anywhere in the answer") would likely show a higher effective rate than 50%. This blending is also suggestive evidence for Chenxin's second hypothesis: at this layer, the source and target concepts may be genuinely competing for the answer, not one cleanly overriding the other.
+
+**Not yet investigated:** where exactly between layer 27 (0%) and layer 32 (50%) the transition happens — the 5-point sweep is too coarse to localize it; whether the effect keeps improving past layer 32 (only 4 layers remain out of 36, unswept); whether the 50% success rate holds up with more images, or whether the 4/8 pattern (all 3 `scratch→crack` instances plus 1 more) reflects something about those specific class pairs rather than a general "late layers work" rule; a softer, non-binary success metric was not implemented this round.
