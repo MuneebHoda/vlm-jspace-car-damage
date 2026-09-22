@@ -241,3 +241,43 @@ Paste the output back for this plan doc's own Outcome section (append below "Sel
 - **Spec coverage:** finer layer resolution — `LOCALIZATION_LAYERS` in Task 1 Step 5; softer metric — `partial_success` in Task 1 Steps 1–4, recorded and reported in Task 1 Step 6; everything else held constant — explicitly not touched in "Experimental design" point 3, and no task modifies `NUM_IMAGES`, direction computation, or image/target selection.
 - **Placeholder scan:** none — every step has complete code or exact commands; Task 2's Outcome section is explicitly left for real results, not fabricated.
 - **Type consistency:** `partial_success(swapped_answer: str, target_proxy_word: str) -> bool` matches its test calls (`partial_success("lamp flat", " flat")`) and its `main()` call site (`partial_success(swapped_answer, target_word)`, where `target_word = CLASS_PROXY_WORDS[target_class]` is already defined earlier in `main()`). `LOCALIZATION_LAYERS` is a plain `list[int]`, matching `layers`'s existing type (previously the return of `sweep_layers`, also `list[int]`), so no downstream type changes needed in the loop body.
+
+---
+
+## Outcome (2026-09-22, Colab T4 run, 8 images, layers 27–34)
+
+Ran to completion, no OOM warnings this round. Both metrics by layer:
+
+| Layer | Strict success | Partial success |
+|---|---|---|
+| 27 | 0/8 (0%) | 0/8 (0%) |
+| 28 | 1/8 (12%) | 1/8 (12%) |
+| 29 | 1/8 (12%) | 1/8 (12%) |
+| 30 | 3/8 (38%) | 3/8 (38%) |
+| 31 | 3/8 (38%) | 3/8 (38%) |
+| 32 | 4/8 (50%) | 6/8 (75%) |
+| 33 | 4/8 (50%) | 7/8 (88%) |
+| 34 | 4/8 (50%) | 7/8 (88%) |
+
+Per-image outcome (source→target, first layer each metric turns true, if ever):
+
+| Image | Source → Target | First strict success | First partial (if no strict) | Notes |
+|---|---|---|---|---|
+| validation:17 | scratch → crack | layer 30 | — | stable from 30 onward |
+| validation:24 | scratch → crack | layer 32 | — | detoured through `'dent'` at layers 29–31 before landing on crack |
+| validation:25 | scratch → crack | layer 30 | — | stable from 30 onward |
+| validation:35 | glass shatter → lamp broken | never | never | zero effect at every layer, 27–34 |
+| validation:38 | lamp broken → tire flat | never | layer 33 (`'lamp flat'`) | degenerates to a repetition loop at layer 34 (`'lamp flat flat flat...'`) |
+| validation:47 | lamp broken → tire flat | never | layer 32 (`'lamp flat'`) | detoured through unrelated classes `'dent'` (29), `'crack'` (30); also degenerates to a repetition loop at layer 34 |
+| validation:54 | dent → scratch | layer 28 | — | earliest and most stable flip of all 8 |
+| validation:58 | tire flat → dent | never | layer 32 (`'tire dent'`) | stable blended answer from 32 onward, never fully flips |
+
+**Finding 1 — last round's "sharp threshold" was a resolution artifact, not a real step function.** The coarse 5-point sweep (27→32) showed 0%→50% with nothing in between; this 8-layer consecutive sweep reveals a smooth ramp (0→12→12→38→38→50%) across layers 28–32. Worth a correction to the prior Outcome's "near-binary" framing.
+
+**Finding 2 — the strict metric plateaus at 50% from layer 32 on, but the partial metric keeps climbing to 88%.** Going deeper than layer 32 doesn't produce more full flips (32/33/34 are all exactly 4/8) — it produces more partial leakage in the images that don't fully flip. Depth alone doesn't fix the intervention for the resistant images; it just makes the target concept's influence more visible without fully overriding the source.
+
+**Finding 3 — a new failure mode at the deepest layer: degenerate repetition.** At layer 34, two images (`validation:38`, `validation:47`) produced `'lamp flat flat flat flat...'` instead of a normal short answer — the intervention didn't just fail to flip the answer, it broke the model's normal stopping behavior. Intervening this late may be destabilizing generation more broadly, not just nudging the specific answer.
+
+**Finding 4 — which class pairs succeed lines up with Stage 1's check-4 confound finding, not obviously with layer depth alone.** The two pairs that fully succeed (`dent→scratch`, `scratch→crack` ×3) have `dent` and `scratch` as their *source* — both were among the words Stage 1's Step-A-vs-Step-B analysis found most *disfavored* by the gradient method (`dent` most disfavored of all 9 words checked; `scratch` also disfavored). The three pairs that never fully succeed (`glass shatter→lamp broken`, `lamp broken→tire flat` ×2, `tire flat→dent`) have `lamp broken`'s and `tire flat`'s proxy words (`" broken"`, `" flat"`) as their *source* — both were among the words that same Stage 1 analysis found most *favored* (inflated gradient sensitivity regardless of content). Reading: a source word whose gradient sensitivity is already artificially inflated may be harder to fully override with this swap method, since the projection `(h · ŝ)` the swap subtracts may be capturing more than just that word's specific concept. **This is a hypothesis, not a proven result** — the sample is 8 images following one fixed source→target rotation, not a designed test of this specific claim — but it directly connects a causal-intervention result to an earlier readout-based finding, which is worth chasing deliberately rather than leaving as a coincidence.
+
+**Not yet investigated:** whether Finding 4 holds up under a real test (deliberately varying which class is source vs. target, instead of the fixed rotation, to see if "favored" words resist being swapped away from regardless of which target they're pushed toward); whether the repetition-loop failure mode at layer 34 is specific to these two images or a broader property of intervening that late; a genuinely independent, larger image sample to check whether the 4/8 pattern generalizes beyond this specific 8-image, fixed-rotation set.
