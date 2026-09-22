@@ -11,6 +11,7 @@ from torch import nn
 from members.alex_wu.experiments.stage2_lens_swap import (
     apply_swap,
     determine_target_class,
+    partial_success,
     pick_distinct_images,
     scoped_swap_hooks,
     swap_succeeded,
@@ -157,3 +158,20 @@ def test_scoped_swap_hooks_handles_tuple_outputs() -> None:
         result, extra = layer(h)
     assert torch.allclose(result, torch.tensor([[0.0, 1.0, 0.0]]))
     assert extra == "extra"
+
+
+def test_partial_success_true_when_proxy_word_is_a_substring() -> None:
+    assert partial_success("lamp flat", " flat") is True
+    assert partial_success("tire dent", " dent") is True
+
+
+def test_partial_success_true_for_an_exact_match_too() -> None:
+    assert partial_success("scratch", " scratch") is True
+
+
+def test_partial_success_false_when_proxy_word_absent() -> None:
+    assert partial_success("dent", " scratch") is False
+
+
+def test_partial_success_case_insensitive() -> None:
+    assert partial_success("LAMP FLAT", " flat") is True

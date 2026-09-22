@@ -24,7 +24,6 @@ from members.alex_wu.experiments.stage1_jlens_pilot import (
     CLASS_PROXY_WORDS,
     jacobian_vjp_sensitivity,
     single_token_candidates,
-    sweep_layers,
 )
 from vlm_jspace.config import load_config
 from vlm_jspace.data.cardd import EXPECTED_DAMAGE_CLASSES, CardDImage, CardDSplit, load_cardd_split
@@ -51,6 +50,12 @@ NUM_IMAGES = 8
 # Same fractional depths Stage 1 uses, for direct comparability with the
 # discovery-controls layer choice.
 LAYER_FRACTIONS = (0.1, 0.25, 0.5, 0.75, 0.9)
+
+# Stage 2b: every layer from the last confirmed 0%-success point (27) through
+# the practical ceiling (34 -- this project's sweep_layers clamps to
+# num_layers - 2, so 34 is as deep as the hooking convention reaches, not 35)
+# -- localizes Stage 2's sharp 0%->50% jump instead of guessing where it is.
+LOCALIZATION_LAYERS = [27, 28, 29, 30, 31, 32, 33, 34]
 
 FORCED_CHOICE_PROMPT_TEMPLATE = (
     "Look at the damage on the car in this image. Choose exactly ONE label "
@@ -91,6 +96,15 @@ def swap_succeeded(swapped_answer: str, target_class: str) -> bool:
     class label exactly, ignoring case and surrounding whitespace.
     """
     return swapped_answer.strip().lower() == target_class.strip().lower()
+
+
+def partial_success(swapped_answer: str, target_proxy_word: str) -> bool:
+    """True if the target class's single-token proxy word (its distinctive
+    substring, e.g. "flat" for "tire flat") appears anywhere in the swapped
+    answer, case-insensitively -- catches blended answers like "lamp flat" or
+    "tire dent" that swap_succeeded's exact match records as plain failures.
+    """
+    return target_proxy_word.strip().lower() in swapped_answer.lower()
 
 
 def apply_swap(tensor: Tensor, src_direction: Tensor, tgt_direction: Tensor) -> Tensor:
@@ -182,11 +196,12 @@ def main() -> int:
     proxy_words = tuple(CLASS_PROXY_WORDS.values())
     candidates = single_token_candidates(tokenizer, proxy_words)
 
-    layers = sweep_layers(architecture.num_layers, fractions=LAYER_FRACTIONS)
+    layers = LOCALIZATION_LAYERS
     print(f"layer sweep: {layers}")
 
     results: list[dict[str, object]] = []
     success_by_layer: dict[int, int] = dict.fromkeys(layers, 0)
+    partial_success_by_layer: dict[int, int] = dict.fromkeys(layers, 0)
 
     for image in images:
         pil_image = Image.open(cardd_root / image.relative_path).convert("RGB")
@@ -252,10 +267,20 @@ def main() -> int:
                 swapped_ids[:, input_length:], skip_special_tokens=True
             )[0].strip()
             succeeded = swap_succeeded(swapped_answer, target_class)
+            partially_succeeded = partial_success(swapped_answer, target_word)
             if succeeded:
                 success_by_layer[layer] += 1
-            print(f"  layer {layer}: swapped_answer={swapped_answer!r} succeeded={succeeded}")
-            per_layer[str(layer)] = {"swapped_answer": swapped_answer, "succeeded": succeeded}
+            if partially_succeeded:
+                partial_success_by_layer[layer] += 1
+            print(
+                f"  layer {layer}: swapped_answer={swapped_answer!r} "
+                f"succeeded={succeeded} partial={partially_succeeded}"
+            )
+            per_layer[str(layer)] = {
+                "swapped_answer": swapped_answer,
+                "succeeded": succeeded,
+                "partial_succeeded": partially_succeeded,
+            }
         results.append(image_result)
 
     n_evaluated = len(results)
@@ -264,16 +289,25 @@ def main() -> int:
         str(layer): (success_by_layer[layer] / n_evaluated if n_evaluated else 0.0)
         for layer in layers
     }
+    partial_success_rate_by_layer = {
+        str(layer): (partial_success_by_layer[layer] / n_evaluated if n_evaluated else 0.0)
+        for layer in layers
+    }
     summary: dict[str, object] = {
         "num_images_requested": NUM_IMAGES,
         "num_images_evaluated": n_evaluated,
         "layers": layers,
         "success_rate_by_layer": success_rate_by_layer,
+        "partial_success_rate_by_layer": partial_success_rate_by_layer,
         "results": results,
     }
     for layer in layers:
         rate = success_rate_by_layer[str(layer)]
-        print(f"  layer {layer}: {success_by_layer[layer]}/{n_evaluated} succeeded ({rate:.0%})")
+        partial_rate = partial_success_rate_by_layer[str(layer)]
+        print(
+            f"  layer {layer}: {success_by_layer[layer]}/{n_evaluated} succeeded ({rate:.0%}), "
+            f"{partial_success_by_layer[layer]}/{n_evaluated} partial ({partial_rate:.0%})"
+        )
 
     results_dir = Path(__file__).parent / "results"
     results_dir.mkdir(exist_ok=True)
