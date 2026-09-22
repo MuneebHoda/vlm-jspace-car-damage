@@ -5,10 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+import torch
+from torch import nn
 
 from members.alex_wu.experiments.stage2_lens_swap import (
+    apply_swap,
     determine_target_class,
     pick_distinct_images,
+    scoped_swap_hooks,
     swap_succeeded,
 )
 from vlm_jspace.data.cardd import CardDImage, CardDSplit
@@ -87,3 +91,69 @@ def test_swap_succeeded_matches_case_and_whitespace_insensitively() -> None:
 
 def test_swap_succeeded_false_when_answer_differs() -> None:
     assert swap_succeeded("dent", "scratch") is False
+
+
+def test_apply_swap_matches_hand_computed_formula() -> None:
+    # h = [1, 0, 0], src = [1, 0, 0] (unit), tgt = [0, 1, 0] (unit)
+    # coeff = h.src = 1 -> h - 1*src + 1*tgt = [0, 1, 0]
+    h = torch.tensor([[1.0, 0.0, 0.0]])
+    src = torch.tensor([1.0, 0.0, 0.0])
+    tgt = torch.tensor([0.0, 1.0, 0.0])
+    result = apply_swap(h, src, tgt)
+    assert torch.allclose(result, torch.tensor([[0.0, 1.0, 0.0]]))
+
+
+def test_apply_swap_leaves_component_orthogonal_to_source_untouched() -> None:
+    # h has no component along src -> coeff = 0 -> h unchanged
+    h = torch.tensor([[0.0, 0.0, 5.0]])
+    src = torch.tensor([1.0, 0.0, 0.0])
+    tgt = torch.tensor([0.0, 1.0, 0.0])
+    result = apply_swap(h, src, tgt)
+    assert torch.allclose(result, h)
+
+
+def test_apply_swap_broadcasts_across_multiple_positions() -> None:
+    h = torch.tensor([[1.0, 0.0, 0.0], [2.0, 0.0, 0.0]])
+    src = torch.tensor([1.0, 0.0, 0.0])
+    tgt = torch.tensor([0.0, 1.0, 0.0])
+    result = apply_swap(h, src, tgt)
+    assert torch.allclose(result, torch.tensor([[0.0, 1.0, 0.0], [0.0, 2.0, 0.0]]))
+
+
+def test_scoped_swap_hooks_transforms_output_while_active() -> None:
+    layer = nn.Identity()
+    src = torch.tensor([1.0, 0.0, 0.0])
+    tgt = torch.tensor([0.0, 1.0, 0.0])
+    h = torch.tensor([[1.0, 0.0, 0.0]])
+
+    with scoped_swap_hooks({layer: (src, tgt)}):
+        result = layer(h)
+    assert torch.allclose(result, torch.tensor([[0.0, 1.0, 0.0]]))
+
+
+def test_scoped_swap_hooks_removes_hook_after_exit() -> None:
+    layer = nn.Identity()
+    src = torch.tensor([1.0, 0.0, 0.0])
+    tgt = torch.tensor([0.0, 1.0, 0.0])
+    h = torch.tensor([[1.0, 0.0, 0.0]])
+
+    with scoped_swap_hooks({layer: (src, tgt)}):
+        pass
+    result = layer(h)
+    assert torch.allclose(result, h)  # unchanged -- hook no longer active
+
+
+def test_scoped_swap_hooks_handles_tuple_outputs() -> None:
+    class _TupleLayer(nn.Module):
+        def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, str]:
+            return x, "extra"
+
+    layer = _TupleLayer()
+    src = torch.tensor([1.0, 0.0, 0.0])
+    tgt = torch.tensor([0.0, 1.0, 0.0])
+    h = torch.tensor([[1.0, 0.0, 0.0]])
+
+    with scoped_swap_hooks({layer: (src, tgt)}):
+        result, extra = layer(h)
+    assert torch.allclose(result, torch.tensor([[0.0, 1.0, 0.0]]))
+    assert extra == "extra"

@@ -8,6 +8,12 @@ quantized, to avoid a quantization confound in the exact-gradient computation.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
+from typing import cast
+
+from torch import Tensor, nn
+
 from vlm_jspace.data.cardd import EXPECTED_DAMAGE_CLASSES, CardDImage, CardDSplit
 
 
@@ -42,3 +48,42 @@ def swap_succeeded(swapped_answer: str, target_class: str) -> bool:
     class label exactly, ignoring case and surrounding whitespace.
     """
     return swapped_answer.strip().lower() == target_class.strip().lower()
+
+
+def apply_swap(tensor: Tensor, src_direction: Tensor, tgt_direction: Tensor) -> Tensor:
+    """h <- h - (h.s_hat)*s_hat + (h.s_hat)*t_hat -- project out the source
+    direction's component and replace it with the same-magnitude component
+    along the target direction, broadcasting src/tgt (last-dim unit vectors)
+    across every position in `tensor`. Same formula as Chenxin's apply_swap in
+    qwen_vl_cardd_demo.ipynb, written independently here.
+    """
+    coefficient = (tensor * src_direction).sum(dim=-1, keepdim=True)
+    return tensor - coefficient * src_direction + coefficient * tgt_direction
+
+
+@contextmanager
+def scoped_swap_hooks(swaps: Mapping[nn.Module, tuple[Tensor, Tensor]]) -> Iterator[None]:
+    """Install a forward hook on every module key in `swaps`, applying
+    apply_swap with that module's own (src_direction, tgt_direction) pair, for
+    as long as this context manager is active -- covers prefill and every
+    generated token during a model.generate() call, matching Chenxin's
+    vlm_jlens_swap structure (one direction pair per layer, computed once
+    before generation starts).
+    """
+
+    def make_hook(src: Tensor, tgt: Tensor) -> Callable[[nn.Module, object, object], object]:
+        def _hook(_module: nn.Module, _inputs: object, output: object) -> object:
+            hidden = cast(Tensor, output[0] if isinstance(output, tuple) else output)
+            swapped = apply_swap(hidden, src, tgt)
+            return (swapped, *output[1:]) if isinstance(output, tuple) else swapped
+
+        return _hook
+
+    handles = [
+        module.register_forward_hook(make_hook(src, tgt)) for module, (src, tgt) in swaps.items()
+    ]
+    try:
+        yield
+    finally:
+        for handle in handles:
+            handle.remove()
