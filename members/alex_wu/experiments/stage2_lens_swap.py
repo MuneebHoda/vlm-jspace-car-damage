@@ -8,13 +8,56 @@ quantized, to avoid a quantization confound in the exact-gradient computation.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
-from typing import cast
+from pathlib import Path
+from typing import Any, cast
 
+import torch
+from PIL import Image
 from torch import Tensor, nn
 
-from vlm_jspace.data.cardd import EXPECTED_DAMAGE_CLASSES, CardDImage, CardDSplit
+from members.alex_wu.experiments.stage0_cardd_baseline import resolve_device
+from members.alex_wu.experiments.stage1_jlens_pilot import (
+    ALREADY_USED_IMAGES,
+    CLASS_PROXY_WORDS,
+    jacobian_vjp_sensitivity,
+    single_token_candidates,
+    sweep_layers,
+)
+from vlm_jspace.config import load_config
+from vlm_jspace.data.cardd import EXPECTED_DAMAGE_CLASSES, CardDImage, CardDSplit, load_cardd_split
+from vlm_jspace.models.qwen_vl import (
+    PINNED_QWEN_3B,
+    PreparedQwenInput,
+    inspect_qwen_architecture,
+    load_qwen_model,
+    load_qwen_processor,
+    prepare_qwen_input,
+)
+
+# Mirrors stage0_cardd_baseline._TORCH_DTYPES / stage1_jlens_pilot._TORCH_DTYPES
+# (both private, so redefined here rather than importing an underscore-prefixed
+# name across modules).
+_TORCH_DTYPES: dict[str, torch.dtype] = {
+    "bfloat16": torch.bfloat16,
+    "float16": torch.float16,
+    "float32": torch.float32,
+}
+
+NUM_IMAGES = 8
+
+# Same fractional depths Stage 1 uses, for direct comparability with the
+# discovery-controls layer choice.
+LAYER_FRACTIONS = (0.1, 0.25, 0.5, 0.75, 0.9)
+
+FORCED_CHOICE_PROMPT_TEMPLATE = (
+    "Look at the damage on the car in this image. Choose exactly ONE label "
+    "from this list that best describes it: {labels}. Respond with ONLY that "
+    "exact label, copied verbatim from the list -- no extra words, no "
+    "punctuation, no explanation."
+)
 
 
 def pick_distinct_images(
@@ -87,3 +130,159 @@ def scoped_swap_hooks(swaps: Mapping[nn.Module, tuple[Tensor, Tensor]]) -> Itera
     finally:
         for handle in handles:
             handle.remove()
+
+
+def _generate(model: nn.Module, **inputs: object) -> Tensor:
+    """Call the model's own .generate() (not part of nn.Module's static
+    interface, so dynamically dispatched like inference_logits/gradient_logits
+    in vlm_jspace.models.qwen_vl)."""
+    generate = cast(Any, model.generate)
+    return cast(Tensor, generate(**inputs))
+
+
+def _forced_choice_answer(
+    model: nn.Module,
+    processor: object,
+    image: Image.Image,
+    device: torch.device,
+) -> tuple[str, PreparedQwenInput]:
+    """Ask the forced-choice question via real model.generate(); returns the
+    decoded answer and the PreparedQwenInput used (reused for the swapped
+    regeneration so the prompt is identical).
+    """
+    labels = ", ".join(f'"{label}"' for label in CLASS_PROXY_WORDS)
+    prompt = FORCED_CHOICE_PROMPT_TEMPLATE.format(labels=labels)
+    prepared = prepare_qwen_input(processor, model.config, prompt, image=image)
+    with torch.no_grad():
+        generated = _generate(model, **prepared.on(device), max_new_tokens=16)
+    input_length = prepared.on(device)["input_ids"].shape[1]
+    new_tokens = generated[:, input_length:]
+    tokenizer = processor.tokenizer  # type: ignore[attr-defined]
+    answer = tokenizer.batch_decode(new_tokens, skip_special_tokens=True)[0].strip()
+    return answer, prepared
+
+
+def main() -> int:
+    config_path = Path(__file__).parent / "dev-alex.toml"
+    config = load_config(config_path)
+    if config.paths.cardd_root is None:
+        raise SystemExit("set CARDD_ROOT before running the stage 2 lens-swap pilot")
+    cardd_root = Path(config.paths.cardd_root)
+
+    split = load_cardd_split(config.paths.cardd_root, "validation")
+    images = pick_distinct_images(split, count=NUM_IMAGES, exclude=frozenset(ALREADY_USED_IMAGES))
+
+    device = resolve_device(config.model.device)
+    dtype = _TORCH_DTYPES[config.model.dtype]
+    processor = load_qwen_processor(PINNED_QWEN_3B)
+    model = load_qwen_model(PINNED_QWEN_3B, device=device, dtype=dtype)
+    architecture = inspect_qwen_architecture(model)
+
+    tokenizer = processor.tokenizer  # type: ignore[attr-defined]
+    proxy_words = tuple(CLASS_PROXY_WORDS.values())
+    candidates = single_token_candidates(tokenizer, proxy_words)
+
+    layers = sweep_layers(architecture.num_layers, fractions=LAYER_FRACTIONS)
+    print(f"layer sweep: {layers}")
+
+    results: list[dict[str, object]] = []
+    success_by_layer: dict[int, int] = dict.fromkeys(layers, 0)
+
+    for image in images:
+        pil_image = Image.open(cardd_root / image.relative_path).convert("RGB")
+        baseline_answer, prepared = _forced_choice_answer(model, processor, pil_image, device)
+        source_class = baseline_answer.strip().lower()
+        if source_class not in CLASS_PROXY_WORDS:
+            print(
+                f"##### image={image.identity}: baseline answer {baseline_answer!r} "
+                "not a CarDD class, skipping"
+            )
+            continue
+        target_class = determine_target_class(source_class)
+        source_word = CLASS_PROXY_WORDS[source_class]
+        target_word = CLASS_PROXY_WORDS[target_class]
+        if source_word not in candidates or target_word not in candidates:
+            print(f"##### image={image.identity}: proxy word not single-token, skipping")
+            continue
+        final_position = int(prepared.positions.final_user[0].item())
+
+        print(
+            f"##### image={image.identity}: baseline={source_class!r} target={target_class!r} #####"
+        )
+        per_layer: dict[str, object] = {}
+        image_result: dict[str, object] = {
+            "image": image.identity,
+            "source_class": source_class,
+            "target_class": target_class,
+            "per_layer": per_layer,
+        }
+        for layer in layers:
+            with torch.enable_grad():
+                source_direction = jacobian_vjp_sensitivity(
+                    model,
+                    prepared,
+                    architecture,
+                    source_layer=layer,
+                    target_token_id=candidates[source_word],
+                    final_position=final_position,
+                    device=device,
+                )
+                target_direction = jacobian_vjp_sensitivity(
+                    model,
+                    prepared,
+                    architecture,
+                    source_layer=layer,
+                    target_token_id=candidates[target_word],
+                    final_position=final_position,
+                    device=device,
+                )
+            source_unit = (source_direction / source_direction.norm()).to(
+                device=device, dtype=dtype
+            )
+            target_unit = (target_direction / target_direction.norm()).to(
+                device=device, dtype=dtype
+            )
+
+            layer_module = architecture.decoder_blocks[layer]
+            with scoped_swap_hooks({layer_module: (source_unit, target_unit)}):
+                with torch.no_grad():
+                    swapped_ids = _generate(model, **prepared.on(device), max_new_tokens=16)
+            input_length = prepared.on(device)["input_ids"].shape[1]
+            swapped_answer = tokenizer.batch_decode(
+                swapped_ids[:, input_length:], skip_special_tokens=True
+            )[0].strip()
+            succeeded = swap_succeeded(swapped_answer, target_class)
+            if succeeded:
+                success_by_layer[layer] += 1
+            print(f"  layer {layer}: swapped_answer={swapped_answer!r} succeeded={succeeded}")
+            per_layer[str(layer)] = {"swapped_answer": swapped_answer, "succeeded": succeeded}
+        results.append(image_result)
+
+    n_evaluated = len(results)
+    print(f"\n##### summary over {n_evaluated} evaluated images #####")
+    success_rate_by_layer = {
+        str(layer): (success_by_layer[layer] / n_evaluated if n_evaluated else 0.0)
+        for layer in layers
+    }
+    summary: dict[str, object] = {
+        "num_images_requested": NUM_IMAGES,
+        "num_images_evaluated": n_evaluated,
+        "layers": layers,
+        "success_rate_by_layer": success_rate_by_layer,
+        "results": results,
+    }
+    for layer in layers:
+        rate = success_rate_by_layer[str(layer)]
+        print(f"  layer {layer}: {success_by_layer[layer]}/{n_evaluated} succeeded ({rate:.0%})")
+
+    results_dir = Path(__file__).parent / "results"
+    results_dir.mkdir(exist_ok=True)
+    output_path = results_dir / "stage2-lens-swap-summary.json"
+    with output_path.open("w") as file:
+        json.dump(summary, file, indent=2, sort_keys=True)
+    print(f"wrote summary to {output_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
