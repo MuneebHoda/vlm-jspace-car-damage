@@ -9,8 +9,13 @@ import torch
 from torch import nn
 
 from members.alex_wu.experiments.stage2_lens_swap import (
+    SwapTrial,
+    aggregate_success_by_layer,
+    aggregate_success_by_source_group,
     apply_swap,
+    classify_source_group,
     determine_target_class,
+    other_classes,
     partial_success,
     pick_distinct_images,
     scoped_swap_hooks,
@@ -175,3 +180,148 @@ def test_partial_success_false_when_proxy_word_absent() -> None:
 
 def test_partial_success_case_insensitive() -> None:
     assert partial_success("LAMP FLAT", " flat") is True
+
+
+def test_other_classes_returns_every_other_class_in_order() -> None:
+    # EXPECTED_DAMAGE_CLASSES order: dent, scratch, crack, glass shatter, lamp broken, tire flat
+    assert other_classes("dent") == [
+        "scratch",
+        "crack",
+        "glass shatter",
+        "lamp broken",
+        "tire flat",
+    ]
+
+
+def test_other_classes_never_includes_the_source_class() -> None:
+    from vlm_jspace.data.cardd import EXPECTED_DAMAGE_CLASSES
+
+    for source in EXPECTED_DAMAGE_CLASSES:
+        assert source not in other_classes(source)
+
+
+def test_other_classes_returns_all_five_remaining_classes() -> None:
+    from vlm_jspace.data.cardd import EXPECTED_DAMAGE_CLASSES
+
+    for source in EXPECTED_DAMAGE_CLASSES:
+        assert len(other_classes(source)) == len(EXPECTED_DAMAGE_CLASSES) - 1
+
+
+def test_other_classes_rejects_unknown_class() -> None:
+    with pytest.raises(ValueError, match="not a recognized"):
+        other_classes("windshield chip")
+
+
+def test_classify_source_group_favored() -> None:
+    assert classify_source_group("lamp broken") == "favored"
+    assert classify_source_group("tire flat") == "favored"
+
+
+def test_classify_source_group_disfavored() -> None:
+    assert classify_source_group("dent") == "disfavored"
+    assert classify_source_group("scratch") == "disfavored"
+
+
+def test_classify_source_group_neither() -> None:
+    assert classify_source_group("crack") == "neither"
+    assert classify_source_group("glass shatter") == "neither"
+
+
+def test_aggregate_success_by_layer_computes_pooled_rates() -> None:
+    trials = [
+        SwapTrial(
+            source_class="dent",
+            layer=32,
+            target_class="scratch",
+            succeeded=True,
+            partial_succeeded=True,
+        ),
+        SwapTrial(
+            source_class="dent",
+            layer=32,
+            target_class="crack",
+            succeeded=False,
+            partial_succeeded=True,
+        ),
+        SwapTrial(
+            source_class="lamp broken",
+            layer=32,
+            target_class="dent",
+            succeeded=False,
+            partial_succeeded=False,
+        ),
+        SwapTrial(
+            source_class="dent",
+            layer=34,
+            target_class="scratch",
+            succeeded=True,
+            partial_succeeded=True,
+        ),
+    ]
+    result = aggregate_success_by_layer(trials, [32, 34])
+    assert result["32"] == {
+        "total": 3,
+        "success_rate": pytest.approx(1 / 3),
+        "partial_success_rate": pytest.approx(2 / 3),
+    }
+    assert result["34"] == {"total": 1, "success_rate": 1.0, "partial_success_rate": 1.0}
+
+
+def test_aggregate_success_by_layer_zero_trials_is_zero_not_division_error() -> None:
+    result = aggregate_success_by_layer([], [32])
+    assert result["32"] == {"total": 0, "success_rate": 0.0, "partial_success_rate": 0.0}
+
+
+def test_aggregate_success_by_source_group_splits_favored_from_disfavored() -> None:
+    trials = [
+        SwapTrial(
+            source_class="lamp broken",
+            layer=32,
+            target_class="dent",
+            succeeded=False,
+            partial_succeeded=False,
+        ),
+        SwapTrial(
+            source_class="lamp broken",
+            layer=32,
+            target_class="scratch",
+            succeeded=False,
+            partial_succeeded=True,
+        ),
+        SwapTrial(
+            source_class="dent",
+            layer=32,
+            target_class="scratch",
+            succeeded=True,
+            partial_succeeded=True,
+        ),
+        SwapTrial(
+            source_class="crack",
+            layer=32,
+            target_class="dent",
+            succeeded=True,
+            partial_succeeded=True,
+        ),
+    ]
+    result = aggregate_success_by_source_group(trials, [32])
+    assert result["32"]["favored"] == {"total": 2, "success_rate": 0.0, "partial_success_rate": 0.5}
+    assert result["32"]["disfavored"] == {
+        "total": 1,
+        "success_rate": 1.0,
+        "partial_success_rate": 1.0,
+    }
+    assert result["32"]["neither"] == {"total": 1, "success_rate": 1.0, "partial_success_rate": 1.0}
+
+
+def test_aggregate_success_by_source_group_zero_trials_in_a_group_is_zero() -> None:
+    trials = [
+        SwapTrial(
+            source_class="dent",
+            layer=32,
+            target_class="scratch",
+            succeeded=True,
+            partial_succeeded=True,
+        ),
+    ]
+    result = aggregate_success_by_source_group(trials, [32])
+    assert result["32"]["favored"] == {"total": 0, "success_rate": 0.0, "partial_success_rate": 0.0}
