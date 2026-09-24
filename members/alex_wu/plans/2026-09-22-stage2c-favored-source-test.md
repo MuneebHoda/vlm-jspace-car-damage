@@ -565,4 +565,34 @@ git commit -m "feat(alex-wu): stage 2c - main() tests every source against every
 
 ## Outcome
 
-*(Left for after the real Colab run. Do not fill in with fabricated numbers — record the actual per-layer and per-source-group success rates, the total trial count, and any anomalies (OOM, repetition loops, unexpected baseline-answer skips) once Alex runs this on Colab and pastes the console output back.)*
+Run on Colab (free T4), 2026-09-22. 40 images, layers `[32, 34]`, every source class tested against all 5 other classes as targets — 400 total swap trials, no images skipped (baseline answer always a recognized class, proxy word always single-token). One transient CUDA OOM warning occurred between images `validation:103` and `validation:105`; it self-recovered and did not interrupt the run, same as the isolated OOM warning already seen in the Stage 2 run.
+
+**Summary (pooled across all targets, per layer):**
+
+| Layer | Strict success | Partial success | Trials |
+|---|---|---|---|
+| 32 | 22% | 36% | 200 |
+| 34 | 29% | 72% | 200 |
+
+**Summary (split by source-class favorability group, per layer) — the direct hypothesis test:**
+
+| Layer | Group | n | Strict success | Partial success |
+|---|---|---|---|---|
+| 32 | favored (`lamp broken`, `tire flat`) | 35 | **0%** | 63% |
+| 32 | disfavored (`dent`, `scratch`) | 90 | **40%** | 47% |
+| 32 | neither (`crack`, `glass shatter`) | 75 | 12% | 12% |
+| 34 | favored | 35 | **11%** | **100%** |
+| 34 | disfavored | 90 | **40%** | 80% |
+| 34 | neither | 75 | 24% | 49% |
+
+Full per-image, per-layer, per-target results are in `results/stage2c-favored-source-summary.json` (git-excluded) — not reproduced here at 400 rows.
+
+**Findings:**
+
+1. **Stage 2b's hypothesis is confirmed, and confirmed cleanly.** Testing every source class against all 5 possible targets (not just one fixed rotation target) removes the confound Stage 2b couldn't rule out. The gap holds up at both layers and is large: favored-class sources achieve exact-match swap success in 0% (layer 32) to 11% (layer 34) of trials regardless of which target they're pushed toward, while disfavored-class sources succeed 40% of the time at both layers. This is not one image resisting one particular target — it's the same pattern across every one of the 5 targets each favored-source image was tested against.
+
+2. **Partial success inverts the ranking — favored sources aren't "unresponsive," they're "un-replaceable but easily contaminated."** At layer 34, favored-source trials hit **100% partial success** (35/35) despite only 11% strict success. The swapped answers are consistently blended: `"lamp scratch"`, `"lamp cracked"`, `"lamp shattered"`, `"tire dent"`, `"tire crack"` — the source word (`lamp`, `tire`) never gets fully evicted, but the target's proxy word gets appended or blended in almost every time. Disfavored sources, by contrast, show a much smaller gap between strict (40%) and partial (80% at layer 34) — when they don't succeed outright, they more often stay as a clean wrong answer than a blend. This is a sharper, more general version of the individual blended cases Stage 2b noticed only twice (at 8 images) — with full target coverage it's now clearly the *typical* behavior of a favored source, not an occasional oddity.
+
+3. **The layer-34 repetition-loop artifact reappeared, and this run localizes it to a specific target rather than a specific image.** Every repetition-loop output (`"...flat flat flat flat..."`) occurred specifically when the target was `tire flat` — across multiple different source images (`validation:17`, `24`, `25`, `35`, `38`, `47`, `89`, `159`, `193`). Stage 2b saw this artifact in 2 of 8 images and could not tell whether it was image-specific or target-specific; this run's full target coverage shows it's tied to swapping *into* `tire flat` specifically, not to any particular source image.
+
+4. **`glass shatter` behaves like a third, weaker "resistant" class, despite not being in Stage 1's favored set.** At layer 32, `glass shatter` source images show 0% strict success against 3 of their 5 targets (`crack`, `lamp broken`, `tire flat`) and only succeed against `dent`/`scratch`; several `glass shatter` images (`validation:91`, `102`, `103`, `166`, `167`, `176`, `177`, `186`, `187`) show 0% strict success at layer 32 across all 5 targets. This pulls the "neither" group's rate (12% at layer 32) well below the disfavored group's, suggesting Stage 1's favored/disfavored word list may not be exhaustive -- worth a follow-up check of `glass shatter`'s own check-4-style gradient-sensitivity numbers from Stage 1, not assumed here.
