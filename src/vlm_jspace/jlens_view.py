@@ -99,7 +99,7 @@ def write_presentation_figure(run: JLensRun, output: str | Path | None = None) -
     card_width = 700
     for index, (prompt_id, values) in enumerate(prompt_rows.items()):
         left = 70 + index * 750
-        draw.rounded_rectangle((left, 270, left + card_width, 700), radius=22, fill="#101c2d")
+        draw.rounded_rectangle((left, 270, left + card_width, 730), radius=22, fill="#101c2d")
         draw.text((left + 30, 298), prompt_id, font=heading, fill="#f8fafc")
         readout = run.readouts[index]
         draw.text(
@@ -127,10 +127,10 @@ def write_presentation_figure(run: JLensRun, output: str | Path | None = None) -
         "Checkpoint round-trip error: "
         f"{float(run.metrics['checkpoint_roundtrip_max_abs_error']):.1e}"
     )
-    draw.text((72, 752), footer, font=small, fill="#bbf7d0")
-    draw.text((72, 804), f"Run: {run.manifest.run_id}", font=small, fill=muted)
+    draw.text((72, 762), footer, font=small, fill="#bbf7d0")
+    draw.text((72, 812), f"Run: {run.manifest.run_id}", font=small, fill=muted)
     draw.text(
-        (72, 836),
+        (72, 844),
         "Interpretation: the local wrapper exactly reproduced upstream J-Lens outputs "
         "for two held-out prompts.",
         font=small,
