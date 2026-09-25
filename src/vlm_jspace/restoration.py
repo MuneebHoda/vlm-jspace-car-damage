@@ -825,7 +825,7 @@ def _run_k_calibration(
                     layer=layer,
                     sparsity=sparsity,
                     position=position,
-                    delta=decomposition.component,
+                    delta=decomposition.component.reshape(1, -1),
                     random_seed=None,
                     device=device,
                 )
@@ -994,7 +994,7 @@ def _run_evaluation(
                 k=sparsity,
                 scan_chunk_size=config.pursuit_chunk_size,
             )
-            j_delta = j_decomposition.component.to(degraded_source.dtype)
+            j_delta = j_decomposition.component.reshape(1, -1).to(degraded_source.dtype)
             j_actual_norm = actual_additive_norm(degraded_source, j_delta)
             if j_actual_norm <= 0:
                 raise JSpaceError("J-Space patch rounded to zero at model dtype")
