@@ -156,6 +156,18 @@ def test_interrupted_baseline_only_artifact_remains_viewable(tmp_path: Path) -> 
     assert rendered[5]["run_status"] == "interrupted"
 
 
+def test_running_partial_artifact_is_viewable(tmp_path: Path) -> None:
+    run_dir = _write_run(tmp_path, [_record("baseline", None)], status="completed")
+    payload = json.loads((run_dir / "manifest.json").read_text())
+    payload["status"] = "running"
+    (run_dir / "manifest.json").write_text(json.dumps(payload))
+
+    loaded = load_recorded_runs(tmp_path)
+
+    assert len(loaded) == 1
+    assert loaded[0].manifest.status == "running"
+
+
 def test_cpu_replay_import_and_empty_app_do_not_initialize_model(tmp_path: Path) -> None:
     script = (
         "import sys; "

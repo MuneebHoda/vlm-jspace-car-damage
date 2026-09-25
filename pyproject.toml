@@ -27,6 +27,7 @@ cu130 = [
 vlm-jspace = "vlm_jspace.cli:main"
 vlm-jspace-demo = "vlm_jspace.demo:main"
 vlm-jspace-jlens-view = "vlm_jspace.jlens_view:main"
+vlm-jspace-restoration = "vlm_jspace.restoration:main"
 
 [dependency-groups]
 demo = [

@@ -331,6 +331,7 @@ def load_recorded_runs(artifact_root: str | Path) -> tuple[RecordedRun, ...]:
         try:
             manifest = RunManifest.from_dict(_read_json(run_dir / "manifest.json"))
             if manifest.status not in {
+                "running",
                 "completed",
                 "failed",
                 "interrupted",
