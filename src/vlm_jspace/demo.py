@@ -421,13 +421,15 @@ def render_case(
         )
     summary = run.summary
     summary_rows = [
-        "| Condition | Records | Valid | Hits | Failed | Not run |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| Condition | Records | Valid | Present hits | Absent hits | Invalid | Failed | Not run |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for condition, values in summary["condition_summaries"].items():
         summary_rows.append(
             f"| {condition} | {values['records']} | {values['valid']} | "
-            f"{values['target_hits']} | {values['failed']} | {values['not_run']} |"
+            f"{values['target_present_hits']}/{values['target_present_records']} | "
+            f"{values['target_absent_hits']}/{values['target_absent_records']} | "
+            f"{values['invalid']} | {values['failed']} | {values['not_run']} |"
         )
     pilot_markdown = (
         f"### Recorded pilot summary — {run.manifest.status}\n"

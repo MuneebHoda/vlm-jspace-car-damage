@@ -152,6 +152,7 @@ def test_interrupted_baseline_only_artifact_remains_viewable(tmp_path: Path) -> 
     assert loaded[0].case_keys == ("validation:13 · baseline only",)
     rendered = render_case(loaded[0], loaded[0].case_keys[0], cardd_root=None)
     assert "interrupted" in rendered[4]
+    assert "Present hits" in rendered[4]
     assert rendered[5]["run_status"] == "interrupted"
 
 
