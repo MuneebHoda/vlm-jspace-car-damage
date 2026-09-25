@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 import os
+import resource
+import sys
 import time
 import uuid
 from collections.abc import Callable, Mapping, Sequence
@@ -181,8 +183,8 @@ def run_experiment(
     command: Sequence[str] = ("python", "-m", "vlm_jspace.demo", "run"),
 ) -> str:
     """Run the fixed validation pilot and return its traceable run ID."""
-    if not torch.cuda.is_available():
-        raise SteeringError("CUDA is unavailable; use replay mode on CPU-only machines")
+    if config.device == "cuda" and not torch.cuda.is_available():
+        raise SteeringError("CUDA is unavailable; use a CPU float32 config or replay mode")
     cardd_value = os.environ.get("CARDD_ROOT")
     if not cardd_value:
         raise SteeringError("set CARDD_ROOT to the authorized local CarDD copy")
@@ -224,7 +226,7 @@ def run_experiment(
             seed=config.run_seed,
             dtype=config.dtype,
             backend=f"pytorch-{torch.__version__}",
-            device="cuda",
+            device=config.device,
             source_layers=config.layers,
             target_layer=None,
             positions=(config.source_position, config.score_position),
@@ -239,11 +241,37 @@ def run_experiment(
     started = time.perf_counter()
     with store.track(manifest):
         torch.manual_seed(config.run_seed)
-        torch.cuda.manual_seed_all(config.run_seed)
-        torch.cuda.reset_peak_memory_stats()
-        device = torch.device("cuda")
-        dtype = {"bfloat16": torch.bfloat16, "float16": torch.float16}[config.dtype]
-        processor = load_qwen_processor(PINNED_QWEN_3B)
+        device = torch.device(config.device)
+        if device.type == "cuda":
+            torch.cuda.manual_seed_all(config.run_seed)
+            torch.cuda.reset_peak_memory_stats()
+        feasibility = _cpu_preflight() if device.type == "cpu" else None
+        if feasibility is not None and feasibility["feasible"] is not True:
+            reason = str(feasibility["reason"])
+            for sample_index, image_record in enumerate(selected):
+                for record in _not_run_records(image_record, config, sample_index, reason):
+                    _append_record(store, run_id, records, record, started, device)
+            store.write_metrics(
+                run_id,
+                _runtime_metrics(
+                    records,
+                    started,
+                    device,
+                    execution_status="blocked_by_memory_preflight",
+                    memory_feasibility=feasibility,
+                ),
+            )
+            return run_id
+        dtype = {
+            "bfloat16": torch.bfloat16,
+            "float16": torch.float16,
+            "float32": torch.float32,
+        }[config.dtype]
+        processor = load_qwen_processor(
+            PINNED_QWEN_3B,
+            min_pixels=config.image_min_pixels,
+            max_pixels=config.image_max_pixels,
+        )
         model = load_qwen_model(PINNED_QWEN_3B, device=device, dtype=dtype)
         architecture = inspect_qwen_architecture(model)
         invalid_layers = [layer for layer in config.layers if layer >= architecture.num_layers]
@@ -253,31 +281,188 @@ def run_experiment(
                 f"{architecture.num_layers} decoder blocks"
             )
         tokenizer = _member(processor, "tokenizer")
+
+        def persist(record: dict[str, object]) -> None:
+            _append_record(store, run_id, records, record, started, device)
+
         for sample_index, image_record in enumerate(selected):
-            records.extend(
-                _run_image(
-                    model,
-                    processor,
-                    tokenizer,
-                    architecture,
-                    image_record,
-                    Path(cardd_value),
-                    config,
-                    sample_index,
-                    device,
-                )
+            _run_image(
+                model,
+                processor,
+                tokenizer,
+                architecture,
+                image_record,
+                Path(cardd_value),
+                config,
+                sample_index,
+                device,
+                on_record=persist,
             )
-        summary = summarize_records(records)
-        metrics = {
-            "summary": summary,
-            "elapsed_seconds": time.perf_counter() - started,
-            "cuda_device_name": torch.cuda.get_device_name(device),
-            "cuda_peak_memory_allocated_bytes": torch.cuda.max_memory_allocated(device),
-            "cuda_peak_memory_reserved_bytes": torch.cuda.max_memory_reserved(device),
-        }
-        store.write_jsonl(run_id, "predictions", records)
-        store.write_metrics(run_id, metrics)
+        store.write_metrics(
+            run_id,
+            _runtime_metrics(
+                records,
+                started,
+                device,
+                execution_status="completed",
+                memory_feasibility=feasibility,
+            ),
+        )
     return run_id
+
+
+def cpu_memory_feasibility(
+    checkpoint_bytes: int, physical_memory_bytes: int
+) -> dict[str, int | bool]:
+    """Conservatively bound a float32 load before allocating model memory."""
+    if checkpoint_bytes <= 0 or physical_memory_bytes <= 0:
+        raise SteeringError("memory feasibility inputs must be positive")
+    estimated_model_bytes = checkpoint_bytes * 2
+    # ponytail: fixed headroom is a laptop-safe ceiling; profile components if larger hosts need it.
+    reserve_bytes = max(3 * 1024**3, physical_memory_bytes // 5)
+    required_bytes = estimated_model_bytes + reserve_bytes
+    return {
+        "checkpoint_bytes": checkpoint_bytes,
+        "estimated_float32_model_bytes": estimated_model_bytes,
+        "reserve_bytes": reserve_bytes,
+        "required_bytes": required_bytes,
+        "physical_memory_bytes": physical_memory_bytes,
+        "feasible": required_bytes <= physical_memory_bytes,
+    }
+
+
+def _cpu_preflight() -> dict[str, object]:
+    checkpoint_bytes = _cached_qwen_checkpoint_bytes()
+    physical_memory_bytes = _physical_memory_bytes()
+    if checkpoint_bytes is None or physical_memory_bytes is None:
+        return {
+            "feasible": False,
+            "checkpoint_bytes": checkpoint_bytes,
+            "physical_memory_bytes": physical_memory_bytes,
+            "reason": "could not verify cached checkpoint size and physical memory safely",
+        }
+    result: dict[str, object] = dict(
+        cpu_memory_feasibility(checkpoint_bytes, physical_memory_bytes)
+    )
+    result["reason"] = (
+        "estimated float32 model plus required headroom exceeds physical memory"
+        if result["feasible"] is False
+        else "estimated float32 model plus required headroom fits physical memory"
+    )
+    return result
+
+
+def _cached_qwen_checkpoint_bytes() -> int | None:
+    cache_root = Path(
+        os.environ.get(
+            "HF_HUB_CACHE",
+            Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface")) / "hub",
+        )
+    )
+    snapshot = (
+        cache_root
+        / f"models--{PINNED_QWEN_3B.model_id.replace('/', '--')}"
+        / "snapshots"
+        / PINNED_QWEN_3B.model_revision
+    )
+    shards = tuple(snapshot.glob("*.safetensors"))
+    return sum(path.stat().st_size for path in shards) if shards else None
+
+
+def _physical_memory_bytes() -> int | None:
+    try:
+        return int(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES"))
+    except (OSError, TypeError, ValueError):
+        return None
+
+
+def _peak_process_rss_bytes() -> int:
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return int(peak if sys.platform == "darwin" else peak * 1024)
+
+
+def _runtime_metrics(
+    records: Sequence[Mapping[str, object]],
+    started: float,
+    device: torch.device,
+    *,
+    execution_status: str,
+    memory_feasibility: Mapping[str, object] | None = None,
+) -> dict[str, object]:
+    is_cuda = device.type == "cuda"
+    return {
+        "summary": summarize_records(records),
+        "execution_status": execution_status,
+        "elapsed_seconds": time.perf_counter() - started,
+        "peak_process_rss_bytes": _peak_process_rss_bytes(),
+        "mps_available": torch.backends.mps.is_available(),
+        "memory_feasibility": dict(memory_feasibility) if memory_feasibility else None,
+        "cuda_device_name": torch.cuda.get_device_name(device) if is_cuda else None,
+        "cuda_peak_memory_allocated_bytes": (
+            torch.cuda.max_memory_allocated(device) if is_cuda else None
+        ),
+        "cuda_peak_memory_reserved_bytes": (
+            torch.cuda.max_memory_reserved(device) if is_cuda else None
+        ),
+    }
+
+
+def _append_record(
+    store: RunStore,
+    run_id: str,
+    records: list[dict[str, object]],
+    record: dict[str, object],
+    started: float,
+    device: torch.device,
+) -> None:
+    records.append(record)
+    store.write_jsonl(run_id, "predictions", records)
+    store.write_metrics(
+        run_id,
+        _runtime_metrics(records, started, device, execution_status="running"),
+    )
+
+
+def _base_record(
+    image_record: CardDImage,
+    config: DemoConfig,
+    target: DamageClass,
+    target_presence: str,
+) -> dict[str, object]:
+    return {
+        "schema_version": 1,
+        "image_identity": image_record.identity,
+        "image_relative_path": image_record.relative_path.as_posix(),
+        "dataset_split": image_record.split,
+        "annotated_labels": list(image_record.labels),
+        "original_image_size": [image_record.width, image_record.height],
+        "target_label": target,
+        "target_presence": target_presence,
+        "prompt": PROMPT,
+        "prediction_protocol": "single-label forced choice",
+        "direction_type": "local gradient of one proxy token; not a fitted J-Lens",
+        "hook_location": HOOK_LOCATION,
+        "source_position_name": config.source_position,
+        "score_position_name": config.score_position,
+        "strength_l2": config.strength,
+    }
+
+
+def _not_run_records(
+    image_record: CardDImage, config: DemoConfig, sample_index: int, reason: str
+) -> list[dict[str, object]]:
+    target, presence = select_target(image_record.labels, sample_index)
+    base = _base_record(image_record, config, target, presence)
+    specs: list[tuple[str, int | None, int | None]] = [("baseline", None, None)]
+    for layer in config.layers:
+        specs.extend(
+            [("no_op", layer, None), ("targeted", layer, None)],
+        )
+        specs.extend(("random", layer, seed) for seed in config.random_seeds)
+    return [
+        {**base, **_not_run_condition(condition, layer, seed, reason)}
+        for condition, layer, seed in specs
+    ]
 
 
 def _run_image(
@@ -290,24 +475,17 @@ def _run_image(
     config: DemoConfig,
     sample_index: int,
     device: torch.device,
+    on_record: Callable[[dict[str, object]], None] | None = None,
 ) -> list[dict[str, object]]:
     target, target_presence = select_target(image_record.labels, sample_index)
-    base = {
-        "schema_version": 1,
-        "image_identity": image_record.identity,
-        "image_relative_path": image_record.relative_path.as_posix(),
-        "dataset_split": image_record.split,
-        "annotated_labels": list(image_record.labels),
-        "target_label": target,
-        "target_presence": target_presence,
-        "prompt": PROMPT,
-        "prediction_protocol": "single-label forced choice",
-        "direction_type": "local gradient of one proxy token; not a fitted J-Lens",
-        "hook_location": HOOK_LOCATION,
-        "source_position_name": config.source_position,
-        "score_position_name": config.score_position,
-        "strength_l2": config.strength,
-    }
+    base = _base_record(image_record, config, target, target_presence)
+    records: list[dict[str, object]] = []
+
+    def emit(record: dict[str, object]) -> None:
+        records.append(record)
+        if on_record is not None:
+            on_record(record)
+
     try:
         with Image.open(cardd_root / image_record.relative_path) as opened:
             image = opened.convert("RGB")
@@ -354,25 +532,24 @@ def _run_image(
             device=device,
         )
     except Exception as exc:
-        failed = [{**base, **_failed_condition("baseline", None, None, exc)}]
+        emit({**base, **_failed_condition("baseline", None, None, exc)})
         for layer in config.layers:
-            failed.extend(
-                [
-                    {**base, **_failed_condition("no_op", layer, None, exc)},
-                    {**base, **_failed_condition("targeted", layer, None, exc)},
-                    *[
-                        {**base, **_failed_condition("random", layer, seed, exc)}
-                        for seed in config.random_seeds
-                    ],
-                ]
-            )
-        return failed
+            emit({**base, **_failed_condition("no_op", layer, None, exc)})
+            emit({**base, **_failed_condition("targeted", layer, None, exc)})
+            for seed in config.random_seeds:
+                emit({**base, **_failed_condition("random", layer, seed, exc)})
+        return records
 
-    records = [baseline]
+    emit(baseline)
     if baseline["error"] is not None:
+        error = SteeringError(str(baseline["error"]))
+        for layer in config.layers:
+            emit({**metadata, **_failed_condition("no_op", layer, None, error)})
+            emit({**metadata, **_failed_condition("targeted", layer, None, error)})
+            for seed in config.random_seeds:
+                emit({**metadata, **_failed_condition("random", layer, seed, error)})
         return records
     baseline_label = baseline["parsed_label"]
-    proxy_token_id = _single_token_id(tokenizer, PROXY_WORDS[target])
     for layer in config.layers:
         no_op = _condition_record(
             model,
@@ -391,22 +568,17 @@ def _run_image(
             device=device,
             baseline_label=baseline_label,
         )
-        records.append(no_op)
+        emit(no_op)
         if not _noop_matches(baseline, no_op):
             error = SteeringError(
                 "no-op did not exactly reproduce baseline tokens and target score"
             )
-            records.extend(
-                [
-                    {**metadata, **_failed_condition("targeted", layer, None, error)},
-                    *[
-                        {**metadata, **_failed_condition("random", layer, seed, error)}
-                        for seed in config.random_seeds
-                    ],
-                ]
-            )
+            emit({**metadata, **_failed_condition("targeted", layer, None, error)})
+            for seed in config.random_seeds:
+                emit({**metadata, **_failed_condition("random", layer, seed, error)})
             continue
         try:
+            proxy_token_id = _single_token_id(tokenizer, PROXY_WORDS[target])
             direction, source = local_proxy_gradient_direction(
                 model,
                 architecture,
@@ -435,7 +607,7 @@ def _run_image(
                 device=device,
                 baseline_label=baseline_label,
             )
-            records.append(targeted)
+            emit(targeted)
             if targeted["error"] is not None:
                 raise SteeringError(str(targeted["error"]))
             applied_target_norm = targeted["actual_delta_l2"]
@@ -466,27 +638,22 @@ def _run_image(
                 )
                 random_record["matched_target_delta_l2"] = applied_target_norm
                 random_record["precomputed_random_delta_l2"] = matched_norm
-                records.append(random_record)
+                emit(random_record)
         except Exception as exc:
             if not any(
                 record.get("condition") == "targeted" and record.get("layer") == layer
                 for record in records
             ):
-                records.append({**metadata, **_failed_condition("targeted", layer, None, exc)})
+                emit({**metadata, **_failed_condition("targeted", layer, None, exc)})
             existing_seeds = {
                 record.get("random_seed")
                 for record in records
                 if record.get("condition") == "random" and record.get("layer") == layer
             }
-            records.extend(
-                {
-                    **metadata,
-                    **_failed_condition("random", layer, seed, exc),
-                }
-                for seed in config.random_seeds
-                if seed not in existing_seeds
-            )
-            if torch.cuda.is_available():
+            for seed in config.random_seeds:
+                if seed not in existing_seeds:
+                    emit({**metadata, **_failed_condition("random", layer, seed, exc)})
+            if device.type == "cuda":
                 torch.cuda.empty_cache()
     return records
 
@@ -655,6 +822,14 @@ def _failed_condition(
         "total_seconds": None,
         "error": redact_sensitive(f"{type(exc).__name__}: {exc}"),
     }
+
+
+def _not_run_condition(
+    condition: str, layer: int | None, random_seed: int | None, reason: str
+) -> dict[str, object]:
+    record = _failed_condition(condition, layer, random_seed, SteeringError(reason))
+    record.update({"status": "not_run", "reason": reason})
+    return record
 
 
 def _single_token_id(tokenizer: object, proxy: str) -> int:

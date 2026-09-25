@@ -1,16 +1,30 @@
 from __future__ import annotations
 
+import json
 import math
+import time
+from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 import torch
 from torch import Tensor, nn
 
+from vlm_jspace.artifacts import (
+    CodeProvenance,
+    ExecutionProvenance,
+    ResourceProvenance,
+    RunManifest,
+    RunStore,
+    stable_hash,
+)
 from vlm_jspace.models.hooks import ResidualHookSpec, scoped_decoder_residual_hooks
 from vlm_jspace.steering import (
     AppliedAddition,
     SteeringError,
+    _append_record,
     additive_delta,
+    cpu_memory_feasibility,
     matched_random_delta,
     unit_direction,
 )
@@ -89,3 +103,69 @@ def test_seeded_random_controls_match_the_targeted_actual_norm() -> None:
 def test_invalid_directions_are_rejected(direction: Tensor) -> None:
     with pytest.raises(SteeringError):
         unit_direction(direction)
+
+
+def test_cpu_memory_preflight_reserves_headroom() -> None:
+    gib = 1024**3
+    blocked = cpu_memory_feasibility(7 * gib, 16 * gib)
+    feasible = cpu_memory_feasibility(1 * gib, 16 * gib)
+
+    assert blocked["feasible"] is False
+    assert blocked["required_bytes"] == 14 * gib + (16 * gib) // 5
+    assert feasible["feasible"] is True
+
+
+def test_each_record_is_persisted_with_partial_metrics(tmp_path: Path) -> None:
+    config = {"synthetic": False}
+    now = datetime.now(UTC).isoformat()
+    manifest = RunManifest(
+        schema_version=1,
+        run_id="incremental-demo",
+        parent_run_ids=(),
+        run_kind="exploratory",
+        created_at_utc=now,
+        updated_at_utc=now,
+        command=("test",),
+        config=config,
+        config_hash=stable_hash(config),
+        code=CodeProvenance(None, True, None),
+        resources=ResourceProvenance(
+            model_id="model",
+            model_revision="revision",
+            tokenizer_revision="revision",
+            processor_revision="revision",
+            lens_id=None,
+            lens_hash=None,
+            jspace_dictionary_id=None,
+            jspace_dictionary_hash=None,
+            dataset_manifest_hash=None,
+            dataset_annotation_hash=None,
+        ),
+        execution=ExecutionProvenance(4, "float32", "test", "cpu", (1,), None, ("token",)),
+        lens_fit=None,
+        compatibility_override=None,
+        status="running",
+        diagnostic=None,
+    )
+    store = RunStore(tmp_path)
+    run_dir = store.create(manifest)
+    records: list[dict[str, object]] = []
+    started = time.perf_counter()
+    first = {
+        "image_identity": "validation:13",
+        "condition": "baseline",
+        "status": "completed",
+        "output_valid": True,
+        "target_hit": False,
+        "error": None,
+    }
+    second = {**first, "condition": "targeted", "prediction_changed": False}
+
+    _append_record(store, manifest.run_id, records, first, started, torch.device("cpu"))
+    assert len((run_dir / "predictions.jsonl").read_text().splitlines()) == 1
+    _append_record(store, manifest.run_id, records, second, started, torch.device("cpu"))
+
+    assert len((run_dir / "predictions.jsonl").read_text().splitlines()) == 2
+    metrics = json.loads((run_dir / "metrics.json").read_text())
+    assert metrics["execution_status"] == "running"
+    assert metrics["summary"]["record_count"] == 2

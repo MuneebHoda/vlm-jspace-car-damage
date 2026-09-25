@@ -52,14 +52,27 @@ class PreparedQwenInput:
         return {name: value.to(device) for name, value in self.model_inputs.items()}
 
 
-def load_qwen_processor(checkpoint: QwenCheckpoint = PINNED_QWEN_3B) -> object:
+def load_qwen_processor(
+    checkpoint: QwenCheckpoint = PINNED_QWEN_3B,
+    *,
+    min_pixels: int | None = None,
+    max_pixels: int | None = None,
+) -> object:
     """Load the official processor explicitly; importing this module performs no network access."""
     from transformers import AutoProcessor
 
+    if (min_pixels is None) != (max_pixels is None):
+        raise QwenAdapterError("min_pixels and max_pixels must be supplied together")
+    if min_pixels is not None and (
+        min_pixels <= 0 or max_pixels is None or max_pixels < min_pixels
+    ):
+        raise QwenAdapterError("processor pixel limits must be positive and ordered")
+    options = {"min_pixels": min_pixels, "max_pixels": max_pixels} if min_pixels is not None else {}
     load = cast(Any, AutoProcessor.from_pretrained)
     return load(
         checkpoint.model_id,
         revision=checkpoint.processor_revision,
+        **options,
     )
 
 

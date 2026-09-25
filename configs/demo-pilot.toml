@@ -9,6 +9,10 @@ split = "validation"
 # The ten lowest eligible validation IDs, fixed before this runner inspects model outcomes.
 image_ids = [13, 16, 17, 24, 25, 34, 35, 38, 47, 54]
 
+[preprocessing]
+image_min_pixels = 200704
+image_max_pixels = 1003520
+
 [experiment]
 layers = [32, 34]
 source_position = "final_user"

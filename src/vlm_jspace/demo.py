@@ -34,8 +34,8 @@ class DemoError(ValueError):
 class DemoConfig:
     model_id: str
     model_revision: str
-    device: Literal["cuda"]
-    dtype: Literal["bfloat16", "float16"]
+    device: Literal["cuda", "cpu"]
+    dtype: Literal["bfloat16", "float16", "float32"]
     split: Literal["validation"]
     image_ids: tuple[int, ...]
     layers: tuple[int, ...]
@@ -44,6 +44,8 @@ class DemoConfig:
     strength: float
     random_seeds: tuple[int, ...]
     max_new_tokens: int
+    image_min_pixels: int
+    image_max_pixels: int
     run_seed: int
     artifact_root: Path
 
@@ -61,8 +63,12 @@ class DemoConfig:
             "dataset": {
                 "split": self.split,
                 "image_ids": list(self.image_ids),
-                "sample_selection": "ten lowest eligible validation image IDs, frozen in config",
+                "sample_selection": "validation image IDs frozen in config before model outcomes",
                 "target_rule": "even index: first annotated label; odd index: first absent label",
+            },
+            "preprocessing": {
+                "image_min_pixels": self.image_min_pixels,
+                "image_max_pixels": self.image_max_pixels,
             },
             "experiment": {
                 "layers": list(self.layers),
@@ -96,12 +102,22 @@ class RecordedRun:
 
     @property
     def case_keys(self) -> tuple[str, ...]:
-        pairs = {
-            (str(record["image_identity"]), int(record["layer"]))
-            for record in self.records
-            if record.get("layer") is not None
-        }
-        return tuple(f"{image} · layer {layer}" for image, layer in sorted(pairs))
+        images = sorted({str(record["image_identity"]) for record in self.records})
+        keys: list[str] = []
+        for image in images:
+            layers = sorted(
+                {
+                    int(record["layer"])
+                    for record in self.records
+                    if record.get("image_identity") == image and record.get("layer") is not None
+                }
+            )
+            keys.extend(
+                (f"{image} · layer {layer}" for layer in layers),
+            )
+            if not layers:
+                keys.append(f"{image} · baseline only")
+        return tuple(keys)
 
 
 def load_demo_config(path: str | Path, *, environ: Mapping[str, str] | None = None) -> DemoConfig:
@@ -110,13 +126,15 @@ def load_demo_config(path: str | Path, *, environ: Mapping[str, str] | None = No
             raw = tomllib.load(file)
     except (OSError, tomllib.TOMLDecodeError) as exc:
         raise DemoError(f"cannot read demo config: {exc}") from exc
-    _only(raw, {"model", "dataset", "experiment", "run"}, "top level")
+    _only(raw, {"model", "dataset", "preprocessing", "experiment", "run"}, "top level")
     model = _table(raw, "model")
     dataset = _table(raw, "dataset")
+    preprocessing = _table(raw, "preprocessing")
     experiment = _table(raw, "experiment")
     run = _table(raw, "run")
     _only(model, {"id", "revision", "device", "dtype"}, "model")
     _only(dataset, {"split", "image_ids"}, "dataset")
+    _only(preprocessing, {"image_min_pixels", "image_max_pixels"}, "preprocessing")
     _only(
         experiment,
         {
@@ -140,10 +158,12 @@ def load_demo_config(path: str | Path, *, environ: Mapping[str, str] | None = No
     split = _string(dataset, "split")
     source_position = _string(experiment, "source_position")
     score_position = _string(experiment, "score_position")
-    if device != "cuda":
-        raise DemoError("experiment runner requires model.device='cuda'; replay needs no model")
-    if dtype not in {"bfloat16", "float16"}:
-        raise DemoError("model.dtype must be bfloat16 or float16")
+    if device not in {"cuda", "cpu"}:
+        raise DemoError("model.device must be cuda or cpu")
+    if dtype not in {"bfloat16", "float16", "float32"}:
+        raise DemoError("model.dtype must be bfloat16, float16, or float32")
+    if (device == "cpu") != (dtype == "float32"):
+        raise DemoError("CPU requires float32; CUDA requires bfloat16 or float16")
     if split != "validation":
         raise DemoError("the development demo is restricted to the validation split")
     if source_position not in {"final_user", "pre_generation"}:
@@ -171,12 +191,20 @@ def load_demo_config(path: str | Path, *, environ: Mapping[str, str] | None = No
     strength = experiment.get("strength")
     max_new_tokens = experiment.get("max_new_tokens")
     seed = run.get("seed")
+    image_min_pixels = preprocessing.get("image_min_pixels")
+    image_max_pixels = preprocessing.get("image_max_pixels")
     if isinstance(strength, bool) or not isinstance(strength, (int, float)) or strength <= 0:
         raise DemoError("experiment.strength must be positive")
     if not _positive_int(max_new_tokens):
         raise DemoError("experiment.max_new_tokens must be a positive integer")
     if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
         raise DemoError("run.seed must be a non-negative integer")
+    if not _positive_int(image_min_pixels) or not _positive_int(image_max_pixels):
+        raise DemoError("preprocessing pixel limits must be positive integers")
+    min_pixels = cast(int, image_min_pixels)
+    max_pixels = cast(int, image_max_pixels)
+    if min_pixels > max_pixels:
+        raise DemoError("preprocessing.image_min_pixels must not exceed image_max_pixels")
     environment = os.environ if environ is None else environ
     artifact_value = environment.get("VLM_JSPACE_ARTIFACT_ROOT", run.get("artifact_root"))
     if not isinstance(artifact_value, str) or not artifact_value.strip():
@@ -184,8 +212,8 @@ def load_demo_config(path: str | Path, *, environ: Mapping[str, str] | None = No
     return DemoConfig(
         model_id=model_id,
         model_revision=revision,
-        device="cuda",
-        dtype=cast(Literal["bfloat16", "float16"], dtype),
+        device=cast(Literal["cuda", "cpu"], device),
+        dtype=cast(Literal["bfloat16", "float16", "float32"], dtype),
         split="validation",
         image_ids=image_ids,
         layers=layers,
@@ -194,6 +222,8 @@ def load_demo_config(path: str | Path, *, environ: Mapping[str, str] | None = No
         strength=float(strength),
         random_seeds=random_seeds,
         max_new_tokens=cast(int, max_new_tokens),
+        image_min_pixels=min_pixels,
+        image_max_pixels=max_pixels,
         run_seed=seed,
         artifact_root=Path(artifact_value).expanduser(),
     )
@@ -218,7 +248,7 @@ def select_target(labels: Sequence[DamageClass], sample_index: int) -> tuple[Dam
 def summarize_records(records: Sequence[Mapping[str, object]]) -> dict[str, Any]:
     conditions: Counter[str] = Counter()
     outcomes: Counter[str] = Counter()
-    target_hits = 0
+    condition_summaries: dict[str, Counter[str]] = {}
     comparisons = 0
     images: set[str] = set()
     for record in records:
@@ -228,28 +258,65 @@ def summarize_records(records: Sequence[Mapping[str, object]]) -> dict[str, Any]
             raise DemoError("demo record is missing image_identity or condition")
         images.add(image)
         conditions[condition] += 1
-        if record.get("error") is not None:
+        summary = condition_summaries.setdefault(condition, Counter())
+        summary["records"] += 1
+        presence = record.get("target_presence")
+        if presence in {"present", "absent"}:
+            summary[f"target_{presence}_records"] += 1
+            if record.get("target_hit") is True:
+                summary[f"target_{presence}_hits"] += 1
+        if record.get("status") == "not_run":
+            outcomes["not_run"] += 1
+            summary["not_run"] += 1
+        elif record.get("error") is not None:
             outcomes["failed"] += 1
+            summary["failed"] += 1
         elif record.get("output_valid") is not True:
             outcomes["invalid"] += 1
-        elif condition != "baseline":
-            if record.get("prediction_changed") is True:
-                outcomes["changed"] += 1
-            else:
-                outcomes["unchanged"] += 1
+            summary["invalid"] += 1
+        else:
+            summary["valid"] += 1
+            if record.get("target_hit") is True:
+                summary["target_hits"] += 1
+            if condition != "baseline":
+                if record.get("prediction_changed") is True:
+                    outcomes["changed"] += 1
+                else:
+                    outcomes["unchanged"] += 1
         if condition != "baseline":
             comparisons += 1
-        if record.get("target_hit") is True:
-            target_hits += 1
+    per_condition = {
+        condition: {
+            key: values[key]
+            for key in (
+                "records",
+                "valid",
+                "invalid",
+                "failed",
+                "not_run",
+                "target_hits",
+                "target_present_records",
+                "target_present_hits",
+                "target_absent_records",
+                "target_absent_hits",
+            )
+        }
+        for condition, values in sorted(condition_summaries.items())
+    }
+    random_summary = per_condition.get("random", {})
     return {
         "sample_count": len(images),
         "record_count": len(records),
         "comparison_count": comparisons,
         "condition_counts": dict(sorted(conditions.items())),
         "outcome_counts": {
-            key: outcomes[key] for key in ("changed", "unchanged", "invalid", "failed")
+            key: outcomes[key] for key in ("changed", "unchanged", "invalid", "failed", "not_run")
         },
-        "target_hit_count": target_hits,
+        "condition_summaries": per_condition,
+        "random_pooled": {
+            "records": random_summary.get("records", 0),
+            "target_hits": random_summary.get("target_hits", 0),
+        },
     }
 
 
@@ -263,7 +330,11 @@ def load_recorded_runs(artifact_root: str | Path) -> tuple[RecordedRun, ...]:
             continue
         try:
             manifest = RunManifest.from_dict(_read_json(run_dir / "manifest.json"))
-            if manifest.status != "completed" or manifest.run_kind in {
+            if manifest.status not in {
+                "completed",
+                "failed",
+                "interrupted",
+            } or manifest.run_kind in {
                 "synthetic_test",
                 "engineering_smoke",
             }:
@@ -286,16 +357,23 @@ def load_recorded_runs(artifact_root: str | Path) -> tuple[RecordedRun, ...]:
 def render_case(
     run: RecordedRun, case_key: str, *, cardd_root: str | Path | None
 ) -> tuple[str | None, str, str, list[list[object]], str, dict[str, object]]:
-    try:
-        image_identity, layer_text = case_key.rsplit(" · layer ", 1)
-        layer = int(layer_text)
-    except (ValueError, AttributeError) as exc:
-        raise DemoError("invalid recorded case selection") from exc
+    if case_key.endswith(" · baseline only"):
+        image_identity = case_key.removesuffix(" · baseline only")
+        layer = None
+    else:
+        try:
+            image_identity, layer_text = case_key.rsplit(" · layer ", 1)
+            layer = int(layer_text)
+        except (ValueError, AttributeError) as exc:
+            raise DemoError("invalid recorded case selection") from exc
     rows = [
         record
         for record in run.records
         if record.get("image_identity") == image_identity
-        and (record.get("condition") == "baseline" or record.get("layer") == layer)
+        and (
+            record.get("condition") == "baseline"
+            or (layer is not None and record.get("layer") == layer)
+        )
     ]
     if not rows:
         raise DemoError("recorded case is missing")
@@ -310,7 +388,8 @@ def render_case(
     labels_markdown = f"**Annotated damage labels:** {html.escape(labels_text)}"
     setup_markdown = (
         f"**Target:** {html.escape(str(target))}  \n"
-        f"**Layer:** {layer} (zero-indexed post-block residual)  \n"
+        f"**Layer:** {layer if layer is not None else 'not reached'}"
+        f"{' (zero-indexed post-block residual)' if layer is not None else ''}  \n"
         f"**Activation source:** {html.escape(str(setup.get('source_position_name')))} "
         f"at token {setup.get('source_position_index')}  \n"
         f"**Scoring position:** {html.escape(str(setup.get('score_position_name')))} "
@@ -341,14 +420,24 @@ def render_case(
             ]
         )
     summary = run.summary
+    summary_rows = [
+        "| Condition | Records | Valid | Hits | Failed | Not run |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for condition, values in summary["condition_summaries"].items():
+        summary_rows.append(
+            f"| {condition} | {values['records']} | {values['valid']} | "
+            f"{values['target_hits']} | {values['failed']} | {values['not_run']} |"
+        )
     pilot_markdown = (
-        f"### Completed recorded pilot summary\n"
-        f"{summary['sample_count']} images · {summary['record_count']} records · "
-        f"{summary['target_hit_count']} target hits  \n"
-        f"Changed: {summary['outcome_counts']['changed']} · "
+        f"### Recorded pilot summary — {run.manifest.status}\n"
+        f"{summary['sample_count']} images · {summary['record_count']} records  \n"
+        + "\n".join(summary_rows)
+        + f"\n\nChanged: {summary['outcome_counts']['changed']} · "
         f"Unchanged: {summary['outcome_counts']['unchanged']} · "
         f"Invalid: {summary['outcome_counts']['invalid']} · "
-        f"Failed: {summary['outcome_counts']['failed']}"
+        f"Failed: {summary['outcome_counts']['failed']} · "
+        f"Not run: {summary['outcome_counts']['not_run']}"
     )
     provenance = {
         "run_id": run.manifest.run_id,
@@ -357,6 +446,8 @@ def render_case(
         "model_revision": run.manifest.resources.model_revision,
         "git_commit": run.manifest.code.git_commit,
         "git_dirty": run.manifest.code.git_dirty,
+        "run_status": run.manifest.status,
+        "diagnostic": run.manifest.diagnostic,
         "sample_count": summary["sample_count"],
         "configuration": run.manifest.config,
     }
@@ -373,7 +464,7 @@ def build_replay_app(artifact_root: str | Path, *, cardd_root: str | Path | None
         with gr.Blocks(title=title, analytics_enabled=False) as empty:
             gr.Markdown(f"# {title}\n\n**Recorded results.**")
             gr.Markdown(
-                "No real completed demo records were found. Run the GPU experiment and copy its "
+                "No real terminal demo records were found. Run an experiment and copy its "
                 "artifact directory here. Synthetic fixtures are intentionally hidden."
             )
         return empty

@@ -5,6 +5,9 @@ import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Literal
+
+import pytest
 
 from vlm_jspace.artifacts import (
     CodeProvenance,
@@ -15,9 +18,11 @@ from vlm_jspace.artifacts import (
     stable_hash,
 )
 from vlm_jspace.demo import (
+    DemoError,
     load_demo_config,
     load_recorded_runs,
     parse_canonical_label,
+    render_case,
     select_target,
     summarize_records,
 )
@@ -48,6 +53,9 @@ dtype = "bfloat16"
 [dataset]
 split = "validation"
 image_ids = [13]
+[preprocessing]
+image_min_pixels = 12544
+image_max_pixels = 200704
 [experiment]
 layers = [32, 34]
 source_position = "final_user"
@@ -67,6 +75,39 @@ artifact_root = "runs/demo"
     assert config.score_position == "pre_generation"
     assert config.image_ids == (13,)
     assert config.public_dict()["experiment"] != {}
+
+
+def test_cpu_config_requires_float32(tmp_path: Path) -> None:
+    text = """
+[model]
+id = "Qwen/Qwen2.5-VL-3B-Instruct"
+revision = "66285546d2b821cf421d4f5eb2576359d3770cd3"
+device = "cpu"
+dtype = "float32"
+[dataset]
+split = "validation"
+image_ids = [13]
+[preprocessing]
+image_min_pixels = 12544
+image_max_pixels = 200704
+[experiment]
+layers = [32]
+source_position = "final_user"
+score_position = "pre_generation"
+strength = 5.0
+random_seeds = [1, 2, 3]
+max_new_tokens = 4
+[run]
+seed = 4
+artifact_root = "runs/demo"
+"""
+    path = tmp_path / "cpu.toml"
+    path.write_text(text)
+    assert load_demo_config(path, environ={}).dtype == "float32"
+
+    path.write_text(text.replace('dtype = "float32"', 'dtype = "bfloat16"'))
+    with pytest.raises(DemoError, match="CPU requires"):
+        load_demo_config(path, environ={})
 
 
 def test_artifact_loading_reuses_saved_metric_definition(tmp_path: Path) -> None:
@@ -89,10 +130,29 @@ def test_artifact_loading_reuses_saved_metric_definition(tmp_path: Path) -> None
         "unchanged": 1,
         "invalid": 1,
         "failed": 1,
+        "not_run": 0,
     }
+    assert loaded[0].summary["condition_summaries"]["targeted"]["target_hits"] == 1
+    assert loaded[0].summary["random_pooled"] == {"records": 2, "target_hits": 0}
 
     (run_dir / "metrics.json").write_text(json.dumps({"summary": {"sample_count": 999}}))
     assert load_recorded_runs(tmp_path) == ()
+
+
+def test_interrupted_baseline_only_artifact_remains_viewable(tmp_path: Path) -> None:
+    run_dir = _write_run(
+        tmp_path,
+        [_record("baseline", None, error="load stopped")],
+        status="interrupted",
+    )
+
+    loaded = load_recorded_runs(tmp_path)
+
+    assert loaded[0].run_dir == run_dir
+    assert loaded[0].case_keys == ("validation:13 · baseline only",)
+    rendered = render_case(loaded[0], loaded[0].case_keys[0], cardd_root=None)
+    assert "interrupted" in rendered[4]
+    assert rendered[5]["run_status"] == "interrupted"
 
 
 def test_cpu_replay_import_and_empty_app_do_not_initialize_model(tmp_path: Path) -> None:
@@ -130,7 +190,12 @@ def _record(
     }
 
 
-def _write_run(root: Path, records: list[dict[str, object]]) -> Path:
+def _write_run(
+    root: Path,
+    records: list[dict[str, object]],
+    *,
+    status: Literal["completed", "failed", "interrupted"] = "completed",
+) -> Path:
     now = datetime.now(UTC).isoformat()
     config = {
         "demo_schema_version": 1,
@@ -169,7 +234,8 @@ def _write_run(root: Path, records: list[dict[str, object]]) -> Path:
         diagnostic=None,
     )
     store = RunStore(root)
-    with store.track(manifest):
-        store.write_jsonl(manifest.run_id, "predictions", records)
-        store.write_metrics(manifest.run_id, {"summary": summarize_records(records)})
+    store.create(manifest)
+    store.write_jsonl(manifest.run_id, "predictions", records)
+    store.write_metrics(manifest.run_id, {"summary": summarize_records(records)})
+    store.finish(manifest.run_id, status, diagnostic="stopped" if status != "completed" else None)
     return root / manifest.run_id

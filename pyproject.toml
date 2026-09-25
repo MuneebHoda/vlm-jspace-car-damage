@@ -26,6 +26,7 @@ cu130 = [
 [project.scripts]
 vlm-jspace = "vlm_jspace.cli:main"
 vlm-jspace-demo = "vlm_jspace.demo:main"
+vlm-jspace-jlens-view = "vlm_jspace.jlens_view:main"
 
 [dependency-groups]
 demo = [
