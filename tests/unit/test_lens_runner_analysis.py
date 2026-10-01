@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from argparse import Namespace
 from copy import deepcopy
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -113,6 +114,76 @@ def test_checkpoint_roundtrip_and_architecture_layers(tmp_path):
     assert lens.n_prompts == 5
     assert torch.equal(lens.jacobians[0], torch.eye(3))
     assert metadata["prefix_sample_ids"] == list("abcde")
+
+
+def test_fit_timing_includes_checkpoint_writes_and_discloses_resume(tmp_path, monkeypatch):
+    hf = pytest.importorskip("jlens.hf")
+    transformers = pytest.importorskip("transformers")
+    import vlm_jspace.lens.runner as runner
+    import vlm_jspace.models.qwen_vl as qwen
+
+    clock = [0.0]
+    tokenizer = Tokenizer()
+    monkeypatch.setattr(runner.time, "perf_counter", lambda: clock[0])
+    monkeypatch.setattr(runner, "_check_upstream_revision", lambda: None)
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", lambda *a, **kw: tokenizer)
+    monkeypatch.setattr(qwen, "load_qwen_model", lambda *a, **kw: object())
+    monkeypatch.setattr(hf, "from_hf", lambda *a, **kw: SimpleNamespace(n_layers=9, d_model=3))
+    monkeypatch.setattr(
+        runner,
+        "freeze_corpus",
+        lambda *a: {
+            "corpus_sha256": "c" * 64,
+            "samples": [
+                {"id": str(i), "text": "text", "text_sha256": "d" * 64} for i in range(100)
+            ],
+        },
+    )
+    save = runner.atomic_torch_save
+    checkpoint = runner.save_checkpoint
+
+    def write(path, value):
+        save(path, value)
+        clock[0] += 3
+
+    def write_checkpoint(*args):
+        result = checkpoint(*args)
+        clock[0] += 7
+        return result
+
+    def compute(model, text, layers, batch, target):
+        clock[0] += 10
+        return {layer: torch.eye(3) for layer in layers}, batch, []
+
+    monkeypatch.setattr(runner, "atomic_torch_save", write)
+    monkeypatch.setattr(runner, "save_checkpoint", write_checkpoint)
+    monkeypatch.setattr(runner, "_prompt_jacobian", compute)
+    args = Namespace(
+        command="benchmark",
+        artifact_root=tmp_path,
+        revision="a" * 40,
+        model_id="Qwen/Qwen2.5-VL-7B-Instruct",
+        deadline=None,
+        resume=None,
+        corpus=None,
+        device="cpu",
+        dim_batch=8,
+        max_prompts=5,
+        expected_prompt_seconds=0,
+    )
+    benchmark = runner.run(args)
+    args.command, args.resume = "fit", benchmark
+    fit = runner.run(args)
+    timings = [json.loads(line) for line in (fit / "timings.jsonl").read_text().splitlines()]
+    assert [row["n_prompts"] for row in timings] == [2, 3, 4, 5]
+    assert all(row["seconds"] == row["jacobian_compute_seconds"] == 10 for row in timings)
+    assert all(row["resumed_from_prompts"] == 1 for row in timings)
+    assert all(row["wall_includes_cpu_writes"] for row in timings)
+    assert timings[-1]["wall_elapsed_since_run_start"] == 72
+    assert (
+        timings[-1]["wall_elapsed_since_run_start"] - timings[-2]["wall_elapsed_since_run_start"]
+        == 23
+    )
 
 
 def test_frozen_corpus_rejects_content_or_order_changes():

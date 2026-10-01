@@ -224,6 +224,7 @@ def run(args: argparse.Namespace) -> Path:
 
     from ..models.qwen_vl import QwenCheckpoint, load_qwen_model
 
+    run_started = time.perf_counter()
     if not re.fullmatch(r"[0-9a-f]{40}", args.revision):
         raise ValueError("model revision must be an immutable 40-character Git SHA")
     if args.dim_batch not in (8, 4, 2, 1) or not 1 <= args.max_prompts <= 100:
@@ -285,6 +286,7 @@ def run(args: argparse.Namespace) -> Path:
         state = torch.load(resume_path, map_location="cpu", weights_only=True)
         validate_resume(state, protocol)
         parents = (resume_path.parent.name,)
+    resumed_from_prompts = state["n_done"]
     timestamp = datetime.now(UTC).isoformat()
     run_id = f"lens-{args.command}-{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{uuid.uuid4().hex[:8]}"
     manifest = RunManifest(
@@ -373,9 +375,15 @@ def run(args: argparse.Namespace) -> Path:
             state["dim_batch"] = actual_batch
             state["durations"].append(elapsed)
             atomic_torch_save(directory / "resume.pt", state)
+            if state["n_done"] in CHECKPOINTS or state["n_done"] == target_count:
+                checkpoints.append(save_checkpoint(directory, state, protocol))
             record = {
                 "n_prompts": state["n_done"],
                 "seconds": elapsed,
+                "jacobian_compute_seconds": elapsed,
+                "wall_elapsed_since_run_start": time.perf_counter() - run_started,
+                "wall_includes_cpu_writes": True,
+                "resumed_from_prompts": resumed_from_prompts,
                 "dim_batch": actual_batch,
                 "oom_batches": ooms,
                 "peak_vram_bytes": torch.cuda.max_memory_allocated()
@@ -385,8 +393,6 @@ def run(args: argparse.Namespace) -> Path:
             with (directory / "timings.jsonl").open("a") as stream:
                 stream.write(json.dumps(record, allow_nan=False) + "\n")
             print(json.dumps({"run_id": run_id, **record}), flush=True)
-            if state["n_done"] in CHECKPOINTS or state["n_done"] == target_count:
-                checkpoints.append(save_checkpoint(directory, state, protocol))
         if state["n_done"] and not any(
             item["n_prompts"] == state["n_done"] for item in checkpoints
         ):
@@ -400,6 +406,9 @@ def run(args: argparse.Namespace) -> Path:
             "all_requested_complete": state["n_done"] >= target_count,
             "stop_reason": stop_reason,
             "model_load_seconds": load_seconds,
+            "wall_elapsed_since_run_start": time.perf_counter() - run_started,
+            "wall_includes_cpu_writes": True,
+            "resumed_from_prompts": resumed_from_prompts,
             "mean_prompt_seconds": mean_seconds,
             "projected_100_prompt_gpu_hours": mean_seconds * 100 / 3600,
             "scientific_fallback_required": mean_seconds * 100 / 3600 > 72,
