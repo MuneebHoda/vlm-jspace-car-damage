@@ -157,28 +157,36 @@ def joint_teacher_forced_direction(
     *,
     source_layer: int,
     target_token_ids: Sequence[int],
-    final_position: int,
     device: torch.device,
 ) -> Tensor:
     """The multi-token sibling of stage1_jlens_pilot.jacobian_vjp_sensitivity:
     one real backward pass of the TEACHER-FORCED JOINT log-probability of
     generating `target_token_ids` in sequence right after `prepared`'s
-    original end (see `_teacher_forcing_start`), with respect to the hidden
-    state at `source_layer`, position `final_position`. For
-    target_token_ids = [t1, t2, ...], the logit predicting t1 is at
-    `_teacher_forcing_start(prepared)` (conditioned on everything up to and
-    including the original prompt), the logit predicting t2 is at that
-    position + 1 (conditioned on t1 now being in context, via teacher
-    forcing), and so on -- the sum of each token's real log-probability at
-    its own position is the joint sequence log-probability. The gradient is
-    still extracted at `final_position` (the same tap point
-    jacobian_vjp_sensitivity uses for the single-token source direction),
-    which is valid regardless of how far downstream the log-probability was
-    computed: causal attention means every later position's logits depend
-    on `final_position`'s hidden state, so the gradient flows straight back.
-    With a single-token target this degenerates to one term, matching
-    jacobian_vjp_sensitivity's own single-token gradient in spirit (though
-    expressed as a log-probability rather than a raw logit).
+    original end, with respect to the hidden state at `source_layer`,
+    position `_teacher_forcing_start(prepared)`. For
+    target_token_ids = [t1, t2, ...], the logit predicting t1 is at that
+    position (conditioned on everything up to and including the original
+    prompt), the logit predicting t2 is at that position + 1 (conditioned
+    on t1 now being in context, via teacher forcing), and so on -- the sum
+    of each token's real log-probability at its own position is the joint
+    sequence log-probability.
+
+    The gradient is extracted at the SAME position
+    (`_teacher_forcing_start`), not at `positions.final_user` as an earlier
+    version of this function did. Tapping at `final_user` measured a real
+    gradient norm about 400x smaller than tapping here (0.0014 vs 0.55 on a
+    real prompt, confirmed empirically) -- `final_user` sits several
+    positions before the sequence's real end once chat-template/assistant-
+    prefix boilerplate is counted, so the gradient had to cross that
+    boilerplate span and arrived heavily attenuated. Tapping at
+    `_teacher_forcing_start` instead means the readout and the tap are the
+    same position for t1 (the gradient is just the standard single-position
+    classifier gradient jacobian_vjp_sensitivity also uses, generalized to
+    a summed joint log-probability for t2, t3, ... which additionally
+    depend on t1 through later positions' causal attention). With a
+    single-token target this degenerates to exactly
+    jacobian_vjp_sensitivity's own computation in spirit (a log-probability
+    rather than a raw logit, same position for both tap and readout).
     """
     teacher_forcing_start = _teacher_forcing_start(prepared)
     extended = extend_prepared_input(prepared, target_token_ids)
@@ -192,7 +200,7 @@ def joint_teacher_forced_direction(
             position_logits = logits[0, teacher_forcing_start + offset].float()
             log_probability = log_probability + F.log_softmax(position_logits, dim=-1)[token_id]
         (gradient,) = torch.autograd.grad(log_probability, trace.activations["source"])
-    return gradient[0, final_position].detach().float().cpu()
+    return gradient[0, teacher_forcing_start].detach().float().cpu()
 
 
 class TargetInjectionTrial(NamedTuple):
@@ -358,7 +366,6 @@ def main() -> int:
                         architecture,
                         source_layer=layer,
                         target_token_ids=target_token_ids,
-                        final_position=final_position,
                         device=device,
                     )
                 target_unit = (target_direction / target_direction.norm()).to(
