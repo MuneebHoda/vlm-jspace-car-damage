@@ -12,7 +12,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from vlm_jspace.artifacts import atomic_write_json
+from vlm_jspace.artifacts import atomic_write_json, stable_hash
 from vlm_jspace.models import PINNED_QWEN_7B
 
 
@@ -24,6 +24,22 @@ def fits_budget(seconds: float, remaining: float, free_bytes: int) -> bool:
 def run_stage(
     name: str, arguments: list[str], forecast: float, root: Path, deadline: datetime
 ) -> Path:
+    ledger_path = root / "queue-ledger.json"
+    ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else []
+    previous = [entry for entry in ledger if entry["stage"] == name]
+    if previous:
+        if len(previous) != 1 or previous[0].get("command_sha256") != stable_hash(arguments):
+            raise RuntimeError(f"{name}: existing ledger command is missing or incompatible")
+        directory = root / previous[0]["run_id"]
+        manifest = json.loads((directory / "manifest.json").read_text())
+        metrics = json.loads((directory / "metrics.json").read_text())
+        if manifest["status"] != "completed" or any(
+            metrics.get(field) is False
+            for field in ("execution_complete", "all_requested_complete")
+        ):
+            raise RuntimeError(f"{name}: existing ledger run is incomplete")
+        print(json.dumps({"stage": name, "reused_completed_run": directory.name}), flush=True)
+        return directory
     remaining = (deadline - datetime.now(UTC)).total_seconds()
     if not fits_budget(forecast, remaining, shutil.disk_usage(root).free):
         raise RuntimeError(f"{name} does not fit the measured time/disk safety budget")
@@ -44,10 +60,13 @@ def run_stage(
     metrics = json.loads((directory / "metrics.json").read_text())
     if metrics.get("execution_complete") is False or metrics.get("all_requested_complete") is False:
         raise RuntimeError(f"{name}: requested workload did not finish")
-    ledger_path = root / "queue-ledger.json"
-    ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else []
     ledger.append(
-        {"stage": name, "run_id": directory.name, "seconds": time.perf_counter() - started}
+        {
+            "stage": name,
+            "run_id": directory.name,
+            "seconds": time.perf_counter() - started,
+            "command_sha256": stable_hash(arguments),
+        }
     )
     atomic_write_json(ledger_path, ledger)
     print(json.dumps(ledger[-1]), flush=True)
@@ -123,7 +142,7 @@ def main() -> int:
             "--artifact-root",
             str(root),
             "--revision",
-            PINNED_QWEN_7B.revision,
+            PINNED_QWEN_7B.model_revision,
             "--resume",
             str(args.lens_resume),
             "--dim-batch",
@@ -162,7 +181,7 @@ def main() -> int:
         "--artifact-root",
         str(root),
         "--revision",
-        PINNED_QWEN_7B.revision,
+        PINNED_QWEN_7B.model_revision,
         "--device",
         "cuda",
         "--batch-size",
