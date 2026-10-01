@@ -56,6 +56,21 @@ def test_apply_multi_source_swap_broadcasts_across_multiple_positions() -> None:
     assert torch.allclose(result, torch.tensor([[0.0, 0.0, 2.0], [0.0, 0.0, 4.0]]))
 
 
+def test_apply_multi_source_swap_works_with_bf16_tensors() -> None:
+    # Real usage runs the model (and every direction/hidden-state tensor) in
+    # bfloat16. torch.linalg.solve's LU factorization has no bf16 kernel on
+    # either CPU ("lu_cpu") or CUDA ("lu_factor_cusolver") -- the joint
+    # projection must solve in a supported dtype internally and cast back,
+    # not assume the caller's dtype is solver-compatible.
+    h = torch.tensor([[1.0, 1.0, 0.0]], dtype=torch.bfloat16)
+    src1 = torch.tensor([1.0, 0.0, 0.0], dtype=torch.bfloat16)
+    src2 = torch.tensor([0.0, 1.0, 0.0], dtype=torch.bfloat16)
+    tgt = torch.tensor([0.0, 0.0, 1.0], dtype=torch.bfloat16)
+    result = apply_multi_source_swap(h, [src1, src2], tgt)
+    assert result.dtype == torch.bfloat16
+    assert torch.allclose(result.float(), torch.tensor([[0.0, 0.0, 2.0]]), atol=1e-2)
+
+
 def test_apply_multi_source_swap_handles_correlated_sources_via_joint_projection() -> None:
     # h = s1 exactly, s2 is correlated with s1 (not orthogonal, cos = 1/sqrt(2)).
     # h lies entirely within span(s1, s2) along s1's own axis -- the correct

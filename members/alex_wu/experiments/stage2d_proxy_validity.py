@@ -113,11 +113,16 @@ def apply_multi_source_swap(
     per-direction coefficients independent subtraction would have.
     """
     stacked = torch.stack(list(src_directions), dim=0)  # (K, D)
-    gram = stacked @ stacked.mT  # (K, K) -- same dtype/device as the directions
-    projections = torch.stack(
-        [(tensor * src).sum(dim=-1) for src in src_directions], dim=-1
+    # torch.linalg.solve's LU factorization has no bf16 kernel on CPU or CUDA
+    # -- every direction/hidden-state tensor in this project runs in bf16, so
+    # solve in float32 and cast the coefficients back to the caller's dtype.
+    gram = (stacked @ stacked.mT).to(torch.float32)  # (K, K)
+    projections = torch.stack([(tensor * src).sum(dim=-1) for src in src_directions], dim=-1).to(
+        torch.float32
     )  # (..., K)
-    coefficients = torch.linalg.solve(gram, projections.unsqueeze(-1)).squeeze(-1)  # (..., K)
+    coefficients = (
+        torch.linalg.solve(gram, projections.unsqueeze(-1)).squeeze(-1).to(tensor.dtype)
+    )  # (..., K)
     removed = torch.zeros_like(tensor)
     for i, src in enumerate(src_directions):
         removed = removed + coefficients[..., i : i + 1] * src
