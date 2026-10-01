@@ -1072,13 +1072,17 @@ _STYLE = """body{margin:0;background:#f4f7fa;color:#142c3e;font:16px system-ui}m
 _BRIEFING_STYLE = """main{max-width:1280px;padding:0}.slide{height:720px;padding:28px;display:grid;grid-template-rows:18px 60px auto minmax(0,1fr);gap:10px}.slide h1{margin:0;font-size:32px;line-height:1.1}.slide p{margin:0;font-size:16px;line-height:1.35}.slide img{width:100%;height:100%;max-height:420px;object-fit:contain}@media print{.slide{height:100vh}}"""
 
 
-def viewer_html(records: Sequence[Mapping[str, Any]], figures: Sequence[str] = ()) -> str:
+def viewer_html(
+    records: Sequence[Mapping[str, Any]],
+    figures: Sequence[str] = (),
+    columns: Sequence[str] | None = None,
+) -> str:
     data = (
         json.dumps(sanitize_record(records), allow_nan=False)
         .replace("<", "\\u003c")
         .replace("&", "\\u0026")
     )
-    columns = [
+    default_columns = [
         "image_id",
         "class_name",
         "true_labels",
@@ -1100,6 +1104,7 @@ def viewer_html(records: Sequence[Mapping[str, Any]], figures: Sequence[str] = (
         "run_id",
         "inspection_page",
     ]
+    columns = list(columns) if columns is not None else default_columns
     gallery = "".join(
         f"<p><a href='{html.escape(name)}'>{html.escape(name)}</a></p>" for name in figures
     )
@@ -1126,6 +1131,32 @@ for(const id of ['q','correct','condition','layer','position'])document.getEleme
 document.getElementById('prev').onclick=()=>{{page=Math.max(0,page-1);refresh()}};
 document.getElementById('next').onclick=()=>{{if((page+1)*pageSize<lastCount)page++;refresh()}};
 refresh();</script></main></html>"""
+
+
+def aggregate_readouts(runs: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    fields = ("split", "protocol", "prompt_id", "condition", "layer", "position", "class_name")
+    records = []
+    for run in runs:
+        paired: dict[tuple[Any, ...], list[Mapping[str, Any]]] = defaultdict(list)
+        for pair in run["metrics"].get("paired_ordinary_jacobian", []):
+            paired[tuple(pair.get(key) for key in fields)].append(pair)
+        for group in run["metrics"].get("groups", []):
+            if group.get("split") == "test":
+                continue
+            entry = dict(group, run_id=run["manifest"]["run_id"])
+            entry["model_revision"] = run["manifest"].get("resources", {}).get("model_revision")
+            entry["source_stages"] = run.get("source_stages", [])
+            entry["positive_recall_at_10"] = group.get("positive", {}).get("recall_at_10")
+            entry["positive_mean_rank"] = group.get("positive", {}).get("mean_rank")
+            checkpoint = (group.get("lens_prompts"), group.get("lens_hash"))
+            entry["paired_ordinary_jacobian"] = [
+                pair
+                for pair in paired[tuple(group.get(key) for key in fields)]
+                if group.get("method") == "ordinary"
+                or (pair.get("lens_prompts"), pair.get("lens_hash")) == checkpoint
+            ]
+            records.append(entry)
+    return records
 
 
 def scientific_summary(runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -1577,7 +1608,31 @@ def package_results(root: str | Path, output: str | Path) -> dict[str, Any]:
         json.loads(interpretation_path.read_text()) if interpretation_path.is_file() else None
     )
     figures = create_figures(runs, destination, primary_interpretation)
-    atomic_write_text(destination / "index.html", viewer_html(index_records, figures))
+    aggregate = aggregate_readouts(runs)
+    aggregate_columns = [
+        "class_name",
+        "layer",
+        "position",
+        "prompt_id",
+        "condition",
+        "method",
+        "lens_prompts",
+        "auroc",
+        "positive_recall_at_10",
+        "positive_mean_rank",
+        "n_base_images",
+        "run_id",
+    ]
+    atomic_write_text(
+        destination / "aggregate-readouts.html",
+        viewer_html(aggregate, columns=aggregate_columns).replace(
+            "<h1>CarDD experiment results</h1>", "<h1>Aggregate checkpoint readouts</h1>"
+        ),
+    )
+    atomic_write_text(
+        destination / "index.html",
+        viewer_html(index_records, ["aggregate-readouts.html", *figures]),
+    )
     slides = briefing_slides(runs, figures, primary_interpretation)
     write_briefing(slides, destination)
     interpretation = scientific_summary(runs)
@@ -1632,6 +1687,7 @@ def package_results(root: str | Path, output: str | Path) -> dict[str, Any]:
             "Open index.html directly for the offline results viewer or briefing.html / briefing.pdf "
             "for the six-slide briefing. These files need no GPU. The exported package contains "
             "aggregate charts and result records, with no licensed image bytes or private paths.\n\n"
+            "Open aggregate-readouts.html to inspect every completed checkpoint with class/layer subgroups and paired intervals.\n\n"
             "For an offline-safe recording, upload a project-authored PNG/JPEG and show aggregate "
             "CarDD figures. Do not show licensed CarDD photographs in distributed recording material.\n"
         ),
@@ -1643,6 +1699,7 @@ def package_results(root: str | Path, output: str | Path) -> dict[str, Any]:
         "slides": 6,
         "test_records_exported": 0,
         "inspection_pages": len(pages),
+        "aggregate_readout_rows": len(aggregate),
         "readout_source_rows": sum(run["readout_source_rows"] for run in runs),
         "readout_selected_rows": sum(run["readout_selected_rows"] for run in runs),
         "readout_inspection_rows": inspection_rows,

@@ -16,6 +16,7 @@ from vlm_jspace.reporting import (
     _inspection_records,
     _paired_class_figures,
     _paired_sensitivity_figures,
+    aggregate_readouts,
     briefing_slides,
     load_completed_runs,
     sanitize_record,
@@ -210,6 +211,9 @@ def test_gzip_readouts_keep_latest_validation_inspection_and_all_metrics(tmp_pat
     assert loaded["readout_selected_rows"] == 2
     assert {row["method"] for row in loaded["records"]} == {"ordinary", "jacobian"}
     assert loaded["metrics"] == metrics
+    aggregates = aggregate_readouts([loaded])
+    assert {row["lens_prompts"] for row in aggregates} == {1, 5}
+    assert "<th>lens_prompts</th>" in viewer_html(aggregates, columns=["lens_prompts", "run_id"])
 
 
 def test_briefing_baseline_reports_each_prompt_and_excludes_debug():
