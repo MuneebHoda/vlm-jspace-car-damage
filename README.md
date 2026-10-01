@@ -157,8 +157,8 @@ Authorized CarDD copies are handled through the documented
 - [x] Repository and semester plan initialized.
 - [x] CarDD authorization confirmed and safe local import route implemented.
 - [x] H100 CUDA 12.6 / BF16 environment and real six-image GPU checks validated.
-- [ ] Behavioral baseline completed.
-- [ ] Jacobian lens reproduced and fitted.
+- [x] Preliminary behavioral baseline: all 810 validation images, two prompts.
+- [x] Pinned 7B Jacobian lens fitted through all 100 frozen WikiText prompts.
 - [ ] Multimodal discovery and causal experiments completed.
 - [ ] Product demo vertical slice completed and stabilized.
 - [ ] Final report, live demo, and presentation completed.
@@ -170,6 +170,17 @@ captures, ordinary/Jacobian readouts, and visual controls. All 374 test images
 stay frozen. Numerical perturbation diagnostics are implemented; semantic
 steering and a sparse J-Space dictionary remain gated. See
 [setup and protocol](docs/setup.md) and [private demo](docs/research-demo.md).
+
+The completed baseline has micro F1 0.675 / 0.711 and exact-set accuracy
+46.5% / 44.3% for `closed_v1` / `closed_v2`, with no parse failures. The
+2,780-image train discovery cohort excludes the 36 reserved engineering images.
+The completed grounding controls cover all 810 validation images under both
+prompts: blank-image damage claims occur on 49 / 810 and 810 / 810 inputs,
+respectively. Blank images have no classification-accuracy target. Shuffled
+displayed-image accuracy equals the original aggregate by the frozen donor
+permutation; paired output changes and exclusive replaced-label retention are
+the useful diagnostics. These preliminary measurements still require the
+second-contributor review specified above.
 
 ## References
 
