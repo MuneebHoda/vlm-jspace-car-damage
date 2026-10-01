@@ -6,6 +6,8 @@ import torch
 from torch import nn
 
 from members.alex_wu.experiments.stage2d_proxy_validity import (
+    ProxyValidityTrial,
+    aggregate_proxy_validity,
     apply_multi_source_swap,
     scoped_multi_source_swap_hooks,
 )
@@ -94,3 +96,82 @@ def test_scoped_multi_source_swap_hooks_handles_tuple_outputs() -> None:
         result, extra = layer(h)
     assert torch.allclose(result, torch.tensor([[0.0, 0.0, 2.0]]))
     assert extra == "extra"
+
+
+def test_aggregate_proxy_validity_computes_rates_per_class_layer_condition() -> None:
+    trials = [
+        ProxyValidityTrial(
+            source_class="lamp broken",
+            layer=32,
+            target_class="dent",
+            condition="secondary_only",
+            succeeded=False,
+            partial_succeeded=True,
+        ),
+        ProxyValidityTrial(
+            source_class="lamp broken",
+            layer=32,
+            target_class="scratch",
+            condition="secondary_only",
+            succeeded=False,
+            partial_succeeded=False,
+        ),
+        ProxyValidityTrial(
+            source_class="lamp broken",
+            layer=32,
+            target_class="dent",
+            condition="combined",
+            succeeded=True,
+            partial_succeeded=True,
+        ),
+        ProxyValidityTrial(
+            source_class="lamp broken",
+            layer=32,
+            target_class="scratch",
+            condition="combined",
+            succeeded=True,
+            partial_succeeded=True,
+        ),
+    ]
+    result = aggregate_proxy_validity(trials, [32], ["lamp broken"])
+    assert result["lamp broken"]["32"]["secondary_only"] == {
+        "total": 2,
+        "success_rate": 0.0,
+        "partial_success_rate": 0.5,
+    }
+    assert result["lamp broken"]["32"]["combined"] == {
+        "total": 2,
+        "success_rate": 1.0,
+        "partial_success_rate": 1.0,
+    }
+
+
+def test_aggregate_proxy_validity_zero_trials_is_zero_not_division_error() -> None:
+    result = aggregate_proxy_validity([], [32], ["tire flat"])
+    assert result["tire flat"]["32"]["secondary_only"] == {
+        "total": 0,
+        "success_rate": 0.0,
+        "partial_success_rate": 0.0,
+    }
+    assert result["tire flat"]["32"]["combined"] == {
+        "total": 0,
+        "success_rate": 0.0,
+        "partial_success_rate": 0.0,
+    }
+
+
+def test_aggregate_proxy_validity_keeps_classes_and_layers_independent() -> None:
+    trials = [
+        ProxyValidityTrial(
+            source_class="glass shatter",
+            layer=34,
+            target_class="crack",
+            condition="combined",
+            succeeded=True,
+            partial_succeeded=True,
+        ),
+    ]
+    result = aggregate_proxy_validity(trials, [32, 34], ["glass shatter", "tire flat"])
+    assert result["glass shatter"]["34"]["combined"]["total"] == 1
+    assert result["glass shatter"]["32"]["combined"]["total"] == 0
+    assert result["tire flat"]["34"]["combined"]["total"] == 0

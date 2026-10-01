@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from typing import cast
+from typing import NamedTuple, cast
 
 from torch import Tensor, nn
 
@@ -69,3 +69,70 @@ def scoped_multi_source_swap_hooks(
     finally:
         for handle in handles:
             handle.remove()
+
+
+class ProxyValidityTrial(NamedTuple):
+    """One (image, layer, target_class, condition) trial's outcome -- the
+    unit aggregate_proxy_validity groups and counts. `condition` is
+    "secondary_only" (removed only the class's second word's direction) or
+    "combined" (removed both the existing proxy word's direction and the
+    second word's direction together).
+    """
+
+    source_class: str
+    layer: int
+    target_class: str
+    condition: str
+    succeeded: bool
+    partial_succeeded: bool
+
+
+_PROXY_VALIDITY_CONDITIONS = ("secondary_only", "combined")
+
+
+def _rate_bucket(total: int, succeeded: int, partial_succeeded: int) -> dict[str, float]:
+    return {
+        "total": total,
+        "success_rate": succeeded / total if total else 0.0,
+        "partial_success_rate": partial_succeeded / total if total else 0.0,
+    }
+
+
+def aggregate_proxy_validity(
+    trials: Sequence[ProxyValidityTrial], layers: Sequence[int], source_classes: Sequence[str]
+) -> dict[str, dict[str, dict[str, dict[str, float]]]]:
+    """Strict and partial success rate per source class, per layer, per
+    condition -- the direct comparison that answers whether removing both
+    word directions (condition "combined") recovers meaningfully more
+    success than removing only the second word alone (condition
+    "secondary_only"), for each of the three two-word classes.
+    """
+    counts = {
+        cls: {
+            layer: {
+                cond: {"total": 0, "succeeded": 0, "partial_succeeded": 0}
+                for cond in _PROXY_VALIDITY_CONDITIONS
+            }
+            for layer in layers
+        }
+        for cls in source_classes
+    }
+    for trial in trials:
+        bucket = counts[trial.source_class][trial.layer][trial.condition]
+        bucket["total"] += 1
+        bucket["succeeded"] += int(trial.succeeded)
+        bucket["partial_succeeded"] += int(trial.partial_succeeded)
+    return {
+        cls: {
+            str(layer): {
+                cond: _rate_bucket(
+                    counts[cls][layer][cond]["total"],
+                    counts[cls][layer][cond]["succeeded"],
+                    counts[cls][layer][cond]["partial_succeeded"],
+                )
+                for cond in _PROXY_VALIDITY_CONDITIONS
+            }
+            for layer in layers
+        }
+        for cls in source_classes
+    }
