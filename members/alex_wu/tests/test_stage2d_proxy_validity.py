@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import torch
+from torch import nn
 
-from members.alex_wu.experiments.stage2d_proxy_validity import apply_multi_source_swap
+from members.alex_wu.experiments.stage2d_proxy_validity import (
+    apply_multi_source_swap,
+    scoped_multi_source_swap_hooks,
+)
 
 
 def test_apply_multi_source_swap_reduces_to_single_source_case() -> None:
@@ -48,3 +52,45 @@ def test_apply_multi_source_swap_broadcasts_across_multiple_positions() -> None:
     tgt = torch.tensor([0.0, 0.0, 1.0])
     result = apply_multi_source_swap(h, [src1, src2], tgt)
     assert torch.allclose(result, torch.tensor([[0.0, 0.0, 2.0], [0.0, 0.0, 4.0]]))
+
+
+def test_scoped_multi_source_swap_hooks_transforms_output_while_active() -> None:
+    layer = nn.Identity()
+    src1 = torch.tensor([1.0, 0.0, 0.0])
+    src2 = torch.tensor([0.0, 1.0, 0.0])
+    tgt = torch.tensor([0.0, 0.0, 1.0])
+    h = torch.tensor([[1.0, 1.0, 0.0]])
+
+    with scoped_multi_source_swap_hooks({layer: ([src1, src2], tgt)}):
+        result = layer(h)
+    assert torch.allclose(result, torch.tensor([[0.0, 0.0, 2.0]]))
+
+
+def test_scoped_multi_source_swap_hooks_removes_hook_after_exit() -> None:
+    layer = nn.Identity()
+    src1 = torch.tensor([1.0, 0.0, 0.0])
+    src2 = torch.tensor([0.0, 1.0, 0.0])
+    tgt = torch.tensor([0.0, 0.0, 1.0])
+    h = torch.tensor([[1.0, 1.0, 0.0]])
+
+    with scoped_multi_source_swap_hooks({layer: ([src1, src2], tgt)}):
+        pass
+    result = layer(h)
+    assert torch.allclose(result, h)  # unchanged -- hook no longer active
+
+
+def test_scoped_multi_source_swap_hooks_handles_tuple_outputs() -> None:
+    class _TupleLayer(nn.Module):
+        def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, str]:
+            return x, "extra"
+
+    layer = _TupleLayer()
+    src1 = torch.tensor([1.0, 0.0, 0.0])
+    src2 = torch.tensor([0.0, 1.0, 0.0])
+    tgt = torch.tensor([0.0, 0.0, 1.0])
+    h = torch.tensor([[1.0, 1.0, 0.0]])
+
+    with scoped_multi_source_swap_hooks({layer: ([src1, src2], tgt)}):
+        result, extra = layer(h)
+    assert torch.allclose(result, torch.tensor([[0.0, 0.0, 2.0]]))
+    assert extra == "extra"
