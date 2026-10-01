@@ -10,7 +10,7 @@ on this machine's MPS backend, not on Colab.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import cast
+from typing import NamedTuple, cast
 
 import torch
 import torch.nn.functional as F
@@ -90,3 +90,53 @@ def joint_teacher_forced_direction(
             log_probability = log_probability + F.log_softmax(position_logits, dim=-1)[token_id]
         (gradient,) = torch.autograd.grad(log_probability, trace.activations["source"])
     return gradient[0, final_position].detach().float().cpu()
+
+
+class TargetInjectionTrial(NamedTuple):
+    """One (image, layer, target_class) trial's outcome using the new
+    joint-teacher-forced target direction. Every trial in this stage has a
+    source class in {dent, scratch} (chosen because Stage 2c already shows
+    these swap away easily regardless of target) and a target class in the
+    three two-word classes -- so, unlike Stage 2c/2d, there is no separate
+    per-source-class or per-condition breakdown here; aggregate_target_injection
+    pools across source and target class, keeping only layer as a dimension.
+    """
+
+    source_class: str
+    layer: int
+    target_class: str
+    succeeded: bool
+    partial_succeeded: bool
+
+
+def aggregate_target_injection(
+    trials: Sequence[TargetInjectionTrial], layers: Sequence[int]
+) -> dict[str, dict[str, float]]:
+    """Strict and partial success rate per layer, pooled across every
+    (source, target) pair -- the number to compare directly against Stage
+    2c's known baseline for this same slice of the data (dent/scratch
+    sources, two-word targets): 0% strict at both layers, 11.1%/66.7%
+    partial at layers 32/34.
+    """
+    counts = {layer: {"total": 0, "succeeded": 0, "partial_succeeded": 0} for layer in layers}
+    for trial in trials:
+        bucket = counts[trial.layer]
+        bucket["total"] += 1
+        bucket["succeeded"] += int(trial.succeeded)
+        bucket["partial_succeeded"] += int(trial.partial_succeeded)
+    return {
+        str(layer): {
+            "total": counts[layer]["total"],
+            "success_rate": (
+                counts[layer]["succeeded"] / counts[layer]["total"]
+                if counts[layer]["total"]
+                else 0.0
+            ),
+            "partial_success_rate": (
+                counts[layer]["partial_succeeded"] / counts[layer]["total"]
+                if counts[layer]["total"]
+                else 0.0
+            ),
+        }
+        for layer in layers
+    }

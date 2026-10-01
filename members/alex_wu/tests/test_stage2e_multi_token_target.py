@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import torch
 
-from members.alex_wu.experiments.stage2e_multi_token_target import extend_prepared_input
+from members.alex_wu.experiments.stage2e_multi_token_target import (
+    TargetInjectionTrial,
+    aggregate_target_injection,
+    extend_prepared_input,
+)
 from vlm_jspace.models.qwen_vl import PreparedQwenInput, QwenSequencePositions
 
 
@@ -101,3 +105,37 @@ def test_extend_prepared_input_preserves_positions_object() -> None:
     )
     result = extend_prepared_input(prepared, [10])
     assert result.positions is prepared.positions
+
+
+def test_aggregate_target_injection_computes_rates_per_layer() -> None:
+    trials = [
+        TargetInjectionTrial(
+            source_class="dent",
+            layer=32,
+            target_class="lamp broken",
+            succeeded=True,
+            partial_succeeded=True,
+        ),
+        TargetInjectionTrial(
+            source_class="scratch",
+            layer=32,
+            target_class="tire flat",
+            succeeded=False,
+            partial_succeeded=True,
+        ),
+        TargetInjectionTrial(
+            source_class="dent",
+            layer=34,
+            target_class="glass shatter",
+            succeeded=False,
+            partial_succeeded=False,
+        ),
+    ]
+    result = aggregate_target_injection(trials, [32, 34])
+    assert result["32"] == {"total": 2, "success_rate": 0.5, "partial_success_rate": 1.0}
+    assert result["34"] == {"total": 1, "success_rate": 0.0, "partial_success_rate": 0.0}
+
+
+def test_aggregate_target_injection_zero_trials_is_zero_not_division_error() -> None:
+    result = aggregate_target_injection([], [32])
+    assert result["32"] == {"total": 0, "success_rate": 0.0, "partial_success_rate": 0.0}
