@@ -56,7 +56,7 @@ HOOK_LOCATION = "post_decoder_block_pre_rmsnorm"
 CONCEPT_LOGIT_CHANGE_RULE = (
     "Arithmetic mean of raw-logit changes (changed minus baseline) at the fixed target "
     "position over each frozen concept's unique token-ID union across phrases; "
-    "no log-softmax or synonym aggregation."
+    "no log-softmax normalization or per-phrase aggregation."
 )
 POSITIONS = ("image_pooled", "final_user", "pre_generation")
 DECODING: dict[str, Any] = {"do_sample": False, "num_beams": 1, "max_new_tokens": 96}

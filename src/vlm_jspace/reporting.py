@@ -236,8 +236,11 @@ def _caption(rows: Sequence[Mapping[str, Any]], lens: bool = False) -> str:
 
 
 def _save_figure(fig: Any, output: Path, name: str, caption: str) -> str:
-    fig.text(0.03, 0.015, textwrap.fill(caption, 140), fontsize=7, color="#34495e")
-    fig.tight_layout(rect=(0, 0.09, 1, 1))
+    wrapped = textwrap.fill(caption, 140)
+    fig.text(0.03, 0.015, wrapped, fontsize=7, color="#34495e")
+    # Full checkpoint hashes can occupy several lines; reserve their caption line height.
+    footer = max(0.09, 0.015 + (len(wrapped.splitlines()) * 8.4 + 9) / (fig.get_figheight() * 72))
+    fig.tight_layout(rect=(0, footer, 1, 1))
     fig.savefig(output / f"{name}.png", dpi=170)
     fig.savefig(output / f"{name}.pdf")
     return f"{name}.png"
@@ -566,6 +569,10 @@ def _paired_sensitivity_figures(
                             alpha=0.2,
                         )
                     ax.axhline(0, color="#8294a2", linewidth=1)
+                    strengths = sorted({row["strength"] for row in pairs})
+                    ax.set_xticks(
+                        strengths, [f"{value:g}" for value in strengths], rotation=45, ha="right"
+                    )
                     ax.set(
                         title=f"{prompt}: {field.replace('_', ' ')}",
                         xlabel="Configured strength",
