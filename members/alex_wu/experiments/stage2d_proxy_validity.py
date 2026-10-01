@@ -99,21 +99,30 @@ PROXY_VALIDITY_LAYERS = [32, 34]
 def apply_multi_source_swap(
     tensor: Tensor, src_directions: Sequence[Tensor], tgt_direction: Tensor
 ) -> Tensor:
-    """h <- h - sum_i[(h.s_hat_i)*s_hat_i] + (sum_i (h.s_hat_i)) * t_hat -- the
+    """h <- h - proj_span(h) + (sum of proj coefficients) * t_hat -- the
     natural generalization of stage2_lens_swap.apply_swap to more than one
-    source direction: project out each source direction's own component
-    (computed independently, not jointly orthogonalized -- a documented
-    approximation, exact only when the source directions are themselves
-    orthogonal), then inject the target direction scaled by the sum of the
-    removed coefficients. With exactly one source direction this reduces to
-    the identical formula apply_swap already uses.
+    source direction. `proj_span(h)` is the TRUE projection of h onto the
+    subspace spanned by all of `src_directions`, found by solving the Gram
+    system `(S^T S) c = S^T h` for the joint coefficients `c` -- not by
+    subtracting each direction's own dot-product independently, which
+    double-counts (or, for correlated directions, can sign-flip) whatever
+    component the directions share. With exactly one source direction the
+    Gram system is the 1x1 identity and this reduces to the identical
+    formula apply_swap already uses; with orthogonal source directions the
+    Gram system is already diagonal and the joint solve gives the same
+    per-direction coefficients independent subtraction would have.
     """
-    coefficients = [(tensor * src).sum(dim=-1, keepdim=True) for src in src_directions]
-    result = tensor
-    for src, coefficient in zip(src_directions, coefficients, strict=True):
-        result = result - coefficient * src
-    total_coefficient = sum(coefficients)
-    return result + total_coefficient * tgt_direction
+    stacked = torch.stack(list(src_directions), dim=0)  # (K, D)
+    gram = stacked @ stacked.mT  # (K, K) -- same dtype/device as the directions
+    projections = torch.stack(
+        [(tensor * src).sum(dim=-1) for src in src_directions], dim=-1
+    )  # (..., K)
+    coefficients = torch.linalg.solve(gram, projections.unsqueeze(-1)).squeeze(-1)  # (..., K)
+    removed = torch.zeros_like(tensor)
+    for i, src in enumerate(src_directions):
+        removed = removed + coefficients[..., i : i + 1] * src
+    total_coefficient = coefficients.sum(dim=-1, keepdim=True)
+    return cast(Tensor, tensor - removed + total_coefficient * tgt_direction)
 
 
 @contextmanager
@@ -272,10 +281,36 @@ def main() -> int:
         final_position = int(prepared.positions.final_user[0].item())
         targets = other_classes(source_class)
 
+        # Audit the hardcoded source_class against a fresh unswapped
+        # forced-choice query -- recorded, never acted on. If this model
+        # build/environment classifies the image differently than the real
+        # Stage 2c run did, every trial for this image is still labeled
+        # with the ORIGINAL (possibly stale) source_class below; this is a
+        # deliberate choice (re-deriving and acting on a new classification
+        # risks silently changing which images qualify), but the mismatch
+        # must be visible in the output rather than silently baked in.
+        with torch.no_grad():
+            baseline_ids = _generate(model, **prepared.on(device), max_new_tokens=16)
+        baseline_input_length = prepared.on(device)["input_ids"].shape[1]
+        baseline_answer = tokenizer.batch_decode(
+            baseline_ids[:, baseline_input_length:], skip_special_tokens=True
+        )[0].strip()
+        baseline_matches_known = baseline_answer.strip().lower() == source_class.strip().lower()
+        if not baseline_matches_known:
+            print(
+                f"##### image={image.identity}: WARNING baseline answer "
+                f"{baseline_answer!r} does not match the known source class "
+                f"{source_class!r} from the Stage 2c run -- trials below are "
+                "still recorded under the known class, but this mismatch "
+                "should be investigated before trusting them #####"
+            )
+
         print(f"##### image={image.identity}: source={source_class!r} targets={targets} #####")
         per_layer: dict[str, object] = {}
         image_result: dict[str, object] = {
             "image": image.identity,
+            "baseline_answer": baseline_answer,
+            "baseline_matches_known_source_class": baseline_matches_known,
             "source_class": source_class,
             "targets": targets,
             "per_layer": per_layer,

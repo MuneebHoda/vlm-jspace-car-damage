@@ -56,6 +56,27 @@ def test_apply_multi_source_swap_broadcasts_across_multiple_positions() -> None:
     assert torch.allclose(result, torch.tensor([[0.0, 0.0, 2.0], [0.0, 0.0, 4.0]]))
 
 
+def test_apply_multi_source_swap_handles_correlated_sources_via_joint_projection() -> None:
+    # h = s1 exactly, s2 is correlated with s1 (not orthogonal, cos = 1/sqrt(2)).
+    # h lies entirely within span(s1, s2) along s1's own axis -- the correct
+    # joint projection removes h completely (h was never partly along s2
+    # beyond what s1 already accounts for), leaving nothing but the target
+    # injection. Independently subtracting each source's own dot-product
+    # coefficient over-removes/sign-flips here (verified by hand: naive
+    # per-direction coefficients are c1=1, c2=1/sqrt(2), giving a nonzero,
+    # sign-flipped residual) -- this is exactly the failure mode a fresh
+    # reviewer found in the first version of this formula.
+    h = torch.tensor([[1.0, 0.0, 0.0]])
+    s1 = torch.tensor([1.0, 0.0, 0.0])
+    s2 = torch.tensor([1.0, 1.0, 0.0]) / (2**0.5)
+    tgt = torch.tensor([0.0, 0.0, 1.0])
+    result = apply_multi_source_swap(h, [s1, s2], tgt)
+    # Entire source-subspace component of h removed (h was exactly s1, so
+    # the correct joint coefficients are c1=1, c2=0 -- s2 contributes
+    # nothing new), total injected coefficient is 1 -> result = tgt exactly.
+    assert torch.allclose(result, torch.tensor([[0.0, 0.0, 1.0]]), atol=1e-5)
+
+
 def test_scoped_multi_source_swap_hooks_transforms_output_while_active() -> None:
     layer = nn.Identity()
     src1 = torch.tensor([1.0, 0.0, 0.0])
