@@ -1082,6 +1082,13 @@ def viewer_html(
         .replace("<", "\\u003c")
         .replace("&", "\\u0026")
     )
+    selector_keys = ["condition", "layer", "position"]
+    if columns is not None:
+        selector_keys.extend(["method", "lens_prompts"])
+    extra_filters = "".join(
+        f"<label>{key.replace('_', ' ').title()} <select id={key}><option value=''>All</option></select></label>"
+        for key in selector_keys[3:]
+    )
     default_columns = [
         "image_id",
         "class_name",
@@ -1113,21 +1120,21 @@ def viewer_html(
 <p>Per-image layer pages show validation original-image ordinary readouts and the latest completed Jacobian checkpoint per run. Exactly identical readouts share one row with every run listed in measurement_provenance. All checkpoint aggregate metrics remain in metrics.json. Canonical gzip run artifacts retain every raw measurement.</p>
 <details><summary>Completed figures</summary>{gallery}</details>
 <label>Search all fields <input id=q type=search></label><label>Correctness <select id=correct><option value=''>All</option><option value=true>Correct</option><option value=false>Incorrect</option></select></label>
-<label>Condition <select id=condition><option value=''>All</option></select></label><label>Layer <select id=layer><option value=''>All</option></select></label><label>Position <select id=position><option value=''>All</option></select></label><p id=count></p>
+<label>Condition <select id=condition><option value=''>All</option></select></label><label>Layer <select id=layer><option value=''>All</option></select></label><label>Position <select id=position><option value=''>All</option></select></label>{extra_filters}<p id=count></p>
 <nav><button id=prev>Previous 100</button><span id=page></span><button id=next>Next 100</button></nav>
 <div style='overflow:auto'><table><thead><tr>{"".join("<th>" + html.escape(x) + "</th>" for x in columns)}</tr></thead><tbody id=rows></tbody></table></div><h2>Selected record</h2><pre id=detail>Select a row.</pre>
 <script type=application/json id=data>{data}</script><script>
-const records=JSON.parse(document.getElementById('data').textContent), cols={json.dumps(columns)};
-for(const key of ['condition','layer','position']){{const select=document.getElementById(key);const values=[...new Set(records.map(r=>r[key]).filter(v=>v!==undefined&&v!==null).map(String))].sort((a,b)=>a.localeCompare(b,undefined,{{numeric:true}}));for(const value of values){{const option=document.createElement('option');option.value=value;option.textContent=value;select.append(option)}}}}
+const records=JSON.parse(document.getElementById('data').textContent), cols={json.dumps(columns)}, selectorKeys={json.dumps(selector_keys)};
+for(const key of selectorKeys){{const select=document.getElementById(key);const values=[...new Set(records.map(r=>r[key]).filter(v=>v!==undefined&&v!==null).map(String))].sort((a,b)=>a.localeCompare(b,undefined,{{numeric:true}}));for(const value of values){{const option=document.createElement('option');option.value=value;option.textContent=value;select.append(option)}}}}
 let page=0, lastCount=0; const pageSize=100;
-function refresh(){{const q=document.getElementById('q').value.toLowerCase(), c=document.getElementById('correct').value;const selectors=['condition','layer','position'].map(key=>[key,document.getElementById(key).value]);
+function refresh(){{const q=document.getElementById('q').value.toLowerCase(), c=document.getElementById('correct').value;const selectors=selectorKeys.map(key=>[key,document.getElementById(key).value]);
 const filtered=records.filter(r=>(!q||JSON.stringify(r).toLowerCase().includes(q))&&(!c||String(r.exact_set_correct??r.correct)===c)&&selectors.every(([key,value])=>!value||String(r[key])===value));
 lastCount=filtered.length; page=Math.min(page,Math.max(0,Math.ceil(lastCount/pageSize)-1));
 document.getElementById('page').textContent=' Page '+(page+1)+' of '+Math.max(1,Math.ceil(lastCount/pageSize))+' ';
 document.getElementById('count').textContent=filtered.length+' matching records';const body=document.getElementById('rows');body.replaceChildren();
 for(const r of filtered.slice(page*pageSize,(page+1)*pageSize)){{const tr=document.createElement('tr');tr.tabIndex=0;const show=()=>document.getElementById('detail').textContent=JSON.stringify(r,null,2);tr.onclick=show;tr.onkeydown=e=>{{if(e.key==='Enter')show()}};
 for(const key of cols){{const td=document.createElement('td');if(key==='inspection_page'&&typeof r[key]==='string'&&/^images[/][a-f0-9]+[.]html$/.test(r[key])){{const link=document.createElement('a');link.href=r[key];link.textContent='Layer records';td.append(link)}}else td.textContent=r[key]===undefined?'':JSON.stringify(r[key]);tr.append(td)}}body.append(tr)}}}}
-for(const id of ['q','correct','condition','layer','position'])document.getElementById(id).addEventListener('input',()=>{{page=0;refresh()}});
+for(const id of ['q','correct',...selectorKeys])document.getElementById(id).addEventListener('input',()=>{{page=0;refresh()}});
 document.getElementById('prev').onclick=()=>{{page=Math.max(0,page-1);refresh()}};
 document.getElementById('next').onclick=()=>{{if((page+1)*pageSize<lastCount)page++;refresh()}};
 refresh();</script></main></html>"""
@@ -1579,6 +1586,17 @@ def package_results(root: str | Path, output: str | Path) -> dict[str, Any]:
         raise ValueError("result packages must remain outside a Git worktree")
     destination.mkdir(parents=True, exist_ok=True)
     runs = load_completed_runs(root)
+    for run in runs:
+        atomic_write_json(
+            destination / "manifests" / f"{run['manifest']['run_id']}.json",
+            sanitize_record(run["manifest"]),
+        )
+    for filename in ("concept-spec.json", "resources.json"):
+        metadata = Path(root) / filename
+        if metadata.is_file():
+            atomic_write_json(
+                destination / filename, sanitize_record(json.loads(metadata.read_text()))
+            )
     records = [row for run in runs for row in run["records"]]
     by_image: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in records:
@@ -1623,12 +1641,16 @@ def package_results(root: str | Path, output: str | Path) -> dict[str, Any]:
         "n_base_images",
         "run_id",
     ]
-    atomic_write_text(
-        destination / "aggregate-readouts.html",
-        viewer_html(aggregate, columns=aggregate_columns).replace(
-            "<h1>CarDD experiment results</h1>", "<h1>Aggregate checkpoint readouts</h1>"
-        ),
+    aggregate_html = viewer_html(aggregate, columns=aggregate_columns).replace(
+        "<h1>CarDD experiment results</h1>", "<h1>Aggregate checkpoint readouts</h1>"
     )
+    aggregate_html = re.sub(
+        r"<p>Per-image layer pages.*?</p>",
+        "<p>All completed class/layer groups and lens checkpoints are retained. Select a row for positive/negative and predicted/omitted subgroups plus matching paired ordinary/Jacobian intervals.</p>",
+        aggregate_html,
+        count=1,
+    )
+    atomic_write_text(destination / "aggregate-readouts.html", aggregate_html)
     atomic_write_text(
         destination / "index.html",
         viewer_html(index_records, ["aggregate-readouts.html", *figures]),
@@ -1688,6 +1710,8 @@ def package_results(root: str | Path, output: str | Path) -> dict[str, Any]:
             "for the six-slide briefing. These files need no GPU. The exported package contains "
             "aggregate charts and result records, with no licensed image bytes or private paths.\n\n"
             "Open aggregate-readouts.html to inspect every completed checkpoint with class/layer subgroups and paired intervals.\n\n"
+            "The manifests/ folder preserves sanitized full completed execution/code/resource provenance. The frozen concept-spec.json retains its original specification hash when available.\n\n"
+            "resources.json preserves the supplied final resource snapshot when available. Historical environment checks are not used as final validation.\n\n"
             "For an offline-safe recording, upload a project-authored PNG/JPEG and show aggregate "
             "CarDD figures. Do not show licensed CarDD photographs in distributed recording material.\n"
         ),

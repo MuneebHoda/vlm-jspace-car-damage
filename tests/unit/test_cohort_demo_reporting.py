@@ -213,7 +213,13 @@ def test_gzip_readouts_keep_latest_validation_inspection_and_all_metrics(tmp_pat
     assert loaded["metrics"] == metrics
     aggregates = aggregate_readouts([loaded])
     assert {row["lens_prompts"] for row in aggregates} == {1, 5}
-    assert "<th>lens_prompts</th>" in viewer_html(aggregates, columns=["lens_prompts", "run_id"])
+    aggregate_page = viewer_html(aggregates, columns=["lens_prompts", "run_id"])
+    assert (
+        "<th>lens_prompts</th>" in aggregate_page
+        and "id=method" in aggregate_page
+        and "id=lens_prompts" in aggregate_page
+    )
+    assert "id=method" not in viewer_html(aggregates)
 
 
 def test_briefing_baseline_reports_each_prompt_and_excludes_debug():
