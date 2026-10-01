@@ -110,7 +110,7 @@ versioned experiment functions as the research CLI. It will:
 - show the baseline damage assessment;
 - visualize the strongest J-space concepts across the selected layer band;
 - let the user steer, suppress, or swap an available concept within validated
-  strength limits;
+  strength limits once those directions have validation evidence;
 - compare baseline and intervened conclusions side by side; and
 - export a result record without persisting the uploaded image.
 
@@ -156,12 +156,20 @@ Authorized CarDD copies are handled through the documented
 - [x] Project scope and research gates defined.
 - [x] Repository and semester plan initialized.
 - [x] CarDD authorization confirmed and safe local import route implemented.
-- [ ] GPU environment validated.
+- [x] H100 CUDA 12.6 / BF16 environment and real six-image GPU checks validated.
 - [ ] Behavioral baseline completed.
 - [ ] Jacobian lens reproduced and fitted.
 - [ ] Multimodal discovery and causal experiments completed.
 - [ ] Product demo vertical slice completed and stabilized.
 - [ ] Final report, live demo, and presentation completed.
+
+The October 2 preliminary implementation uses real CarDD and the pinned 7B
+checkpoint. Six/30-image runs are engineering checks. The primary evaluation
+uses all 810 validation images, two prompts, compact closed-set and label-free
+captures, ordinary/Jacobian readouts, and visual controls. All 374 test images
+stay frozen. Numerical perturbation diagnostics are implemented; semantic
+steering and a sparse J-Space dictionary remain gated. See
+[setup and protocol](docs/setup.md) and [private demo](docs/research-demo.md).
 
 ## References
 

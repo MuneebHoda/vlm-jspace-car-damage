@@ -4,6 +4,7 @@ from .hooks import ResidualHookSpec, ResidualTrace, scoped_decoder_residual_hook
 from .positions import QwenSequencePositions
 from .qwen_vl import (
     PINNED_QWEN_3B,
+    PINNED_QWEN_7B,
     PreparedQwenInput,
     QwenArchitecture,
     QwenCheckpoint,
@@ -15,6 +16,7 @@ from .qwen_vl import (
 
 __all__ = [
     "PINNED_QWEN_3B",
+    "PINNED_QWEN_7B",
     "PreparedQwenInput",
     "QwenArchitecture",
     "QwenCheckpoint",

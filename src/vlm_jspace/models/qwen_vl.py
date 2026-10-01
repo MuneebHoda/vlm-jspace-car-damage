@@ -30,6 +30,12 @@ PINNED_QWEN_3B = QwenCheckpoint(
     processor_revision="66285546d2b821cf421d4f5eb2576359d3770cd3",
 )
 
+PINNED_QWEN_7B = QwenCheckpoint(
+    model_id="Qwen/Qwen2.5-VL-7B-Instruct",
+    model_revision="cc594898137f460bfe9f0759e9844b3ce807cfb5",
+    processor_revision="cc594898137f460bfe9f0759e9844b3ce807cfb5",
+)
+
 
 @dataclass(frozen=True)
 class QwenArchitecture:

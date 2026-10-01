@@ -39,7 +39,7 @@ def test_unknown_command_fails() -> None:
 
 
 def test_unimplemented_command_fails_clearly(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["baseline"]) == 2
+    assert main(["jspace"]) == 2
     assert "not implemented" in capsys.readouterr().err
 
 

@@ -142,7 +142,9 @@ then fit a stable lens for the selected VLM language decoder.
 
 ### Fit policy
 
-- Use eight evenly spaced source layers below the penultimate target layer.
+- Use eight evenly spaced source layers below the final post-decoder-block target,
+  before the final RMSNorm. The October 1 infrastructure correction aligns this
+  wording with the already validated mathematical and Qwen hook contracts.
 - Start at `dim_batch=8`; halve to 4, 2, and 1 after an out-of-memory error.
 - Checkpoint atomically and resume rather than restarting interrupted work.
 - If the projected 7B fit exceeds 72 GPU-hours or fails at `dim_batch=1`, use
