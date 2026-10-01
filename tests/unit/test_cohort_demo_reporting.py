@@ -384,7 +384,8 @@ def _authored_analysis_fixture():
 
 
 def test_scientific_summary_keeps_fixed_slice_and_negative_paired_results():
-    summary = scientific_summary(_authored_analysis_fixture())["readout"]
+    runs = _authored_analysis_fixture()
+    summary = scientific_summary(runs)["readout"]
     assert summary["source_run_id"] == "science"
     assert summary["lens_prompts"] == 5
     assert summary["n_class_layer_pairs"] == 2
@@ -392,6 +393,12 @@ def test_scientific_summary_keeps_fixed_slice_and_negative_paired_results():
     assert summary["jacobian_median_class_layer_auroc"] == pytest.approx(0.475)
     assert summary["median_paired_auroc_difference"] < 0
     assert summary["auroc_ci_above_zero"] == summary["auroc_ci_below_zero"] == 1
+    assert summary["true_concept_recall_at_10"]["ordinary"]["maximum"] == 0
+    assert "Recall@10 is zero for both methods" in briefing_slides(runs, [])[3]["body"]
+    assert "Recall@10 is zero for both methods" in briefing_slides(runs, [])[4]["body"]
+    group = runs[1]["metrics"]["groups"][0]
+    group["positive"] = {**group["positive"], "recall_at_10": 0.25}
+    assert "ordinary 0.0%-25.0%" in briefing_slides(runs, [])[3]["body"]
 
 
 def test_replaced_label_retention_excludes_shared_labels_and_keeps_parse_failures():

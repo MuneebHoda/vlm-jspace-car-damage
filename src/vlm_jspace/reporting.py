@@ -592,7 +592,7 @@ def _paired_sensitivity_figures(
             ]
             caption = (
                 _caption(related, lens=True)
-                + "; 2000 base-image paired bootstrap 95% CIs; actual norms within 1%; negative eligibility independently checked; no semantic steering"
+                + "; 2000 base-image paired bootstrap 95% CIs; actual norms within 1%; one seed-17 random direction shared across images; negative eligibility independently checked; no semantic steering"
             )
             files.append(
                 _save_figure(fig, output, f"paired-sensitivity-{number}-{scope_number}", caption)
@@ -1388,6 +1388,14 @@ def scientific_summary(runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             ]
             for method in ("ordinary", "jacobian")
         }
+        recall_at_10 = {
+            method: [
+                float(row["positive"]["recall_at_10"])
+                for row in groups
+                if row["method"] == method and row["positive"].get("recall_at_10") is not None
+            ]
+            for method in ("ordinary", "jacobian")
+        }
         differences = [
             float(row["auroc_difference"])
             for row in paired
@@ -1406,6 +1414,15 @@ def scientific_summary(runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                 (row["lens_hash"] for row in groups if row["method"] == "jacobian"), None
             ),
             "n_class_layer_pairs": len(paired),
+            "true_concept_recall_at_10": {
+                method: {
+                    "n_available_groups": len(values),
+                    "n_expected_groups": sum(row["method"] == method for row in groups),
+                    "minimum": min(values, default=None),
+                    "maximum": max(values, default=None),
+                }
+                for method, values in recall_at_10.items()
+            },
             "ordinary_median_class_layer_auroc": statistics.median(auroc["ordinary"])
             if auroc["ordinary"]
             else None,
@@ -1568,6 +1585,25 @@ def briefing_slides(
     readout_body = "Primary matched readout measurements are pending.\nFixed label_free_v1 / pre_generation; frozen concept scoring."
     rank_body = "Primary class-linked true-concept ranks are pending.\nCompare the same true class when the final answer predicts or omits it."
     if readout:
+        recall_ranges = readout["true_concept_recall_at_10"]
+        all_zero = all(
+            values["n_available_groups"] > 0
+            and values["n_available_groups"] == values["n_expected_groups"]
+            and values["minimum"] == values["maximum"] == 0
+            for values in recall_ranges.values()
+        )
+        recall_line = (
+            "Frozen true-concept Recall@10 is zero for both methods in this fixed label-free slice."
+            if all_zero
+            else "Frozen true-concept Recall@10 class/layer ranges: "
+            + "; ".join(
+                f"{method} {values['minimum']:.1%}-{values['maximum']:.1%}"
+                if values["n_available_groups"]
+                else f"{method} unavailable"
+                for method, values in recall_ranges.items()
+            )
+            + "."
+        )
         ordinary, jacobian = (
             readout["ordinary_median_class_layer_auroc"],
             readout["jacobian_median_class_layer_auroc"],
@@ -1577,7 +1613,7 @@ def briefing_slides(
             if ordinary is not None and jacobian is not None
             else "unavailable"
         )
-        readout_body = f"N={readout['n_base_images']}; label_free_v1 / pre_generation; lens={readout['lens_prompts']} prompts\nMedian class/layer AUROC: ordinary / Jacobian = {values}\nPaired 95% CIs: {readout['auroc_ci_above_zero']} above, {readout['auroc_ci_below_zero']} below, {readout['auroc_ci_include_zero']} include zero.\nDescriptive fixed-matrix medians; intervals unadjusted across many comparisons."
+        readout_body = f"N={readout['n_base_images']}; label_free_v1 / pre_generation; lens={readout['lens_prompts']} prompts\n{recall_line}\nMedian class/layer AUROC: ordinary / Jacobian = {values}\nPaired 95% CIs: {readout['auroc_ci_above_zero']} above, {readout['auroc_ci_below_zero']} below, {readout['auroc_ci_include_zero']} include zero.\nDescriptive fixed-matrix medians; intervals unadjusted across many comparisons."
         ranks = readout["class_omitted_rank_summary"]
         available = [
             row
@@ -1590,7 +1626,7 @@ def briefing_slides(
             < row["ordinary_median_layer_mean_omitted_rank"]
             for row in available
         )
-        rank_body = f"N={readout['n_base_images']}; same frozen readout slice and checkpoint\nClass omitted cohorts available: {len(available)}/6; Jacobian lower median layer-mean rank in {lower}/{len(available)}.\nFacets preserve each class and its predicted/omitted cohorts.\nRank patterns support diagnostic hypotheses; they do not prove failure mechanisms."
+        rank_body = f"N={readout['n_base_images']}; same frozen readout slice and checkpoint\n{recall_line}\nClass omitted cohorts available: {len(available)}/6; Jacobian lower median layer-mean rank in {lower}/{len(available)}.\nFacets preserve each class and its predicted/omitted cohorts.\nRank patterns support diagnostic hypotheses; they do not prove failure mechanisms."
     perturbation = summary["perturbation"]
     perturbation_body = "Controlled perturbation measurements are pending.\nSemantic steering stays disabled; all 374 test images remain frozen."
     if perturbation:
@@ -1632,7 +1668,7 @@ def briefing_slides(
                 else:
                     lines.append(f"{comparison} - random: no eligible matched pairs.")
             lines.append(
-                "All configured slices shown; actual norms matched within 1%. No semantic steering; test 374 frozen."
+                "All configured slices shown; actual norms matched within 1%; one fixed seed-17 random direction. No semantic steering; test 374 frozen."
             )
             perturbation_body = "\n".join(lines)
     return [
@@ -1805,10 +1841,11 @@ def package_results(root: str | Path, output: str | Path) -> dict[str, Any]:
         "Correctness here means that true class appears in the answer, rather than whole-image exact-set "
         "correctness. Class-specific facets avoid a composition confound. Low omitted-concept ranks are "
         "consistent with information being lost during readout or generation. Poor ranks suggest representation "
-        "limitations. Neither establishes causality; all cohort sizes remain exported.",
+        "or vocabulary-proxy limitations. Neither establishes absence of a concept or causality; all cohort sizes remain exported.",
         f"The controlled sensitivity result is this. {slides[5]['body'].replace(chr(10), ' ')} "
         "BF16 rounding makes applied norms important. Only matched random controls qualify for a "
-        "beyond-random comparison. Paired plots use the completed interpretation's eligibility checks and intervals, "
+        "comparison against the fixed control. One seed-17 direction is shared across images; these results do not average over random directions. "
+        "Paired plots use the completed interpretation's eligibility checks and intervals, "
         "including an independent negative-norm check. The slide's ranges cover all configured cells; "
         "they are not a pooled effect or a strongest-slice selection. Raw plots preserve ineligible rows. The "
         "inventory preserves unfinished and failed work. Saved demo measurements survive inference failure. "
