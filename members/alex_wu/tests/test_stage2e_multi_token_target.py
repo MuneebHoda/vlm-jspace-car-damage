@@ -6,6 +6,7 @@ import torch
 
 from members.alex_wu.experiments.stage2e_multi_token_target import (
     TargetInjectionTrial,
+    _teacher_forcing_start,
     aggregate_target_injection,
     extend_prepared_input,
 )
@@ -139,3 +140,34 @@ def test_aggregate_target_injection_computes_rates_per_layer() -> None:
 def test_aggregate_target_injection_zero_trials_is_zero_not_division_error() -> None:
     result = aggregate_target_injection([], [32])
     assert result["32"] == {"total": 0, "success_rate": 0.0, "partial_success_rate": 0.0}
+
+
+def test_teacher_forcing_start_is_the_last_original_token_position() -> None:
+    prepared = PreparedQwenInput(
+        model_inputs={
+            "input_ids": torch.tensor([[1, 2, 3, 4, 5]]),
+            "attention_mask": torch.tensor([[1, 1, 1, 1, 1]]),
+        },
+        positions=_positions(seq_len=5),
+    )
+    assert _teacher_forcing_start(prepared) == 4
+
+
+def test_teacher_forcing_start_lines_up_with_the_first_appended_token() -> None:
+    # This is the invariant that matters: logits[0, teacher_forcing_start]
+    # must be the position that PREDICTS the first token extend_prepared_input
+    # appends, regardless of where final_user sits in the original sequence
+    # (final_user is often several tokens before the sequence's real end,
+    # once chat-template/assistant-prefix tokens are accounted for -- using
+    # final_user here instead would read the wrong logits entirely).
+    prepared = PreparedQwenInput(
+        model_inputs={
+            "input_ids": torch.tensor([[1, 2, 3]]),
+            "attention_mask": torch.tensor([[1, 1, 1]]),
+        },
+        positions=_positions(),
+    )
+    start = _teacher_forcing_start(prepared)
+    extended = extend_prepared_input(prepared, [10, 20])
+    assert extended.model_inputs["input_ids"][0, start + 1].item() == 10
+    assert extended.model_inputs["input_ids"][0, start + 2].item() == 20

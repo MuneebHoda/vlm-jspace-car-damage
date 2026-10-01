@@ -136,6 +136,20 @@ def extend_prepared_input(
     return PreparedQwenInput(model_inputs=extended, positions=prepared.positions)
 
 
+def _teacher_forcing_start(prepared: PreparedQwenInput) -> int:
+    """The position whose logits predict the FIRST token extend_prepared_input
+    appends -- the last index of `prepared`'s ORIGINAL sequence, before any
+    tokens are appended. This is deliberately NOT `final_position`
+    (`positions.final_user`, the last user-text token): this project's chat
+    template always inserts assistant-prefix/closing tokens (e.g. "<|im_end|>
+    \\n<|im_start|>assistant\\n") between the final user token and the real
+    end of the prepared sequence, so the appended target tokens land several
+    positions after final_user, not right after it. Using final_user here
+    would silently read logits from the wrong, pre-boilerplate position.
+    """
+    return int(prepared.model_inputs["input_ids"].shape[1]) - 1
+
+
 def joint_teacher_forced_direction(
     model: nn.Module,
     prepared: PreparedQwenInput,
@@ -148,18 +162,25 @@ def joint_teacher_forced_direction(
 ) -> Tensor:
     """The multi-token sibling of stage1_jlens_pilot.jacobian_vjp_sensitivity:
     one real backward pass of the TEACHER-FORCED JOINT log-probability of
-    generating `target_token_ids` in sequence right after `final_position`,
-    with respect to the hidden state at `source_layer`, position
-    `final_position`. For target_token_ids = [t1, t2, ...], the logit
-    predicting t1 is at position final_position (conditioned on everything
-    up to and including the original prompt), the logit predicting t2 is at
-    position final_position + 1 (conditioned on t1 now being in context,
-    via teacher forcing), and so on -- the sum of each token's real
-    log-probability at its own position is the joint sequence
-    log-probability. With a single-token target this degenerates to one
-    term, matching jacobian_vjp_sensitivity's own single-token gradient in
-    spirit (though expressed as a log-probability rather than a raw logit).
+    generating `target_token_ids` in sequence right after `prepared`'s
+    original end (see `_teacher_forcing_start`), with respect to the hidden
+    state at `source_layer`, position `final_position`. For
+    target_token_ids = [t1, t2, ...], the logit predicting t1 is at
+    `_teacher_forcing_start(prepared)` (conditioned on everything up to and
+    including the original prompt), the logit predicting t2 is at that
+    position + 1 (conditioned on t1 now being in context, via teacher
+    forcing), and so on -- the sum of each token's real log-probability at
+    its own position is the joint sequence log-probability. The gradient is
+    still extracted at `final_position` (the same tap point
+    jacobian_vjp_sensitivity uses for the single-token source direction),
+    which is valid regardless of how far downstream the log-probability was
+    computed: causal attention means every later position's logits depend
+    on `final_position`'s hidden state, so the gradient flows straight back.
+    With a single-token target this degenerates to one term, matching
+    jacobian_vjp_sensitivity's own single-token gradient in spirit (though
+    expressed as a log-probability rather than a raw logit).
     """
+    teacher_forcing_start = _teacher_forcing_start(prepared)
     extended = extend_prepared_input(prepared, target_token_ids)
     spec = ResidualHookSpec(name="source", layer=source_layer)
     with scoped_decoder_residual_hooks(
@@ -168,7 +189,7 @@ def joint_teacher_forced_direction(
         logits = gradient_logits(model, extended, device=device)
         log_probability = cast(Tensor, 0.0)
         for offset, token_id in enumerate(target_token_ids):
-            position_logits = logits[0, final_position + offset].float()
+            position_logits = logits[0, teacher_forcing_start + offset].float()
             log_probability = log_probability + F.log_softmax(position_logits, dim=-1)[token_id]
         (gradient,) = torch.autograd.grad(log_probability, trace.activations["source"])
     return gradient[0, final_position].detach().float().cpu()
@@ -270,10 +291,35 @@ def main() -> int:
         prepared = prepare_qwen_input(processor, model.config, prompt, image=pil_image)
         final_position = int(prepared.positions.final_user[0].item())
 
+        # Audit the hardcoded source_class against a fresh unswapped
+        # forced-choice query -- recorded, never acted on. Same precedent as
+        # stage2d_proxy_validity.py: a different model build/environment
+        # (this stage runs locally on MPS, unlike Stage 2c/2d's Colab/CUDA
+        # runs) could classify the image differently than the transcript
+        # these IDs were hardcoded from, and that mismatch must be visible
+        # in the output rather than silently baked in.
+        with torch.no_grad():
+            baseline_ids = _generate(model, **prepared.on(device), max_new_tokens=16)
+        baseline_input_length = prepared.on(device)["input_ids"].shape[1]
+        baseline_answer = tokenizer.batch_decode(
+            baseline_ids[:, baseline_input_length:], skip_special_tokens=True
+        )[0].strip()
+        baseline_matches_known = baseline_answer.strip().lower() == source_class.strip().lower()
+        if not baseline_matches_known:
+            print(
+                f"##### image={image.identity}: WARNING baseline answer "
+                f"{baseline_answer!r} does not match the known source class "
+                f"{source_class!r} from the Stage 2c run -- trials below are "
+                "still recorded under the known class, but this mismatch "
+                "should be investigated before trusting them #####"
+            )
+
         print(f"##### image={image.identity}: source={source_class!r} #####")
         per_layer: dict[str, object] = {}
         image_result: dict[str, object] = {
             "image": image.identity,
+            "baseline_answer": baseline_answer,
+            "baseline_matches_known_source_class": baseline_matches_known,
             "source_class": source_class,
             "per_layer": per_layer,
         }
@@ -352,7 +398,18 @@ def main() -> int:
 
     summary_by_layer = aggregate_target_injection(trials, layers)
 
+    partial_metric_note = (
+        "strict and partial are NOT nested: partial_success() checks for "
+        "CLASS_PROXY_WORDS's primary word (e.g. ' shattered' for glass "
+        "shatter) as a substring, which is not a substring of the full "
+        "class label itself for stem-mismatched classes (e.g. 'glass "
+        "shatter' does not contain 'shattered') -- a trial can succeed "
+        "strictly without counting as partial. A drop in partial rate "
+        "alongside a rise in strict rate is this metric artifact, not a "
+        "regression."
+    )
     print(f"\n##### summary over {len(results)} images, {len(trials)} total trials #####")
+    print(f"  note: {partial_metric_note}")
     for layer in layers:
         new_stats = summary_by_layer[str(layer)]
         baseline_stats = STAGE_2C_BASELINE[str(layer)]
@@ -371,6 +428,7 @@ def main() -> int:
         "layers": layers,
         "summary_by_layer": summary_by_layer,
         "stage_2c_baseline": STAGE_2C_BASELINE,
+        "partial_metric_note": partial_metric_note,
         "results": results,
     }
     results_dir = Path(__file__).parent / "results"
