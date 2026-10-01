@@ -53,6 +53,11 @@ MODEL_ID = "Qwen/Qwen2.5-VL-7B-Instruct"
 REVISION = "cc594898137f460bfe9f0759e9844b3ce807cfb5"
 SEED = 17
 HOOK_LOCATION = "post_decoder_block_pre_rmsnorm"
+CONCEPT_LOGIT_CHANGE_RULE = (
+    "Arithmetic mean of raw-logit changes (changed minus baseline) at the fixed target "
+    "position over each frozen concept's unique token-ID union across phrases; "
+    "no log-softmax or synonym aggregation."
+)
 POSITIONS = ("image_pooled", "final_user", "pre_generation")
 DECODING: dict[str, Any] = {"do_sample": False, "num_beams": 1, "max_new_tokens": 96}
 PROMPTS = {
@@ -672,6 +677,7 @@ def perturb_image(
         "baseline_noop_zero_measured_once_per_image": True,
         "parity_atol": 1e-3,
         "evidence_scope": "fixed-coordinate sensitivity; no semantic steering claim",
+        "concept_logit_change_rule": CONCEPT_LOGIT_CHANGE_RULE,
         "conditions": rows,
     }
 

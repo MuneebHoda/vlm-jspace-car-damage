@@ -246,6 +246,19 @@ def summarize(records: Any, *, bootstrap: int = 2000, seed: int = 17) -> dict[st
                 if selected
                 else None,
             }
+            recovered = np.asarray(
+                [sum(rank <= 10 for rank in row["ranks"].values()) for row in selected]
+            )
+            targets = np.asarray([row["label_count"] for row in selected])
+            # Partial includes exactly-one recovery when the image has multiple true labels.
+            for name, mask in (
+                ("zero", recovered == 0),
+                ("exactly_one", recovered == 1),
+                ("partial", (recovered > 0) & (recovered < targets)),
+            ):
+                entry[label_bin][f"{name}_true_labels_recovered_at_10"] = (
+                    float(mask.mean()) if selected else None
+                )
         multilabel_summary.append(entry)
     visual_pairs = []
     for key, control_images in groups.items():

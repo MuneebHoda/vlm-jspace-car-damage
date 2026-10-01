@@ -261,6 +261,31 @@ def test_summary_pairs_by_base_image_and_retains_incorrect_cases():
     assert pair["recall_at_10_difference_ci95"] == [1.0, 1.0]
     assert pair["n_base_images"] == 4
     assert result["bootstrap"]["unit"] == "base image"
+    assert result["multilabel"][0]["one"]["zero_true_labels_recovered_at_10"] == 1.0
+    assert result["multilabel"][1]["one"]["exactly_one_true_labels_recovered_at_10"] == 1.0
+    partial = summarize(
+        [
+            {
+                **records[0],
+                "base_image_id": "multiple",
+                "label_count": 2,
+                "class_name": label,
+                "rank": rank,
+                "is_positive": positive,
+            }
+            for label, rank, positive in (
+                ("dent", 1, True),
+                ("scratch", 20, True),
+                ("crack", 5, False),
+            )
+        ]
+    )["multilabel"][0]["two"]
+    assert partial["zero_true_labels_recovered_at_10"] == 0.0
+    assert partial["exactly_one_true_labels_recovered_at_10"] == 1.0
+    assert partial["partial_true_labels_recovered_at_10"] == 1.0
+    assert partial["all_true_labels_recovered_at_10"] == 0.0
+    assert partial["mean_true_label_recall_at_10"] == 0.5
+    assert partial["false_extra_concepts_at_10_mean"] == 1.0
 
 
 def test_official_checkpoint_keys_and_runtime_renaming():

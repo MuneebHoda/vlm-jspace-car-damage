@@ -138,6 +138,7 @@ def test_cached_generation_captures_only_initial_prefill_and_cleans_hooks() -> N
 def test_no_op_zero_and_random_perturbation_invariants() -> None:
     model = runtime()
     result = experiment.perturb_image(model, Image.new("RGB", (4, 4)), strength=0.01)
+    assert result["concept_logit_change_rule"] == experiment.CONCEPT_LOGIT_CHANGE_RULE
     rows = {row["condition"]: row for row in result["conditions"]}
     assert rows["no_op"]["max_abs_logit_change"] == 0
     assert rows["zero_strength"]["max_abs_logit_change"] == 0
