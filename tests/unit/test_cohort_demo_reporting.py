@@ -437,7 +437,9 @@ def test_recorded_pair_and_visual_control_intervals_make_class_figures(tmp_path)
 
     runs = _authored_analysis_fixture()
     files = _paired_class_figures(runs, runs[1]["records"], tmp_path, plt)
-    assert len(files) == 9
+    assert len(files) == 11
+    assert "readout-overview-auroc.png" in files
+    assert "readout-overview-class-rank.png" in files
     assert "paired-class-auroc_difference.png" in files
     assert "paired-class-recall_at_10_difference.png" in files
     assert "correct-incorrect-class-rank.png" in files

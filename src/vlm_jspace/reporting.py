@@ -654,6 +654,128 @@ def _paired_class_figures(
             _caption(related, lens=True)
             + f"; label_free_v1 / pre_generation; largest completed lens={largest}"
         )
+        source_layers = sorted(
+            run["manifest"].get("config", {}).get("source_layers")
+            or {row["layer"] for row in groups}
+        )
+        fig, axes = plt.subplots(1, 2, figsize=(16, 5.2))
+        for method, ax in zip(("ordinary", "jacobian"), axes, strict=True):
+            values = [
+                [
+                    next(
+                        (
+                            row["auroc"]
+                            for row in groups
+                            if row["method"] == method
+                            and row["class_name"] == label
+                            and row["layer"] == layer
+                            and row.get("auroc") is not None
+                        ),
+                        float("nan"),
+                    )
+                    for layer in source_layers
+                ]
+                for label in EXPECTED_DAMAGE_CLASSES
+            ]
+            image = ax.imshow(values, vmin=0, vmax=1, cmap="viridis", aspect="auto")
+            ax.set_xticks(range(len(source_layers)), source_layers, fontsize=12)
+            ax.set_yticks(range(len(EXPECTED_DAMAGE_CLASSES)), EXPECTED_DAMAGE_CLASSES, fontsize=13)
+            ax.set_title(
+                "Ordinary" if method == "ordinary" else f"Jacobian ({largest} fitting prompts)",
+                fontsize=18,
+            )
+            ax.set_xlabel("Declared decoder source layer", fontsize=13)
+            for class_index, row_values in enumerate(values):
+                for layer_index, value in enumerate(row_values):
+                    if math.isfinite(value):
+                        ax.text(
+                            layer_index,
+                            class_index,
+                            f"{value:.2f}",
+                            ha="center",
+                            va="center",
+                            fontsize=12,
+                            color="white" if value < 0.6 else "#142c3e",
+                        )
+            fig.colorbar(image, ax=ax, label="AUROC")
+        files.append(
+            _save_figure(
+                fig,
+                output,
+                "readout-overview-auroc",
+                caption
+                + f"; all {len(source_layers)} declared source layers; standalone curves retain captured target-layer controls",
+            )
+        )
+        plt.close(fig)
+        rank_panels = [
+            (method, bucket, name)
+            for bucket, name in (
+                ("correct_true_class", "class predicted"),
+                ("incorrect_true_class", "class omitted"),
+            )
+            for method in ("ordinary", "jacobian")
+        ]
+        ranks = [
+            math.log10(row[bucket]["mean_rank"])
+            for row in groups
+            if row["layer"] in source_layers
+            for bucket in ("correct_true_class", "incorrect_true_class")
+            if row[bucket]["mean_rank"] is not None and row[bucket]["mean_rank"] > 0
+        ]
+        rank_ceiling = max(1, math.ceil(max(ranks, default=1)))
+        fig, axes = plt.subplots(2, 2, figsize=(16, 5.8))
+        for (method, bucket, name), ax in zip(rank_panels, axes.flat, strict=True):
+            values, labels = [], []
+            for label in EXPECTED_DAMAGE_CLASSES:
+                selected = [
+                    row for row in groups if row["method"] == method and row["class_name"] == label
+                ]
+                support = selected[0][bucket]["n"] if selected else 0
+                labels.append(f"{label} (N={support})")
+                values.append(
+                    [
+                        next(
+                            (
+                                math.log10(row[bucket]["mean_rank"])
+                                for row in selected
+                                if row["layer"] == layer
+                                and row[bucket]["mean_rank"] is not None
+                                and row[bucket]["mean_rank"] > 0
+                            ),
+                            float("nan"),
+                        )
+                        for layer in source_layers
+                    ]
+                )
+            ax.set_facecolor("#dfe5eb")
+            image = ax.imshow(values, vmin=0, vmax=rank_ceiling, cmap="viridis_r", aspect="auto")
+            ax.set_xticks(range(len(source_layers)), source_layers, fontsize=12)
+            ax.set_yticks(range(len(labels)), labels, fontsize=12)
+            ax.set_title(f"{method.title()} / {name}", fontsize=16)
+            ax.set_xlabel("Declared decoder source layer", fontsize=12)
+            for class_index, row_values in enumerate(values):
+                for layer_index, value in enumerate(row_values):
+                    ax.text(
+                        layer_index,
+                        class_index,
+                        f"{value:.2f}" if math.isfinite(value) else "—",
+                        ha="center",
+                        va="center",
+                        fontsize=11,
+                        color="white" if value > 0.4 * rank_ceiling else "#142c3e",
+                    )
+            fig.colorbar(image, ax=ax, label="log10 mean rank")
+        files.append(
+            _save_figure(
+                fig,
+                output,
+                "readout-overview-class-rank",
+                caption
+                + "; same class-specific cohorts; shared log10 rank scale, lower is better; gray/— means missing; all declared sources, with full curves retained separately",
+            )
+        )
+        plt.close(fig)
         for metric in ("auroc", "recall_at_10"):
             fig, axes = plt.subplots(2, 3, figsize=(13, 8), sharex=True, sharey=True)
             for label, ax in zip(EXPECTED_DAMAGE_CLASSES, axes.flat, strict=True):
@@ -1532,12 +1654,13 @@ def briefing_slides(
         {
             "title": "Class recoverability through the model",
             "body": readout_body,
-            "figure": figure("paired-class-auroc.png"),
+            "figure": figure("readout-overview-auroc") or figure("paired-class-auroc.png"),
         },
         {
             "title": "Correct concepts in omitted answers",
             "body": rank_body,
-            "figure": figure("correct-incorrect-class-rank"),
+            "figure": figure("readout-overview-class-rank")
+            or figure("correct-incorrect-class-rank"),
         },
         {
             "title": "Controlled sensitivity and next steps",
