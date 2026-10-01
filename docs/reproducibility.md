@@ -97,5 +97,7 @@ Qwen hook lifecycle without network access. The opt-in SmolLM2 reproduction is
 recorded in `results/jlens-text-reference.json`; the opt-in Qwen MPS engineering
 check is recorded in `results/qwen-adapter-integration.json`. CI redownloads or
 runs neither checkpoint. CUDA, CarDD, authenticated downloads, and provider
-credentials are not exercised or reported as passing. Issue #1 still owns the
-future research-checkpoint and CUDA-host decision.
+credentials are not exercised by CPU CI. The October 2 research queue separately
+records real H100 correctness and throughput checks, pinned 7B model/processor
+identity, full-validation captures, and nested WikiText lens fits in private run
+manifests. Those GPU measurements are not inferred from the synthetic tests.

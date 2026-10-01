@@ -30,7 +30,10 @@ def run_stage(
     if previous:
         if len(previous) != 1 or previous[0].get("command_sha256") != stable_hash(arguments):
             raise RuntimeError(f"{name}: existing ledger command is missing or incompatible")
-        directory = root / previous[0]["run_id"]
+        run_id = str(previous[0]["run_id"])
+        if Path(run_id).name != run_id:
+            raise RuntimeError(f"{name}: invalid ledger run ID")
+        directory = root / run_id
         manifest = json.loads((directory / "manifest.json").read_text())
         metrics = json.loads((directory / "metrics.json").read_text())
         if manifest["status"] != "completed" or any(
