@@ -772,6 +772,23 @@ Per two-word target class (pooled across both source classes, 18 trials/layer/ta
 
 **Why**: a follow-up diagnostic (same image, layer 32) compared gradient norms at the same `final_position` tap point: the established single-position method (`jacobian_vjp_sensitivity`, reading the logit at `final_position` itself) produced norm 0.668 for `" dent"`; `joint_teacher_forced_direction`'s single-token degenerate case (reading from `_teacher_forcing_start`, 5 positions downstream) produced norm 0.0017 for `" broken"` -- about 400x smaller, with the attenuation already present in the single-token case (not caused by summing two tokens). This points to vanishing/saturated gradient signal across the span between the tap point and the readout position, likely because the model is highly confident about the deterministic chat-template tokens in between, pushing the relevant `log_softmax` terms into their low-gradient regime.
 
-**Conclusion**: once the critical position bug is correctly fixed, this plan's joint-teacher-forced-log-probability mechanism, tapped at `final_position` exactly as the plan specified (for comparability with the existing source-direction convention), does NOT recover any of Stage 2c's lost two-word-target swap-success -- the corrected result (0-1.9% strict) is statistically indistinguishable from Stage 2c's original 0% baseline. The apparent large improvement in the first (buggy) run was entirely an artifact of reading log-probabilities from the wrong, pre-boilerplate position, not a successful multi-token target injection. A natural next-step hypothesis, not implemented here and requiring a fresh design decision before any code changes -- tap the gradient at `_teacher_forcing_start` itself (the position immediately before the appended tokens) rather than at `final_position`, which would eliminate the long attention/MLP span the gradient currently has to cross and might produce a usable direction -- but this is a materially different tap-point design than what this plan specified, not a fix within this plan's scope.
+**Second fix, with Alex's approval to pursue it**: moved the gradient's tap point from `final_position` to `_teacher_forcing_start` as well (not just the log-probability readout). A direct norm comparison at the same image confirmed the hypothesis: tapping at `final_position` gave norm 0.0014 (the collapsed first-fix result above); tapping at `_teacher_forcing_start` instead gave norm 0.547 -- in the same range as the established single-position method's 0.668 for a different word, eliminating the ~400x attenuation. `final_position` is no longer used by `joint_teacher_forced_direction` at all (removed from its signature); source's own `jacobian_vjp_sensitivity` tap point is unchanged.
 
-No images or target classes were skipped (every two-word class's proxy words tokenized to single tokens; every source proxy word did too). Wall-clock time was not precisely instrumented for this run; it completed within the plan's ~20-30 minute estimate for 108 trials on the local M4/MPS backend.
+**The twice-corrected real run** (same 18 images, 108 trials, re-run after the tap-point fix; source-class baseline audit again found zero mismatches):
+
+| layer | NEW method strict | Stage 2c baseline strict |
+|---|---|---|
+| 32 | **63.0% (34/54)** | 0.0% |
+| 34 | **57.4% (31/54)** | 0.0% |
+
+Per two-word target class (pooled across both source classes, 18 trials/layer/target):
+
+| target class | layer 32 | layer 34 |
+|---|---|---|
+| glass shatter | **100.0%** (18/18) | **100.0%** (18/18) |
+| lamp broken | 83.3% (15/18) | 50.0% (9/18) |
+| tire flat | 5.6% (1/18) | 22.2% (4/18) |
+
+**Conclusion**: the joint-teacher-forced-log-probability mechanism DOES recover substantial two-word-target swap-success once BOTH bugs are fixed (reading the appended tokens' log-probabilities from their real position, and tapping the gradient at that same position rather than `final_user`) -- a genuine, large, well-diagnosed effect, not an artifact of the kind that discredited the first run. The improvement is highly uneven across classes: glass shatter goes from Stage 2c's 0% to a clean 100% at both layers; lamp broken recovers substantially (50-83%); tire flat barely moves (6-22%), remaining the hardest class in every stage of this project so far (also the worst performer in Stage 2d's source-side experiment). This means the method works well for classes whose two-token joint log-probability carries a clean, learnable gradient signal, but not uniformly -- tire flat's resistance looks like a property of that specific class/token pair, not a remaining implementation defect.
+
+No images or target classes were skipped (every two-word class's proxy words tokenized to single tokens; every source proxy word did too). Wall-clock time was not precisely instrumented for either corrected run; each completed within the plan's ~20-30 minute estimate for 108 trials on the local M4/MPS backend.
