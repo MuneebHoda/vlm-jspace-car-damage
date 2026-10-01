@@ -885,4 +885,56 @@ git commit -m "feat(alex-wu): stage 2d - main() runs the 21-image secondary/comb
 
 ## Outcome
 
-*(Left for after the real Colab run. Do not fill in with fabricated numbers — record the actual per-class, per-layer, per-condition success rates from the real run, compare them against Stage 2c's already-known condition-1 numbers (0% layer 32 / 15% layer 34 for lamp broken, 0% / 6.7% for tire flat, 10% / 22.9% for glass shatter, all strict), and state plainly whether condition 3 meaningfully exceeded condition 1 -- confirming Alex's doubt about proxy-word completeness -- or stayed close to it -- supporting Stage 2c's original "genuine causal entanglement" interpretation.)*
+Real Colab run: 21 images, 420 trials (3 two-word source classes x 2 layers
+x 2 conditions, image counts proportional to each class's available
+eligible images -- glass shatter 70 trials/layer, lamp broken 20
+trials/layer, tire flat 15 trials/layer). Strict success rate (%) by
+class, layer, and condition, compared against Stage 2c's already-known
+condition-1 (primary-proxy-word-only) baseline:
+
+| class | layer | condition 1 (primary only, baseline) | condition 2 (secondary only) | condition 3 (combined, Gram-projected) |
+|---|---|---|---|---|
+| lamp broken | 32 | 0% | 55% | 50% |
+| lamp broken | 34 | 15% | 60% | 60% |
+| tire flat | 32 | 0% | 20% | 13.3% |
+| tire flat | 34 | 6.7% | 26.7% | 60% |
+| glass shatter | 32 | 10% | 38.6% | 45.7% |
+| glass shatter | 34 | 22.9% | 61.4% | 50% |
+
+**Headline finding: condition 3 and condition 2 both dramatically exceed
+condition 1, for every class at every layer.** This confirms Alex's
+original doubt -- Stage 2c's single-proxy-word source removal was NOT a
+valid representation of these three two-word classes. Removing only the
+primary proxy word (" shattered" / " flat" / " broken" -- the word Stage 1's
+own check-4 diagnostic separately flagged as "favored"/resistant for two
+of these three classes) left most of the class's causal footprint intact
+in the residual stream, which is why Stage 2c saw these classes "resist"
+being swapped away almost entirely (0-23% strict). Using the OTHER word
+instead (" lamp" / " tire" / " glass", condition 2) or both words together
+(condition 3) recovers most of that lost swap-success, often 4-8x over
+baseline.
+
+**Secondary finding: condition 3 (combined, the Gram-projected joint
+removal that this plan's Task 1 fix targeted) does NOT consistently beat
+condition 2 (secondary word alone).** Condition 3 wins at glass shatter
+L32 (45.7% vs 38.6%) and tire flat L34 (60% vs 26.7%), but condition 2
+wins at lamp broken L32 (55% vs 50%), tire flat L32 (20% vs 13.3%), and
+glass shatter L34 (61.4% vs 50%); lamp broken L34 ties (60% vs 60%). No
+layer/class-independent winner between combined and secondary-only
+removal -- the dominant effect is *which* word(s) get included at all
+(avoiding the "favored"/primary word), not whether both words are removed
+jointly via proper Gram projection versus just swapping in a single
+better-chosen word.
+
+**Interpretation for the broader project**: Stage 2c's "lamp broken" and
+"tire flat" classes being nearly impossible to swap away from was
+partially a proxy-word-selection artifact, not purely "genuine causal
+entanglement" as originally assumed -- the single proxy word Stage 1/2/2c
+picked for these classes happens to be a word with anomalous ("favored")
+behavior in its own right, and a differently-chosen single word does most
+of the recovery on its own. This does not fully explain Stage 2c's
+pattern (glass shatter's baseline was never as low as the other two, and
+even condition 2/3's improved numbers for lamp broken/tire flat still sit
+below dent/scratch's ~40% source-side success), but it means any future
+claim of "genuine entanglement" for these classes needs a proxy-word
+sensitivity check first, not a single-word read taken at face value.
