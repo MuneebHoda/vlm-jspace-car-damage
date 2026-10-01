@@ -704,7 +704,7 @@ def _paired_class_figures(
                 output,
                 "readout-overview-auroc",
                 caption
-                + f"; all {len(source_layers)} declared source layers; standalone curves retain captured target-layer controls",
+                + f"; all {len(source_layers)} declared source layers; final target capture is excluded from primary readout scoring",
             )
         )
         plt.close(fig)
