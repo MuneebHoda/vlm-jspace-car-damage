@@ -10,10 +10,14 @@ on this machine's MPS backend, not on Colab.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import cast
 
 import torch
+import torch.nn.functional as F
+from torch import Tensor, nn
 
-from vlm_jspace.models.qwen_vl import PreparedQwenInput
+from vlm_jspace.models.hooks import ResidualHookSpec, scoped_decoder_residual_hooks
+from vlm_jspace.models.qwen_vl import PreparedQwenInput, QwenArchitecture, gradient_logits
 
 
 def extend_prepared_input(
@@ -48,3 +52,41 @@ def extend_prepared_input(
             [type_ids, torch.zeros_like(targets, dtype=type_ids.dtype)], dim=1
         )
     return PreparedQwenInput(model_inputs=extended, positions=prepared.positions)
+
+
+def joint_teacher_forced_direction(
+    model: nn.Module,
+    prepared: PreparedQwenInput,
+    architecture: QwenArchitecture,
+    *,
+    source_layer: int,
+    target_token_ids: Sequence[int],
+    final_position: int,
+    device: torch.device,
+) -> Tensor:
+    """The multi-token sibling of stage1_jlens_pilot.jacobian_vjp_sensitivity:
+    one real backward pass of the TEACHER-FORCED JOINT log-probability of
+    generating `target_token_ids` in sequence right after `final_position`,
+    with respect to the hidden state at `source_layer`, position
+    `final_position`. For target_token_ids = [t1, t2, ...], the logit
+    predicting t1 is at position final_position (conditioned on everything
+    up to and including the original prompt), the logit predicting t2 is at
+    position final_position + 1 (conditioned on t1 now being in context,
+    via teacher forcing), and so on -- the sum of each token's real
+    log-probability at its own position is the joint sequence
+    log-probability. With a single-token target this degenerates to one
+    term, matching jacobian_vjp_sensitivity's own single-token gradient in
+    spirit (though expressed as a log-probability rather than a raw logit).
+    """
+    extended = extend_prepared_input(prepared, target_token_ids)
+    spec = ResidualHookSpec(name="source", layer=source_layer)
+    with scoped_decoder_residual_hooks(
+        architecture.decoder_blocks, [spec], mode="gradient", gradient_root_layer=source_layer
+    ) as trace:
+        logits = gradient_logits(model, extended, device=device)
+        log_probability = cast(Tensor, 0.0)
+        for offset, token_id in enumerate(target_token_ids):
+            position_logits = logits[0, final_position + offset].float()
+            log_probability = log_probability + F.log_softmax(position_logits, dim=-1)[token_id]
+        (gradient,) = torch.autograd.grad(log_probability, trace.activations["source"])
+    return gradient[0, final_position].detach().float().cpu()
