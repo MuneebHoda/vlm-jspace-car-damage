@@ -9,15 +9,97 @@ on this machine's MPS backend, not on Colab.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Sequence
-from typing import NamedTuple, cast
+from pathlib import Path
+from typing import Any, NamedTuple, cast
 
 import torch
 import torch.nn.functional as F
+from PIL import Image
 from torch import Tensor, nn
 
+from members.alex_wu.experiments.stage0_cardd_baseline import resolve_device
+from members.alex_wu.experiments.stage1_jlens_pilot import (
+    CLASS_PROXY_WORDS,
+    jacobian_vjp_sensitivity,
+    single_token_candidates,
+)
+from members.alex_wu.experiments.stage2_lens_swap import (
+    FORCED_CHOICE_PROMPT_TEMPLATE,
+    partial_success,
+    scoped_swap_hooks,
+    swap_succeeded,
+)
+from members.alex_wu.experiments.stage2d_proxy_validity import SECONDARY_PROXY_WORDS
+from vlm_jspace.config import load_config
+from vlm_jspace.data.cardd import load_cardd_split
 from vlm_jspace.models.hooks import ResidualHookSpec, scoped_decoder_residual_hooks
-from vlm_jspace.models.qwen_vl import PreparedQwenInput, QwenArchitecture, gradient_logits
+from vlm_jspace.models.qwen_vl import (
+    PINNED_QWEN_3B,
+    PreparedQwenInput,
+    QwenArchitecture,
+    gradient_logits,
+    inspect_qwen_architecture,
+    load_qwen_model,
+    load_qwen_processor,
+    prepare_qwen_input,
+)
+
+# Mirrors stage2_lens_swap._TORCH_DTYPES (private there, so redefined here --
+# same convention every prior stage in this project already follows).
+_TORCH_DTYPES: dict[str, torch.dtype] = {
+    "bfloat16": torch.bfloat16,
+    "float16": torch.float16,
+    "float32": torch.float32,
+}
+
+# The 18 Stage 2c images whose baseline (source) class is dent or scratch --
+# both already shown by Stage 2c's own data to swap away easily regardless
+# of target, so isolating the target side of the multi-token question here
+# doesn't get confounded by source-side resistance. Hardcoded from the real
+# Stage 2c run transcript, same precedent Stage 2d already established.
+KNOWN_EASY_SOURCE_IMAGES: list[tuple[int, str]] = [
+    (54, "dent"),
+    (59, "dent"),
+    (83, "dent"),
+    (84, "dent"),
+    (86, "dent"),
+    (130, "dent"),
+    (149, "dent"),
+    (156, "dent"),
+    (157, "dent"),
+    (17, "scratch"),
+    (24, "scratch"),
+    (25, "scratch"),
+    (97, "scratch"),
+    (105, "scratch"),
+    (107, "scratch"),
+    (109, "scratch"),
+    (110, "scratch"),
+    (137, "scratch"),
+]
+
+TWO_WORD_TARGET_CLASSES = ["lamp broken", "tire flat", "glass shatter"]
+TARGET_INJECTION_LAYERS = [32, 34]
+
+# Stage 2c's own baseline for this exact slice of its data (source class in
+# {dent, scratch}, target class one of the three two-word classes) -- quoted
+# here, not re-derived, so the comparison in this stage's own printed output
+# doesn't require looking anything up separately.
+STAGE_2C_BASELINE = {
+    "32": {"total": 54, "success_rate": 0.0, "partial_success_rate": 6 / 54},
+    "34": {"total": 54, "success_rate": 0.0, "partial_success_rate": 36 / 54},
+}
+
+
+def _generate(model: nn.Module, **inputs: object) -> Tensor:
+    """Call the model's own .generate() -- mirrors stage2_lens_swap._generate,
+    redefined here per this codebase's own convention of not importing
+    underscore-prefixed names across modules.
+    """
+    generate = cast(Any, model.generate)
+    return cast(Tensor, generate(**inputs))
 
 
 def extend_prepared_input(
@@ -140,3 +222,165 @@ def aggregate_target_injection(
         }
         for layer in layers
     }
+
+
+def main() -> int:
+    config_path = Path(__file__).parent / "dev-alex.toml"
+    config = load_config(config_path)
+    if config.paths.cardd_root is None:
+        raise SystemExit("set CARDD_ROOT before running the stage 2e target-injection experiment")
+    cardd_root = Path(config.paths.cardd_root)
+
+    split = load_cardd_split(config.paths.cardd_root, "validation")
+    images_by_id = {image.image_id: image for image in split.images}
+
+    device = resolve_device(config.model.device)
+    dtype = _TORCH_DTYPES[config.model.dtype]
+    processor = load_qwen_processor(PINNED_QWEN_3B)
+    model = load_qwen_model(PINNED_QWEN_3B, device=device, dtype=dtype)
+    architecture = inspect_qwen_architecture(model)
+    tokenizer = processor.tokenizer  # type: ignore[attr-defined]
+
+    proxy_words = tuple(CLASS_PROXY_WORDS.values())
+    secondary_words = tuple(SECONDARY_PROXY_WORDS.values())
+    candidates = single_token_candidates(tokenizer, proxy_words + secondary_words)
+    for target_class in TWO_WORD_TARGET_CLASSES:
+        for word in (CLASS_PROXY_WORDS[target_class], SECONDARY_PROXY_WORDS[target_class]):
+            if word not in candidates:
+                print(
+                    f"##### {target_class}: proxy word {word!r} is not single-token, "
+                    "trials for this target will be skipped #####"
+                )
+
+    layers = TARGET_INJECTION_LAYERS
+    trials: list[TargetInjectionTrial] = []
+    results: list[dict[str, object]] = []
+
+    for image_id, source_class in KNOWN_EASY_SOURCE_IMAGES:
+        image = images_by_id[image_id]
+        pil_image = Image.open(cardd_root / image.relative_path).convert("RGB")
+
+        source_word = CLASS_PROXY_WORDS[source_class]
+        if source_word not in candidates:
+            print(f"##### image={image.identity}: source proxy word not single-token, skipping")
+            continue
+
+        labels = ", ".join(f'"{label}"' for label in CLASS_PROXY_WORDS)
+        prompt = FORCED_CHOICE_PROMPT_TEMPLATE.format(labels=labels)
+        prepared = prepare_qwen_input(processor, model.config, prompt, image=pil_image)
+        final_position = int(prepared.positions.final_user[0].item())
+
+        print(f"##### image={image.identity}: source={source_class!r} #####")
+        per_layer: dict[str, object] = {}
+        image_result: dict[str, object] = {
+            "image": image.identity,
+            "source_class": source_class,
+            "per_layer": per_layer,
+        }
+        for layer in layers:
+            with torch.enable_grad():
+                source_direction = jacobian_vjp_sensitivity(
+                    model,
+                    prepared,
+                    architecture,
+                    source_layer=layer,
+                    target_token_id=candidates[source_word],
+                    final_position=final_position,
+                    device=device,
+                )
+            source_unit = (source_direction / source_direction.norm()).to(
+                device=device, dtype=dtype
+            )
+            layer_module = architecture.decoder_blocks[layer]
+
+            per_target: dict[str, object] = {}
+            for target_class in TWO_WORD_TARGET_CLASSES:
+                primary_word = CLASS_PROXY_WORDS[target_class]
+                secondary_word = SECONDARY_PROXY_WORDS[target_class]
+                if primary_word not in candidates or secondary_word not in candidates:
+                    print(
+                        f"  layer {layer} target={target_class!r}: proxy word not "
+                        "single-token, skipping"
+                    )
+                    continue
+                target_token_ids = [candidates[secondary_word], candidates[primary_word]]
+
+                with torch.enable_grad():
+                    target_direction = joint_teacher_forced_direction(
+                        model,
+                        prepared,
+                        architecture,
+                        source_layer=layer,
+                        target_token_ids=target_token_ids,
+                        final_position=final_position,
+                        device=device,
+                    )
+                target_unit = (target_direction / target_direction.norm()).to(
+                    device=device, dtype=dtype
+                )
+
+                with scoped_swap_hooks({layer_module: (source_unit, target_unit)}):
+                    with torch.no_grad():
+                        swapped_ids = _generate(model, **prepared.on(device), max_new_tokens=16)
+                input_length = prepared.on(device)["input_ids"].shape[1]
+                swapped_answer = tokenizer.batch_decode(
+                    swapped_ids[:, input_length:], skip_special_tokens=True
+                )[0].strip()
+                succeeded = swap_succeeded(swapped_answer, target_class)
+                partially_succeeded = partial_success(swapped_answer, primary_word)
+
+                print(
+                    f"  layer {layer} target={target_class!r}: swapped_answer={swapped_answer!r} "
+                    f"succeeded={succeeded} partial={partially_succeeded}"
+                )
+                per_target[target_class] = {
+                    "swapped_answer": swapped_answer,
+                    "succeeded": succeeded,
+                    "partial_succeeded": partially_succeeded,
+                }
+                trials.append(
+                    TargetInjectionTrial(
+                        source_class=source_class,
+                        layer=layer,
+                        target_class=target_class,
+                        succeeded=succeeded,
+                        partial_succeeded=partially_succeeded,
+                    )
+                )
+            per_layer[str(layer)] = per_target
+        results.append(image_result)
+
+    summary_by_layer = aggregate_target_injection(trials, layers)
+
+    print(f"\n##### summary over {len(results)} images, {len(trials)} total trials #####")
+    for layer in layers:
+        new_stats = summary_by_layer[str(layer)]
+        baseline_stats = STAGE_2C_BASELINE[str(layer)]
+        new_total = int(new_stats["total"])
+        baseline_total = int(baseline_stats["total"])
+        print(
+            f"  layer {layer}: NEW method {new_stats['success_rate']:.1%} strict, "
+            f"{new_stats['partial_success_rate']:.1%} partial, over {new_total} trials "
+            f"-- Stage 2c baseline was {baseline_stats['success_rate']:.1%} strict, "
+            f"{baseline_stats['partial_success_rate']:.1%} partial, over {baseline_total} trials"
+        )
+
+    summary: dict[str, object] = {
+        "num_images": len(results),
+        "num_trials": len(trials),
+        "layers": layers,
+        "summary_by_layer": summary_by_layer,
+        "stage_2c_baseline": STAGE_2C_BASELINE,
+        "results": results,
+    }
+    results_dir = Path(__file__).parent / "results"
+    results_dir.mkdir(exist_ok=True)
+    output_path = results_dir / "stage2e-multi-token-target-summary.json"
+    with output_path.open("w") as file:
+        json.dump(summary, file, indent=2, sort_keys=True)
+    print(f"wrote summary to {output_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
