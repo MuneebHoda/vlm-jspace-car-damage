@@ -59,16 +59,38 @@ pages. Each page paginates its layer records. This keeps the browser from loadin
 millions of rows. The selected layer records cover validation original images,
 ordinary readouts, and the largest completed Jacobian checkpoint per run. All
 prompts, protocols, layers, and positions remain inspectable in that selection.
+Exactly identical readouts share one row with every source run preserved in
+`measurement_provenance`; distinct scores, contexts, labels or checkpoints stay
+separate. Condition choices include the measured perturbation controls, and
+layer/position selectors complement full-field search.
 `package-summary.json` records the selected and source row counts. Every raw
 measurement remains in the canonical run's `readouts.jsonl.gz` or legacy JSONL.
 The complete per-class, layer, checkpoint, and bootstrap metrics remain available
 in `metrics.json`; the inspection subset does not change the reported metrics.
 
 The package also includes measured PNG/PDF figures, `briefing.html`, the six-page
-`briefing.pdf`, `presentation-script.md`, `completion-inventory.json`, and launch
+`briefing.pdf`, `presentation-script.md`, `scientific-summary.json`,
+`completion-inventory.json`, and launch
 instructions. Running, failed, and interrupted runs stay in the completion
 inventory. Figures use completed measurements only. Debug and throughput stages
 carry explicit labels. No test images or test predictions enter the package.
+
+The primary paired class figures fix `label_free_v1`, `pre_generation`, original
+validation images and the largest completed checkpoint. Every captured class and
+layer remains visible. AUROC, positive Recall@10 and their paired differences
+have separate figures; recorded 95% intervals are descriptive and unadjusted.
+Correct/omitted true-concept rank facets preserve each class, rather than mixing
+different class compositions. Positive/negative concept-score facets and
+one/two/three-plus-label internal recovery curves accompany the rank figures.
+Visual-control curves show original-positive
+concept score changes with paired base-image intervals. Shuffled retention uses
+replaced labels that are absent from the displayed donor. Fitting-cost figures
+use measured wall time when available; older records explicitly show Jacobian
+compute time without checkpoint I/O. The scientific summary preserves a supplied
+`primary-interpretation.json` and keeps missing measurements visibly pending.
+Completed paired perturbation contrasts use its actual norm-matching eligibility
+and independently checked negative controls. All configured strengths remain
+plotted with their recorded base-image intervals; semantic steering is disabled.
 
 ## Offline-safe recording
 

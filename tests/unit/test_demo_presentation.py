@@ -118,6 +118,21 @@ def test_behavior_summary_reports_failures_and_explicit_mock_scope():
     assert "1.23 seconds" in summary
     assert "not model measurements" in summary
     assert "<script>" not in summary
+    assert "Peak allocated GPU memory:** Unknown" in summary
+    assert "Run ID:** `Unknown`" in summary
+
+
+def test_behavior_summary_displays_only_existing_memory_and_run_provenance():
+    summary = behavior_summary(
+        {
+            "predicted_labels": [],
+            "parse_success": True,
+            "peak_vram_bytes": 5 * 1024**3,
+            "run_id": "baseline-frozen",
+        }
+    )
+    assert "Peak allocated GPU memory:** 5.00 GiB" in summary
+    assert "Run ID:** `baseline-frozen`" in summary
 
 
 def test_layer_change_preserves_live_upload_and_its_measured_norm(tmp_path):

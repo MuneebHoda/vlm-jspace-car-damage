@@ -12,9 +12,14 @@ from vlm_jspace.data.cohort import create_cohort, stratified_order
 from vlm_jspace.data.manifest import ManifestError
 from vlm_jspace.demo import build_app, load_authorized_image, validate_upload
 from vlm_jspace.reporting import (
+    _exclusive_replaced_retention,
+    _inspection_records,
+    _paired_class_figures,
+    _paired_sensitivity_figures,
     briefing_slides,
     load_completed_runs,
     sanitize_record,
+    scientific_summary,
     viewer_html,
 )
 
@@ -93,6 +98,7 @@ def test_export_recursively_removes_private_data_and_script_injection():
         "image_id": "validation:12",
         "token_counts": {"image_tokens": 100},
         "image_bytes": b"private",
+        "peak_vram_bytes": 17_000_000_000,
         "activation_file": "cache/tensor.pt",
         "nested": {"dataset_root": "/mnt/private/cardd", "secret": "value"},
         "generated_text": "Path /mnt/private/image.jpg and </script><script>alert(1)</script>",
@@ -105,6 +111,9 @@ def test_export_recursively_removes_private_data_and_script_injection():
     assert "activation_file" not in exported
     assert exported["token_counts"] == {"image_tokens": 100}
     assert exported["value"] is None
+    assert exported["peak_vram_bytes"] == 17_000_000_000
+    assert "peak_vram_bytes" not in sanitize_record({"peak_vram_bytes": "image payload"})
+    assert "peak_vram_bytes" not in sanitize_record({"peak_vram_bytes": -1})
     page = viewer_html([record])
     assert "</script><script>alert(1)" not in page
     assert "\\u003c/script>" in page
@@ -132,8 +141,8 @@ def test_offline_loader_uses_only_completed_nontest_cells(tmp_path):
     assert runs[0]["records"][0]["model_revision"] == "a" * 40
     slides = briefing_slides(runs, [])
     assert len(slides) == 6
-    assert "374-image test split remains frozen" in slides[1]["body"]
-    assert "1 / 810" in slides[2]["body"]
+    assert "374-image test split remains frozen" in slides[0]["body"]
+    assert "1 / 810" in slides[1]["body"]
 
 
 def test_train_cohort_respects_reserved_smoke_and_pilot_groups():
@@ -205,9 +214,19 @@ def test_gzip_readouts_keep_latest_validation_inspection_and_all_metrics(tmp_pat
 
 def test_briefing_baseline_reports_each_prompt_and_excludes_debug():
     def run(stage, rows):
-        return {"manifest": {"config": {"stage": stage, "subset": "validation"}}, "records": rows}
+        return {
+            "manifest": {"run_id": stage, "config": {"stage": stage, "subset": "validation"}},
+            "metrics": {},
+            "records": rows,
+        }
 
-    common = {"record_type": "predictions", "split": "validation", "condition": "original"}
+    common = {
+        "record_type": "predictions",
+        "split": "validation",
+        "condition": "original",
+        "true_labels": ["dent"],
+        "predicted_labels": ["dent"],
+    }
     primary = run(
         "baseline",
         [
@@ -228,11 +247,15 @@ def test_briefing_baseline_reports_each_prompt_and_excludes_debug():
         ],
     )
     debug = run("benchmark", [{**common, "image_id": "validation:999", "prompt_id": "closed_v1"}])
-    body = briefing_slides([debug, primary], [])[2]["body"]
+    body = briefing_slides([debug, primary], [])[1]["body"]
     assert "1 / 810" in body
-    assert "closed_v1: 1 cells; parse 1/1; exact 1/1" in body
-    assert "closed_v2: 1 cells; parse 0/1; exact 0/1" in body
-    assert "0 / 810" in briefing_slides([debug], [])[2]["body"]
+    assert "closed_v1: 1 cells" in body
+    assert "closed_v2: 1 cells" in body
+    metrics = scientific_summary([debug, primary])["behavior"]["prompts"]
+    assert metrics["closed_v1"]["parse_failures"] == 0
+    assert metrics["closed_v2"]["parse_failures"] == 1
+    assert metrics["closed_v2"]["exact_set_accuracy"] == 0
+    assert "0 / 810" in briefing_slides([debug], [])[1]["body"]
 
 
 def test_legacy_analysis_resolves_debug_parent_without_modifying_artifacts(tmp_path):
@@ -260,8 +283,210 @@ def test_legacy_analysis_resolves_debug_parent_without_modifying_artifacts(tmp_p
     run = next(run for run in loaded if run["manifest"]["run_id"] == "analysis")
     assert run["source_stages"] == ["benchmark"]
     assert run["records"][0]["experiment_stage"] == "benchmark"
-    assert "Completed readout records: 0" in briefing_slides(loaded, [])[4]["body"]
+    assert scientific_summary(loaded)["readout"] is None
+    assert "pending" in briefing_slides(loaded, [])[3]["body"]
     assert canonical.read_bytes() == before
+
+
+def _authored_analysis_fixture():
+    groups, paired, controls, records, multilabel = [], [], [], [], []
+    for layer, ordinary, jacobian, interval in (
+        (1, 0.4, 0.45, [0.01, 0.09]),
+        (3, 0.6, 0.5, [-0.2, -0.01]),
+    ):
+        common = {
+            "split": "validation",
+            "protocol": "label_free",
+            "prompt_id": "label_free_v1",
+            "condition": "original",
+            "position": "pre_generation",
+            "class_name": "dent",
+            "layer": layer,
+            "n_base_images": 2,
+        }
+        for method, score, checkpoint in (("ordinary", ordinary, 0), ("jacobian", jacobian, 5)):
+            rank = {"n": 1, "mean_rank": 12.0, "mean_score": score, "recall_at_10": 0.0}
+            group = {
+                **common,
+                "method": method,
+                "auroc": score,
+                "lens_prompts": checkpoint,
+                "lens_hash": "c" * 64 if checkpoint else None,
+                "positive": rank,
+                "negative": rank,
+                "correct_true_class": {**rank, "n": 0, "mean_rank": None},
+                "incorrect_true_class": rank,
+            }
+            groups.append(group)
+            bucket = {
+                "n_base_images": 1,
+                "mean_true_label_recall_at_10": 0.5,
+                "all_true_labels_recovered_at_10": 0.0,
+                "false_extra_concepts_at_10_mean": 1.0,
+            }
+            multilabel.append({**group, "one": bucket, "two": bucket, "three_plus": bucket})
+            records.append(
+                {
+                    **group,
+                    "run_id": "science",
+                    "record_type": "readouts",
+                    "image_id": "validation:authored",
+                    "model_revision": "a" * 40,
+                }
+            )
+            for condition in ("blank", "shuffled"):
+                controls.append(
+                    {
+                        **group,
+                        "condition": condition,
+                        "n_pairs": 2,
+                        "n_original_positive": 1,
+                        "original_positive_score_change_mean": -0.2,
+                        "original_positive_score_change_ci95": [-0.3, -0.1],
+                    }
+                )
+        paired.append(
+            {
+                **common,
+                "lens_prompts": 5,
+                "lens_hash": "c" * 64,
+                "auroc_difference": jacobian - ordinary,
+                "auroc_difference_ci95": interval,
+                "recall_at_10_difference": 0.0,
+                "recall_at_10_difference_ci95": [-0.1, 0.1],
+            }
+        )
+    # A different prompt's apparently excellent value must not enter the fixed slice.
+    groups.append({**groups[-1], "prompt_id": "label_free_v2", "auroc": 1.0, "lens_prompts": 100})
+    run = {
+        "manifest": {"run_id": "science", "config": {}},
+        "metrics": {
+            "groups": groups,
+            "paired_ordinary_jacobian": paired,
+            "visual_control_pairs": controls,
+            "multilabel": multilabel,
+        },
+        "records": records,
+        "source_stages": ["baseline"],
+    }
+    debug = {**run, "manifest": {"run_id": "debug"}, "source_stages": ["benchmark"]}
+    return [debug, run]
+
+
+def test_scientific_summary_keeps_fixed_slice_and_negative_paired_results():
+    summary = scientific_summary(_authored_analysis_fixture())["readout"]
+    assert summary["source_run_id"] == "science"
+    assert summary["lens_prompts"] == 5
+    assert summary["n_class_layer_pairs"] == 2
+    assert summary["ordinary_median_class_layer_auroc"] == pytest.approx(0.5)
+    assert summary["jacobian_median_class_layer_auroc"] == pytest.approx(0.475)
+    assert summary["median_paired_auroc_difference"] < 0
+    assert summary["auroc_ci_above_zero"] == summary["auroc_ci_below_zero"] == 1
+
+
+def test_replaced_label_retention_excludes_shared_labels_and_keeps_parse_failures():
+    rows = [
+        {
+            "reference_labels": ["dent", "scratch"],
+            "true_labels": ["dent"],
+            "predicted_labels": ["dent"],
+            "parse_success": True,
+        },
+        {
+            "reference_labels": ["dent"],
+            "true_labels": ["scratch"],
+            "predicted_labels": ["dent"],
+            "parse_success": True,
+        },
+        {
+            "reference_labels": ["dent"],
+            "true_labels": ["scratch"],
+            "predicted_labels": ["dent"],
+            "parse_success": False,
+        },
+        {
+            "reference_labels": ["dent"],
+            "true_labels": ["dent"],
+            "predicted_labels": ["dent"],
+            "parse_success": True,
+        },
+    ]
+    metrics = _exclusive_replaced_retention(rows)
+    assert metrics["eligible_cells"] == 3
+    assert metrics["parse_failures"] == 1
+    assert metrics["any_exclusive_label_retained"] == 1
+    assert metrics["mean_retention_fraction_lower_bound"] == pytest.approx(1 / 3)
+
+
+@pytest.mark.skipif(importlib.util.find_spec("matplotlib") is None, reason="optional demo group")
+def test_recorded_pair_and_visual_control_intervals_make_class_figures(tmp_path):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    runs = _authored_analysis_fixture()
+    files = _paired_class_figures(runs, runs[1]["records"], tmp_path, plt)
+    assert len(files) == 9
+    assert "paired-class-auroc_difference.png" in files
+    assert "paired-class-recall_at_10_difference.png" in files
+    assert "correct-incorrect-class-rank.png" in files
+    assert "positive-negative-class-score.png" in files
+    assert "internal-multilabel-recovery.png" in files
+    assert all((tmp_path / file).stat().st_size > 0 for file in files)
+
+
+def test_inspection_merges_only_identical_readouts_and_preserves_run_lineage():
+    common = {
+        "record_type": "readouts",
+        "image_id": "validation:authored",
+        "split": "validation",
+        "condition": "original",
+        "score": 0.2,
+        "rank": 4,
+        "lens_hash": "a" * 64,
+    }
+    first = {**common, "run_id": "baseline-analysis", "source_stage": "baseline"}
+    duplicate = {**common, "run_id": "grounding-analysis", "source_stage": "grounding"}
+    changed = {**duplicate, "score": 0.3}
+    selected, merged = _inspection_records([first, duplicate, changed])
+    assert len(selected) == 2 and merged == 1
+    assert {source["run_id"] for source in selected[0]["measurement_provenance"]} == {
+        "baseline-analysis",
+        "grounding-analysis",
+    }
+    assert selected[1]["score"] == 0.3
+    assert "measurement_provenance" not in first
+
+
+@pytest.mark.skipif(importlib.util.find_spec("matplotlib") is None, reason="optional demo group")
+def test_paired_sensitivity_uses_recorded_intervals_and_keeps_zero_centered_results(tmp_path):
+    import matplotlib.pyplot as plt
+
+    common = {
+        "prompt_id": "closed_v1",
+        "layer": 3,
+        "position": "pre_generation",
+        "coordinate": 0,
+        "strength": 0.01,
+        "n_matched_pairs": 2,
+    }
+    pairs = [
+        {
+            **common,
+            "comparison": comparison + " minus matched random",
+            **{
+                field + suffix: value
+                for field in ("max_abs_logit_change", "l2_logit_change", "kl_baseline_to_changed")
+                for suffix, value in (("_difference_mean", 0.0), ("_difference_ci95", [-0.1, 0.1]))
+            },
+        }
+        for comparison in ("positive", "negative")
+    ]
+    interpretation = {"perturbations": [{"run_id": "authored", "paired_beyond_random": pairs}]}
+    files = _paired_sensitivity_figures(interpretation, [], tmp_path, plt)
+    assert files == ["paired-sensitivity-0-0.png"]
+    assert (tmp_path / files[0]).stat().st_size > 0
 
 
 @pytest.mark.skipif(importlib.util.find_spec("gradio") is None, reason="optional demo group")

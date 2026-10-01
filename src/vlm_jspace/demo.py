@@ -94,6 +94,13 @@ def behavior_summary(assessment: dict[str, Any]) -> str:
     correctness = "Yes" if correct is True else "No" if correct is False else "Not evaluated"
     latency = assessment.get("latency_seconds")
     timing = f"{latency:.2f} seconds" if isinstance(latency, (int, float)) else "Not recorded"
+    peak_bytes = assessment.get("peak_vram_bytes")
+    memory = (
+        f"{peak_bytes / 1024**3:.2f} GiB"
+        if isinstance(peak_bytes, (int, float)) and peak_bytes >= 0
+        else "Unknown"
+    )
+    run_id = html.escape(str(assessment.get("run_id") or "Unknown"))
     text = html.escape(str(assessment.get("generated_text", "")), quote=False)
     revision = html.escape(str(assessment.get("model_revision", "Not recorded")))
     output = (
@@ -101,6 +108,7 @@ def behavior_summary(assessment: dict[str, Any]) -> str:
         f"**Reference labels:** {reference}\n\n**Predicted labels:** {predicted}\n\n"
         f"**Valid JSON:** {'Yes' if assessment.get('parse_success') else 'No'}"
         f" · **Exact label match:** {correctness} · **Latency:** {timing}\n\n"
+        f"**Peak allocated GPU memory:** {memory} · **Run ID:** `{run_id}`\n\n"
         f"**Prompt:** {html.escape(str(assessment.get('prompt_id', 'Not recorded')))}\n\n"
         f"**Model revision:** `{revision}`\n\n**Generated response:**\n\n```json\n{text}\n```"
     )
