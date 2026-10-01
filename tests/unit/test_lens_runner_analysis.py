@@ -205,6 +205,48 @@ def test_official_checkpoint_keys_and_runtime_renaming():
         unembedding_keys({"unexpected.norm.weight": "a", "lm_head.weight": "b"})
 
 
+def test_visual_control_pairs_keep_original_targets_when_donor_labels_change():
+    records = []
+    for condition, scores, ranks in (
+        ("original", [4.0, 0.0], [2, 80]),
+        ("blank", [0.0, -1.0], [52, 90]),
+        ("shuffled", [6.0, -2.0], [32, 50]),
+    ):
+        for index in range(2):
+            records.append(
+                {
+                    "split": "validation",
+                    "protocol": "label_free",
+                    "prompt_id": "label_free_v1",
+                    "condition": condition,
+                    "layer": 7,
+                    "position": "pre_generation",
+                    "class_name": "dent",
+                    "method": "jacobian",
+                    "lens_prompts": 100,
+                    "lens_hash": "f" * 64,
+                    "base_image_id": str(index),
+                    "score": scores[index],
+                    "rank": ranks[index],
+                    # Blank targets retain references; shuffled targets describe the donor.
+                    "is_positive": index == (1 if condition == "shuffled" else 0),
+                    "class_predicted": False,
+                    "label_count": 1,
+                }
+            )
+    result = summarize(records + records, bootstrap=2000)
+    pairs = {row["condition"]: row for row in result["visual_control_pairs"]}
+    assert set(pairs) == {"blank", "shuffled"}
+    assert all(row["n_pairs"] == 2 for row in pairs.values())
+    assert all(row["n_original_positive"] == 1 for row in pairs.values())
+    assert pairs["blank"]["all_score_change_mean"] == -2.5
+    assert pairs["blank"]["original_positive_score_change_mean"] == -4.0
+    assert pairs["blank"]["original_positive_rank_change_ci95"] == [50.0, 50.0]
+    assert pairs["shuffled"]["all_rank_change_mean"] == 0.0
+    assert pairs["shuffled"]["original_positive_score_change_ci95"] == [2.0, 2.0]
+    assert pairs["shuffled"]["original_positive_rank_change_mean"] == 30.0
+
+
 def _source_run(tmp_path):
     directory = tmp_path / "source-run"
     directory.mkdir()
@@ -308,3 +350,10 @@ def test_analysis_gzip_roundtrip_blank_reference_and_full_schema(tmp_path, monke
     assert metrics["n_activation_cells"] == 3
     assert metrics["readouts_file"] == "readouts.jsonl.gz"
     assert metrics["elapsed_seconds"] > 0
+    shuffled_dent_pair = next(
+        row
+        for row in metrics["visual_control_pairs"]
+        if row["condition"] == "shuffled" and row["class_name"] == "dent"
+    )
+    assert shuffled_dent_pair["n_original_positive"] == 1
+    assert shuffled_dent_pair["original_positive_rank_change_mean"] == 0.0

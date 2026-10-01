@@ -247,10 +247,61 @@ def summarize(records: Any, *, bootstrap: int = 2000, seed: int = 17) -> dict[st
                 else None,
             }
         multilabel_summary.append(entry)
+    visual_pairs = []
+    for key, control_images in groups.items():
+        if key[3] not in ("blank", "shuffled"):
+            continue
+        original = groups.get(key[:3] + ("original",) + key[4:])
+        if original is None:
+            continue
+        common = sorted(set(original) & set(control_images))
+        if not common:
+            continue
+        original_positive = np.asarray([original[identity][2] for identity in common], dtype=bool)
+        score_change = np.asarray(
+            [control_images[identity][0] - original[identity][0] for identity in common]
+        )
+        rank_change = np.asarray(
+            [control_images[identity][1] - original[identity][1] for identity in common],
+            dtype=float,
+        )
+        counts = _bootstrap_counts(
+            len(common), bootstrap, seed + int(stable_hash(["visual", *key])[:8], 16)
+        )
+        all_counts = counts.sum(axis=1)
+        entry = {
+            **dict(zip(GROUP_FIELDS, key[:7], strict=True)),
+            "method": key[7],
+            "lens_prompts": key[8],
+            "lens_hash": key[9],
+            "n_pairs": len(common),
+            "n_original_positive": int(original_positive.sum()),
+            "change_direction": "control minus original",
+            "target_interpretation": "original-image concept; not control-image accuracy",
+            "pairing": "same base image, protocol, prompt, layer, position and checkpoint",
+        }
+        for name, values in (("score", score_change), ("rank", rank_change)):
+            entry[f"all_{name}_change_mean"] = float(values.mean())
+            entry[f"all_{name}_change_ci95"] = _interval(
+                np.divide(
+                    counts @ values,
+                    all_counts,
+                    out=np.full(len(counts), np.nan),
+                    where=all_counts != 0,
+                )
+            )
+            entry[f"original_positive_{name}_change_mean"] = (
+                float(values[original_positive].mean()) if original_positive.any() else None
+            )
+            entry[f"original_positive_{name}_change_ci95"] = _positive_interval(
+                values, original_positive, counts
+            )
+        visual_pairs.append(entry)
     return {
         "groups": summaries,
         "paired_ordinary_jacobian": paired,
         "multilabel": multilabel_summary,
+        "visual_control_pairs": visual_pairs,
         "bootstrap": {
             "unit": "base image",
             "resamples": bootstrap,
