@@ -1,7 +1,12 @@
 """Presentation selection must retain measured controls and their provenance."""
 
-import pytest
+import json
 
+import pytest
+from PIL import Image
+
+from vlm_jspace import experiments
+from vlm_jspace.artifacts import sha256_file
 from vlm_jspace.demo import (
     behavior_summary,
     build_app,
@@ -160,3 +165,41 @@ def test_layer_change_preserves_live_upload_and_its_measured_norm(tmp_path):
     assert output[4]["mode"] == "live inference"
     assert "3.250" in output[8]
     app.close()
+
+
+def test_upload_matching_frozen_test_hash_is_rejected_before_runtime(tmp_path, monkeypatch):
+    pytest.importorskip("gradio")
+    upload = tmp_path / "authored.png"
+    Image.new("RGB", (4, 4), "red").save(upload)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "images": [
+                    {
+                        "identity": "test:authored-guard-fixture",
+                        "split": "test",
+                        "eligible": True,
+                        "relative_path": "never-open-this-test-file.png",
+                        "source_content_sha256": sha256_file(upload),
+                    }
+                ]
+            }
+        )
+    )
+    creations = []
+
+    class UnexpectedRuntime:
+        def __init__(self, *args, **kwargs):
+            creations.append(True)
+            raise AssertionError("Runtime must not be created for a frozen test upload")
+
+    monkeypatch.setattr(experiments, "ExperimentRuntime", UnexpectedRuntime)
+    app = build_app(tmp_path, tmp_path, manifest)
+    assess = next(event.fn for event in app.fns.values() if event.fn.__name__ == "assess")
+    try:
+        with pytest.raises(Exception, match="frozen test split"):
+            assess(str(upload), "closed_v1", "user-upload")
+        assert creations == []
+    finally:
+        app.close()

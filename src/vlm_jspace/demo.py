@@ -251,6 +251,11 @@ def build_app(
     records = [row for run in runs for row in run["records"]]
     inspection_records = primary_readouts(records, PINNED_QWEN_7B.model_revision)
     manifest = json.loads(manifest_path.read_text()) if manifest_path else {"images": []}
+    frozen_test_hashes = {
+        row["source_content_sha256"]
+        for row in manifest["images"]
+        if row.get("split") == "test" and row.get("source_content_sha256")
+    }
     authorized = {
         row["identity"]: row
         for row in manifest["images"]
@@ -437,6 +442,8 @@ def build_app(
         nonlocal runtime
         if upload is None and (not dataset_root or selected_id not in authorized):
             raise gr.Error("Upload a PNG/JPEG or select an authorized completed example")
+        if upload and frozen_test_hashes and sha256_file(upload) in frozen_test_hashes:
+            raise gr.Error("Uploaded file matches a record in the frozen test split")
         image = None
         try:
             if upload:
