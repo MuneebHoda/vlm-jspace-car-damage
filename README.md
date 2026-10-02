@@ -45,6 +45,8 @@ flowchart LR
 
 The completed [H100 causal follow-up](results/h100-followup-2026-10-02/README.md) adds supervised probes, 21,600 sparse decomposition cells, 3,360 region cells and 2,880 restoration cells on real CarDD with pinned Qwen2.5-VL-7B. It finds readable omitted damage and region sensitivity, with no lamp-report recovery from the tested J-Space patch. Its four-tab private findings demo and aggregate figures are complete; validation remains exploratory and the test split is frozen.
 
+The [unified live workbench](docs/live-findings-demo.md) brings the live 7B assessment, original evidence explorer, follow-up findings, earlier 3B replays, CPU text reference, figures and presentation into one authenticated website. Saved evidence stays outside Git and each experiment retains its own provenance.
+
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
 establish sparse decomposition or semantic steering. Final primary contrasts,
