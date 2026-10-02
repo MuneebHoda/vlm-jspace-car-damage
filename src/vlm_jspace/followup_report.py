@@ -350,10 +350,10 @@ def _save_figure(figure: Any, output: Path, name: str) -> None:
 
 
 def render_figures(result: dict[str, Any], output: Path) -> None:
-    import matplotlib  # type: ignore[import-not-found]
+    import matplotlib
 
     matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # type: ignore[import-not-found]
+    import matplotlib.pyplot as plt
 
     figure, axes = plt.subplots(2, 2, figsize=(12, 8), constrained_layout=True)
     probe_groups = result["probes"].get("groups", [])

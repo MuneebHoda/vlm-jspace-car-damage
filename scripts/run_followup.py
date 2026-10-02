@@ -91,13 +91,14 @@ def main() -> int:
     ledger_path = args.output / "queue-ledger.json"
     ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else []
     for name, cap, command in stages:
+        cap_seconds = float(cap)
         directory = args.output / (
             "probes-refined" if name == "probes" and args.probe_max_iter != 80 else name
         )
         if name == "probes" and directory.name == "probes-refined":
             previous = args.output / "probes/manifest.json"
             if previous.exists():
-                cap -= float(json.loads(previous.read_text()).get("elapsed_seconds", 0))
+                cap_seconds -= float(json.loads(previous.read_text()).get("elapsed_seconds", 0))
         if name == "regions":
             qa = args.output / "causal-training-qa.json"
             if not qa.exists():
@@ -118,7 +119,7 @@ def main() -> int:
             qa_result = json.loads(qa.read_text())
             if qa_result["status"] != "passed":
                 raise RuntimeError("real-model training causal QA did not pass")
-            cap -= float(qa_result["elapsed_seconds"])
+            cap_seconds -= float(qa_result["elapsed_seconds"])
         manifest = directory / "manifest.json"
         if directory.exists():
             if not manifest.is_file() or json.loads(manifest.read_text())["status"] != "completed":
@@ -140,7 +141,7 @@ def main() -> int:
             remaining = 12 * 3600 - (datetime.now(UTC) - started).total_seconds()
             if remaining <= 0:
                 raise TimeoutError("12-hour experiment budget reached; preserve partial work")
-            budget = min(cap, remaining)
+            budget = min(cap_seconds, remaining)
             if name in {"regions", "restoration"}:
                 command += [
                     "--dataset-root",
