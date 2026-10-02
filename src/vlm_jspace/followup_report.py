@@ -284,7 +284,8 @@ def region_analysis(
             "target occlusion minus matched control; fills then prompts within image"
         ),
         "reporting_definition": (
-            "Parsed focal label indicator; malformed responses count as unreported"
+            "Valid parsed focal label indicator; invalid JSON or out-of-taxonomy labels "
+            "count as unreported"
         ),
         "secondary_inference": "Descriptive exploratory; no multiple-testing significance claim",
     }
