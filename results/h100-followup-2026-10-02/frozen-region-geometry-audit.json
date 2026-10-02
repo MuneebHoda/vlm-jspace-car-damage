@@ -1,0 +1,102 @@
+{
+  "audit_sha256": "bdf20c6253cfe19540a2968cdd2560df2dfd9c54df0932c54c1b0385d37a5db6",
+  "code_revision": "ab280560e9c2b453205292d903313931d68cce4f",
+  "cohort_sha256": "fa0243262dc1e46534f8e6e39fb7c9a4f0f142dfa07ceaf501351876289d2ab8",
+  "control_search": {
+    "actual_attempts_by_group": {
+      "matched": {
+        "max": 50.0,
+        "mean": 1.7761194029850746,
+        "median": 1.0,
+        "min": 1.0,
+        "n": 134
+      },
+      "unmatched": {
+        "max": 4096.0,
+        "mean": 3038.301886792453,
+        "median": 4096.0,
+        "min": 1.0,
+        "n": 106
+      }
+    },
+    "bounded_failure_interpretation": "No zero-overlap translation found among declared candidates; not proof that no placement exists.",
+    "limit": 4096,
+    "unmatched_bounded_search_images": 75,
+    "unmatched_exhaustive_search_images": 31,
+    "unmatched_search_limit_reached_images": 75
+  },
+  "created_at_utc": "2026-10-02T03:56:05.205717+00:00",
+  "exact_control_checks": {
+    "equal_union_area_passes": 134,
+    "exact_translated_bitmap_passes": 134,
+    "failures": 0,
+    "matched_images": 134,
+    "zero_all_annotation_overlap_passes": 134
+  },
+  "focal_masks_overlapping_nonfocal_annotations": {
+    "interpretation": "Focal occlusion can also hide overlapping damage classes; nonfocal outcome changes are not proof of class-selective effects.",
+    "matched_images": 20,
+    "n_images": 36,
+    "unmatched_images": 16
+  },
+  "mask_geometry": {
+    "matched": {
+      "focal_class_counts": {
+        "crack": 33,
+        "dent": 40,
+        "glass shatter": 1,
+        "lamp broken": 12,
+        "scratch": 42,
+        "tire flat": 6
+      },
+      "n_images": 134,
+      "target_mask_fraction": {
+        "max": 0.259896,
+        "mean": 0.06774431371573982,
+        "median": 0.05539658452023988,
+        "min": 0.00020497803806734992,
+        "n": 134
+      }
+    },
+    "missing_metadata_images": 0,
+    "planned_images": 240,
+    "recorded_images": 240,
+    "selection_limitation": "Primary region effects describe feasible matched-mask images with complete prompt/fill pairs, not the entire frozen cohort. Large or widespread damage can prevent an equal-shape zero-overlap control; compare mask sizes and class mix.",
+    "unit": "one original image; no prompt or condition duplication",
+    "unmatched": {
+      "focal_class_counts": {
+        "crack": 1,
+        "dent": 23,
+        "glass shatter": 37,
+        "lamp broken": 19,
+        "scratch": 16,
+        "tire flat": 10
+      },
+      "n_images": 106,
+      "target_mask_fraction": {
+        "max": 1.0,
+        "mean": 0.4278168537507036,
+        "median": 0.38234107946026985,
+        "min": 0.02196551724137931,
+        "n": 106
+      }
+    }
+  },
+  "model_outputs_used": false,
+  "projected_complete_stage_denominators": {
+    "all_seven_eligible_image_prompt_pairs": 268,
+    "geometry_eligible_cells": 2936,
+    "geometry_ineligible_control_cells": 424,
+    "note": "Geometry projection only; actual stage completion and runtime failures can reduce these counts.",
+    "planned_base_images": 240,
+    "planned_logical_cells": 3360,
+    "primary_maximum_base_images": 134
+  },
+  "protocol_sha256": "7f15df19f5f158aaa09c6755b02dae1287ae671d87c3454cf778999894b066ca",
+  "schema_version": 1,
+  "scope": "Frozen 240-image validation annotation geometry only; no validation image pixels decoded and no model outcomes used.",
+  "source_annotations_sha256": "25d445e2da4d86a14390d419d8147a1ace97f8f71f2e37cd2e7c6be79398a8d2",
+  "source_manifest_sha256": "22c6b6d045170bbbcc82a9b25f72a213aa578bfd65decd78946af4f76a87b6e1",
+  "source_module_sha256": "f2681299187302e376afe070b7f765c956624d3f09c7e9c763b786a50143006b",
+  "test_split_used": false
+}
