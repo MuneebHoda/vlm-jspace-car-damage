@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "url": "https://miracle-suggesting-programmers-transaction.trycloudflare.com",
+  "verified_at_utc": "2026-10-02T17:36:13.634148+00:00",
+  "mode": "Unified saved research views and resident live 7B assessment",
+  "authentication": "HTTP Basic on every route and request method",
+  "temporary_tunnel": true,
+  "web_port": 8130,
+  "assessment_port": 7860,
+  "origin": "localhost only",
+  "source_commit": "4ced85bf7880619512ec2901e74a5114d34103cd",
+  "bundle_build_source_commit": "fa70a9f1ecb540a16568cd4df884cd5529bf1ce0",
+  "server_source_sha256": "a5f0eae9ddd298f956a479f0e236e5d0cbd59b9688aeeb6f49aa5a6860683f1d",
+  "private_bundle_catalog_sha256": "f9a88d68bcd54bd1cd47c381cf95831910b97dc13ca776383b3db269fb53ecf2",
+  "private_bundle_catalog_files": 4681,
+  "inventory": "unified-demo-inventory.json",
+  "compiled_bytes": 116980096,
+  "live_inference": true,
+  "live_model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+  "hosting_health": {
+    "verified_at_utc": "2026-10-02T17:36:13.634148+00:00",
+    "free_durable_disk_bytes": 2358923264,
+    "minimum_durable_disk_reserve_bytes": 2147483648,
+    "tunnel_ready": true,
+    "resident_model_healthy": true,
+    "same_tunnel_process_preserved": true,
+    "same_model_process_preserved": true,
+    "preview_web_session_stopped": true,
+    "persistent_sessions": [
+      "jspace-demo-private",
+      "jspace-findings-tunnel",
+      "jspace-findings-web"
+    ],
+    "server_source_sha256": "a5f0eae9ddd298f956a479f0e236e5d0cbd59b9688aeeb6f49aa5a6860683f1d"
+  },
+  "local_checks": {
+    "tests_passed": 241,
+    "test_duration_seconds": 22.28,
+    "ruff": "passed",
+    "format_files": 102,
+    "strict_mypy_source_files": 44,
+    "uv_lock_offline": "passed",
+    "tracked_file_policy": "passed",
+    "sse_disconnect_regression": "FIN and RST abandonments release idle upstream within one second; subsequent streaming remains functional"
+  },
+  "public_endpoint_verification": {
+    "passed": true,
+    "checked_requests": 64,
+    "anonymous_and_incorrect_password_rejected": true,
+    "html_photographs_uploads_queue_and_stream_routes_authenticated": true,
+    "private_files_and_directory_listing_blocked": true,
+    "assessment_config_same_origin": true
+  },
+  "browser_verification": {
+    "views": [
+      {
+        "view": "overview",
+        "title": "Study overview"
+      },
+      {
+        "view": "assessment",
+        "title": "Image assessment"
+      },
+      {
+        "view": "explorer",
+        "title": "Saved measurements"
+      },
+      {
+        "view": "readability",
+        "title": "Readability"
+      },
+      {
+        "view": "sparse",
+        "title": "Sparse structure"
+      },
+      {
+        "view": "region",
+        "title": "Region grounding"
+      },
+      {
+        "view": "restoration",
+        "title": "Restoration"
+      },
+      {
+        "view": "steering",
+        "title": "3B steering replay"
+      },
+      {
+        "view": "early-restoration",
+        "title": "Restoration pilot"
+      },
+      {
+        "view": "text-reference",
+        "title": "Text J-Lens reference"
+      },
+      {
+        "view": "presentation",
+        "title": "Figures & briefing"
+      }
+    ],
+    "selectorChecks": 22,
+    "frozenCases": {
+      "sparse": 12,
+      "region": 240,
+      "restoration": 120,
+      "primary": [
+        {
+          "contrast": "target_minus_control",
+          "n": 134,
+          "mean": -0.8281038252275381
+        },
+        {
+          "contrast": "jspace_minus_random_mean",
+          "n": 101,
+          "mean": -0.03637611275852313
+        },
+        {
+          "contrast": "jspace_minus_ordinary",
+          "n": 102,
+          "mean": -0.03573161012986127
+        },
+        {
+          "contrast": "jspace_minus_remainder",
+          "n": 100,
+          "mean": -0.03151674747467041
+        }
+      ],
+      "testUsed": false
+    },
+    "skipLinkPreservesView": true,
+    "explorerReturn": true,
+    "aggregateDownload": "aggregate.json",
+    "originalFigures": 43,
+    "presentationMode": true,
+    "mobileViews": 11,
+    "errors": [],
+    "failedResponses": [],
+    "passed": true
+  },
+  "assessment_verification": {
+    "passed": true,
+    "savedCaseLoaded": true,
+    "pairedReadouts": true,
+    "perturbationControls": true,
+    "savedExport": true,
+    "uploadStatus": 200,
+    "live7B": true,
+    "liveExport": true,
+    "reset": true,
+    "modelRevision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+    "scope": "Engineering interface QA on project-authored PNG; no new research evaluation",
+    "testSplitUsed": false,
+    "errors": [],
+    "failures": []
+  },
+  "frozen_aggregate_sha256": "13e976c21cdfb77f29815719e4353351fa208b89871e1e6504c17a2280a6ff91",
+  "frozen_aggregate_download_matches": true,
+  "test_split_used": false,
+  "credentials_in_git": false,
+  "licensed_photographs_in_git": false,
+  "raw_predictions_in_git": false,
+  "preserved_offline_artifacts": true
+}

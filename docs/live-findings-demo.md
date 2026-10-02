@@ -18,7 +18,7 @@ The website has 11 navigation views:
 | Text J-Lens reference | All five completed CPU SmolLM2-135M reproductions: three September 13 runs and two September 25 presentation runs |
 | Figures & briefing | 43 original-study figure pairs, four follow-up figures, the original briefing and speaker notes, walkthrough video and aggregate downloads |
 
-The eight-step Present mode follows overview, assessment, saved measurements, the four follow-up views and presentation material. The earlier experiment views remain available from navigation. On narrow screens, the View selector provides the same 11 choices. The safe repository inventory is [unified-demo-inventory.json](unified-demo-inventory.json); photographs, predictions, login files and the compiled site stay private.
+The eight-step Present mode follows overview, assessment, saved measurements, the four follow-up views and presentation material. The earlier experiment views remain available from navigation. On narrow screens, the View selector provides the same 11 choices. The safe repository inventory is [unified-demo-inventory.json](unified-demo-inventory.json), and current hosting and verification evidence is in [unified-demo-deployment.json](unified-demo-deployment.json). Photographs, predictions, login files and the compiled site stay private.
 
 The original offline packages remain intact. The unified bundle copies their saved evidence into a private directory, compresses large HTML/JSON files without dropping measurements, and loads each inspector when first selected. Same-origin embedded views retain the existing scientific controls and tables. The original explorer shows a compact table; selecting a row exposes every field and its layer-detail link.
 

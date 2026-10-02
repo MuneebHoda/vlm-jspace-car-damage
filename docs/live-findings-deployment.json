@@ -201,5 +201,7 @@
     "sha256": "77e26d8d900e0b8469f416239d14b5f296525fdf79fee6f511ef55609e3fbac2",
     "version": "cloudflared version 2026.9.3 (built 2026-09-24-16:07 UTC)"
   },
-  "live_inference": false
+  "live_inference": false,
+  "superseded_by": "unified-demo-deployment.json",
+  "record_scope": "Historical initial four-tab saved-viewer deployment; see superseding unified deployment for current behavior."
 }
