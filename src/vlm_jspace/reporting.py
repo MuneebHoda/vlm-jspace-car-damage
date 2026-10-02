@@ -40,12 +40,13 @@ _PRIVATE_KEYS = {
 _PATH_TEXT = re.compile(r"(?<![\w])/(?:[\w.-]+/)+[^\s\"<>]*|\b[A-Za-z]:\\[^\s\"]*")
 _ENGINEERING_STAGES = {"smoke", "pilot", "benchmark"}
 _MEMORY_COUNTERS = {"peak_vram_bytes"}
+_TOKEN_COUNTERS = ("image", "prompt", "user_text", "generated")
 
 
 def sanitize_record(value: Any) -> Any:
     """Remove local paths, credentials and image/tensor bytes from JSON exports."""
     if isinstance(value, Mapping):
-        return {
+        result = {
             str(key): sanitize_record(item)
             for key, item in value.items()
             if str(key).lower() not in _PRIVATE_KEYS
@@ -59,8 +60,19 @@ def sanitize_record(value: Any) -> Any:
                 )
             )
             and str(key).lower() not in {"path", "file", "dataset_root", "hf_home"}
+            and (str(key) != "token_counts" or isinstance(item, Mapping))
             and not isinstance(item, bytes)
         }
+        counts = value.get("token_counts")
+        if isinstance(counts, Mapping):
+            result["token_counts"] = {
+                name: counts[name]
+                for name in _TOKEN_COUNTERS
+                if isinstance(counts.get(name), int)
+                and not isinstance(counts[name], bool)
+                and counts[name] >= 0
+            }
+        return result
     if isinstance(value, (list, tuple)):
         return [sanitize_record(item) for item in value if not isinstance(item, bytes)]
     if isinstance(value, str):

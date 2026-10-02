@@ -97,7 +97,7 @@ def test_upload_and_authorized_image_boundaries(tmp_path):
 def test_export_recursively_removes_private_data_and_script_injection():
     record = {
         "image_id": "validation:12",
-        "token_counts": {"image_tokens": 100},
+        "token_counts": {"image": 100, "prompt": 175, "user_text": 75, "generated": 8},
         "image_bytes": b"private",
         "peak_vram_bytes": 17_000_000_000,
         "activation_file": "cache/tensor.pt",
@@ -110,7 +110,7 @@ def test_export_recursively_removes_private_data_and_script_injection():
     assert "/mnt/private" not in encoded
     assert "private" not in encoded
     assert "activation_file" not in exported
-    assert exported["token_counts"] == {"image_tokens": 100}
+    assert exported["token_counts"] == record["token_counts"]
     assert exported["value"] is None
     assert exported["peak_vram_bytes"] == 17_000_000_000
     assert "peak_vram_bytes" not in sanitize_record({"peak_vram_bytes": "image payload"})
@@ -118,6 +118,26 @@ def test_export_recursively_removes_private_data_and_script_injection():
     page = viewer_html([record])
     assert "</script><script>alert(1)" not in page
     assert "\\u003c/script>" in page
+
+
+def test_export_token_counts_preserve_only_known_safe_integers_in_context():
+    counts = {"image": 0, "prompt": 100, "user_text": 75, "generated": 8}
+    exported = sanitize_record(
+        {
+            "image": 100,
+            "pixel_values": [[1, 2, 3]],
+            "nested": {"token_counts": {**counts, "unknown": 10, "image_tokens": 100}},
+        }
+    )
+    assert exported == {"nested": {"token_counts": counts}}
+    assert sanitize_record(exported) == exported
+    for invalid in (True, -1, 1.5, "100", b"image bytes", {"image": 1}, [1], None):
+        assert sanitize_record({"token_counts": dict.fromkeys(counts, invalid)}) == {
+            "token_counts": {}
+        }
+        assert sanitize_record({"token_counts": invalid}) == (
+            {"token_counts": {"image": 1}} if isinstance(invalid, dict) else {}
+        )
 
 
 def test_offline_loader_uses_only_completed_nontest_cells(tmp_path):
