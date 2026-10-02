@@ -169,6 +169,12 @@ def build_payload(args: argparse.Namespace) -> dict[str, Any]:
     aggregate = json.loads((args.report / "aggregate.json").read_text())
     if aggregate.get("test_split_used") is not False:
         raise ValueError("demo requires the explicit frozen-test study policy")
+    for stage in ("regions", "restoration", "sparse"):
+        directory = getattr(args, stage)
+        if directory is not None:
+            expected = aggregate.get("sources", {}).get(stage, {}).get("manifest_sha256")
+            if expected is None or sha256_file(directory / "manifest.json") != expected:
+                raise ValueError(f"{stage} demo source differs from the aggregate source manifest")
     protocol = json.loads(args.protocol.read_text())
     if protocol["protocol_sha256"] != stable_hash(
         {key: value for key, value in protocol.items() if key != "protocol_sha256"}
@@ -325,6 +331,7 @@ main{max-width:1288px;padding:24px;margin:auto}.notice{padding:14px 18px;backgro
 </section>
 <section id="region" role="tabpanel" aria-labelledby="tab-region" hidden>
 <div class="panel intro"><div><h2>Does the damaged region supply evidence?</h2><p>Gray and image-mean fills hide real annotation polygons. Matched controls translate the exact mask away from every annotated damage region. Brightness and blur provide additional sensitivity checks.</p></div><span class="pill">Matched region controls</span></div>
+<div class="panel" id="region-geometry" hidden><h3>What the matched comparison covers</h3><p id="region-geometry-note"></p><div class="table-scroll" id="region-geometry-table"></div><p class="legend">Primary effects apply to cases with feasible matched controls and complete prompt/fill pairs. Large damage regions often have no equal-shape annotation-negative location. Target masks can also overlap other annotated damage.</p></div>
 <div class="panel" id="figure-region-grounding"></div>
 <div class="panel"><h3>Frozen region cases</h3><div class="controls"><label>Validation example<select id="region-case"></select></label><label>Closed-set prompt<select id="region-prompt"><option value="closed_v1">Prompt 1</option><option value="closed_v2">Prompt 2</option></select></label></div><div id="region-info" class="case-note"></div><div id="region-photos" class="photos"></div><div class="table-scroll" id="region-table"></div><p class="legend">Thumbnails show clean, gray target occlusion and gray control occlusion. Likelihood rows include both fills, brightness and blur. LL scores a fixed single-label JSON continuation, not a calibrated label probability or the total probability of every multilabel answer containing that label. Occlusion tests evidence sensitivity; unchanged accuracy is not its target. Annotation-negative locations are not verified damage-free.</p></div>
 </section>
@@ -355,6 +362,7 @@ metric("Readability settings",`${p.completed_settings??0} / ${p.planned_settings
 metric("Sparse result cells",`${s.completed_cells??0} / ${s.expected_cells??4320}`,`${s.selected_images??120} train images · ${s.failed_cells??0} failures`);
 metric("Region primary pairs",`${g.primary?.n_images??0} / ${g.planned_images??240}`,`${g.recorded_images??0} images with recorded cells`);
 metric("Restoration primary pairs",`${r.primary?.jspace_minus_random_mean?.n_images??0} / ${r.planned_images??120}`,"J100 vs within-image random mean");
+const geometry=g.mask_geometry;if(geometry?.recorded_images){$("region-geometry").hidden=false;const percent=group=>typeof group?.target_mask_fraction?.mean==="number"?fmt(group.target_mask_fraction.mean*100,1)+"%":"—";$("region-geometry-note").textContent=`Matched controls: ${geometry.matched.n_images} / ${geometry.recorded_images} recorded images. Average target area: ${percent(geometry.matched)} for matched cases, ${percent(geometry.unmatched)} for unmatched cases.`;table("region-geometry-table",["Focal category","Matched images","Unmatched images"],labels.map(label=>({cells:[label,geometry.matched.focal_class_counts?.[label]??0,geometry.unmatched.focal_class_counts?.[label]??0]})));}
 if(["probes","sparse","regions","restoration"].some(stage=>A.sources?.[stage]?.status!=="completed"))$("global-notice").append(document.createTextNode(" Some stages are partial or unavailable; coverage and exclusions are retained."));
 Object.entries(DATA.figures).forEach(([name,formats])=>{const box=$("figure-"+name);if(!box)return;if(formats.png){const img=node("img");img.src=formats.png;img.alt=name.replaceAll("-"," ")+" aggregate research figure";img.className="chart";box.append(img);}const links=node("div",undefined,"downloads");["png","svg","pdf"].forEach(ext=>{if(formats[ext]){const a=node("a","Download "+ext.toUpperCase());a.href=formats[ext];a.download=name+"."+ext;links.append(a);}});box.append(links);});
 const FIGURE_IDS=["readability","sparse-reconstruction","region-grounding","restoration"];

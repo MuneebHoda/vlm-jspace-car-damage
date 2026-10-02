@@ -206,7 +206,9 @@ def seeded_random_matched_delta(
 def actual_additive_norm(source: Tensor, delta: Tensor) -> float:
     source_row = _row(source)
     delta_row = _row(delta).to(source_row.dtype)
-    return float(torch.linalg.vector_norm(((source_row + delta_row) - source_row).float()).item())
+    return float(
+        torch.linalg.vector_norm((source_row + delta_row).float() - source_row.float()).item()
+    )
 
 
 def degrade_image(image: Image.Image, factor: int) -> Image.Image:

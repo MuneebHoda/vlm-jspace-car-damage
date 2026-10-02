@@ -205,7 +205,7 @@ def test_controls_match_actual_j_norm_after_bfloat16_addition() -> None:
     source = (torch.randn(3584, generator=generator) * 4).bfloat16()
     component = torch.randn(3584, generator=generator)
     delta, reference = followup.j_reference_delta(source, component)
-    actual_j = float(((source + delta.reshape(-1)) - source).float().norm())
+    actual_j = float(((source + delta.reshape(-1)).float() - source.float()).norm())
     assert reference["norm_matching_eligible"]
     assert reference["requested_actual_norm"] == actual_j
     assert actual_j <= 0.02 * float(source.float().norm())
@@ -213,7 +213,7 @@ def test_controls_match_actual_j_norm_after_bfloat16_addition() -> None:
         control, metadata = followup.calibrated_delta(
             source, torch.randn(3584, generator=generator), actual_j
         )
-        actual_control = float(((source + control.reshape(-1)) - source).float().norm())
+        actual_control = float(((source + control.reshape(-1)).float() - source.float()).norm())
         assert metadata["norm_matching_eligible"]
         assert abs(actual_control - actual_j) <= 0.01 * actual_j
 
@@ -249,3 +249,42 @@ def test_lamp_cohort_validates_its_filtered_manifest_without_refreezing() -> Non
     protocol["cohorts"]["restoration"]["image_ids"] = ["validation:2"]
     with pytest.raises(ValueError, match="frozen eligible selection"):
         followup.validate_cohort_sources(protocol, manifest)
+
+
+def test_zero_or_unrepresentable_pair_preserves_reference_arms_and_runtime_errors(
+    monkeypatch,
+) -> None:
+    source = torch.ones(3, dtype=torch.bfloat16)
+    dictionaries = {name: torch.eye(3) for name in ("jspace", "ordinary")}
+    ids = torch.arange(3)
+    plan = followup.restoration_pair_patches(source, torch.zeros(3), dictionaries, ids)
+    assert plan["j_delta"] is None and not plan["decomposition"]
+    assert set(plan["failures"]) == set(followup.BOUNDED_ARMS)
+    assert set(followup.RESTORATION_ARMS) - set(plan["failures"]) == {
+        "clean",
+        "corrupted",
+        "no_op",
+        "zero",
+        "full_clean_state",
+    }
+    assert all("sparse_decomposition_ineligible" in reason for reason in plan["failures"].values())
+
+    def quantized_out(source, component):
+        raise followup.JSpaceError("model-dtype change cannot match this norm")
+
+    monkeypatch.setattr(followup, "j_reference_delta", quantized_out)
+    plan = followup.restoration_pair_patches(
+        source, torch.tensor([1.0, 0.0, 0.0]), dictionaries, ids
+    )
+    assert plan["decomposition"] and plan["j_delta"] is None
+    assert all("j_reference_norm_ineligible" in reason for reason in plan["failures"].values())
+    torch.testing.assert_close(
+        plan["decomposition"]["jspace"].component, torch.tensor([1.0, 0.0, 0.0])
+    )
+
+    def unrelated_runtime_error(*args, **kwargs):
+        raise RuntimeError("unexpected model/runtime fault")
+
+    monkeypatch.setattr(followup, "nonnegative_gradient_pursuit", unrelated_runtime_error)
+    with pytest.raises(RuntimeError, match="unexpected model"):
+        followup.restoration_pair_patches(source, torch.ones(3), dictionaries, ids)

@@ -130,7 +130,69 @@ def _counts(
     return result
 
 
-def region_analysis(rows: list[dict[str, Any]], planned_images: int) -> dict[str, Any]:
+def _numeric_summary(values: Sequence[float]) -> dict[str, Any]:
+    vector = np.asarray(values, dtype=float)
+    if not np.isfinite(vector).all():
+        raise ValueError("aggregate summaries require finite values")
+    return {
+        "n": len(vector),
+        "mean": float(vector.mean()) if len(vector) else None,
+        "median": float(np.median(vector)) if len(vector) else None,
+        "min": float(vector.min()) if len(vector) else None,
+        "max": float(vector.max()) if len(vector) else None,
+    }
+
+
+def region_mask_geometry(metadata: Sequence[dict[str, Any]], planned_images: int) -> dict[str, Any]:
+    """Count each original image once, independently of its prompts and result cells."""
+    identities: set[str] = set()
+    groups: dict[str, list[dict[str, Any]]] = {"matched": [], "unmatched": []}
+    for row in metadata:
+        identity = row["base_image_id"]
+        if not identity.startswith("validation:") or identity in identities:
+            raise ValueError("region geometry requires distinct validation original images")
+        identities.add(identity)
+        if (
+            not isinstance(row["control_matched"], bool)
+            or not 0 <= row["target_mask_fraction"] <= 1
+        ):
+            raise ValueError("invalid region mask geometry metadata")
+        if row["control_matched"] and (
+            row["control_annotation_overlap_pixels"] != 0
+            or row["control_mask_area_pixels"] != row["target_mask_area_pixels"]
+        ):
+            raise ValueError("matched control changed area or overlaps damage annotations")
+        groups["matched" if row["control_matched"] else "unmatched"].append(row)
+    if len(identities) > planned_images:
+        raise ValueError("region metadata exceeds the frozen image count")
+    return {
+        "unit": "one original image; no prompt or condition duplication",
+        "planned_images": planned_images,
+        "recorded_images": len(identities),
+        "missing_metadata_images": planned_images - len(identities),
+        **{
+            name: {
+                "n_images": len(rows),
+                "target_mask_fraction": _numeric_summary(
+                    [row["target_mask_fraction"] for row in rows]
+                ),
+                "focal_class_counts": dict(Counter(row["focal_class"] for row in rows)),
+            }
+            for name, rows in groups.items()
+        },
+        "selection_limitation": (
+            "Primary region effects describe feasible matched-mask images with complete "
+            "prompt/fill pairs, not the entire frozen cohort. Large or widespread damage "
+            "can prevent an equal-shape zero-overlap control; compare mask sizes and class mix."
+        ),
+    }
+
+
+def region_analysis(
+    rows: list[dict[str, Any]],
+    planned_images: int,
+    mask_metadata: Sequence[dict[str, Any]] = (),
+) -> dict[str, Any]:
     images = _index(rows)
     conditions = (
         "clean",
@@ -191,6 +253,31 @@ def region_analysis(rows: list[dict[str, Any]], planned_images: int) -> dict[str
         "planned_images": planned_images,
         "recorded_images": len(images),
         "cell_counts": _counts(rows, planned_images, conditions),
+        "mask_geometry": region_mask_geometry(mask_metadata, planned_images),
+        "pair_counts": {
+            "planned_image_prompt_pairs": planned_images * len(PROMPTS),
+            "recorded_image_prompt_pairs": sum(len(image) for image in images.values()),
+            "all_seven_recorded_image_prompt_pairs": sum(
+                all(condition in pair for condition in conditions)
+                for image in images.values()
+                for pair in image.values()
+            ),
+            "all_seven_eligible_image_prompt_pairs": sum(
+                all(condition in pair and _eligible(pair[condition]) for condition in conditions)
+                for image in images.values()
+                for pair in image.values()
+            ),
+            "primary_fills_eligible_image_prompt_pairs": sum(
+                all(
+                    condition in pair and _eligible(pair[condition])
+                    for condition in ("target_gray", "target_mean", "control_gray", "control_mean")
+                )
+                for image in images.values()
+                for pair in image.values()
+            ),
+            "primary_complete_base_images": len(primary_values),
+            "primary_incomplete_or_ineligible_base_images": planned_images - len(primary_values),
+        },
         "primary": paired_bootstrap(primary_values),
         "secondary": {key: paired_bootstrap(values) for key, values in secondary_values.items()},
         "primary_direction": (
@@ -333,8 +420,8 @@ def restoration_analysis(rows: list[dict[str, Any]], planned_images: int) -> dic
     }
 
 
-def _rows(directory: Path | None) -> list[dict[str, Any]]:
-    path = directory / "predictions.jsonl" if directory else None
+def _rows(directory: Path | None, name: str = "predictions.jsonl") -> list[dict[str, Any]]:
+    path = directory / name if directory else None
     return (
         [json.loads(line) for line in path.read_text().splitlines()]
         if path and path.exists()
@@ -345,6 +432,47 @@ def _rows(directory: Path | None) -> list[dict[str, Any]]:
 def _json(directory: Path | None, name: str) -> dict[str, Any]:
     path = directory / name if directory else None
     return json.loads(path.read_text()) if path and path.exists() else {}
+
+
+def training_qa_summary(qa: Mapping[str, Any]) -> dict[str, Any]:
+    """Preserve measured numerical sensitivity without publishing case-level data."""
+    if not qa:
+        return {}
+    if qa.get("model_revision") != PINNED_QWEN_7B.model_revision or (
+        qa.get("test_split_used") is not False or qa.get("validation_split_used") is not False
+    ):
+        raise ValueError("causal QA aggregate requires pinned7B training-only records")
+    checks = qa["checks"]
+    if any(not row.get("base_image_id", "").startswith("train:") for row in checks):
+        raise ValueError("causal QA aggregate forbids validation and test cases")
+    differences = [
+        value
+        for row in checks
+        for value in row.get("batch7_minus_batch1_log_likelihood", {}).values()
+    ]
+    identity_errors = [
+        row["full_clean_state_max_error"] for row in checks if "full_clean_state_max_error" in row
+    ]
+    return {
+        "status": qa["status"],
+        "recorded_image_prompt_pairs": len(checks),
+        "passed_image_prompt_pairs": sum(row.get("status") == "passed" for row in checks),
+        "no_op_parity_pairs": sum(row.get("no_op_parity") is True for row in checks),
+        "zero_parity_pairs": sum(row.get("zero_parity") is True for row in checks),
+        "random_norm_eligible_pairs": sum(
+            row.get("random_all_forwards_eligible") is True for row in checks
+        ),
+        "full_clean_state_max_error": max(identity_errors) if identity_errors else None,
+        "batch7_minus_batch1_candidate_log_likelihood": {
+            "unit": "candidate continuation score; descriptive numerical diagnostic",
+            "signed": _numeric_summary(differences),
+            "absolute": _numeric_summary([abs(value) for value in differences]),
+            "interpretation": (
+                "Measured BF16 batch-kernel sensitivity, not causal evidence; paired causal "
+                "comparisons keep the candidate batch size fixed."
+            ),
+        },
+    }
 
 
 def _save_figure(figure: Any, output: Path, name: str) -> None:
@@ -591,13 +719,25 @@ def run(args: argparse.Namespace) -> Path:
         if key in sparse
     }
     region_rows, restoration_rows = _rows(args.regions), _rows(args.restoration)
+    mask_metadata = _rows(args.regions, "mask-metadata.jsonl")
     if protocol:
         for stage, rows in (("region", region_rows), ("restoration", restoration_rows)):
             permitted = set(protocol["cohorts"][stage]["image_ids"])
             if any(row["base_image_id"] not in permitted for row in rows):
                 raise ValueError("causal row is outside its frozen original-image cohort")
-    regions = region_analysis(region_rows, planned_region)
+        region_ids = set(protocol["cohorts"]["region"]["image_ids"])
+        if any(row["base_image_id"] not in region_ids for row in mask_metadata):
+            raise ValueError("region geometry is outside its frozen original-image cohort")
+    regions = region_analysis(region_rows, planned_region, mask_metadata)
     restoration = restoration_analysis(restoration_rows, planned_restore)
+    qa_path = getattr(args, "training_qa", None)
+    training_qa: dict[str, Any] = {}
+    if qa_path:
+        raw_qa = json.loads(qa_path.read_text())
+        if protocol and raw_qa["protocol_sha256"] != protocol["protocol_sha256"]:
+            raise ValueError("training QA belongs to a different frozen region protocol")
+        training_qa = training_qa_summary(raw_qa)
+        training_qa["source_file_sha256"] = sha256_file(qa_path)
     primary = []
     for contrast in configuration["primary_contrasts"]:
         stats = (
@@ -629,9 +769,16 @@ def run(args: argparse.Namespace) -> Path:
         "sparse": safe_sparse,
         "regions": regions,
         "restoration": restoration,
+        "training_qa": training_qa,
         "primary_contrasts": primary,
         "uncertainty": configuration["uncertainty"],
-        "disclosures": configuration["disclosures"],
+        "disclosures": [
+            *configuration["disclosures"],
+            regions["mask_geometry"]["selection_limitation"],
+            "Canonical scores are complete single-label JSON continuation log likelihoods, "
+            "not calibrated label probabilities or the total probability of every multilabel "
+            "answer containing that label.",
+        ],
     }
     atomic_write_json(output / "aggregate.json", result)
     render_figures(result, output)
@@ -646,6 +793,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     for stage in ("probes", "sparse", "regions", "restoration", "protocol"):
         parser.add_argument(f"--{stage}", type=Path)
+    parser.add_argument("--training-qa", type=Path)
     parser.add_argument(
         "--config",
         type=Path,

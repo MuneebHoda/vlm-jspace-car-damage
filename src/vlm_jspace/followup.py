@@ -57,6 +57,7 @@ RESTORATION_ARMS = (
     "random_202",
     "random_303",
 )
+BOUNDED_ARMS = RESTORATION_ARMS[5:]
 CANONICAL = {
     label: json.dumps({"labels": [label]}, separators=(",", ":"))
     for label in EXPECTED_DAMAGE_CLASSES
@@ -325,6 +326,31 @@ def j_reference_delta(source: Tensor, component: Tensor) -> tuple[Tensor, dict[s
     return delta, calibration
 
 
+def restoration_pair_patches(
+    source: Tensor, difference: Tensor, dictionaries: Mapping[str, Tensor], ids: Tensor
+) -> dict[str, Any]:
+    """A zero or unrepresentable pair excludes bounded arms, preserving oracle references."""
+    plan: dict[str, Any] = {
+        "decomposition": {},
+        "j_delta": None,
+        "j_calibration": {},
+        "failures": {},
+    }
+    phase = "sparse_decomposition_ineligible"
+    try:
+        for name, dictionary in dictionaries.items():
+            plan["decomposition"][name] = nonnegative_gradient_pursuit(
+                difference, dictionary, ids, k=25, scan_chunk_size=len(ids)
+            )
+        phase = "j_reference_norm_ineligible"
+        plan["j_delta"], plan["j_calibration"] = j_reference_delta(
+            source, plan["decomposition"]["jspace"].component
+        )
+    except JSpaceError as error:
+        plan["failures"] = {arm: f"{phase}: {error}" for arm in BOUNDED_ARMS}
+    return plan
+
+
 def _append(path: Path, row: Mapping[str, Any]) -> None:
     with path.open("a") as stream:
         stream.write(json.dumps(row, allow_nan=False) + "\n")
@@ -574,52 +600,79 @@ def run_restoration(
                 expected_grid=grid,
             )
             difference = clean_source.float() - corrupt_source.float()
-            decomposition = {
-                name: nonnegative_gradient_pursuit(
-                    difference, dictionary, ids, k=25, scan_chunk_size=len(ids)
-                )
-                for name, dictionary in dictionaries.items()
-            }
-            j_component = decomposition["jspace"].component
-            j_delta, j_calibration = j_reference_delta(corrupt_source, j_component)
-            target_norm = j_calibration["actual_applied_norm"]
-            donor_difference = (
-                _source(runtime, donor_image, prompt).float()
-                - _source(runtime, cast(Image.Image, donor_variants["target_gray"]), prompt).float()
+            plan = restoration_pair_patches(corrupt_source, difference, dictionaries, ids)
+            decomposition = plan["decomposition"]
+            j_delta, j_calibration, failures = (
+                plan["j_delta"],
+                plan["j_calibration"],
+                plan["failures"],
             )
-            donor_component = nonnegative_gradient_pursuit(
-                donor_difference, dictionaries["jspace"], ids, k=25, scan_chunk_size=len(ids)
-            ).component
+            directions: dict[str, Tensor] = {}
+            target_norm = j_calibration.get("actual_applied_norm", 0.0)
+            donor_difference: Tensor | None = None
+            donor_sparse: dict[str, Any] = {}
+            if not failures:
+                directions = {
+                    "jspace": decomposition["jspace"].component,
+                    "ordinary": decomposition["ordinary"].component,
+                    "remainder": decomposition["jspace"].remainder,
+                }
+                donor_difference = (
+                    _source(runtime, donor_image, prompt).float()
+                    - _source(
+                        runtime, cast(Image.Image, donor_variants["target_gray"]), prompt
+                    ).float()
+                )
+                try:
+                    donor_result = nonnegative_gradient_pursuit(
+                        donor_difference,
+                        dictionaries["jspace"],
+                        ids,
+                        k=25,
+                        scan_chunk_size=len(ids),
+                    )
+                    directions["wrong_image"] = donor_result.component
+                    donor_sparse = {
+                        "component": donor_result.component,
+                        "token_ids": donor_result.token_ids,
+                        "coefficients": donor_result.coefficients,
+                        "relative_error": donor_result.relative_error,
+                        "solver_diagnostics": donor_result.solver_diagnostics,
+                    }
+                except JSpaceError as error:
+                    failures["wrong_image"] = f"wrong_image_decomposition_ineligible: {error}"
+                directions.update(
+                    {
+                        f"random_{seed}": torch.randn(
+                            difference.shape,
+                            generator=torch.Generator(device="cpu").manual_seed(
+                                int(stable_hash([17, identity, prompt, seed])[:12], 16)
+                            ),
+                        )
+                        for seed in (101, 202, 303)
+                    }
+                )
             private_state = {
                 "clean": clean_source.cpu(),
                 "corrupted": corrupt_source.cpu(),
                 "difference": difference.cpu(),
-                "j_component": j_component.cpu(),
-                "remainder": decomposition["jspace"].remainder.cpu(),
-                "ordinary_component": decomposition["ordinary"].component.cpu(),
+                "bounded_arm_failures": failures,
+                "donor_difference": donor_difference.cpu()
+                if donor_difference is not None
+                else None,
+                "donor_sparse": donor_sparse,
                 "solver_diagnostics": {
                     name: value.solver_diagnostics for name, value in decomposition.items()
                 },
             }
+            for name, result in decomposition.items():
+                private_state["j_component" if name == "jspace" else "ordinary_component"] = (
+                    result.component.cpu()
+                )
+                if name == "jspace":
+                    private_state["remainder"] = result.remainder.cpu()
             torch.save(
                 private_state, directory / "states" / f"{identity.replace(':', '-')}-{prompt}.pt"
-            )
-            directions = {
-                "jspace": j_component,
-                "ordinary": decomposition["ordinary"].component,
-                "remainder": decomposition["jspace"].remainder,
-                "wrong_image": donor_component,
-            }
-            directions.update(
-                {
-                    f"random_{seed}": torch.randn(
-                        difference.shape,
-                        generator=torch.Generator(device="cpu").manual_seed(
-                            int(stable_hash([17, identity, prompt, seed])[:12], 16)
-                        ),
-                    )
-                    for seed in (101, 202, 303)
-                }
             )
             for arm in RESTORATION_ARMS:
                 budget.check(completed)
@@ -629,6 +682,18 @@ def run_restoration(
                     "privileged_reference": arm == "full_clean_state",
                     "privileged_wrong_image_donor": arm == "wrong_image",
                 }
+                if arm in failures:
+                    _append(
+                        directory / "predictions.jsonl",
+                        {
+                            **base,
+                            **extra,
+                            "status": "ineligible",
+                            "reason": failures[arm],
+                        },
+                    )
+                    completed += 1
+                    continue
                 if arm == "clean":
                     assessment = clean
                 elif arm == "corrupted":
@@ -637,7 +702,7 @@ def run_restoration(
                     delta: Tensor | None = None
                     if arm == "zero":
                         delta = torch.zeros_like(corrupt_source)
-                    elif arm in directions:
+                    elif arm in BOUNDED_ARMS:
                         try:
                             if arm == "jspace":
                                 delta, calibration = j_delta, j_calibration
@@ -680,7 +745,7 @@ def run_restoration(
                     )
                     if arm in {"no_op", "zero"} and not parity_matches(corrupted, assessment):
                         raise ValueError("baseline/no-op/zero behavioral parity failed")
-                    if arm in directions:
+                    if arm in BOUNDED_ARMS:
                         norms = assessment["actual_applied_norms"]
                         extra["all_forward_norms_eligible"] = all(
                             abs(value - target_norm) <= target_norm * 0.01 for value in norms
@@ -700,16 +765,33 @@ def run_restoration(
                         "true_labels": list(annotations[identity].labels),
                         "clean_lamp_reported": "lamp broken" in clean["predicted_labels"],
                         "corrupted_lamp_reported": "lamp broken" in corrupted["predicted_labels"],
-                        "j_token_ids": list(decomposition["jspace"].token_ids),
-                        "j_coefficients": list(decomposition["jspace"].coefficients),
-                        "j_relative_reconstruction_error": decomposition["jspace"].relative_error,
+                        "j_token_ids": list(decomposition["jspace"].token_ids)
+                        if "jspace" in decomposition
+                        else [],
+                        "j_coefficients": list(decomposition["jspace"].coefficients)
+                        if "jspace" in decomposition
+                        else [],
+                        "j_relative_reconstruction_error": decomposition["jspace"].relative_error
+                        if "jspace" in decomposition
+                        else None,
+                        "bounded_arm_failures": failures,
                         "solver_diagnostics": {
                             name: value.solver_diagnostics for name, value in decomposition.items()
                         },
-                        "component_plus_remainder_error": float(
-                            (j_component + decomposition["jspace"].remainder - difference.cpu())
-                            .abs()
-                            .max()
+                        **(
+                            {
+                                "component_plus_remainder_error": float(
+                                    (
+                                        decomposition["jspace"].component
+                                        + decomposition["jspace"].remainder
+                                        - difference.cpu()
+                                    )
+                                    .abs()
+                                    .max()
+                                )
+                            }
+                            if "jspace" in decomposition
+                            else {}
                         ),
                     },
                 )

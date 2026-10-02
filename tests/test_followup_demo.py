@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from vlm_jspace.artifacts import stable_hash
+from vlm_jspace.artifacts import sha256_file, stable_hash
 from vlm_jspace.checkpoints import PINNED_QWEN_7B
 from vlm_jspace.followup_demo import _saved_cells, build_html, embed_json, run
 
@@ -95,3 +95,35 @@ def test_saved_cases_require_pinned_revision_and_strip_generated_text(tmp_path: 
     path.write_text(json.dumps(row) + "\n")
     with pytest.raises(ValueError, match="pinned7B"):
         _saved_cells(tmp_path, {"validation:1"})
+
+
+def test_same_model_different_run_manifest_cannot_mix_cases_with_aggregate(tmp_path: Path) -> None:
+    report, sparse = tmp_path / "report", tmp_path / "sparse"
+    report.mkdir()
+    sparse.mkdir()
+    manifest = {
+        "model_revision": PINNED_QWEN_7B.model_revision,
+        "status": "completed",
+        "run_id": "A",
+    }
+    manifest_path = sparse / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest))
+    aggregate = {
+        "test_split_used": False,
+        "sources": {"sparse": {"manifest_sha256": sha256_file(manifest_path)}},
+    }
+    (report / "aggregate.json").write_text(json.dumps(aggregate))
+    manifest["run_id"] = "B"
+    manifest_path.write_text(json.dumps(manifest))
+    args = SimpleNamespace(
+        report=report,
+        sparse=sparse,
+        regions=None,
+        restoration=None,
+        dataset_root=None,
+        manifest=None,
+        protocol=tmp_path / "unused.json",
+        output=tmp_path / "demo",
+    )
+    with pytest.raises(ValueError, match="aggregate source manifest"):
+        run(args)

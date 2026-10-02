@@ -10,6 +10,8 @@ Region experiments develop geometry on 60 training images, then freeze a 240-ima
 
 Restoration uses 120 annotation-selected lamp-positive validation images, including recognized and omitted cases. At layer 22/pre-generation, decompose the clean-minus-occluded residual using J100 and the ordinary full-vocabulary dictionary. Compare 12 arms, using three independent random seeds and actual BF16-applied norm matching within 1%. Component and control edits stay at or below 2% of the corrupted residual norm. Full clean-state replacement is a separately labeled privileged reference.
 
+Measure edit norms by subtracting the two actual BF16 states in FP32, matching the hook trace exactly. A zero or unrepresentable clean-minus-corrupted difference excludes bounded arms for that pair while retaining the independent reference evaluations. A failed donor decomposition excludes the wrong-image arm only; preserve its private states and solver diagnostics.
+
 Both causal stages use deterministic generated multilabel answers and actual teacher-forced likelihoods of fixed complete canonical JSON continuations. Cache is disabled. No-op and zero hooks must preserve generated tokens and likelihoods; scoped hooks are removed after errors. Candidate continuation scores are not calibrated category probabilities. No unchanged-accuracy target is assigned to occluded images.
 
 The four predeclared primary contrasts use 2,000 original-image bootstrap resamples and Holm multiplicity adjustment. Other findings are descriptive. Previously exposed validation remains exploratory. All 374 test images stay frozen pending methodology lock and human review.
