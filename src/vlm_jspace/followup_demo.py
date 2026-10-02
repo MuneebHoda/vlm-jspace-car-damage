@@ -13,7 +13,6 @@ from PIL import Image
 
 from .artifacts import atomic_write_json, redact_sensitive, sha256_file, stable_hash
 from .checkpoints import PINNED_QWEN_7B
-from .data.cardd import load_cardd_split
 from .data.manifest import _inside_git_worktree
 
 FIGURES = ("readability", "sparse-reconstruction", "region-grounding", "restoration")
@@ -234,6 +233,7 @@ def build_payload(args: argparse.Namespace) -> dict[str, Any]:
                 payload["figures"].setdefault(figure, {})[extension] = "assets/" + source.name
     if args.dataset_root is not None:
         from .experiments import _read_image
+        from .followup import verified_annotations
         from .followup_regions import make_region_conditions
 
         manifest = json.loads(args.manifest.read_text())
@@ -243,14 +243,7 @@ def build_payload(args: argparse.Namespace) -> dict[str, Any]:
             or stable_hash(manifest) != protocol["cohorts"]["region"]["source_manifest_sha256"]
         ):
             raise ValueError("private photographs require the original audited source manifest")
-        annotations = {}
-        for split in ("train", "validation"):
-            annotations.update(
-                {
-                    image.identity: image
-                    for image in load_cardd_split(args.dataset_root, split).images
-                }
-            )
+        annotations = verified_annotations(args.dataset_root, manifest, ("train", "validation"))
         for stage in ("regions", "restoration", "sparse"):
             for index, case in enumerate(payload[stage]):
                 identity = case["identity"]

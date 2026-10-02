@@ -6,9 +6,11 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from PIL import Image
 
 from vlm_jspace.artifacts import sha256_file, stable_hash
 from vlm_jspace.checkpoints import PINNED_QWEN_7B
+from vlm_jspace.data.cardd import EXPECTED_DAMAGE_CLASSES
 from vlm_jspace.followup_demo import _saved_cells, build_html, embed_json, run
 
 
@@ -179,3 +181,89 @@ def test_intact_protocol_with_same_ids_cannot_relabel_saved_causal_cases(
     args.output = tmp_path / "mismatched-demo"
     with pytest.raises(ValueError, match="supplied frozen protocol"):
         run(args)
+
+
+def test_private_mask_photos_reject_changed_annotations_with_unchanged_pixels(
+    tmp_path: Path,
+) -> None:
+    dataset = tmp_path / "CarDD"
+    annotation_root = dataset / "CarDD_COCO/annotations"
+    annotation_root.mkdir(parents=True)
+    records = []
+    for split, suffix in (("train", "train2017"), ("validation", "val2017")):
+        image_path = dataset / "CarDD_COCO" / suffix / "one.png"
+        image_path.parent.mkdir()
+        Image.new("RGB", (10, 10), "blue").save(image_path)
+        document = {
+            "categories": [
+                {"id": index, "name": name}
+                for index, name in enumerate(EXPECTED_DAMAGE_CLASSES, start=1)
+            ],
+            "images": [{"id": 1, "file_name": "one.png", "width": 10, "height": 10}],
+            "annotations": [
+                {
+                    "id": 1,
+                    "image_id": 1,
+                    "category_id": 5,
+                    "bbox": [1, 1, 2, 2],
+                    "area": 4,
+                    "segmentation": [[1, 1, 3, 1, 3, 3, 1, 3]],
+                    "iscrowd": 0,
+                }
+            ],
+        }
+        annotation_path = annotation_root / f"instances_{suffix}.json"
+        annotation_path.write_text(json.dumps(document))
+        records.append(
+            {
+                "identity": f"{split}:1",
+                "split": split,
+                "labels": ["lamp broken"],
+                "relative_path": image_path.relative_to(dataset).as_posix(),
+                "original_size": [10, 10],
+                "eligible": True,
+                "source_content_sha256": sha256_file(image_path),
+                "source_annotation_sha256": sha256_file(annotation_path),
+            }
+        )
+    manifest = {"test_policy": "frozen", "images": records}
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(json.dumps(manifest))
+    protocol = {
+        "cohorts": {
+            "region": {
+                "image_ids": ["validation:1"],
+                "source_manifest_sha256": stable_hash(manifest),
+            },
+            "restoration": {"image_ids": []},
+            "development": {"image_ids": ["train:1"]},
+        },
+        "region_focal_classes": {"validation:1": "lamp broken"},
+    }
+    protocol["protocol_sha256"] = stable_hash(protocol)
+    protocol_path = tmp_path / "protocol.json"
+    protocol_path.write_text(json.dumps(protocol))
+    report = tmp_path / "report"
+    report.mkdir()
+    (report / "aggregate.json").write_text(json.dumps({"test_split_used": False}))
+    args = SimpleNamespace(
+        report=report,
+        protocol=protocol_path,
+        regions=None,
+        restoration=None,
+        sparse=None,
+        dataset_root=dataset,
+        manifest=manifest_path,
+        output=tmp_path / "valid-demo",
+    )
+    run(args)
+    assert (args.output / "assets/regions-0000-target_gray.jpg").exists()
+    annotation_path = annotation_root / "instances_val2017.json"
+    document = json.loads(annotation_path.read_text())
+    document["annotations"][0].update(bbox=[4, 4, 2, 2], segmentation=[[4, 4, 6, 4, 6, 6, 4, 6]])
+    annotation_path.write_text(json.dumps(document))
+    assert sha256_file(dataset / records[1]["relative_path"]) == records[1]["source_content_sha256"]
+    args.output = tmp_path / "tampered-demo"
+    with pytest.raises(ValueError, match="frozen manifest differs from fresh CarDD annotations"):
+        run(args)
+    assert not list((args.output / "assets").glob("*.jpg"))
