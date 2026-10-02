@@ -11,8 +11,9 @@ damage concepts, test whether manipulating those directions causally changes
 the model's conclusions, and expose the resulting workflow through a polished
 working demo.
 
-The research core is full-vocabulary sparse J-Space decomposition, visual
-grounding, selective intervention and cross-task use. The demo supports inspection
+The research core is source-faithful J-lens reproduction, full-vocabulary sparse
+J-Space decomposition, visual grounding, selective intervention and cross-task
+use. The demo supports inspection
 of that evidence. A carefully measured null result is valid; preliminary findings
 and pending confirmatory review are distinguished in
 [the milestone plan](docs/milestones.md).
