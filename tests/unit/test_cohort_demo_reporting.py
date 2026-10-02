@@ -19,6 +19,7 @@ from vlm_jspace.reporting import (
     aggregate_readouts,
     briefing_slides,
     load_completed_runs,
+    package_results,
     sanitize_record,
     scientific_summary,
     viewer_html,
@@ -208,6 +209,66 @@ def test_completed_perturbations_are_flattened_without_becoming_parse_failures(t
     assert {row["record_type"] for row in rows} == {"perturbations"}
     assert {row["condition"] for row in rows} == {"baseline", "random"}
     assert all(row["image_condition"] == "original" for row in rows)
+
+
+def test_package_narration_preserves_measured_l2_and_null_kl_without_generation_inference(
+    tmp_path, monkeypatch
+):
+    source = tmp_path / "source"
+    run = source / "authored-perturb"
+    run.mkdir(parents=True)
+    (run / "manifest.json").write_text(
+        json.dumps({"run_id": run.name, "status": "completed", "config": {"stage": "perturb"}})
+    )
+    (run / "predictions.jsonl").write_text(
+        json.dumps(
+            {
+                "image_id": "validation:1",
+                "split": "validation",
+                "layer": 3,
+                "position": "pre_generation",
+                "strength": 0.01,
+                "conditions": [{"condition": "baseline", "max_abs_logit_change": 0.0}],
+            }
+        )
+        + "\n"
+    )
+    common = {
+        "strength": 0.01,
+        "n_matched_pairs": 2,
+        "max_abs_logit_change_difference_mean": 0.0,
+        "max_abs_logit_change_difference_ci95": [-0.1, 0.1],
+        "kl_baseline_to_changed_difference_mean": 0.0,
+        "kl_baseline_to_changed_difference_ci95": [-0.1, 0.1],
+    }
+    pairs = [
+        {
+            **common,
+            "comparison": "positive minus matched random",
+            "l2_logit_change_difference_mean": 6.0,
+            "l2_logit_change_difference_ci95": [4.0, 8.0],
+        },
+        {
+            **common,
+            "comparison": "negative minus matched random",
+            "l2_logit_change_difference_mean": 0.0,
+            "l2_logit_change_difference_ci95": [-4.0, 4.0],
+        },
+    ]
+    (source / "primary-interpretation.json").write_text(
+        json.dumps({"perturbations": [{"paired_beyond_random": pairs}]})
+    )
+    monkeypatch.setattr("vlm_jspace.reporting.create_figures", lambda *args: [])
+    monkeypatch.setattr("vlm_jspace.reporting.write_briefing", lambda *args: None)
+    output = tmp_path / "report"
+    package_results(source, output)
+    script = (output / "presentation-script.md").read_text()
+    assert "positive 1% L2 difference +6 [4, 8], N=2" in script
+    assert "L2 paired intervals include zero in 1/2 contrasts" in script
+    assert "KL paired intervals include zero in 2/2 contrasts" in script
+    assert "use different inputs" in script
+    assert "do not locate where generation failed" in script
+    assert "consistent with information being lost" not in script
 
 
 def test_gzip_readouts_keep_latest_validation_inspection_and_all_metrics(tmp_path):

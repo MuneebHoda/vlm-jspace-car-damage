@@ -1832,6 +1832,34 @@ def package_results(root: str | Path, output: str | Path) -> dict[str, Any]:
     if primary_interpretation is not None:
         interpretation["primary_interpretation"] = sanitize_record(primary_interpretation)
     atomic_write_json(destination / "scientific-summary.json", interpretation)
+    sensitivity_notes = []
+    sensitivity_pairs = [
+        row
+        for measured in (primary_interpretation or {}).get("perturbations", [])
+        for row in measured.get("paired_beyond_random", [])
+    ]
+    for metric, label in (("l2_logit_change", "L2"), ("kl_baseline_to_changed", "KL")):
+        eligible = [
+            row for row in sensitivity_pairs if row.get(metric + "_difference_ci95") is not None
+        ]
+        if eligible:
+            zero = sum(
+                row[metric + "_difference_ci95"][0] <= 0 <= row[metric + "_difference_ci95"][1]
+                for row in eligible
+            )
+            sensitivity_notes.append(
+                f"{label} paired intervals include zero in {zero}/{len(eligible)} contrasts."
+            )
+            if label == "L2":
+                for row in eligible:
+                    low, high = row[metric + "_difference_ci95"]
+                    if low > 0 or high < 0:
+                        direction = row["comparison"].removesuffix(" minus matched random")
+                        sensitivity_notes.append(
+                            f"{direction} {100 * row['strength']:.3g}% L2 difference "
+                            f"{row[metric + '_difference_mean']:+.3g} [{low:.3g}, {high:.3g}], "
+                            f"N={row['n_matched_pairs']}; unadjusted exploratory contrast."
+                        )
     narration = [
         "We ask whether damage concepts are recoverable inside Qwen2.5-VL-7B, including when the final answer omits them. "
         f"{slides[0]['body'].replace(chr(10), ' ')} "
@@ -1842,25 +1870,24 @@ def package_results(root: str | Path, output: str | Path) -> dict[str, Any]:
         "The separate figures retain weak classes and multilabel cases. Exact-set accuracy requires every true "
         "label without extras, which is stricter than class recall. Full metrics and support accompany the plots.",
         f"The visual controls give this measured result. {slides[2]['body'].replace(chr(10), ' ')} "
-        "Blank images have no classification target. Shuffled accuracy uses the displayed donor. Exclusive "
-        "replaced-label retention excludes shared labels. Repeated cells share a base image. The internal "
-        "control-minus-original score curves use paired base-image intervals and retain every class and layer.",
+        "Gray blanks are OOD evidence-removal controls, not undamaged-car false-positive estimates. "
+        "Shuffled donor accuracy equals baseline by construction because each donor input is reused. "
+        "Exclusive replaced-label retention excludes shared labels. Internal score curves use paired "
+        "base-image intervals and retain every class and layer.",
         f"The matched internal comparison is as follows. {slides[3]['body'].replace(chr(10), ' ')} "
         "The fixed prompt, position and largest completed checkpoint retain every class and layer. No best "
         "token or layer is selected. Recall-at-ten and paired differences have separate figures. Vocabulary "
         "proxies are not phrase probabilities. These unadjusted comparisons do not establish general improvement or discovery.",
         f"The final-answer linkage is class specific. {slides[4]['body'].replace(chr(10), ' ')} "
         "Correctness here means that true class appears in the answer, rather than whole-image exact-set "
-        "correctness. Class-specific facets avoid a composition confound. Low omitted-concept ranks are "
-        "consistent with information being lost during readout or generation. Poor ranks suggest representation "
-        "or vocabulary-proxy limitations. Neither establishes absence of a concept or causality; all cohort sizes remain exported.",
+        "correctness. Class-specific facets avoid a composition confound. Label-free prefills are joined "
+        "by image to closed_v1 answers and use different inputs. These proxy-rank patterns do not locate "
+        "where generation failed or establish absence of a concept; all cohort sizes remain exported.",
         f"The controlled sensitivity result is this. {slides[5]['body'].replace(chr(10), ' ')} "
-        "BF16 rounding makes applied norms important. Only matched random controls qualify for a "
-        "comparison against the fixed control. One seed-17 direction is shared across images; these results do not average over random directions. "
-        "Paired plots use the completed interpretation's eligibility checks and intervals, "
-        "including an independent negative-norm check. The slide's ranges cover all configured cells; "
-        "they are not a pooled effect or a strongest-slice selection. Raw plots preserve ineligible rows. The "
-        "inventory preserves unfinished and failed work. Saved demo measurements survive inference failure. "
+        f"{' '.join(sensitivity_notes)} "
+        "BF16 rounding makes applied norms important. Only actual norm-matched controls qualify; negative "
+        "eligibility is checked independently. These are unadjusted contrasts against one seed-17 direction "
+        "shared across images, not a distribution over random directions. Raw plots preserve ineligible rows. "
         "Methodology freezes before final held-out testing.",
     ]
     script = f"# Five-minute presentation script\n\n{sum(len(paragraph.split()) for paragraph in narration)} words. Spend 50 seconds per slide, including pointing to each figure.\n\n"
@@ -1873,7 +1900,7 @@ def package_results(root: str | Path, output: str | Path) -> dict[str, Any]:
         (
             "# Private demo and offline results\n\n"
             "On the GPU host, source the project environment, then run:\n\n"
-            '```bash\npython -m vlm_jspace.demo --artifact-root "$VLM_JSPACE_ARTIFACT_ROOT" '
+            '```bash\nuv run --no-sync python -m vlm_jspace.demo --artifact-root "$VLM_JSPACE_ARTIFACT_ROOT" '
             '--dataset-root "$CARDD_ROOT" --manifest "$CARDD_MANIFEST" --port 7860\n```\n\n'
             "On your laptop, use your configured SSH alias:\n\n"
             "```bash\nssh -N -L 7860:127.0.0.1:7860 <gpu-ssh-alias>\n```\n\n"
