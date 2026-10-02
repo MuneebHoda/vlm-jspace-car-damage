@@ -1,0 +1,171 @@
+{
+  "all_queued_stages_complete": true,
+  "checks": 13,
+  "created_at_utc": "2026-10-01T23:57:43.345077+00:00",
+  "failures": [],
+  "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+  "no_gpu_work": true,
+  "pending_stages": [],
+  "stages": [
+    {
+      "checks": 11362,
+      "expected_prediction_cells": 1620,
+      "failures": [],
+      "git_commit": "bad58f9481efd5424d990710f3fd2bf25b334e1f",
+      "git_dirty": false,
+      "manifest_sha256": "91192b53249d5e3b06bb1df51fc16692ac977ee2b0367fcf216a0067c0e21b5c",
+      "metrics_sha256": "e38b6b7d679ed5aabafe2bc995f7115d15de09fd3a4925cade23780583f34cde",
+      "n_base_images": 810,
+      "prediction_cells": 1620,
+      "run_id": "baseline-20261001T212817Z-b3557c0e",
+      "stage": "validation",
+      "status": "passed"
+    },
+    {
+      "checks": 38942,
+      "expected_prediction_cells": 5560,
+      "failures": [],
+      "git_commit": "bad58f9481efd5424d990710f3fd2bf25b334e1f",
+      "git_dirty": false,
+      "manifest_sha256": "3093f13d9eaf74c1789d40a87e9f253b6d5dcd66752117d5e6d9e5f4c594160f",
+      "metrics_sha256": "48d7bacbeaea0e84ee4378cf57ceff5eeaeacb9c367561d87c673b9c64b288e6",
+      "n_base_images": 2780,
+      "prediction_cells": 5560,
+      "run_id": "baseline-20261001T214015Z-e8b2a672",
+      "stage": "train",
+      "status": "passed"
+    },
+    {
+      "checkpoints": [
+        {
+          "n_prompts": 1,
+          "roundtrip_max_abs_error": 0.0,
+          "sha256": "43c04e5b55370047b4f0cc50fb90b543ab240067a604a09f365ac48c3cd2de47"
+        },
+        {
+          "n_prompts": 5,
+          "roundtrip_max_abs_error": 0.0,
+          "sha256": "c35f558600a3f5cff338e254df0b9ab4bc664062611e36d563d165c666aad20b"
+        },
+        {
+          "n_prompts": 10,
+          "roundtrip_max_abs_error": 0.0,
+          "sha256": "fa9cea5d4d4ca618cc1cc5f30f705f0f98995f4f8bf50a4dfccb44414931fb09"
+        },
+        {
+          "n_prompts": 25,
+          "roundtrip_max_abs_error": 0.0,
+          "sha256": "1362fed0b10936fde3cc08f59b499b9520fea1a416fbff7add1a5fe03308a27d"
+        },
+        {
+          "n_prompts": 50,
+          "roundtrip_max_abs_error": 0.0,
+          "sha256": "e6b3d691df8e0d746a906d4b112be4a44e363dd57f3670c6e28c1dfe1629e97e"
+        },
+        {
+          "n_prompts": 100,
+          "roundtrip_max_abs_error": 0.0,
+          "sha256": "0f4816c45bbe3ee01cc1cc5ffc6744c2de44500f749394643a4db60a8e830ae1"
+        }
+      ],
+      "checks": 62,
+      "failures": [],
+      "git_commit": "bbc1157c4bf75a6306ba5b157229992f8287b40f",
+      "git_dirty": false,
+      "manifest_sha256": "d07a3c7a24e66fd8065f7773bbb3a71aa6dc0674cc45e5bfccd22535e5383fef",
+      "metrics_sha256": "0fbbdaea8f75fb59f9be2465dabae5061ec7554a4316aa005aa94c5321fd9e6b",
+      "run_id": "lens-fit-20261001T222224Z-c9072f74",
+      "stage": "fit",
+      "status": "passed"
+    },
+    {
+      "checks": 59978,
+      "expected_prediction_cells": 4860,
+      "failures": [],
+      "git_commit": "79073914e345010d3d9f44495e88b99d4742b476",
+      "git_dirty": false,
+      "manifest_sha256": "9ad6afc679de9caace5216bf3cc6dbb2138de85f869445b34a2d2d0bf29cb3e2",
+      "metrics_sha256": "feb141dd61f9bec44e6b4885a5667b4a8539561cede6978803a7fcdec9fe792e",
+      "n_base_images": 810,
+      "prediction_cells": 4860,
+      "run_id": "grounding-20261001T225352Z-b018e02a",
+      "stage": "grounding",
+      "status": "passed"
+    },
+    {
+      "checks": 26127374,
+      "expected_rows": 3265920,
+      "failures": [],
+      "git_commit": "31927e4828ec947da5a23f77dc36957c0b1577dd",
+      "git_dirty": false,
+      "manifest_sha256": "6a0399cb1b2df18ca6aeda36bb8ea2d4144df55510b0b33da6701fcb3bc48cf5",
+      "metrics_sha256": "7e67c4f3dcff0d1ed072a624f01ebc4645208b213dd182ea41ddbab5bd2e9fc6",
+      "readout_rows": 3265920,
+      "run_id": "readouts-20261001T230843Z-efefe6ee",
+      "stage": "validation-readouts",
+      "status": "passed"
+    },
+    {
+      "checks": 25620494,
+      "expected_rows": 3202560,
+      "failures": [],
+      "git_commit": "31927e4828ec947da5a23f77dc36957c0b1577dd",
+      "git_dirty": false,
+      "manifest_sha256": "819e262316069b05a72921816c78c8768dc40989191a9dc20f55d93a25c3187a",
+      "metrics_sha256": "178cfc9478a332a5b8b2b2c2ebc2a31ff42e96bbe665140ad9c3c55a71c63d53",
+      "readout_rows": 3202560,
+      "run_id": "readouts-20261001T232453Z-d0af39c7",
+      "stage": "train-readouts",
+      "status": "passed"
+    },
+    {
+      "checks": 22394894,
+      "expected_rows": 2799360,
+      "failures": [],
+      "git_commit": "b6ab9684c1c48fa45f6a4757f816db5554722b7e",
+      "git_dirty": false,
+      "manifest_sha256": "ce8910755fc64965833c4a5b00abc02103040f5efad3c2bae3fea0ff65410e92",
+      "metrics_sha256": "a6c1501c982438591e8d722aa54f3a34f59bb5f8de0c4f58f7a0efe2c9c30238",
+      "readout_rows": 2799360,
+      "run_id": "readouts-20261001T233801Z-3754ead7",
+      "stage": "grounding-readouts",
+      "status": "passed"
+    },
+    {
+      "checks": 7018,
+      "expected_prediction_cells": 200,
+      "failures": [],
+      "git_commit": "b6ab9684c1c48fa45f6a4757f816db5554722b7e",
+      "git_dirty": false,
+      "logical_controls": 4800,
+      "manifest_sha256": "a3b07b99cdf8f75e4d0c16b2fcd54e4afebff9ca8d611df074110c581617eb9f",
+      "metrics_sha256": "77b2a5c4e011d9bb7d8444277eed996e2d3581b046b9d3cb0b13161944932375",
+      "n_base_images": 200,
+      "norm_control_counts": {
+        "negative_random_eligible": 694,
+        "positive_random_eligible": 800,
+        "random_total": 800
+      },
+      "parity_max_abs_error": 0.0,
+      "prediction_cells": 200,
+      "run_id": "perturb-20261001T235137Z-b0f8bf3f",
+      "selection_provenance": {
+        "perturbation_input_prompt": "closed_v1",
+        "random_direction_scope": "one seed-17 direction shared across images",
+        "selected_layer": 22,
+        "selected_mean_auroc": 0.5679774367707748,
+        "selected_position": "pre_generation",
+        "selection_input_protocol": "label_free",
+        "selection_sha256": "9f7be8ccb9d6e9b7ed2555808fd5fcc65f9ba466fb3d68599bcf062dd159ea66",
+        "source_metrics_sha256": "7e67c4f3dcff0d1ed072a624f01ebc4645208b213dd182ea41ddbab5bd2e9fc6",
+        "source_run_id": "readouts-20261001T230843Z-efefe6ee"
+      },
+      "stage": "perturb",
+      "status": "passed"
+    }
+  ],
+  "status": "passed",
+  "tensor_validation": "CPU spot checks",
+  "test_inference_rows": [],
+  "warnings": []
+}

@@ -1,0 +1,267 @@
+{
+  "concepts": {
+    "crack": {
+      "phrases": [
+        {
+          "text": "crack",
+          "token_ids": [
+            17486
+          ],
+          "tokens": [
+            " crack"
+          ]
+        },
+        {
+          "text": "cracked",
+          "token_ids": [
+            42839
+          ],
+          "tokens": [
+            " cracked"
+          ]
+        },
+        {
+          "text": "cracks",
+          "token_ids": [
+            44863
+          ],
+          "tokens": [
+            " cracks"
+          ]
+        }
+      ],
+      "token_ids": [
+        17486,
+        42839,
+        44863
+      ]
+    },
+    "dent": {
+      "phrases": [
+        {
+          "text": "dent",
+          "token_ids": [
+            18156
+          ],
+          "tokens": [
+            " dent"
+          ]
+        },
+        {
+          "text": "dented",
+          "token_ids": [
+            294,
+            15864
+          ],
+          "tokens": [
+            " d",
+            "ented"
+          ]
+        },
+        {
+          "text": "dents",
+          "token_ids": [
+            294,
+            805
+          ],
+          "tokens": [
+            " d",
+            "ents"
+          ]
+        }
+      ],
+      "token_ids": [
+        294,
+        805,
+        15864,
+        18156
+      ]
+    },
+    "glass shatter": {
+      "phrases": [
+        {
+          "text": "shattered glass",
+          "token_ids": [
+            55367,
+            8991
+          ],
+          "tokens": [
+            " shattered",
+            " glass"
+          ]
+        },
+        {
+          "text": "broken glass",
+          "token_ids": [
+            10865,
+            8991
+          ],
+          "tokens": [
+            " broken",
+            " glass"
+          ]
+        },
+        {
+          "text": "shattered window",
+          "token_ids": [
+            55367,
+            3241
+          ],
+          "tokens": [
+            " shattered",
+            " window"
+          ]
+        }
+      ],
+      "token_ids": [
+        3241,
+        8991,
+        10865,
+        55367
+      ]
+    },
+    "lamp broken": {
+      "phrases": [
+        {
+          "text": "broken lamp",
+          "token_ids": [
+            10865,
+            27962
+          ],
+          "tokens": [
+            " broken",
+            " lamp"
+          ]
+        },
+        {
+          "text": "broken headlight",
+          "token_ids": [
+            10865,
+            1968,
+            4145
+          ],
+          "tokens": [
+            " broken",
+            " head",
+            "light"
+          ]
+        },
+        {
+          "text": "broken taillight",
+          "token_ids": [
+            10865,
+            9450,
+            483,
+            491
+          ],
+          "tokens": [
+            " broken",
+            " ta",
+            "ill",
+            "ight"
+          ]
+        }
+      ],
+      "token_ids": [
+        483,
+        491,
+        1968,
+        4145,
+        9450,
+        10865,
+        27962
+      ]
+    },
+    "scratch": {
+      "phrases": [
+        {
+          "text": "scratch",
+          "token_ids": [
+            18778
+          ],
+          "tokens": [
+            " scratch"
+          ]
+        },
+        {
+          "text": "scratched",
+          "token_ids": [
+            82833
+          ],
+          "tokens": [
+            " scratched"
+          ]
+        },
+        {
+          "text": "scratches",
+          "token_ids": [
+            65739
+          ],
+          "tokens": [
+            " scratches"
+          ]
+        }
+      ],
+      "token_ids": [
+        18778,
+        65739,
+        82833
+      ]
+    },
+    "tire flat": {
+      "phrases": [
+        {
+          "text": "flat tire",
+          "token_ids": [
+            10063,
+            27287
+          ],
+          "tokens": [
+            " flat",
+            " tire"
+          ]
+        },
+        {
+          "text": "deflated tire",
+          "token_ids": [
+            707,
+            22076,
+            27287
+          ],
+          "tokens": [
+            " def",
+            "lated",
+            " tire"
+          ]
+        },
+        {
+          "text": "flat tyre",
+          "token_ids": [
+            10063,
+            72928
+          ],
+          "tokens": [
+            " flat",
+            " tyre"
+          ]
+        }
+      ],
+      "token_ids": [
+        707,
+        10063,
+        22076,
+        27287,
+        72928
+      ]
+    }
+  },
+  "interpretation": "Single-position vocabulary readout proxy. Constituent tokens are scored at the same position, not autoregressively; this is not a phrase probability or a calibrated probability that damage is present.",
+  "processor_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+  "rank_rule": "minimum across synonyms of maximum constituent-token vocabulary rank",
+  "recall_rule": "rank <= k; all tokens of at least one frozen synonym must rank <= k",
+  "schema_version": 1,
+  "score_rule": "logmeanexp across synonyms of mean constituent-token log-softmax",
+  "spec_sha256": "0a82b3df2a79397076f96d6112ac1046b4908bc09ed6e464a8140680ebf4fd43",
+  "tokenization": "one leading space; no special tokens",
+  "tokenizer_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5"
+}

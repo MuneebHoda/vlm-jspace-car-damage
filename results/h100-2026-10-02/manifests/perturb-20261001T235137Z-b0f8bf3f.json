@@ -1,0 +1,90 @@
+{
+  "code": {
+    "dependency_lock_hash": "ceef857fa7051dcab1d63f69b8da95ef41ff23d58c6b6df40750ab45e102c5b4",
+    "git_commit": "b6ab9684c1c48fa45f6a4757f816db5554722b7e",
+    "git_dirty": false
+  },
+  "command": [
+    "python",
+    "-m",
+    "vlm_jspace.experiments",
+    "perturb"
+  ],
+  "compatibility_override": null,
+  "config": {
+    "capture": false,
+    "concept_spec_sha256": "0a82b3df2a79397076f96d6112ac1046b4908bc09ed6e464a8140680ebf4fd43",
+    "deadline_utc": "2026-10-02T14:00:00+00:00",
+    "decoding": {
+      "do_sample": false,
+      "max_new_tokens": 96,
+      "num_beams": 1
+    },
+    "hook_location": "post_decoder_block_pre_rmsnorm",
+    "label_free_prompts": {
+      "label_free_v1": "Describe only the visible vehicle damage in this photograph. Do not invent details.",
+      "label_free_v2": "Describe what you can see on the vehicle. Mention damage only when visually supported."
+    },
+    "layer": 22,
+    "perturbation_strength": 0.01,
+    "perturbation_strength_grid": [
+      0.0025,
+      0.005,
+      0.01,
+      0.02
+    ],
+    "position": "pre_generation",
+    "prompts": {
+      "closed_v1": "Inspect the photograph for visible vehicle damage. Return only a JSON object with one key, \"labels\", containing every clearly visible damage category from this list: dent, scratch, crack, glass shatter, lamp broken, tire flat. Use the exact category names. Return {\"labels\": []} if none is visible. Do not infer damage that is not visible."
+    },
+    "record_inventory_sha256": "443e9b9eb13fd2df30b83f604f79c67168515ad47fc53fb21286d075048deaa8",
+    "requested_images": 200,
+    "seed": 17,
+    "stage": "perturb",
+    "subset": "validation"
+  },
+  "config_hash": "b84f28a980601f3b8d44052089d2f182d32ad1159af6b653164bcdb6addfdb91",
+  "created_at_utc": "2026-10-01T23:51:37.145178+00:00",
+  "diagnostic": null,
+  "execution": {
+    "backend": "pytorch-2.14.0+cu126",
+    "device": "cuda",
+    "dtype": "bfloat16",
+    "positions": [
+      "image_pooled",
+      "final_user",
+      "pre_generation"
+    ],
+    "seed": 17,
+    "source_layers": [
+      0,
+      4,
+      7,
+      11,
+      15,
+      19,
+      22,
+      26
+    ],
+    "target_layer": 27
+  },
+  "lens_fit": null,
+  "parent_run_ids": [],
+  "resources": {
+    "dataset_annotation_hash": "25d445e2da4d86a14390d419d8147a1ace97f8f71f2e37cd2e7c6be79398a8d2",
+    "dataset_manifest_hash": "22c6b6d045170bbbcc82a9b25f72a213aa578bfd65decd78946af4f76a87b6e1",
+    "jspace_dictionary_hash": null,
+    "jspace_dictionary_id": null,
+    "lens_hash": null,
+    "lens_id": null,
+    "model_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+    "processor_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+    "tokenizer_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5"
+  },
+  "run_id": "perturb-20261001T235137Z-b0f8bf3f",
+  "run_kind": "exploratory",
+  "schema_version": 1,
+  "status": "completed",
+  "updated_at_utc": "2026-10-01T23:56:58.660291+00:00"
+}

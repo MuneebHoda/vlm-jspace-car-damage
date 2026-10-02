@@ -1,0 +1,16 @@
+{
+  "direction": "fixed coordinate 0; numerical sensitivity only",
+  "layer": 22,
+  "mean_auroc": 0.5679774367707748,
+  "policy": "highest mean class/prompt label-free validation AUROC at lens100",
+  "position": "pre_generation",
+  "seed": 17,
+  "semantic_steering": false,
+  "source_run_id": "readouts-20261001T230843Z-efefe6ee",
+  "strength_grid": [
+    0.0025,
+    0.005,
+    0.01,
+    0.02
+  ]
+}

@@ -183,6 +183,9 @@ permutation; paired output changes and exclusive replaced-label retention are
 the useful diagnostics. These preliminary measurements still require the
 second-contributor review specified above.
 
+Aggregate metrics, figures, immutable run manifests and the briefing are
+versioned in [the October 2 preliminary results](results/h100-2026-10-02/README.md).
+
 ## References
 
 

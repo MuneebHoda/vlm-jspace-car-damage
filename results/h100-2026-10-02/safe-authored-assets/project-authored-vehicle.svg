@@ -1,0 +1,62 @@
+<!-- Original project-authored artwork. SPDX-License-Identifier: Apache-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" role="img" aria-labelledby="title desc">
+  <title id="title">Project-authored blue vehicle illustration with red panel marks</title>
+  <desc id="desc">An original native vector illustration for engineering demonstrations. No external image assets, research data or classification ground truth.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#f5f9fe"/><stop offset="1" stop-color="#e9f1fa"/>
+    </linearGradient>
+    <linearGradient id="paint" x1="0" y1="0" x2="0.1" y2="1">
+      <stop stop-color="#5d9cf6"/><stop offset=".42" stop-color="#3179db"/><stop offset="1" stop-color="#1750a4"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#52778f"/><stop offset="1" stop-color="#203c54"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#edf5fc"/><stop offset="1" stop-color="#8ea4b8"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#1b365a" stop-opacity=".2"/><stop offset="1" stop-color="#1b365a" stop-opacity="0"/></radialGradient>
+    <g id="wheel">
+      <circle r="47" fill="#15273a"/><circle r="37" fill="#263b50" stroke="#465b70" stroke-width="2"/>
+      <circle r="29" fill="url(#rim)"/><circle r="22" fill="#526c83"/>
+      <g fill="#dce8f2">
+        <path d="M-5-25H5L4-7H-4Z"/><path d="M-5-25H5L4-7H-4Z" transform="rotate(72)"/><path d="M-5-25H5L4-7H-4Z" transform="rotate(144)"/><path d="M-5-25H5L4-7H-4Z" transform="rotate(216)"/><path d="M-5-25H5L4-7H-4Z" transform="rotate(288)"/>
+      </g>
+      <circle r="9" fill="#c7d8e7"/><circle r="4" fill="#718a9f"/>
+    </g>
+  </defs>
+  <rect width="900" height="560" fill="url(#background)"/>
+  <circle cx="745" cy="145" r="103" fill="#e2ebf7" opacity=".65"/>
+  <path d="M74 455H826" stroke="#ccdbea" stroke-width="2"/>
+  <text x="64" y="69" fill="#19344f" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700">Authored vehicle illustration</text>
+  <text x="65" y="99" fill="#60778d" font-family="Arial,Helvetica,sans-serif" font-size="15">ENGINEERING DEMO INPUT</text>
+  <ellipse cx="464" cy="440" rx="339" ry="39" fill="url(#shadow)"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M153 342L183 300Q199 281 249 271L307 216Q326 198 351 198H516Q538 198 560 222L611 276L714 290Q754 294 772 332L781 366Q790 396 754 405H190Q153 406 143 382L140 359Q139 349 153 342Z" fill="url(#paint)" stroke="#244f83" stroke-width="3"/>
+    <path d="M252 271L313 217Q329 206 351 206H512Q533 206 550 226L595 275Z" fill="#73aaf0"/>
+    <path d="M274 272L318 224Q330 213 351 213H415L420 272Z" fill="url(#glass)" stroke="#1c436c" stroke-width="3"/>
+    <path d="M430 213H506Q525 213 543 233L577 272H435Z" fill="url(#glass)" stroke="#1c436c" stroke-width="3"/>
+    <path d="M294 261L325 228Q337 220 355 220H395" fill="none" stroke="#bbdaed" stroke-width="5" opacity=".45"/>
+    <path d="M444 220H502Q516 220 530 234L547 254" fill="none" stroke="#bbdaed" stroke-width="5" opacity=".45"/>
+    <path d="M430 282L436 385M580 283L605 385M279 283L255 331" fill="none" stroke="#184b8f" stroke-width="2" opacity=".68"/>
+    <path d="M179 327Q453 308 755 329" fill="none" stroke="#92c2fa" stroke-width="3" opacity=".75"/>
+    <path d="M175 363H221M327 363H610M716 361H765" fill="none" stroke="#154687" stroke-width="3" opacity=".55"/>
+    <path d="M186 388H744" stroke="#103f83" stroke-width="12"/>
+    <path d="M158 341L174 317H202L192 341Z" fill="#cf554f" stroke="#924143" stroke-width="2"/>
+    <path d="M727 312L750 315Q761 320 769 339H738Z" fill="#edf6fd" stroke="#34618b" stroke-width="2"/>
+    <path d="M736 323L758 328" stroke="#c8e0ef" stroke-width="4"/>
+    <path d="M745 369H776" stroke="#173e62" stroke-width="10"/>
+    <rect x="366" y="293" width="25" height="6" rx="3" fill="#1b4c85"/>
+    <rect x="533" y="293" width="25" height="6" rx="3" fill="#1b4c85"/>
+    <path d="M566 270L588 276L592 292L567 293Q558 287 563 278Z" fill="#2a6abb" stroke="#1b4c85" stroke-width="2"/>
+    <path d="M213 401A57 57 0 0 1 327 401M609 401A57 57 0 0 1 723 401" fill="none" stroke="#143758" stroke-width="7"/>
+    <use href="#wheel" x="270" y="408"/><use href="#wheel" x="666" y="408"/>
+    <path d="M204 407H217M326 407H610M724 407H746" stroke="#1d456e" stroke-width="4"/>
+    <g fill="none">
+      <path d="M472 332L533 358M483 347L521 366M496 337L550 357" stroke="#f3e9e8" stroke-width="6"/>
+      <path d="M472 332L533 358M483 347L521 366M496 337L550 357" stroke="#d94950" stroke-width="3.5"/>
+    </g>
+  </g>
+  <rect x="65" y="483" width="770" height="1" fill="#d2dfec"/>
+  <text x="65" y="515" fill="#566f86" font-family="Arial,Helvetica,sans-serif" font-size="14">Original vector drawing · Illustration, not research data · No classification target</text>
+</svg>

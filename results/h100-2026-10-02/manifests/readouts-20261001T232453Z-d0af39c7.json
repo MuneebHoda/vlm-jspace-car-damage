@@ -1,0 +1,81 @@
+{
+  "code": {
+    "dependency_lock_hash": "ceef857fa7051dcab1d63f69b8da95ef41ff23d58c6b6df40750ab45e102c5b4",
+    "git_commit": "31927e4828ec947da5a23f77dc36957c0b1577dd",
+    "git_dirty": false
+  },
+  "command": [
+    "python",
+    "-m",
+    "vlm_jspace.analysis"
+  ],
+  "compatibility_override": null,
+  "config": {
+    "bootstrap": 2000,
+    "concept_spec_sha256": "0a82b3df2a79397076f96d6112ac1046b4908bc09ed6e464a8140680ebf4fd43",
+    "lens_hashes": [
+      "0f4816c45bbe3ee01cc1cc5ffc6744c2de44500f749394643a4db60a8e830ae1"
+    ],
+    "model_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+    "readout_dtype": "float32",
+    "seed": 17,
+    "source_layers": [
+      0,
+      4,
+      7,
+      11,
+      15,
+      19,
+      22,
+      26
+    ],
+    "target_layer": 27
+  },
+  "config_hash": "a1f27ff7acad94fd83b6e656451adce1f4b9d19bfbb3b5e25ba42c6ed5de534c",
+  "created_at_utc": "2026-10-01T23:24:53.813404+00:00",
+  "diagnostic": null,
+  "execution": {
+    "backend": "pytorch",
+    "device": "cuda",
+    "dtype": "float32",
+    "positions": [
+      "image_pooled",
+      "final_user",
+      "pre_generation"
+    ],
+    "seed": 17,
+    "source_layers": [
+      0,
+      4,
+      7,
+      11,
+      15,
+      19,
+      22,
+      26
+    ],
+    "target_layer": 27
+  },
+  "lens_fit": null,
+  "parent_run_ids": [
+    "baseline-20261001T214015Z-e8b2a672"
+  ],
+  "resources": {
+    "dataset_annotation_hash": null,
+    "dataset_manifest_hash": null,
+    "jspace_dictionary_hash": null,
+    "jspace_dictionary_id": null,
+    "lens_hash": null,
+    "lens_id": null,
+    "model_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+    "processor_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+    "tokenizer_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5"
+  },
+  "run_id": "readouts-20261001T232453Z-d0af39c7",
+  "run_kind": "exploratory",
+  "schema_version": 1,
+  "status": "completed",
+  "updated_at_utc": "2026-10-01T23:37:51.963500+00:00"
+}
