@@ -161,7 +161,7 @@ def main() -> int:
             }
             ledger.append(entry)
             atomic_write_json(ledger_path, ledger)
-            with (args.output / f"{name}.log").open("w") as stream:
+            with (args.output / f"{directory.name}.log").open("w") as stream:
                 result = subprocess.run(
                     [sys.executable, *command], stdout=stream, stderr=subprocess.STDOUT, check=False
                 )
