@@ -216,3 +216,36 @@ def test_controls_match_actual_j_norm_after_bfloat16_addition() -> None:
         actual_control = float(((source + control.reshape(-1)) - source).float().norm())
         assert metadata["norm_matching_eligible"]
         assert abs(actual_control - actual_j) <= 0.01 * actual_j
+
+
+def test_lamp_cohort_validates_its_filtered_manifest_without_refreezing() -> None:
+    manifest = {
+        "images": [
+            {
+                "identity": "validation:1",
+                "split": "validation",
+                "eligible": True,
+                "labels": ["lamp broken"],
+            },
+            {
+                "identity": "validation:2",
+                "split": "validation",
+                "eligible": True,
+                "labels": ["dent"],
+            },
+        ]
+    }
+    lamp_manifest = {"images": manifest["images"][:1]}
+    protocol = {
+        "cohorts": {
+            "restoration": {
+                "image_ids": ["validation:1"],
+                "split": "validation",
+                "source_manifest_sha256": followup.stable_hash(lamp_manifest),
+            }
+        }
+    }
+    followup.validate_cohort_sources(protocol, manifest)
+    protocol["cohorts"]["restoration"]["image_ids"] = ["validation:2"]
+    with pytest.raises(ValueError, match="frozen eligible selection"):
+        followup.validate_cohort_sources(protocol, manifest)

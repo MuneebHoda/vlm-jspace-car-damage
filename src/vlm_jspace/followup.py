@@ -404,6 +404,32 @@ def verified_annotations(
     return result
 
 
+def validate_cohort_sources(protocol: Mapping[str, Any], manifest: Mapping[str, Any]) -> None:
+    """The lamp-only cohort hashes its metadata-filtered selection manifest."""
+    records = {row["identity"]: row for row in manifest["images"]}
+    lamp_manifest = dict(manifest)
+    lamp_manifest["images"] = [
+        row
+        for row in manifest["images"]
+        if row["split"] == "validation" and row["eligible"] and "lamp broken" in row["labels"]
+    ]
+    for name, cohort in protocol["cohorts"].items():
+        expected_split = "train" if name == "development" else "validation"
+        expected_hash = stable_hash(lamp_manifest if name == "restoration" else manifest)
+        if (
+            cohort["source_manifest_sha256"] != expected_hash
+            or cohort["split"] != expected_split
+            or len(cohort["image_ids"]) != len(set(cohort["image_ids"]))
+            or any(
+                records[identity]["split"] != expected_split
+                or not records[identity]["eligible"]
+                or (name == "restoration" and "lamp broken" not in records[identity]["labels"])
+                for identity in cohort["image_ids"]
+            )
+        ):
+            raise ValueError("cohort differs from its frozen eligible selection manifest")
+
+
 def run_regions(
     args: argparse.Namespace,
     runtime: ExperimentRuntime,
@@ -719,20 +745,7 @@ def main() -> int:
     if stable_hash(protocol) != expected_hash:
         raise ValueError("frozen region protocol was modified")
     protocol["protocol_sha256"] = expected_hash
-    manifest_hash = stable_hash(manifest)
-    records = {row["identity"]: row for row in manifest["images"]}
-    for name, cohort in protocol["cohorts"].items():
-        expected_split = "train" if name == "development" else "validation"
-        if (
-            cohort["source_manifest_sha256"] != manifest_hash
-            or cohort["split"] != expected_split
-            or len(cohort["image_ids"]) != len(set(cohort["image_ids"]))
-            or any(
-                records[identity]["split"] != expected_split or not records[identity]["eligible"]
-                for identity in cohort["image_ids"]
-            )
-        ):
-            raise ValueError("cohort differs from the frozen eligible train/validation manifest")
+    validate_cohort_sources(protocol, manifest)
     started = datetime.now(UTC)
     code = collect_code_provenance(Path(__file__).resolve().parents[2])
     run_manifest: dict[str, Any] = {
