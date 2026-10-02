@@ -1,0 +1,37 @@
+{
+  "ap_prevalence_reference": 0.14303959131545338,
+  "class_name": "lamp broken",
+  "family": "closed_set",
+  "interpretation": "supervised readability; blank original-reference labels and proxies not calibratedpresence probabilities; no causality",
+  "layer": 22,
+  "methods": {
+    "blank_probe": {
+      "auroc": 0.4752235469448584,
+      "average_precision": 0.13799361223044912
+    },
+    "jacobian": {
+      "auroc": 0.6034303810943156,
+      "average_precision": 0.20236137074525384
+    },
+    "ordinary": {
+      "auroc": 0.40274377262082184,
+      "average_precision": 0.1199680081497082
+    },
+    "permuted": {
+      "auroc": 0.5417154566744731,
+      "average_precision": 0.1617234128950677
+    },
+    "probe": {
+      "auroc": 0.9688098786459441,
+      "average_precision": 0.8649722721663671
+    }
+  },
+  "n_class_negative": 671,
+  "n_omitted_positive": 112,
+  "n_original_images": 783,
+  "position": "pre_generation",
+  "prompt_id": "closed_v1",
+  "scope": "descriptive aggregate of exact same omitted-positive and parse-success class-negative subset; no selectionusing readout scores",
+  "source_metrics_sha256": "a78cb66394d3d94201ec81805a76809553ba6ad9999014f926877c8ae4b4e3ca",
+  "source_scores_sha256": "3db3f7b37df2c82ad0ef1eb39ce35e1b2e9f3607baff03552983c1ce0c62a3c9"
+}

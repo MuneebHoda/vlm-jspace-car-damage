@@ -56,6 +56,12 @@ def test_norm_matching_accounts_for_model_dtype_rounding() -> None:
     assert actual == pytest.approx(3.0, rel=0.02)
     assert actual_additive_norm(source, matched) == actual
 
+    source = torch.tensor([0.1, 100.0], dtype=torch.bfloat16)
+    delta = torch.tensor([1.0, 0.0], dtype=torch.bfloat16)
+    traced_change = float(((source + delta).float() - source.float()).norm())
+    assert actual_additive_norm(source, delta) == traced_change
+    assert traced_change != float(((source + delta) - source).float().norm())
+
 
 def test_degradation_restores_exact_geometry_and_changes_pixels() -> None:
     image = Image.effect_noise((101, 79), 32).convert("RGB")

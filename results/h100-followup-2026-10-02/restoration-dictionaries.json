@@ -1,0 +1,32 @@
+{
+  "jspace": {
+    "dictionary_material_sha256": "33e2e4736fafcbf4384304d8d00128e8a75667281876a895ce0efd2b82cec774",
+    "dtype": "torch.float32",
+    "eligible_ids_material_sha256": "d94e2dc11c5fbe7fe3c0b45d2e0547c105679d2ce4b363ef13a94a274bf59d14",
+    "jacobian_material_sha256": "1d742911243c9e19a07195c8896c152de81cf7f8e9b4b57dd76c25f235fd4a40",
+    "normalization": "L2 row unit; final scalar RMS normalization omitted",
+    "orientation": "unit rows of (W_U * learned_final_RMS_gain) @ J",
+    "rms_gain_material_sha256": "7f3c52c983a7f51521cae9ec4fd878cbf8730ed247d0a18d12d693ca634d5ed7",
+    "shape": [
+      151651,
+      3584
+    ],
+    "transport": "saved J100",
+    "unembedding_material_sha256": "78b32af4eefb0f0e524bfd4697f8479e50e8c8b56472dc9ecfc8076139ccfd0a"
+  },
+  "ordinary": {
+    "dictionary_material_sha256": "b8849783ea53d4cf56ffde78b0ccf785c65617d72c32d9cf5a6c9872622eea55",
+    "dtype": "torch.float32",
+    "eligible_ids_material_sha256": "d94e2dc11c5fbe7fe3c0b45d2e0547c105679d2ce4b363ef13a94a274bf59d14",
+    "jacobian_material_sha256": null,
+    "normalization": "L2 row unit; final scalar RMS normalization omitted",
+    "orientation": "unit rows of (W_U * learned_final_RMS_gain) @ J",
+    "rms_gain_material_sha256": "7f3c52c983a7f51521cae9ec4fd878cbf8730ed247d0a18d12d693ca634d5ed7",
+    "shape": [
+      151651,
+      3584
+    ],
+    "transport": "J identity",
+    "unembedding_material_sha256": "78b32af4eefb0f0e524bfd4697f8479e50e8c8b56472dc9ecfc8076139ccfd0a"
+  }
+}

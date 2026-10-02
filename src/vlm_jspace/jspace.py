@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+import numpy as np
 import torch
 from PIL import Image
 from torch import Tensor
@@ -23,6 +24,7 @@ class SparseDecomposition:
     remainder: Tensor
     reconstruction_error_l2: float
     relative_error: float
+    solver_diagnostics: dict[str, Any] | None = None
 
 
 def eligible_token_ids(vocabulary_size: int, tokenizer_size: int, special_ids: set[int]) -> Tensor:
@@ -107,6 +109,7 @@ def nonnegative_gradient_pursuit(
     selected: list[int] = []
     coefficients = torch.empty(0, device=vector.device, dtype=torch.float32)
     component = torch.zeros_like(vector)
+    corrections = []
     for _ in range(min(k, dictionary.shape[0])):
         residual = vector - component
         best_index = -1
@@ -126,9 +129,10 @@ def nonnegative_gradient_pursuit(
             break
         selected.append(best_index)
         active = dictionary[selected]
-        coefficients = _nnls_coordinate_descent(
+        coefficients, diagnostic = _nnls_coordinate_descent(
             active, vector, coefficients, sweeps=nnls_sweeps, tolerance=tolerance
         )
+        corrections.append(diagnostic)
         component = coefficients @ active
 
     keep = coefficients.gt(tolerance)
@@ -148,6 +152,13 @@ def nonnegative_gradient_pursuit(
         remainder=remainder.detach().cpu(),
         reconstruction_error_l2=error,
         relative_error=error / target_norm,
+        solver_diagnostics={
+            "algorithm": "fully_corrective_greedy_nonnegative_gradient_pursuit",
+            "globally_optimal": False,
+            "selected_before_pruning": len(selected),
+            "corrections": corrections,
+            "all_corrections_converged": all(item["converged"] for item in corrections),
+        },
     )
 
 
@@ -195,7 +206,9 @@ def seeded_random_matched_delta(
 def actual_additive_norm(source: Tensor, delta: Tensor) -> float:
     source_row = _row(source)
     delta_row = _row(delta).to(source_row.dtype)
-    return float(torch.linalg.vector_norm(((source_row + delta_row) - source_row).float()).item())
+    return float(
+        torch.linalg.vector_norm((source_row + delta_row).float() - source_row.float()).item()
+    )
 
 
 def degrade_image(image: Image.Image, factor: int) -> Image.Image:
@@ -215,21 +228,41 @@ def _nnls_coordinate_descent(
     *,
     sweeps: int,
     tolerance: float,
-) -> Tensor:
+) -> tuple[Tensor, dict[str, Any]]:
     count = dictionary.shape[0]
-    values = torch.zeros(count, device=target.device, dtype=torch.float32)
+    # The active Gram is at most k-by-k. GPU coordinate kernels and a synchronization
+    # every sweep cost more than this tiny CPU solve; the full vocabulary stays on GPU.
+    gram = (dictionary @ dictionary.T).double().cpu().numpy()
+    response = (dictionary @ target).double().cpu().numpy()
+    values = np.zeros(count, dtype=np.float64)
     if initial.numel():
-        values[: initial.numel()] = initial
-    gram = dictionary @ dictionary.T
-    response = dictionary @ target
+        values[: initial.numel()] = initial.double().cpu().numpy()
+    converged = False
+    change = math.inf
+    iterations = 0
     for _ in range(sweeps):
-        before = values.clone()
+        iterations += 1
+        before = values.copy()
         for index in range(count):
             partial = response[index] - gram[index] @ values + gram[index, index] * values[index]
-            values[index] = torch.clamp(partial / gram[index, index], min=0)
-        if float(torch.max(torch.abs(values - before)).item()) <= tolerance:
+            values[index] = max(partial / gram[index, index], 0.0)
+        change = float(np.max(np.abs(values - before)))
+        if change <= tolerance:
+            converged = True
             break
-    return values
+    gradient = gram @ values - response
+    positive = values > tolerance
+    kkt = max(
+        float(np.max(np.abs(gradient[positive]))) if positive.any() else 0.0,
+        float(np.max(np.maximum(-gradient[~positive], 0))) if (~positive).any() else 0.0,
+    )
+    return torch.from_numpy(values).to(target.device, torch.float32), {
+        "sweeps": iterations,
+        "converged": converged,
+        "max_coefficient_change": change,
+        "kkt_violation": kkt,
+        "absolute_tolerance": tolerance,
+    }
 
 
 def _row(value: Tensor) -> Tensor:
