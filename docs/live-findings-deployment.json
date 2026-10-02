@@ -1,0 +1,205 @@
+{
+  "url": "https://miracle-suggesting-programmers-transaction.trycloudflare.com",
+  "authentication": "HTTP Basic, all content",
+  "web_port": 8130,
+  "origin": "localhost only",
+  "mode": "saved findings, no live inference",
+  "temporary_tunnel": true,
+  "verified_at_utc": "2026-10-02T16:04:56.974805+00:00",
+  "source_commit": "7ceb2a2d979351b84bd8b71b9df89c6b207ed00c",
+  "server_source_sha256": "46d26162c53d23e08fcb1544b31027d0379fdfe06f4811988161f53dbd4e2ba1",
+  "private_bundle_catalog_sha256": "389690f72c7d011f00e421293efb205b7d5f6a468e571615427aae1669852bcb",
+  "free_durable_disk_bytes": 2483838976,
+  "minimum_durable_disk_reserve_bytes": 2147483648,
+  "tunnel_ready": true,
+  "original_private_GPU_demo_healthy": true,
+  "persistent_sessions": [
+    "jspace-demo-private",
+    "jspace-findings-tunnel",
+    "jspace-findings-web"
+  ],
+  "runtime": "Python stdlib saved-evidence server; existing GPU/model environment unchanged",
+  "local_checks": {
+    "tests_passed": 237,
+    "ruff": "passed",
+    "format_files": 98,
+    "mypy_source_files": 42,
+    "tracked_file_policy": "passed"
+  },
+  "public_endpoint_verification": {
+    "url": "https://miracle-suggesting-programmers-transaction.trycloudflare.com",
+    "passed": true,
+    "checks": [
+      {
+        "path": "/",
+        "method": "GET",
+        "access": "anonymous",
+        "status": 401
+      },
+      {
+        "path": "/",
+        "method": "GET",
+        "access": "incorrect password",
+        "status": 401
+      },
+      {
+        "path": "/",
+        "method": "GET",
+        "access": "authorized",
+        "status": 200
+      },
+      {
+        "path": "/",
+        "method": "HEAD",
+        "access": "anonymous",
+        "status": 401
+      },
+      {
+        "path": "/",
+        "method": "HEAD",
+        "access": "incorrect password",
+        "status": 401
+      },
+      {
+        "path": "/",
+        "method": "HEAD",
+        "access": "authorized",
+        "status": 200
+      },
+      {
+        "path": "/assets/regions-0000-clean.jpg",
+        "method": "GET",
+        "access": "anonymous",
+        "status": 401
+      },
+      {
+        "path": "/assets/regions-0000-clean.jpg",
+        "method": "GET",
+        "access": "incorrect password",
+        "status": 401
+      },
+      {
+        "path": "/assets/regions-0000-clean.jpg",
+        "method": "GET",
+        "access": "authorized",
+        "status": 200
+      },
+      {
+        "path": "/assets/regions-0000-clean.jpg",
+        "method": "HEAD",
+        "access": "anonymous",
+        "status": 401
+      },
+      {
+        "path": "/assets/regions-0000-clean.jpg",
+        "method": "HEAD",
+        "access": "incorrect password",
+        "status": 401
+      },
+      {
+        "path": "/assets/regions-0000-clean.jpg",
+        "method": "HEAD",
+        "access": "authorized",
+        "status": 200
+      },
+      {
+        "path": "/assets/aggregate.json",
+        "method": "GET",
+        "access": "anonymous",
+        "status": 401
+      },
+      {
+        "path": "/assets/aggregate.json",
+        "method": "GET",
+        "access": "incorrect password",
+        "status": 401
+      },
+      {
+        "path": "/assets/aggregate.json",
+        "method": "GET",
+        "access": "authorized",
+        "status": 200
+      },
+      {
+        "path": "/assets/aggregate.json",
+        "method": "HEAD",
+        "access": "anonymous",
+        "status": 401
+      },
+      {
+        "path": "/assets/aggregate.json",
+        "method": "HEAD",
+        "access": "incorrect password",
+        "status": 401
+      },
+      {
+        "path": "/assets/aggregate.json",
+        "method": "HEAD",
+        "access": "authorized",
+        "status": 200
+      }
+    ],
+    "aggregate_matches_frozen_report": true
+  },
+  "browser_verification": {
+    "sparse": 12,
+    "region": 240,
+    "restoration": 120,
+    "sparseCells": 432,
+    "regionCells": 3360,
+    "restorationCells": 2880,
+    "eligibleRestore": 2785,
+    "excludedRestore": 95,
+    "primary": [
+      {
+        "contrast": "target_minus_control",
+        "n": 134,
+        "mean": -0.8281038252275381,
+        "holm": 0.001999000499750125
+      },
+      {
+        "contrast": "jspace_minus_random_mean",
+        "n": 101,
+        "mean": -0.03637611275852313,
+        "holm": 0.001999000499750125
+      },
+      {
+        "contrast": "jspace_minus_ordinary",
+        "n": 102,
+        "mean": -0.03573161012986127,
+        "holm": 0.001999000499750125
+      },
+      {
+        "contrast": "jspace_minus_remainder",
+        "n": 100,
+        "mean": -0.03151674747467041,
+        "holm": 0.001999000499750125
+      }
+    ],
+    "frozenTest": true,
+    "donorProvenance": true,
+    "passed": true,
+    "pageErrors": [],
+    "failedResponses": [],
+    "download": "cardd-followup-aggregate.json",
+    "selectorCombinations": 18,
+    "desktopViewport": [
+      1440,
+      1000
+    ],
+    "mobileViewport": [
+      390,
+      844
+    ],
+    "keyboard": "End, ArrowLeft, Home passed",
+    "allVisibleImagesLoaded": true
+  },
+  "credentials_in_git": false,
+  "licensed_photographs_in_git": false,
+  "cloudflared": {
+    "release": "2026.9.3",
+    "sha256": "77e26d8d900e0b8469f416239d14b5f296525fdf79fee6f511ef55609e3fbac2",
+    "version": "cloudflared version 2026.9.3 (built 2026-09-24-16:07 UTC)"
+  },
+  "live_inference": false
+}
