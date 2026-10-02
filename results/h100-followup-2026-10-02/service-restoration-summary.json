@@ -1,0 +1,43 @@
+{
+  "canonical_followup_archive_file_count": 717,
+  "dependency_checks": {
+    "dependency_sync_performed": false,
+    "dependency_upgrades_performed": false,
+    "installed_distribution_count": 98,
+    "installed_distribution_versions_sha256": "26d2e1943ecabd8af9597d0fd621d0676bf9499a5768e040cd4e4bd60dea477a",
+    "installed_environment_unchanged": true,
+    "uv_lock_unchanged": true
+  },
+  "gpu_model_cache_memory_mib": 16570,
+  "health_routes_http_status": {
+    "/": 200,
+    "/config": 200
+  },
+  "health_status": "healthy_and_model_warm",
+  "inference_scope": {
+    "dataset_image_model_inference_performed": false,
+    "engineering_warmup_inference_performed": true,
+    "test_image_model_inference_performed": false,
+    "warm_fixture_category": "Project-authored engineering image"
+  },
+  "launch_prepared_at_utc": "2026-10-02T06:48:12.924371+00:00",
+  "old_clean_code_revision": "d4bf81e34109968e1bbe1be581b06d249cd32f40",
+  "pinned_model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+  "private_source_sha256": {
+    "environment-after.json": "a662b554c3b6bc12b98f39ccf433f1d05e4cb89c32c35fc0e09f48d1ab400f22",
+    "environment-before.json": "a662b554c3b6bc12b98f39ccf433f1d05e4cb89c32c35fc0e09f48d1ab400f22",
+    "followup-restored-private-app.log": "f0de2c44d66ecc7fa05c1583cc0775714e917944ffd8da6eadd52951cdf9db69",
+    "health-and-warm.json": "5f86be8274b2a4862c7ec0e8b38db6d3836f9e6a2c9949f4d3a7e6ac16670e19",
+    "private-launch.json": "a61722e872ae565393c3459beaef2e5f1f6a80b97de96405ea5c39d850778cfc",
+    "restoration-verification.json": "78af7f05f21d820515191bac6bd3807a276c6c09207c7591bb5e7fa23c4454f9"
+  },
+  "schema_version": 1,
+  "scope": "Operational restoration of the existing private demo; no new scientific experiment.",
+  "server_bind": {
+    "host": "127.0.0.1",
+    "localhost_only": true,
+    "port": 7860,
+    "share": false
+  },
+  "summary_prepared_at_utc": "2026-10-02T06:55:21.871870+00:00"
+}

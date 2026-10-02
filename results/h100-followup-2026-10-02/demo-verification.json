@@ -1,0 +1,60 @@
+{
+  "sparse": 12,
+  "region": 240,
+  "restoration": 120,
+  "sparseCells": 432,
+  "regionCells": 3360,
+  "restorationCells": 2880,
+  "eligibleRestore": 2785,
+  "excludedRestore": 95,
+  "primary": [
+    {
+      "contrast": "target_minus_control",
+      "n": 134,
+      "mean": -0.8281038252275381,
+      "holm": 0.001999000499750125
+    },
+    {
+      "contrast": "jspace_minus_random_mean",
+      "n": 101,
+      "mean": -0.03637611275852313,
+      "holm": 0.001999000499750125
+    },
+    {
+      "contrast": "jspace_minus_ordinary",
+      "n": 102,
+      "mean": -0.03573161012986127,
+      "holm": 0.001999000499750125
+    },
+    {
+      "contrast": "jspace_minus_remainder",
+      "n": 100,
+      "mean": -0.03151674747467041,
+      "holm": 0.001999000499750125
+    }
+  ],
+  "frozenTest": true,
+  "donorProvenance": true,
+  "passed": true,
+  "pageErrors": [],
+  "failedResponses": [],
+  "download": "cardd-followup-aggregate.json",
+  "selectorCombinations": 18,
+  "desktopViewport": [
+    1440,
+    1000
+  ],
+  "mobileViewport": [
+    390,
+    844
+  ],
+  "keyboard": "End, ArrowLeft, Home passed",
+  "allVisibleImagesLoaded": true,
+  "photograph_files_verified": 866,
+  "download_sha256": "13e976c21cdfb77f29815719e4353351fa208b89871e1e6504c17a2280a6ff91",
+  "scope": "Actual completed private evidence; no live model inference during browser validation",
+  "private_photographs_in_git": false,
+  "figure_sets_visually_inspected": 4,
+  "browser_check_script_sha256": "2f8a50d6be25cc4a42446ca02a9372a2fc5bdc962e92ed0792ae09fb7a792f9a",
+  "browser_check_log_sha256": "c3c7e6a64e56263adead0722b060010f87b4e2687c011d8279e6b127c3e4909f"
+}

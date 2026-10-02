@@ -17,3 +17,5 @@ Both causal stages use deterministic generated multilabel answers and actual tea
 The four predeclared primary contrasts use 2,000 original-image bootstrap resamples and Holm multiplicity adjustment. Other findings are descriptive. Previously exposed validation remains exploratory. All 374 test images stay frozen pending methodology lock and human review.
 
 Each workload benchmarks approximately 50 cells and requires a 25% time buffer before admission. Dictionaries live only in memory. A stage stops with durable partial records at its cap or before disk falls below 2 GiB. Private captures, masks, images, model tensors and image-level records remain outside Git; only code, aggregate results, material hashes and provenance are committed. This release is separate from the original October 2 presentation package.
+
+Completed measurements, exclusions, four Holm contrasts, private-demo status and archive provenance are in the [final follow-up results](../results/h100-followup-2026-10-02/README.md). The negative single-position restoration outcome does not establish that damage information is unused elsewhere.

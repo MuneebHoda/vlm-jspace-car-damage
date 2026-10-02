@@ -1,0 +1,112 @@
+{
+  "independent_image_averaged_arm_outcomes": {
+    "clean": {
+      "mean_lamp_continuation_LL_change_vs_corrupted": 2.816948334376017,
+      "mean_lamp_reporting_rate": 0.2125,
+      "mean_lamp_reporting_recovery_rate": 1.0,
+      "n_eligible_images": 120,
+      "recovery_eligible_images": 36,
+      "recovery_eligible_prompt_pairs": 51
+    },
+    "corrupted": {
+      "mean_lamp_continuation_LL_change_vs_corrupted": 0.0,
+      "mean_lamp_reporting_rate": 0.0,
+      "mean_lamp_reporting_recovery_rate": 0.0,
+      "n_eligible_images": 120,
+      "recovery_eligible_images": 36,
+      "recovery_eligible_prompt_pairs": 51
+    },
+    "full_clean_state": {
+      "mean_lamp_continuation_LL_change_vs_corrupted": -0.04601658185323079,
+      "mean_lamp_reporting_rate": 0.0,
+      "mean_lamp_reporting_recovery_rate": 0.0,
+      "n_eligible_images": 120,
+      "recovery_eligible_images": 36,
+      "recovery_eligible_prompt_pairs": 51
+    },
+    "jspace": {
+      "mean_lamp_continuation_LL_change_vs_corrupted": -0.03604313243519176,
+      "mean_lamp_reporting_rate": 0.0,
+      "mean_lamp_reporting_recovery_rate": 0.0,
+      "n_eligible_images": 110,
+      "recovery_eligible_images": 34,
+      "recovery_eligible_prompt_pairs": 48
+    },
+    "no_op": {
+      "mean_lamp_continuation_LL_change_vs_corrupted": 0.0,
+      "mean_lamp_reporting_rate": 0.0,
+      "mean_lamp_reporting_recovery_rate": 0.0,
+      "n_eligible_images": 120,
+      "recovery_eligible_images": 36,
+      "recovery_eligible_prompt_pairs": 51
+    },
+    "ordinary": {
+      "mean_lamp_continuation_LL_change_vs_corrupted": -0.0009665766965995715,
+      "mean_lamp_reporting_rate": 0.0,
+      "mean_lamp_reporting_recovery_rate": 0.0,
+      "n_eligible_images": 103,
+      "recovery_eligible_images": 34,
+      "recovery_eligible_prompt_pairs": 49
+    },
+    "random_101": {
+      "mean_lamp_continuation_LL_change_vs_corrupted": 0.009286686382462493,
+      "mean_lamp_reporting_rate": 0.0,
+      "mean_lamp_reporting_recovery_rate": 0.0,
+      "n_eligible_images": 113,
+      "recovery_eligible_images": 36,
+      "recovery_eligible_prompt_pairs": 51
+    },
+    "random_202": {
+      "mean_lamp_continuation_LL_change_vs_corrupted": 0.010809387479509627,
+      "mean_lamp_reporting_rate": 0.0,
+      "mean_lamp_reporting_recovery_rate": 0.0,
+      "n_eligible_images": 112,
+      "recovery_eligible_images": 36,
+      "recovery_eligible_prompt_pairs": 51
+    },
+    "random_303": {
+      "mean_lamp_continuation_LL_change_vs_corrupted": 0.004347110463080005,
+      "mean_lamp_reporting_rate": 0.0,
+      "mean_lamp_reporting_recovery_rate": 0.0,
+      "n_eligible_images": 107,
+      "recovery_eligible_images": 35,
+      "recovery_eligible_prompt_pairs": 50
+    },
+    "random_mean": {
+      "mean_lamp_continuation_LL_change_vs_corrupted": 0.007535740685841354,
+      "mean_lamp_reporting_rate": 0.0,
+      "mean_lamp_reporting_recovery_rate": 0.0,
+      "n_eligible_images": 105,
+      "recovery_eligible_images": 35,
+      "recovery_eligible_prompt_pairs": 50
+    },
+    "remainder": {
+      "mean_lamp_continuation_LL_change_vs_corrupted": -0.004874605398911696,
+      "mean_lamp_reporting_rate": 0.0,
+      "mean_lamp_reporting_recovery_rate": 0.0,
+      "n_eligible_images": 104,
+      "recovery_eligible_images": 33,
+      "recovery_eligible_prompt_pairs": 46
+    },
+    "wrong_image": {
+      "mean_lamp_continuation_LL_change_vs_corrupted": -0.017009147489913785,
+      "mean_lamp_reporting_rate": 0.0,
+      "mean_lamp_reporting_recovery_rate": 0.0,
+      "n_eligible_images": 99,
+      "recovery_eligible_images": 31,
+      "recovery_eligible_prompt_pairs": 45
+    },
+    "zero": {
+      "mean_lamp_continuation_LL_change_vs_corrupted": 0.0,
+      "mean_lamp_reporting_rate": 0.0,
+      "mean_lamp_reporting_recovery_rate": 0.0,
+      "n_eligible_images": 120,
+      "recovery_eligible_images": 36,
+      "recovery_eligible_prompt_pairs": 51
+    }
+  },
+  "matches_production_reporter": true,
+  "method": "Average random controls within prompt, eligible prompts within each image, then original images. Both prompts must satisfy arm eligibility for inclusion. Recovery restricted to clean-reported/corrupt-omitted prompt pairs. Likelihood is summed complete-candidate log likelihood, not calibrated probability. Arm-specific N differs; use paired contrasts for comparisons.",
+  "source_predictions_sha256": "62d47ce02c60731247cb492068082bbfa5fe5e947e64bcd56fc42341cdae3ba0",
+  "source_run_manifest_sha256": "2f2ae2da98867e5cee372a5504f56b2375fe027e0fdec1c075c0e678b28781b3"
+}
