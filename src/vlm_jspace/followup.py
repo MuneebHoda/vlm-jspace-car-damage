@@ -315,6 +315,16 @@ def calibrated_delta(
     }
 
 
+def j_reference_delta(source: Tensor, component: Tensor) -> tuple[Tensor, dict[str, Any]]:
+    """Use J's actual post-addition BF16 norm as the reference for every control."""
+    requested = min(float(component.norm()), 0.02 * float(source.float().norm()) / 1.011)
+    delta, calibration = calibrated_delta(source, component, requested)
+    calibration["original_requested_actual_norm"] = requested
+    calibration["requested_actual_norm"] = calibration["actual_applied_norm"]
+    calibration["norm_error_fraction"] = 0.0
+    return delta, calibration
+
+
 def _append(path: Path, row: Mapping[str, Any]) -> None:
     with path.open("a") as stream:
         stream.write(json.dumps(row, allow_nan=False) + "\n")
@@ -545,9 +555,8 @@ def run_restoration(
                 for name, dictionary in dictionaries.items()
             }
             j_component = decomposition["jspace"].component
-            target_norm = min(
-                float(j_component.norm()), 0.02 * float(corrupt_source.float().norm()) / 1.011
-            )
+            j_delta, j_calibration = j_reference_delta(corrupt_source, j_component)
+            target_norm = j_calibration["actual_applied_norm"]
             donor_difference = (
                 _source(runtime, donor_image, prompt).float()
                 - _source(runtime, cast(Image.Image, donor_variants["target_gray"]), prompt).float()
@@ -604,9 +613,12 @@ def run_restoration(
                         delta = torch.zeros_like(corrupt_source)
                     elif arm in directions:
                         try:
-                            delta, calibration = calibrated_delta(
-                                corrupt_source, directions[arm], target_norm
-                            )
+                            if arm == "jspace":
+                                delta, calibration = j_delta, j_calibration
+                            else:
+                                delta, calibration = calibrated_delta(
+                                    corrupt_source, directions[arm], target_norm
+                                )
                         except JSpaceError as exc:
                             _append(
                                 directory / "predictions.jsonl",
@@ -615,7 +627,10 @@ def run_restoration(
                             completed += 1
                             continue
                         extra.update(calibration)
-                        if not calibration["norm_matching_eligible"]:
+                        if (
+                            not calibration["norm_matching_eligible"]
+                            or not j_calibration["norm_matching_eligible"]
+                        ):
                             _append(
                                 directory / "predictions.jsonl",
                                 {

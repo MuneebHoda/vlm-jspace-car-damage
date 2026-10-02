@@ -11,7 +11,7 @@
   "forecast_buffer_fraction": 0.25,
   "benchmark_cells": 50,
   "regions": {"train_development": 60, "validation": 240, "brightness_factor": 1.1, "blur_radius": 2.0, "gray_fill": 128},
-  "restoration": {"validation_lamp_positive": 120, "layer": 22, "position": "pre_generation", "k": 25, "norm_cap": 0.02, "norm_tolerance": 0.01, "random_seeds": [101, 202, 303]},
+  "restoration": {"validation_lamp_positive": 120, "layer": 22, "position": "pre_generation", "k": 25, "norm_cap": 0.02, "norm_tolerance": 0.01, "norm_reference": "actual BF16-added J-component norm at corrupted source", "random_seeds": [101, 202, 303]},
   "canonical_continuations": "Complete JSON responses with each single damage label, plus empty labels. Sum log likelihood of all response tokens; these are candidate scores, not calibrated label probabilities.",
   "primary_contrasts": [
     {"stage": "regions", "contrast": "target_minus_control", "metric": "focal_continuation_log_likelihood", "averaging": "fills and prompts within original image"},

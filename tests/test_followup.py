@@ -198,3 +198,21 @@ def test_gpu_qa_only_accepts_frozen_eligible_training_cases() -> None:
         invalid = {"cohorts": {"development": {"image_ids": [identity, "train:1"]}}}
         with pytest.raises(ValueError, match="development train"):
             select(manifest, invalid)
+
+
+def test_controls_match_actual_j_norm_after_bfloat16_addition() -> None:
+    generator = torch.Generator().manual_seed(17)
+    source = (torch.randn(3584, generator=generator) * 4).bfloat16()
+    component = torch.randn(3584, generator=generator)
+    delta, reference = followup.j_reference_delta(source, component)
+    actual_j = float(((source + delta.reshape(-1)) - source).float().norm())
+    assert reference["norm_matching_eligible"]
+    assert reference["requested_actual_norm"] == actual_j
+    assert actual_j <= 0.02 * float(source.float().norm())
+    for _ in range(3):
+        control, metadata = followup.calibrated_delta(
+            source, torch.randn(3584, generator=generator), actual_j
+        )
+        actual_control = float(((source + control.reshape(-1)) - source).float().norm())
+        assert metadata["norm_matching_eligible"]
+        assert abs(actual_control - actual_j) <= 0.01 * actual_j
