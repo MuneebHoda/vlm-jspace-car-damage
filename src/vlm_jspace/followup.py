@@ -75,7 +75,12 @@ def position_hook(
     """Patch the same original-prefix position on every cache-free recomputation."""
     if index < 0 or (delta is not None and clean_state is not None):
         raise ValueError("one exact position and at most one edit are required")
-    trace: dict[str, Any] = {"applied_norms": [], "source": None}
+    trace: dict[str, Any] = {
+        "applied_norms": [],
+        "applied_norm_fractions": [],
+        "full_clean_state_max_error": 0.0,
+        "source": None,
+    }
 
     def replace(hidden: Tensor) -> Tensor:
         if hidden.ndim != 3 or hidden.shape[1] <= index:
@@ -93,6 +98,17 @@ def position_hook(
         trace["applied_norms"].extend(
             (changed.float() - selected.float()).norm(dim=-1).detach().cpu().tolist()
         )
+        trace["applied_norm_fractions"].extend(
+            ((changed.float() - selected.float()).norm(dim=-1) / selected.float().norm(dim=-1))
+            .detach()
+            .cpu()
+            .tolist()
+        )
+        if clean_state is not None:
+            trace["full_clean_state_max_error"] = max(
+                trace["full_clean_state_max_error"],
+                float((changed - clean_state.to(changed)).abs().max()),
+            )
         updated = hidden.clone()
         updated[:, index] = changed
         return updated
@@ -166,7 +182,7 @@ def continuation_scores(
     clean_state: Tensor | None = None,
     hook: bool = False,
     candidate_batch_size: int = 7,
-) -> tuple[dict[str, Any], list[float]]:
+) -> tuple[dict[str, Any], dict[str, list[float]]]:
     tokenizer = cast(Any, runtime.processor).tokenizer
     items = [
         prepare_qwen_input(
@@ -180,6 +196,7 @@ def continuation_scores(
     ]
     result: dict[str, Any] = {}
     norms: list[float] = []
+    fractions: list[float] = []
     for start in range(0, len(items), candidate_batch_size):
         candidates = items[start : start + candidate_batch_size]
         inputs, response_positions, index = batch_scoring_inputs(candidates, tokenizer.pad_token_id)
@@ -192,6 +209,7 @@ def continuation_scores(
                     **inputs, use_cache=False, logits_to_keep=predictors.to(runtime.device)
                 )
             norms.extend(trace["applied_norms"])
+            fractions.extend(trace["applied_norm_fractions"])
         else:
             output = model(**inputs, use_cache=False, logits_to_keep=predictors.to(runtime.device))
         for row, positions in enumerate(response_positions):
@@ -206,7 +224,7 @@ def continuation_scores(
                 "mean_token_log_likelihood": float(values.mean()),
             }
         del output, inputs
-    return result, norms
+    return result, {"norms": norms, "fractions": fractions}
 
 
 @torch.inference_mode()
@@ -259,7 +277,9 @@ def evaluate_condition(
             "visual_grid": grid.tolist(),
             "image_token_count": int(prepared.positions.image.sum()),
             "source_norm": float(source.float().norm()),
-            "actual_applied_norms": trace["applied_norms"] + norms,
+            "actual_applied_norms": trace["applied_norms"] + norms["norms"],
+            "actual_applied_norm_fractions": trace["applied_norm_fractions"] + norms["fractions"],
+            "full_clean_state_max_error": trace["full_clean_state_max_error"],
             "elapsed_seconds": time.perf_counter() - started,
         },
         source,
@@ -346,6 +366,34 @@ def _base(identity: str, prompt: str, condition: str, focal: str) -> dict[str, A
     }
 
 
+def verified_annotations(
+    root: Path,
+    manifest: Mapping[str, Any],
+    splits: Sequence[str],
+) -> dict[str, CardDImage]:
+    """Check fresh annotations against frozen metadata before constructing an edit."""
+    result: dict[str, CardDImage] = {}
+    for split in splits:
+        if split not in {"train", "validation"}:
+            raise ValueError("test annotations are prohibited in follow-up inference")
+        actual = load_cardd_split(root, cast(Any, split))
+        images = {image.identity: image for image in actual.images}
+        for row in manifest["images"]:
+            if row["split"] != split:
+                continue
+            image = images.get(row["identity"])
+            if image is None or (
+                row["source_annotation_sha256"] != actual.annotation_sha256
+                or row["labels"] != list(image.labels)
+                or row["relative_path"] != image.relative_path.as_posix()
+                or row["original_size"] != [image.width, image.height]
+                or row["eligible"] != image.eligible
+            ):
+                raise ValueError("frozen manifest differs from fresh CarDD annotations")
+        result.update(images)
+    return result
+
+
 def run_regions(
     args: argparse.Namespace,
     runtime: ExperimentRuntime,
@@ -354,9 +402,7 @@ def run_regions(
     directory: Path,
 ) -> None:
     selected = protocol["cohorts"]["region"]["image_ids"]
-    annotations = {
-        item.identity: item for item in load_cardd_split(args.dataset_root, "validation").images
-    }
+    annotations = verified_annotations(args.dataset_root, manifest, ("validation",))
     records = {row["identity"]: row for row in manifest["images"]}
     budget = StageBudget(
         directory, args.budget_seconds - (time.monotonic() - args.stage_started), len(selected) * 14
@@ -421,6 +467,8 @@ def run_restoration(
     if (
         metadata["sha256"] != sha256_file(args.lens)
         or metadata["protocol"]["model_revision"] != REVISION
+        or lens.n_prompts != 100
+        or metadata["protocol_sha256"] != stable_hash(metadata["protocol"])
     ):
         raise ValueError("restoration requires the pinned unmodified J100 lens")
     head = cast(Any, runtime.model).lm_head.weight.detach().float()
@@ -443,13 +491,24 @@ def run_restoration(
     donor_hash = donors.pop("donors_sha256")
     if stable_hash(donors) != donor_hash:
         raise ValueError("frozen wrong-image donor map was modified")
+    if donors["region_protocol_sha256"] != protocol["protocol_sha256"] or donors[
+        "source_manifest_sha256"
+    ] != stable_hash(manifest):
+        raise ValueError("wrong-image donor map belongs to a different frozen study")
     records = {row["identity"]: row for row in manifest["images"]}
     selected = protocol["cohorts"]["restoration"]["image_ids"]
-    annotations: dict[str, CardDImage] = {}
-    for split in ("train", "validation"):
-        annotations.update(
-            {item.identity: item for item in load_cardd_split(args.dataset_root, split).images}
-        )
+    if set(donors["donor_by_validation_id"]) != set(selected):
+        raise ValueError("donor mapping differs from the frozen restoration cohort")
+    donor_ids = list(donors["donor_by_validation_id"].values())
+    if len(donor_ids) != len(set(donor_ids)) or any(
+        records[identity]["split"] != "train"
+        or not records[identity]["eligible"]
+        or "lamp broken" not in records[identity]["labels"]
+        or identity not in manifest["subsets"]["concept_discovery"]
+        for identity in donor_ids
+    ):
+        raise ValueError("donors must be distinct eligible lamp-positive training images")
+    annotations = verified_annotations(args.dataset_root, manifest, ("train", "validation"))
     budget = StageBudget(
         directory, args.budget_seconds - (time.monotonic() - args.stage_started), len(selected) * 24
     )
@@ -503,6 +562,9 @@ def run_restoration(
                 "j_component": j_component.cpu(),
                 "remainder": decomposition["jspace"].remainder.cpu(),
                 "ordinary_component": decomposition["ordinary"].component.cpu(),
+                "solver_diagnostics": {
+                    name: value.solver_diagnostics for name, value in decomposition.items()
+                },
             }
             torch.save(
                 private_state, directory / "states" / f"{identity.replace(':', '-')}-{prompt}.pt"
@@ -580,9 +642,9 @@ def run_restoration(
                     if arm in directions:
                         norms = assessment["actual_applied_norms"]
                         extra["all_forward_norms_eligible"] = all(
-                            abs(value - target_norm) <= target_norm * 0.01
-                            and value <= 0.02 * assessment["source_norm"]
-                            for value in norms
+                            abs(value - target_norm) <= target_norm * 0.01 for value in norms
+                        ) and all(
+                            value <= 0.02 for value in assessment["actual_applied_norm_fractions"]
                         )
                         if not extra["all_forward_norms_eligible"]:
                             assessment["status"] = "ineligible"
@@ -600,6 +662,9 @@ def run_restoration(
                         "j_token_ids": list(decomposition["jspace"].token_ids),
                         "j_coefficients": list(decomposition["jspace"].coefficients),
                         "j_relative_reconstruction_error": decomposition["jspace"].relative_error,
+                        "solver_diagnostics": {
+                            name: value.solver_diagnostics for name, value in decomposition.items()
+                        },
                         "component_plus_remainder_error": float(
                             (j_component + decomposition["jspace"].remainder - difference.cpu())
                             .abs()
@@ -639,6 +704,20 @@ def main() -> int:
     if stable_hash(protocol) != expected_hash:
         raise ValueError("frozen region protocol was modified")
     protocol["protocol_sha256"] = expected_hash
+    manifest_hash = stable_hash(manifest)
+    records = {row["identity"]: row for row in manifest["images"]}
+    for name, cohort in protocol["cohorts"].items():
+        expected_split = "train" if name == "development" else "validation"
+        if (
+            cohort["source_manifest_sha256"] != manifest_hash
+            or cohort["split"] != expected_split
+            or len(cohort["image_ids"]) != len(set(cohort["image_ids"]))
+            or any(
+                records[identity]["split"] != expected_split or not records[identity]["eligible"]
+                for identity in cohort["image_ids"]
+            )
+        ):
+            raise ValueError("cohort differs from the frozen eligible train/validation manifest")
     started = datetime.now(UTC)
     code = collect_code_provenance(Path(__file__).resolve().parents[2])
     run_manifest: dict[str, Any] = {

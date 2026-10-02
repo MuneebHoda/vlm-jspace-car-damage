@@ -1,0 +1,174 @@
+"""Check teacher batching against exact causal scores and scope the source hook."""
+
+from types import SimpleNamespace
+
+import pytest
+import torch
+from PIL import Image
+from torch import nn
+from torch.nn import functional as F
+
+import vlm_jspace.followup as followup
+from vlm_jspace.models import PreparedQwenInput, QwenSequencePositions
+
+
+def test_batched_teacher_scores_exact_source_hook_and_noop_parity(monkeypatch) -> None:
+    prefix = [1, 2, 3, 4]
+
+    def prepared(response_index: int | None) -> PreparedQwenInput:
+        suffix = [] if response_index is None else list(range(5, 6 + response_index))
+        ids = torch.tensor([prefix + suffix])
+        positions = [torch.zeros_like(ids, dtype=torch.bool) for _ in range(6)]
+        positions[0][:, 1] = True
+        positions[1][:, 2] = True
+        positions[2][:, 3] = True
+        positions[3][:, 4:] = True
+        return PreparedQwenInput(
+            {
+                "input_ids": ids,
+                "attention_mask": torch.ones_like(ids),
+                "mm_token_type_ids": positions[0].long(),
+                "pixel_values": torch.arange(8).reshape(4, 2).float(),
+                "image_grid_thw": torch.tensor([[1, 2, 2]]),
+            },
+            QwenSequencePositions(*positions),
+        )
+
+    class ToyCausalModel(nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.blocks = nn.ModuleList([nn.Identity() for _ in range(23)])
+            self.config = SimpleNamespace()
+            self.head = torch.arange(48).reshape(16, 3).float() / 100
+
+        def forward(
+            self,
+            input_ids,
+            attention_mask,
+            pixel_values,
+            image_grid_thw,
+            mm_token_type_ids,
+            use_cache,
+            logits_to_keep=0,
+        ):
+            assert use_cache is False
+            assert image_grid_thw.shape == (len(input_ids), 3)
+            assert pixel_values.shape == (4 * len(input_ids), 2)
+            values = input_ids.float()
+            hidden = torch.stack([values, values / 2, torch.ones_like(values)], dim=-1)
+            hidden = hidden * attention_mask[..., None]
+            for block in self.blocks:
+                hidden = block(hidden)
+            logits = hidden.cumsum(dim=1) @ self.head.T
+            indices = (
+                slice(-logits_to_keep, None) if isinstance(logits_to_keep, int) else logits_to_keep
+            )
+            return SimpleNamespace(logits=logits[:, indices])
+
+        def generate(self, **kwargs):
+            ids = kwargs["input_ids"]
+            for _ in range(2):
+                current = {
+                    **kwargs,
+                    "input_ids": ids,
+                    "attention_mask": torch.ones_like(ids),
+                    "mm_token_type_ids": F.pad(
+                        kwargs["mm_token_type_ids"], (0, ids.shape[1] - len(prefix))
+                    ),
+                }
+                output = self.forward(
+                    **{
+                        k: v
+                        for k, v in current.items()
+                        if k
+                        in {
+                            "input_ids",
+                            "attention_mask",
+                            "mm_token_type_ids",
+                            "pixel_values",
+                            "image_grid_thw",
+                            "use_cache",
+                        }
+                    },
+                    logits_to_keep=1,
+                )
+                ids = torch.cat([ids, output.logits[:, -1].argmax(dim=-1)[:, None]], dim=1)
+            return ids
+
+    model = ToyCausalModel()
+    tokenizer = SimpleNamespace(pad_token_id=0, decode=lambda ids, **kwargs: '{"labels":["dent"]}')
+    runtime = SimpleNamespace(
+        model=model,
+        processor=SimpleNamespace(tokenizer=tokenizer),
+        device=torch.device("cpu"),
+        architecture=SimpleNamespace(decoder_blocks=model.blocks),
+        prepare=lambda image, prompt: prepared(None),
+    )
+
+    def prepare_teacher(processor, config, text, *, image, teacher_response):
+        return prepared(list(followup.CANONICAL.values()).index(teacher_response))
+
+    monkeypatch.setattr(followup, "prepare_qwen_input", prepare_teacher)
+    candidates = [prepared(index) for index in range(7)]
+    batched, response_positions, index = followup.batch_scoring_inputs(candidates, 0)
+    assert index == 3 and batched["input_ids"].shape == (7, 11)
+    assert torch.equal(
+        batched["pixel_values"], candidates[0].model_inputs["pixel_values"].repeat(7, 1)
+    )
+    assert batched["attention_mask"][0, 5:].sum() == 0
+    assert batched["mm_token_type_ids"][0, 5:].sum() == 0
+    image = Image.new("RGB", (2, 2))
+    scores, _ = followup.continuation_scores(runtime, image, "closed_v1")
+    singles, _ = followup.continuation_scores(runtime, image, "closed_v1", candidate_batch_size=1)
+    raw = model(**batched, use_cache=False).logits
+    for row, label in enumerate(followup.CANONICAL):
+        positions = response_positions[row]
+        expected = (
+            F.log_softmax(raw[row, positions - 1], dim=-1)
+            .gather(1, batched["input_ids"][row, positions, None])
+            .sum()
+        )
+        assert scores[label]["token_count"] == row + 1
+        assert scores[label]["log_likelihood"] == pytest.approx(float(expected), abs=1e-5)
+        assert scores[label]["log_likelihood"] == pytest.approx(
+            singles[label]["log_likelihood"], abs=1e-5
+        )
+
+    # Exercise BF16 addition at exactly one absolute source index in a batch.
+    hidden = torch.ones(7, 11, 3, dtype=torch.bfloat16)
+    delta = torch.tensor([0.125, -0.25, 0.5], dtype=torch.bfloat16)
+    with followup.position_hook(runtime, 3, delta=delta) as trace:
+        changed = model.blocks[22](hidden)
+        expected = hidden.clone()
+        expected[:, 3] += delta
+        assert torch.equal(changed, expected)
+        assert torch.equal(trace["source"], hidden[0, 3])
+        assert len(trace["applied_norms"]) == 7
+    assert not model.blocks[22]._forward_hooks
+    clean_state = torch.tensor([2, 3, 4], dtype=torch.bfloat16)
+    with followup.position_hook(runtime, 3, clean_state=clean_state):
+        replaced = model.blocks[22](hidden)
+        assert torch.equal(replaced[:, 3], clean_state.expand(7, 3))
+        assert torch.equal(replaced[:, :3], hidden[:, :3])
+        assert torch.equal(replaced[:, 4:], hidden[:, 4:])
+    with pytest.raises(ValueError, match="remain finite"):
+        with followup.position_hook(runtime, 3, delta=torch.full((3,), float("nan"))):
+            model.blocks[22](hidden)
+    assert not model.blocks[22]._forward_hooks
+
+    baseline, source, grid = followup.evaluate_condition(runtime, image, "closed_v1")
+    noop, _, _ = followup.evaluate_condition(runtime, image, "closed_v1", hook=True)
+    zero, _, _ = followup.evaluate_condition(
+        runtime, image, "closed_v1", hook=True, delta=torch.zeros_like(source), expected_grid=grid
+    )
+    assert followup.parity_matches(baseline, noop) and followup.parity_matches(baseline, zero)
+    assert zero["actual_applied_norms"] and max(zero["actual_applied_norms"]) == 0
+    assert not model.blocks[22]._forward_hooks
+    modified = prepared(0)
+    modified.model_inputs["input_ids"][0, 2] = 15
+    with pytest.raises(ValueError, match="exact prompt prefix"):
+        followup.batch_scoring_inputs([candidates[0], modified], 0)
+    modified = prepared(0)
+    modified.model_inputs["image_grid_thw"][0, 1] = 3
+    with pytest.raises(ValueError, match="visual preprocessing"):
+        followup.batch_scoring_inputs([candidates[0], modified], 0)
