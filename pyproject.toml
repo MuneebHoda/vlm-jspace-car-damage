@@ -29,6 +29,9 @@ cu126 = [
 
 [project.scripts]
 vlm-jspace = "vlm_jspace.cli:main"
+vlm-jspace-steering-demo = "vlm_jspace.steering_demo:main"
+vlm-jspace-jlens-view = "vlm_jspace.jlens_view:main"
+vlm-jspace-restoration = "vlm_jspace.restoration:main"
 
 [dependency-groups]
 dev = [

@@ -118,6 +118,38 @@ The demo will include input validation, clear loading and error states, a reset
 path, run/model/lens provenance, and a single-user GPU queue suitable for a live
 presentation. No licensed CarDD image will be bundled with it.
 
+### Separate 3B exploratory tools
+
+The older paired-steering workflow is retained in `vlm_jspace.steering_demo`
+(`vlm-jspace-steering-demo`). It uses the pinned 3B model, a single-label
+forced-choice prompt, and local proxy-token gradients; it is not a fitted
+7B semantic-steering result. Its CPU replay, `vlm_jspace.jlens_view`, and the
+clean-reference restoration workflow below remain available. The current 7B
+research app stays at `python -m vlm_jspace.demo` and keeps semantic steering
+disabled. See [setup commands](docs/setup.md#3b-exploratory-tools).
+
+### Recorded clean-reference restoration experiment
+
+The exploratory Qwen2.5-VL-3B experiment in
+[`configs/jspace-restoration.toml`](configs/jspace-restoration.toml) fits the
+pinned upstream Jacobian lens on project-authored generic text, calibrates only
+on a balanced validation subset, and evaluates a disjoint balanced validation
+subset. It compares clean, degraded, no-op, full-reference, sparse J-Space,
+ordinary-logit-lens, decomposition-remainder, and three norm-matched random
+conditions. The clean image is privileged reference information; this protocol
+does not claim autonomous robustness or image enhancement.
+
+```bash
+CARDD_ROOT=/authorized/CarDD \
+  python -m vlm_jspace.restoration run --config configs/jspace-restoration.toml
+
+CARDD_ROOT=/authorized/CarDD \
+  python -m vlm_jspace.restoration replay --artifacts runs/jspace-restoration
+```
+
+The replay is CPU-only and reads incrementally persisted records, including
+running, interrupted, and failed runs. Licensed images remain outside Git.
+
 ## Semester cadence
 
 - Weekly meeting: Friday, 1–2 PM Central, through December 4, 2026.

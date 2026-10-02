@@ -18,6 +18,7 @@ from vlm_jspace.reporting import (
     _paired_sensitivity_figures,
     aggregate_readouts,
     briefing_slides,
+    completion_inventory,
     load_completed_runs,
     package_results,
     sanitize_record,
@@ -165,6 +166,33 @@ def test_offline_loader_uses_only_completed_nontest_cells(tmp_path):
     assert len(slides) == 6
     assert "374-image test split remains frozen" in slides[0]["body"]
     assert "1 / 810" in slides[1]["body"]
+
+
+def test_research_loader_keeps_legacy_protocols_in_inventory_only(tmp_path):
+    for name, config in (
+        ("research", {"stage": "baseline"}),
+        ("steering", {"demo_schema_version": 1}),
+        ("restoration", {"restoration_schema_version": 1}),
+    ):
+        run = tmp_path / name
+        run.mkdir()
+        (run / "manifest.json").write_text(
+            json.dumps({"run_id": name, "status": "completed", "config": config})
+        )
+        row = (
+            {"image_id": "validation:1", "split": "validation"}
+            if name == "research"
+            else {"image_identity": "validation:2", "dataset_split": "validation"}
+        )
+        (run / "predictions.jsonl").write_text(json.dumps(row) + "\n")
+    assert [run["manifest"]["run_id"] for run in load_completed_runs(tmp_path)] == ["research"]
+    assert {row["run_id"] for row in completion_inventory(tmp_path)} == {
+        "research",
+        "steering",
+        "restoration",
+    }
+    if importlib.util.find_spec("gradio"):
+        assert build_app(tmp_path) is not None
 
 
 def test_train_cohort_respects_reserved_smoke_and_pilot_groups():

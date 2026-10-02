@@ -10,31 +10,16 @@ import torch
 from PIL import Image
 from torch import Tensor, nn
 
+from .. import checkpoints
 from .positions import QwenSequencePositions, map_qwen_positions
+
+QwenCheckpoint = checkpoints.QwenCheckpoint
+PINNED_QWEN_3B = checkpoints.PINNED_QWEN_3B
+PINNED_QWEN_7B = checkpoints.PINNED_QWEN_7B
 
 
 class QwenAdapterError(ValueError):
     """Raised when a checkpoint or prepared input violates the supported contract."""
-
-
-@dataclass(frozen=True)
-class QwenCheckpoint:
-    model_id: str
-    model_revision: str
-    processor_revision: str
-
-
-PINNED_QWEN_3B = QwenCheckpoint(
-    model_id="Qwen/Qwen2.5-VL-3B-Instruct",
-    model_revision="66285546d2b821cf421d4f5eb2576359d3770cd3",
-    processor_revision="66285546d2b821cf421d4f5eb2576359d3770cd3",
-)
-
-PINNED_QWEN_7B = QwenCheckpoint(
-    model_id="Qwen/Qwen2.5-VL-7B-Instruct",
-    model_revision="cc594898137f460bfe9f0759e9844b3ce807cfb5",
-    processor_revision="cc594898137f460bfe9f0759e9844b3ce807cfb5",
-)
 
 
 @dataclass(frozen=True)
@@ -68,14 +53,27 @@ class PreparedQwenInput:
         return {name: value.to(device) for name, value in self.model_inputs.items()}
 
 
-def load_qwen_processor(checkpoint: QwenCheckpoint = PINNED_QWEN_3B) -> object:
+def load_qwen_processor(
+    checkpoint: QwenCheckpoint = PINNED_QWEN_3B,
+    *,
+    min_pixels: int | None = None,
+    max_pixels: int | None = None,
+) -> object:
     """Load the official processor explicitly; importing this module performs no network access."""
     from transformers import AutoProcessor
 
+    if (min_pixels is None) != (max_pixels is None):
+        raise QwenAdapterError("min_pixels and max_pixels must be supplied together")
+    if min_pixels is not None and (
+        min_pixels <= 0 or max_pixels is None or max_pixels < min_pixels
+    ):
+        raise QwenAdapterError("processor pixel limits must be positive and ordered")
+    options = {"min_pixels": min_pixels, "max_pixels": max_pixels} if min_pixels is not None else {}
     load = cast(Any, AutoProcessor.from_pretrained)
     return load(
         checkpoint.model_id,
         revision=checkpoint.processor_revision,
+        **options,
     )
 
 

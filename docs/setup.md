@@ -118,3 +118,37 @@ until semantic directions have independent validation.
 The 374 test images are hash-verified during transfer but excluded from inference,
 analysis, inspection, selection, and the private demo. See
 [demo and offline packaging](research-demo.md) for presentable artifacts.
+
+
+## 3B exploratory tools
+
+Install the same locked CPU profile for replay and offline checks:
+
+```bash
+uv sync --locked --extra cpu --group dev --group lens --group qwen --group demo
+python -m vlm_jspace.steering_demo --help
+python -m vlm_jspace.jlens_view --help
+python -m vlm_jspace.restoration --help
+python -m vlm_jspace.steering_demo replay --artifacts runs/demo --port 7862
+python -m vlm_jspace.restoration replay --artifacts runs/jspace-restoration
+```
+
+The explicit console entry points are `vlm-jspace-steering-demo`,
+`vlm-jspace-jlens-view`, and `vlm-jspace-restoration`. The old module's `run`
+subcommand is now:
+
+```bash
+python -m vlm_jspace.steering_demo run --config configs/demo-pilot.toml
+```
+
+It is an opt-in 3B local-gradient pilot, not validated 7B concept steering or a
+multilabel benchmark. Model-backed execution requires
+the authorized local dataset and a suitable separately selected device profile.
+Replay loads saved records without model inference.
+
+Keep these experimental outputs in their configured `runs/demo` and
+`runs/jspace-restoration` roots. The 7B reporting/demo loader excludes their
+incompatible schemas from its measurements, while its completion inventory still
+lists them. Current research launch and report commands are unchanged. Restoration
+can resume running, failed, or interrupted work with `--resume-run`; completed
+runs remain immutable.

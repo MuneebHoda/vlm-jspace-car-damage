@@ -26,7 +26,9 @@ runs/<run-id>/
 
 `manifest.json` begins as `running` and is atomically replaced when the run becomes
 `completed`, `failed`, or `interrupted`. Terminal manifests cannot be changed
-through `RunStore`. Existing run IDs are never overwritten.
+through `RunStore`. Explicit restoration resume can reopen a failed or interrupted
+run while retaining its partial artifacts; a completed run cannot be reopened.
+Existing run IDs are never overwritten.
 
 ## Manifest fields
 

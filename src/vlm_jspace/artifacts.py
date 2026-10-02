@@ -400,6 +400,31 @@ class RunStore:
         else:
             self.finish(manifest.run_id, "completed")
 
+    @contextmanager
+    def track_existing(self, run_id: str) -> Iterator[Path]:
+        """Resume an incomplete run; completed measurements remain immutable."""
+        manifest = self.load(run_id)
+        if manifest.status == "completed":
+            raise ProvenanceError(f"run is already completed: {run_id}")
+        if manifest.status != "running":
+            manifest = replace(
+                manifest,
+                updated_at_utc=datetime.now(UTC).isoformat(),
+                status="running",
+                diagnostic=None,
+            )
+            atomic_write_json(self._run_dir(run_id) / MANIFEST_NAME, manifest.to_dict())
+        try:
+            yield self._run_dir(run_id)
+        except KeyboardInterrupt:
+            self.finish(run_id, "interrupted", diagnostic="KeyboardInterrupt")
+            raise
+        except Exception as exc:
+            self.finish(run_id, "failed", diagnostic=f"{type(exc).__name__}: {exc}")
+            raise
+        else:
+            self.finish(run_id, "completed")
+
     def load(self, run_id: str) -> RunManifest:
         try:
             with (self._run_dir(run_id) / MANIFEST_NAME).open() as file:
@@ -430,6 +455,26 @@ class RunStore:
         path = self._writable_run(run_id) / "resume.json"
         atomic_write_json(path, dict(metadata))
         return path
+
+    def update_provenance(
+        self,
+        run_id: str,
+        *,
+        resources: ResourceProvenance,
+        lens_fit: LensFitProvenance | None,
+    ) -> RunManifest:
+        """Atomically attach artifacts learned during a running experiment."""
+        manifest = self.load(run_id)
+        if manifest.status != "running":
+            raise ProvenanceError(f"run is already terminal: {run_id}")
+        updated = replace(
+            manifest,
+            updated_at_utc=datetime.now(UTC).isoformat(),
+            resources=resources,
+            lens_fit=lens_fit,
+        )
+        atomic_write_json(self._run_dir(run_id) / MANIFEST_NAME, updated.to_dict())
+        return updated
 
     def finish(
         self,

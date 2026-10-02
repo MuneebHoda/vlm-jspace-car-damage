@@ -93,6 +93,11 @@ def load_completed_runs(root: str | Path) -> list[dict[str, Any]]:
         manifest = manifests[path.parent.name]
         if manifest.get("status") != "completed":
             continue
+        if any(
+            key in manifest.get("config", {})
+            for key in ("demo_schema_version", "restoration_schema_version")
+        ):
+            continue
         run: dict[str, Any] = {
             "manifest": manifest,
             "metrics": {},
