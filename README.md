@@ -160,8 +160,9 @@ Authorized CarDD copies are handled through the documented
 - [x] Preliminary behavioral baseline: all 810 validation images, two prompts.
 - [x] Pinned 7B Jacobian lens fitted through all 100 frozen WikiText prompts.
 - [ ] Multimodal discovery and causal experiments completed.
-- [ ] Product demo vertical slice completed and stabilized.
-- [ ] Final report, live demo, and presentation completed.
+- [x] Preliminary private demo stabilized with saved-result fallback.
+- [x] October 2 briefing, presentation script, offline viewers, and recordings completed.
+- [ ] Semester final report and held-out evaluation completed.
 
 The October 2 preliminary implementation uses real CarDD and the pinned 7B
 checkpoint. Six/30-image runs are engineering checks. The primary evaluation
