@@ -434,6 +434,57 @@ def _json(directory: Path | None, name: str) -> dict[str, Any]:
     return json.loads(path.read_text()) if path and path.exists() else {}
 
 
+def validate_report_sources(args: argparse.Namespace, protocol: Mapping[str, Any]) -> None:
+    """Reject mixed run provenance while allowing honest partial-stage reports."""
+    if protocol and protocol.get("protocol_sha256") != stable_hash(
+        {key: value for key, value in protocol.items() if key != "protocol_sha256"}
+    ):
+        raise ValueError("reporting requires the intact frozen cohort protocol")
+    for stage in ("probes", "sparse", "regions", "restoration"):
+        directory = getattr(args, stage)
+        if directory is None:
+            continue
+        manifest = _json(directory, "manifest.json")
+        if stage == "probes":
+            source = _json(directory, "protocol.json")
+            source_hash = source.get("protocol_sha256")
+            metrics = _json(directory, "metrics.json")
+            if (
+                source.get("model_revision") != PINNED_QWEN_7B.model_revision
+                or source_hash
+                != stable_hash(
+                    {key: value for key, value in source.items() if key != "protocol_sha256"}
+                )
+                or manifest.get("protocol_sha256") != source_hash
+                or (metrics and metrics.get("protocol_sha256") != source_hash)
+                or (manifest.get("status") == "completed" and not metrics)
+            ):
+                raise ValueError(
+                    "probe source requires its intact pinned protocol and matching metrics"
+                )
+        elif stage == "sparse":
+            configuration = manifest.get("config", {})
+            if (
+                manifest.get("model_revision") != PINNED_QWEN_7B.model_revision
+                or manifest.get("config_hash") != stable_hash(configuration)
+                or configuration.get("test_split_used") is not False
+            ):
+                raise ValueError(
+                    "sparse source requires its intact pinned configuration with test unused"
+                )
+        elif (
+            not protocol
+            or manifest.get("model_revision") != PINNED_QWEN_7B.model_revision
+            or manifest.get("test_split_used") is not False
+            or manifest.get("cache") is not False
+            or manifest.get("protocol_sha256") != protocol["protocol_sha256"]
+            or manifest.get("config_sha256") != sha256_file(args.config)
+        ):
+            raise ValueError(
+                f"{stage} source does not match the pinned frozen protocol/configuration"
+            )
+
+
 def training_qa_summary(qa: Mapping[str, Any]) -> dict[str, Any]:
     """Preserve measured numerical sensitivity without publishing case-level data."""
     if not qa:
@@ -556,7 +607,7 @@ def render_figures(result: dict[str, Any], output: Path) -> None:
                         label=f"{method} L{layer}",
                     )
     axes[0].set_ylabel("Mean relative L2 reconstruction error")
-    axes[1].set_ylabel("Mean positive-label token enrichment")
+    axes[1].set_ylabel("Mean frozen English-label token enrichment")
     for axis in axes:
         axis.set_xlabel("Sparsity k")
         axis.set_xticks((5, 10, 25))
@@ -671,13 +722,10 @@ def render_figures(result: dict[str, Any], output: Path) -> None:
 
 def run(args: argparse.Namespace) -> Path:
     output = Path(args.output)
-    output.mkdir(parents=True, exist_ok=False)
     configuration = json.loads(args.config.read_text())
     protocol = json.loads(args.protocol.read_text()) if args.protocol else {}
-    if protocol and protocol.get("protocol_sha256") != stable_hash(
-        {key: value for key, value in protocol.items() if key != "protocol_sha256"}
-    ):
-        raise ValueError("reporting requires the intact frozen cohort protocol")
+    validate_report_sources(args, protocol)
+    output.mkdir(parents=True, exist_ok=False)
     planned_region = len(protocol.get("cohorts", {}).get("region", {}).get("image_ids", [])) or 240
     planned_restore = (
         len(protocol.get("cohorts", {}).get("restoration", {}).get("image_ids", [])) or 120

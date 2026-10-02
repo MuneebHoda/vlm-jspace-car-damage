@@ -1,7 +1,12 @@
 from __future__ import annotations
 
+import argparse
+import json
+from pathlib import Path
+
 import pytest
 
+from vlm_jspace.artifacts import sha256_file, stable_hash
 from vlm_jspace.checkpoints import PINNED_QWEN_7B
 from vlm_jspace.followup_report import (
     holm_adjust,
@@ -9,6 +14,7 @@ from vlm_jspace.followup_report import (
     region_analysis,
     restoration_analysis,
     training_qa_summary,
+    validate_report_sources,
 )
 
 
@@ -176,3 +182,47 @@ def test_training_qa_batch_difference_aggregate_keeps_signed_and_absolute_sensit
     assert "base_image_id" not in str(result)
     with pytest.raises(ValueError, match="forbids validation and test"):
         training_qa_summary({**qa, "checks": [{**checks[0], "base_image_id": "test:1"}]})
+
+
+@pytest.mark.parametrize("stage", ["regions", "restoration"])
+def test_report_rejects_different_protocol_even_for_identical_image_cohorts(
+    tmp_path: Path, stage: str
+) -> None:
+    args = argparse.Namespace(config=tmp_path / "config.json")
+    args.config.write_text('{"study":"frozen"}')
+    protocol = {
+        "cohorts": {"region": {"image_ids": ["validation:1"]}},
+        "control_fill": "gray",
+    }
+    protocol["protocol_sha256"] = stable_hash(protocol)
+    for name in ("probes", "sparse", "regions", "restoration"):
+        directory = tmp_path / name
+        directory.mkdir()
+        setattr(args, name, directory)
+        manifest = {"status": "running", "model_revision": PINNED_QWEN_7B.model_revision}
+        if name == "probes":
+            source = {"model_revision": PINNED_QWEN_7B.model_revision, "max_iter": 400}
+            source["protocol_sha256"] = stable_hash(source)
+            (directory / "protocol.json").write_text(json.dumps(source))
+            manifest["protocol_sha256"] = source["protocol_sha256"]
+        elif name == "sparse":
+            manifest["config"] = {"test_split_used": False}
+            manifest["config_hash"] = stable_hash(manifest["config"])
+        else:
+            manifest.update(
+                test_split_used=False,
+                cache=False,
+                protocol_sha256=protocol["protocol_sha256"],
+                config_sha256=sha256_file(args.config),
+            )
+        (directory / "manifest.json").write_text(json.dumps(manifest))
+    validate_report_sources(args, protocol)
+    different_protocol = {key: value for key, value in protocol.items() if key != "protocol_sha256"}
+    different_protocol["control_fill"] = "mean"
+    assert different_protocol["cohorts"] == protocol["cohorts"]
+    manifest_path = getattr(args, stage) / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["protocol_sha256"] = stable_hash(different_protocol)
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match=f"{stage} source does not match"):
+        validate_report_sources(args, protocol)

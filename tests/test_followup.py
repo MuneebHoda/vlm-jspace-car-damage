@@ -12,6 +12,21 @@ import vlm_jspace.followup as followup
 from vlm_jspace.models import PreparedQwenInput, QwenSequencePositions
 
 
+def test_admission_forecast_includes_pair_preparation_wall_time(monkeypatch, tmp_path) -> None:
+    import json
+
+    times = iter((0.0, 10.0, 10.0))
+    monkeypatch.setattr(followup.time, "monotonic", lambda: next(times))
+    monkeypatch.setattr(followup.shutil, "disk_usage", lambda _: SimpleNamespace(free=3 * 1024**3))
+    budget = followup.StageBudget(tmp_path, 1000, 1000)
+    budget.samples = [0.01] * 50
+    budget.check(50)
+    benchmark = json.loads((tmp_path / "benchmark.json").read_text())
+    assert benchmark["seconds_per_cell"] == 0.2
+    assert benchmark["projected_seconds_with_25pct_buffer"] == 237.5
+    assert benchmark["completed_logical_cells"] == 50 and budget.admitted
+
+
 def test_batched_teacher_scores_exact_source_hook_and_noop_parity(monkeypatch) -> None:
     prefix = [1, 2, 3, 4]
 

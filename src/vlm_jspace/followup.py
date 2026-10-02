@@ -373,11 +373,14 @@ class StageBudget:
         if remaining <= 0 or free < RESERVE_BYTES:
             raise TimeoutError("stage time cap or 2 GiB disk reserve reached")
         if not self.admitted and len(self.samples) >= 50:
-            cell_seconds = sum(self.samples) / len(self.samples)
+            cell_seconds = (time.monotonic() - self.started) / completed
             projected = (self.planned - completed) * cell_seconds * 1.25
             record = {
                 "measured_cells": len(self.samples),
+                "completed_logical_cells": completed,
                 "seconds_per_cell": cell_seconds,
+                "mean_assessment_seconds": sum(self.samples) / len(self.samples),
+                "forecast_unit": "wall time per logical cell, including preparation and exclusions",
                 "projected_seconds_with_25pct_buffer": projected,
                 "remaining_seconds": remaining,
                 "free_disk_bytes": free,
