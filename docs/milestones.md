@@ -1,337 +1,131 @@
-# Milestones and Delivery Gates
-
-This document is the execution contract for the Fall 2026 capstone. Dates and
-weekly deliverables are tracked in [the weekly plan](../planning/weekly-plan.md).
-
-## Success model
-
-Engineering success, scientific evidence, and demo quality are evaluated
-separately.
-
-### Engineering success
-
-The project succeeds operationally when a clean checkout, an authorized
-`CARDD_ROOT`, and the documented environment reproduce the aggregate results;
-every table and figure traces to an immutable run manifest; and train,
-validation, and test roles remain separated.
-
-### Scientific evidence
-
-Positive evidence requires at least four of six damage concepts to:
-
-1. beat shuffled-image and random-label controls across two adjacent layers;
-2. show a held-out causal effect whose paired-bootstrap 95% confidence interval
-   excludes zero.
-
-Mixed or null results remain valid outcomes. Thresholds, exclusions, layer
-selection, and intervention strengths may not be changed after final-test
-results are inspected.
-
-### Product demo success
-
-The product demo succeeds when a user can upload an authorized image, obtain a
-baseline assessment, inspect J-space concepts, apply a validated intervention,
-and compare the two conclusions in one reliable session. The interface must
-show provenance and errors clearly, avoid retaining uploaded images, and finish
-a warmed-up request within 60 seconds on the target GPU.
-
-## Milestone summary
-
-| Milestone | Dates | Exit artifact |
-|---|---|---|
-| M0 — Foundation and preregistration | Sep 1–4 | Repository, data request, frozen research and demo criteria |
-| M1 — Dataset and behavioral baseline | Sep 7–18 | Validated manifests and baseline report |
-| M2 — J-lens reproduction and fitting | Sep 21–Oct 2 | Reproduction evidence and fitted lens checkpoints |
-| M3 — Multimodal workspace discovery | Oct 5–23 | Controlled discovery and stability results |
-| M4 — Causal manipulation | Oct 26–Nov 13 | Locked held-out intervention results |
-| M5 — Product demo | Oct 12–Nov 20 | Stable end-to-end research demo |
-| M6 — Analysis and delivery | Nov 23–Dec 4 | Report, demo, presentation, reproduction log, release tag |
-
-## M0 — Foundation and preregistration
-
-### Objective
-
-Establish the legal, methodological, compute, and collaboration foundations
-before experiments begin.
-
-### Work products
-
-- Private Apache-2.0 GitHub repository with the initial documentation.
-- Submitted CarDD license form and recorded approval status.
-- Written hypotheses, dataset-split uses, prompt protocols, metrics, controls,
-  exclusions, evidence thresholds, and fallback policy.
-- Confirmed A100/H100 80 GB access and an estimated GPU-hour budget.
-- Product-demo workflow and measurable acceptance criteria.
-- Second-review rule for reported results.
-
-### Dependencies and risks
-
-- CarDD access may be delayed. Use only synthetic or separately licensed images
-  for plumbing until written approval is received.
-- The CSO slide template is not yet available in the workspace. Add it only when
-  the original attachment is supplied.
-- Contributor GitHub usernames are not yet known. List names now and send
-  invitations when handles are available.
-
-### Exit criteria
-
-- Repository settings and clean-clone verification pass.
-- No licensed data, secrets, weights, or generated artifacts are tracked.
-- The protocol is reviewed by one teammate and ready for advisor feedback.
-- CarDD and GPU access statuses are recorded.
-
-## M1 — Dataset and behavioral baseline
-
-### Objective
-
-Create a reliable behavioral benchmark before interpreting internal states.
-
-### Work products
-
-- Python 3.11 project managed by `uv`, created only after the CUDA compatibility
-  spike succeeds.
-- `CARDD_ROOT`-based loader that converts official COCO annotations to
-  image-level multilabel targets for all six categories.
-- Dataset manifest containing image ID, split, relative path, labels, annotation
-  hash, and exclusion reason where applicable.
-- Fixed label-free and closed-set prompt templates.
-- Deterministic baseline predictions and aggregate metrics.
-
-### Evaluation
-
-- Macro/micro F1.
-- Per-class precision and recall.
-- Exact-set accuracy.
-- JSON parse success.
-- Confusion and failure-case summaries.
-
-### Dependencies and risks
-
-- Multi-label images can make single-class causal interpretation ambiguous.
-  Preserve all labels for baseline metrics and use pre-registered eligibility
-  rules for intervention subsets.
-- Category names in prompts can produce false interpretability signals. Use the
-  label-free protocol for discovery and the closed-set protocol only for
-  quantitative behavior.
-
-### Exit criteria
-
-- Official split IDs are disjoint and their annotation hashes are recorded.
-- Two authorized images pass deterministic end-to-end inference on the target
-  GPU.
-- All validation predictions match the result schema and parse-success rate is
-  reported rather than silently dropping failures.
-- No test examples influence prompt selection.
-
-## M2 — Jacobian-lens reproduction and fitting
-
-### Objective
-
-Reproduce the reference method before extending it to multimodal activations,
-then fit a stable lens for the selected VLM language decoder.
-
-### Work products
-
-- Anthropic `jacobian-lens` pinned to an immutable Git revision.
-- Text-only reproduction on a small Qwen model.
-- One-prompt 7B benchmark with elapsed time, peak memory, and projected total
-  fit cost.
-- Lenses fitted on 25, 50, and 100 fixed WikiText-103 sequences.
-- Fit metadata containing model revision, corpus IDs, seed, layers,
-  `max_seq_len=128`, `skip_first=16`, target layer, and `dim_batch`.
-
-### Fit policy
-
-- Use eight evenly spaced source layers below the final post-decoder-block target,
-  before the final RMSNorm. The October 1 infrastructure correction aligns this
-  wording with the already validated mathematical and Qwen hook contracts.
-- Start at `dim_batch=8`; halve to 4, 2, and 1 after an out-of-memory error.
-- Checkpoint atomically and resume rather than restarting interrupted work.
-- If the projected 7B fit exceeds 72 GPU-hours or fails at `dim_batch=1`, use
-  Qwen2.5-VL-3B for interpretability and retain 7B for the behavioral baseline.
-
-### Exit criteria
-
-- The small-model reproduction produces meaningful intermediate readouts and
-  records exact commands.
-- At least the 25-prompt primary-model checkpoint can be loaded and applied.
-- Direction cosine similarities across 25/50/100 checkpoints are computed for
-  the pre-registered concept tokens.
-- Any fallback decision follows the measured policy and is documented before
-  multimodal test evaluation.
-
-## M3 — Multimodal workspace discovery
-
-### Objective
-
-Determine whether damage concepts appear in image-conditioned residual states
-before the model verbalizes them and whether those signals are stable.
-
-### Work products
-
-- Thin adapter around the official Qwen processor and existing J-lens transport
-  operation; no fork of the reference implementation.
-- Activation capture at image-token positions, the final pre-answer user
-  position, and teacher-forced response positions before the first damage word.
-- Tokenizer audit fixing one-token targets for dent, scratch, and crack, and
-  attribute/part pairs for glass shatter, tire flat, and lamp broken.
-- Class-balanced discovery results and layer-by-position heatmaps.
-
-### Controls and metrics
-
-- Controls: blank image, shuffled image, prompt paraphrase, and random label.
-- Metrics: reciprocal rank, Recall@10, target-control AUROC, first-emergence
-  layer, direction cosine similarity, within/between-class consistency, and
-  bootstrap 95% confidence intervals.
-- Use training images for discovery and validation images for choosing the
-  candidate layer band. Do not inspect test intervention outcomes.
-
-### Exit criteria
-
-- Real and control inputs use identical text and generation settings.
-- At least two label-free prompt paraphrases have complete discovery results.
-- A validation-selected layer band and concept mapping are frozen in the run
-  manifest before causal test runs.
-- Negative and inconsistent concepts remain in the report.
-
-## M4 — Causal manipulation
-
-### Objective
-
-Test whether identified directions causally influence damage conclusions rather
-than merely correlating with them.
-
-### Work products
-
-- Positive steering, projection/suppression, and compatible concept swaps.
-- Validation-only strength sweep with normalized directions scaled by per-layer
-  residual RMS.
-- No-op, norm-matched random, wrong-class, blank-image, and shuffled-image
-  controls.
-- Locked held-out test results and paired-bootstrap analysis.
-
-### Evaluation
-
-- Target-label log-probability change.
-- Target flip rate.
-- Non-target label disturbance.
-- Output parse success.
-- Paired effect size and 95% confidence interval against each control.
-
-### Exit criteria
-
-- Intervention code passes synthetic-tensor invariants for addition,
-  projection, swapping, and norm matching.
-- Layer, strength, eligible-example rule, seed, and sample cap are frozen using
-  validation data.
-- Final test runs execute once under the frozen configuration, barring recorded
-  infrastructure failure.
-- Results are classified as positive, mixed, or null using the original
-  thresholds.
-
-## M5 — Product demo
-
-### Objective
-
-Deliver a polished, working interface that makes the research workflow
-understandable and testable without creating a separate implementation path.
-
-### Work products
-
-- One local Gradio application launched through the project CLI.
-- Authorized image upload with type, size, and decode validation.
-- Baseline damage assessment with model and run provenance.
-- J-space layer view showing top concepts and their scores.
-- Validated concept, intervention-mode, and strength controls.
-- Side-by-side baseline and intervened results with an explicit research-use
-  disclaimer.
-- Downloadable JSON result record that excludes image bytes and local paths.
-- Clear model-loading, inference, invalid-input, missing-lens, GPU-memory, and
-  reset states.
-
-### Product policy
-
-- Reuse the research package functions; the interface contains no duplicate
-  model, lens, or evaluation logic.
-- Run locally or on an approved GPU host with a single-user queue.
-- Do not retain uploads after the session or bundle licensed CarDD examples.
-- Restrict controls to concepts, layers, and strengths validated by the
-  research pipeline.
-- Display findings as experimental evidence, not calibrated repair-cost or
-  insurance decisions.
-
-### Exit criteria
-
-- `python -m vlm_jspace demo --config <path>` launches the complete workflow.
-- A clean session completes upload, baseline, inspection, intervention,
-  comparison, export, and reset without manual terminal steps.
-- A warmed-up successful request completes within 60 seconds on the target GPU.
-- Invalid images and missing runtime resources produce actionable messages
-  without crashing the process.
-- A scripted smoke test covers the UI's underlying end-to-end function on
-  synthetic or authorized local input.
-
-## M6 — Analysis and delivery
-
-### Objective
-
-Turn the frozen experiment record and stable demo into an auditable technical
-report and clear final presentation.
-
-### Work products
-
-- Paper-style report separating behavioral performance, correlational readouts,
-  causal results, failure cases, limitations, and future work.
-- Compact result JSON/CSV files, final figures, and immutable manifests.
-- Stable product demo with a documented launch command and fallback recording
-  for presentation resilience.
-- Final slides built from the supplied CSO template and a clean-checkout
-  reproduction log.
-- Final Git tag after advisor review.
-
-### Exit criteria
-
-- A clean checkout plus an authorized `CARDD_ROOT` reproduces aggregate metrics
-  through documented commands.
-- Every table and figure identifies its source run manifest.
-- No licensed image or restricted model artifact appears in Git history.
-- Claims match the pre-registered thresholds and include null findings.
-- Repository visibility remains private until CCC, university, advisor, and
-  dataset-license approval is recorded.
-
-## Planned command contract
-
-Beginning in M1, expose one module CLI:
-
-```text
-python -m vlm_jspace prepare
-python -m vlm_jspace baseline
-python -m vlm_jspace fit-lens
-python -m vlm_jspace inspect
-python -m vlm_jspace intervene
-python -m vlm_jspace evaluate
-python -m vlm_jspace demo
-```
-
-Commands will consume versioned TOML configuration and produce a run manifest,
-predictions JSONL, aggregate metrics JSON, and figures. Manifests must record the
-Git commit, model revision, lens hash, dataset annotation hash, environment,
-seed, and exact command.
-
-## Verification contract
-
-- Unit checks: COCO-to-multilabel mapping, response parsing, concept-token
-  validation, metrics, intervention projection, and split overlap.
-- CPU CI: synthetic data only; no model or dataset download.
-- GPU integration: two authorized local images covering baseline inference,
-  activation capture, J-lens readout, and deterministic intervention.
-- Demo smoke: upload-to-comparison workflow, invalid input, missing lens, export,
-  and reset without storing the uploaded image.
-- Final reproduction: clean checkout plus authorized data location.
-
-## Deferred stretch work
-
-Full-vocabulary sparse decomposition, VLM fine-tuning, sparse-autoencoder
-training, a custom frontend/backend, multi-user serving, public cloud hosting,
-and model-weight hosting begin only after M6's core acceptance criteria are
-satisfied.
+# Research milestones and delivery gates
+
+Current plan: October 1, 2026. This document and the
+[capacity checkpoints](../planning/weekly-plan.md) implement the
+[J-Space-first roadmap (#7)](https://github.com/MuneebHoda/vlm-jspace-car-damage/issues/7)
+and the user's October 2 preliminary-study request. The
+[dated scope decision](decisions/2026-10-01-research-scope.md) records their
+relationship and preserves the historical plan.
+
+The research core is source-faithful J-lens reproduction, full eligible-vocabulary
+sparse J-Space decomposition, visual grounding, selective intervention and
+cross-task use. Real CarDD and Qwen provide the testbed. A behavioral benchmark
+and an explorer support the science. Sparse decomposition is core work (#14),
+not a post-delivery stretch goal.
+
+## Completed preliminary study and its boundary
+
+The [October 2 results](../results/h100-2026-10-02/README.md) preserve completed
+measurements, immutable manifests, figures and limitations:
+
+- All 810 validation images under two closed-set prompts, with separate
+  label-free prefill captures; all 2,780 eligible train discovery images.
+- Eight source blocks plus the final reference, three compact positions,
+  ordinary/Jacobian readouts, all six nested WikiText fit checkpoints through
+  100 prompts, correct/omitted and multilabel analyses.
+- All 4,860 original/blank/shuffled grounding cells, and a 200-image numerical
+  sensitivity study with four strengths and six logical controls.
+- Private Gradio assessment/inspection/diagnostics, GPU-free viewers, figures,
+  six-slide PDF/HTML briefing, five-minute script and offline-safe recordings.
+
+These complete the requested preliminary workload, not the broader semester
+research issues. Text-fitted readouts are vocabulary proxies, not validated sparse
+J-Space decomposition or phrase probabilities. Coordinate-0 perturbations establish
+numerical sensitivity; semantic steering remains disabled. Whole-image blanks
+and donor swaps do not complete region-matched grounding or component restoration.
+All 374 test images remain frozen. Human second-contributor review is pending.
+
+## Readiness gates
+
+Gates depend on artifacts and capacity, not the old scheduled week numbers.
+Independent CPU implementation, synthetic checks, data access and reference
+reproduction can proceed in parallel; they do not wait for a universal GPU gate.
+Protocol drafting starts now, while confirmatory execution comes after review.
+
+| Gate | Work and issue links | Evidence needed to pass | Current boundary |
+| --- | --- | --- | --- |
+| A — Foundations | Package/config #8; provenance/CPU CI #9; authorized data #2/#10; reference math #4 | Reproducible offline skeleton, validated split/group manifests, source-faithful analytic/autograd/finite-difference checks | Infrastructure and measured artifacts exist; independent final reproduction remains pending. |
+| B — Instrument | Compute #1; Qwen adapter #11; concept/prompt contracts #12; fitted lenses #13; same-checkpoint calibration #3 | Verified hooks/positions/gradients/no-op parity, pinned compatible checkpoints, measured costs, audited scoring and fit-transfer limits | Real 7B/H100 smoke, large calibration, captures and nested text fits completed; broader issue acceptance, protocol review and modality-transfer work remain open. |
+| C — Sparse science | Full-vocabulary dictionary/pursuit #14; controlled maps #15; selective operators #16 | Versioned dictionary, nonnegative sparse coefficients/support/reconstruction/residual, stable controlled maps and paired semantic intervention controls | Readout maps and numerical sensitivity are complete; real-state full-vocabulary decomposition and validated semantic operators remain incomplete. |
+| D — Grounding and task use | Region-matched perturbation/restoration #17; counterbalanced cross-task operations #18 | Paired region controls and clean-component restoration; independently scored operations with frozen transferable directions and selectivity/degradation measures | Global blank/shuffled controls exist; actual region/restoration and cross-task experiments remain open. |
+| E — Reviewed delivery | Bounded neuron attribution #19; pure-vision definition/prototype #20; confirmatory protocol #21; evidence-linked report/explorer #22 | Reviewed bounded extensions or explicit agreed feasibility limits; signed-off protocol; one held-out evaluation; clean-checkout reproduction and traceable final report | Preliminary viewers/briefing/recordings exist; extensions, human review, held-out evaluation and semester report remain open. |
+
+Each gate preserves failed, weak, mixed and null outcomes. A negative result can
+satisfy a properly executed experiment; a missing experiment cannot. Closing an
+issue requires its acceptance evidence or an explicit documented scope revision.
+
+## Re-adopted preliminary execution settings
+
+The October 1 user request explicitly selects these settings for the October 2
+study; they are not inherited confirmatory thresholds:
+
+- Qwen2.5-VL-7B model/processor/tokenizer revision
+  `cc594898137f460bfe9f0759e9844b3ce807cfb5`; Python 3.11 and locked CUDA 12.6
+  dependencies. Compare baseline/interventions within this same checkpoint.
+- Post-block sources 0/4/7/11/15/19/22/26, with target 27 before final RMSNorm.
+  The target is captured for alignment and excluded from primary source scoring.
+- Frozen WikiText ordering, sequence length 128, skip first 16 positions and
+  nested 1/5/10/25/50/100-prompt checkpoints. Begin `dim_batch=8`; reduce to
+  4/2/1 only after measured OOM. Preserve compatible prefixes and resumable state.
+- Use 3B only if 7B fails at `dim_batch=1` or measured/projected fitting exceeds
+  72 GPU-hours. A fallback requires its own compatible within-checkpoint
+  baseline/lens/control evidence; a 7B baseline cannot establish a 3B causal effect.
+- Six/30-image runs are engineering checks. Benchmark approximately 50 real
+  cells before scale selection; batch sizes beyond one are tested only when
+  supported. Use measured throughput/storage to scale the train and grounding
+  cohorts, with a 25% time buffer and the durable-disk reserve.
+- GPU freeze: **October 2, 2026, 9:00 AM Central**. Preliminary package target:
+  **noon Central**. Preserve/copy completed outputs before the allocation ends.
+  Those are the user-requested preliminary deadlines, not semester submission dates.
+
+The actual H100 resource/dependency/cost record is in the
+[resource audit](../results/h100-2026-10-02/resources.json). The historical 80 GB
+hardware assumption is replaced by that measurement. The inherited four-of-six
+rule, adjacent-layer success test and 60-second demo guarantee are not current
+confirmatory acceptance criteria. Final endpoints, aggregation, uncertainty,
+multiplicity and failure policy require #21 review. Any latency commitment needs
+review and actual target-host measurements under #22.
+
+## Split discipline and scientific claims
+
+Use train for exploration and validation for the preliminary benchmark and
+method selection. Keep original images, crops, controls and repeated prompts in
+one base-image group. Never tune, infer on or browse test images before the
+methodology and reviewed exposure log are frozen. Then execute one held-out
+evaluation, recording justified infrastructure reruns.
+
+Keep ordinary/Jacobian scores, sparse coefficients and actual model likelihoods
+distinct. Resample base images, not repeated layer/token/prompt cells. Report
+selection effects, missingness, class counts, failed runs and multiplicity.
+Readout correlation, numerical sensitivity, causal specificity and cross-task
+function are different evidence levels. None establishes a universal workspace
+or consciousness.
+
+## Research and demo delivery
+
+The local app reuses research functions and completed artifacts. It validates
+uploads, runs one GPU request at a time, exposes loading/error/reset states and
+exports metadata without image bytes or private paths. Semantic controls become
+available only after validation. Recorded/saved fallback results remain visibly
+distinct from a live assessment. Distributed presentation materials contain
+authored examples and aggregates, not licensed CarDD photographs.
+
+The final report must retain all supplied deliverable categories: VLM/pure-vision
+J-Space, image perturbation, neuron attribution and steering. Keep #19 and #20
+bounded and visible; any feasibility-based scope change needs a recorded decision.
+The supplied `CCC-jspace-capstone-final.pptx` is available locally. Whether it is
+the required submission template, plus final audience/format/deadline/destination,
+still needs confirmation. No automatic submission or visibility change follows
+from preparing a package. Final review and a clean-checkout reproduction remain
+requirements; owner/reviewer assignments wait for team agreement.
+
+Current commands and reproduction boundaries are documented in
+[setup](setup.md), [provenance](reproducibility.md) and
+[the private demo guide](research-demo.md). Synthetic fixtures validate code;
+they are not CarDD research results. Keep licensed data, model weights, raw
+tensors, large checkpoints, caches and secrets outside Git; preserve approved
+aggregates and their immutable provenance.
+
+Fine-tuning, SAE training, a custom web stack, multi-user serving, public hosting
+and model-weight hosting remain outside the critical path. Full-vocabulary
+decomposition, controlled semantic interventions and cross-task tests do not.
