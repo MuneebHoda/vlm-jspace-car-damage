@@ -138,6 +138,20 @@ def test_interrupted_run_remains_identifiable(tmp_path: Path) -> None:
     assert store.load(run.run_id).status == "interrupted"
 
 
+def test_terminal_run_can_resume_without_losing_partial_artifacts(tmp_path: Path) -> None:
+    store = RunStore(tmp_path / "runs")
+    run = manifest(tmp_path, run_id="run-resumed")
+    run_dir = store.create(run)
+    store.write_jsonl(run.run_id, "predictions", [{"condition": "first"}])
+    store.finish(run.run_id, "interrupted", diagnostic="stopped")
+
+    with store.track_existing(run.run_id):
+        assert store.load(run.run_id).status == "running"
+        assert "first" in (run_dir / "predictions.jsonl").read_text()
+
+    assert store.load(run.run_id).status == "completed"
+
+
 def test_partial_metrics_resume_metadata_and_jsonl_are_separate(tmp_path: Path) -> None:
     store = RunStore(tmp_path / "runs")
     run = manifest(tmp_path)
