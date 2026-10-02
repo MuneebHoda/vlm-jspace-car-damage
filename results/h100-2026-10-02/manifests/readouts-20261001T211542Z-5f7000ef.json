@@ -1,0 +1,81 @@
+{
+  "code": {
+    "dependency_lock_hash": "ceef857fa7051dcab1d63f69b8da95ef41ff23d58c6b6df40750ab45e102c5b4",
+    "git_commit": null,
+    "git_dirty": null
+  },
+  "command": [
+    "python",
+    "-m",
+    "vlm_jspace.analysis"
+  ],
+  "compatibility_override": null,
+  "config": {
+    "bootstrap": 2000,
+    "concept_spec_sha256": "0a82b3df2a79397076f96d6112ac1046b4908bc09ed6e464a8140680ebf4fd43",
+    "lens_hashes": [
+      "43c04e5b55370047b4f0cc50fb90b543ab240067a604a09f365ac48c3cd2de47"
+    ],
+    "model_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+    "readout_dtype": "float32",
+    "seed": 17,
+    "source_layers": [
+      0,
+      4,
+      7,
+      11,
+      15,
+      19,
+      22,
+      26
+    ],
+    "target_layer": 27
+  },
+  "config_hash": "3ab7d3a662c46e351768dd54f581c4450dd6b31c3d1915d899f529440c9535e2",
+  "created_at_utc": "2026-10-01T21:15:42.704379+00:00",
+  "diagnostic": null,
+  "execution": {
+    "backend": "pytorch",
+    "device": "cuda",
+    "dtype": "float32",
+    "positions": [
+      "image_pooled",
+      "final_user",
+      "pre_generation"
+    ],
+    "seed": 17,
+    "source_layers": [
+      0,
+      4,
+      7,
+      11,
+      15,
+      19,
+      22,
+      26
+    ],
+    "target_layer": 27
+  },
+  "lens_fit": null,
+  "parent_run_ids": [
+    "benchmark-20261001T205524Z-16c4cfc8"
+  ],
+  "resources": {
+    "dataset_annotation_hash": null,
+    "dataset_manifest_hash": null,
+    "jspace_dictionary_hash": null,
+    "jspace_dictionary_id": null,
+    "lens_hash": null,
+    "lens_id": null,
+    "model_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+    "processor_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+    "tokenizer_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5"
+  },
+  "run_id": "readouts-20261001T211542Z-5f7000ef",
+  "run_kind": "exploratory",
+  "schema_version": 1,
+  "status": "completed",
+  "updated_at_utc": "2026-10-01T21:15:49.760939+00:00"
+}

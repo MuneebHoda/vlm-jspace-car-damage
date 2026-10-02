@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "corpus_id": "project-authored-generic-text-v1",
+  "origin": "project-authored",
+  "license": "Apache-2.0",
+  "samples": [
+    {"id": "generic-001", "text": "A careful engineer compares several ordinary measurements before deciding whether a machine is working as intended. The first reading establishes a reference, the second tests a controlled change, and the final note records the outcome for later review."},
+    {"id": "generic-002", "text": "Before sunrise, the baker prepares flour, water, yeast, and salt in measured amounts. Each bowl is labeled clearly so another worker can repeat the recipe and understand which step produced the finished loaf."},
+    {"id": "generic-003", "text": "The library committee organizes returned books by floor, subject, and shelf number. Volunteers verify every entry against the catalog, place uncertain items aside, and document corrections before the building opens."},
+    {"id": "generic-004", "text": "During a field survey, researchers record temperature, wind, cloud cover, and soil moisture at fixed intervals. They use the same instruments and written procedure at every location to make comparisons meaningful."},
+    {"id": "generic-005", "text": "A music teacher asks the ensemble to play one passage slowly, listen to the balance, and repeat it at the original tempo. The musicians annotate timing changes and agree on a shared interpretation."},
+    {"id": "generic-006", "text": "The town archive receives a box of letters arranged by year but not by author. Staff members preserve the original order, photograph every page, and create a searchable index without altering the documents."},
+    {"id": "generic-007", "text": "At the observatory, a student aligns the telescope, checks the clock, and notes the coordinates of a bright star. A second observer repeats the procedure independently before both compare their measurements."},
+    {"id": "generic-008", "text": "The kitchen team plans a large community meal with a simple checklist. Ingredients are counted when they arrive, refrigerated items are stored promptly, and each prepared tray receives a time label."},
+    {"id": "generic-009", "text": "A software maintainer reproduces a reported problem using a small example and a fixed configuration. After changing one setting, the maintainer reruns the same checks and records both results in the project log."},
+    {"id": "generic-010", "text": "The museum guide describes how pigments, lighting, and viewing distance influence the appearance of a painting. Visitors compare nearby works and discuss which observations come directly from the canvas."},
+    {"id": "generic-011", "text": "Every morning, the greenhouse manager checks water levels, shade panels, and ventilation controls. Unusual readings are confirmed with a second instrument before any adjustment is made to the growing environment."},
+    {"id": "generic-012", "text": "A debate moderator explains the schedule, speaking limits, and order of questions before the event begins. Each participant receives the same instructions, and a visible clock keeps the discussion consistent."},
+    {"id": "generic-013", "text": "The hiking group studies a map, identifies two safe routes, and agrees on meeting points before leaving camp. Weather updates and trail conditions determine which route they finally choose."},
+    {"id": "generic-014", "text": "An editor reviews a long article for structure, evidence, and clarity. Suggested changes are linked to specific paragraphs so the writer can accept them, reject them, or ask for further explanation."},
+    {"id": "generic-015", "text": "The laboratory class labels identical containers with coded numbers and assigns them in a random order. Students follow one written protocol, save every measurement, and reveal the assignments only after analysis."},
+    {"id": "generic-016", "text": "A gardener tracks when seeds are planted, watered, and moved into sunlight. Notes from several weeks help distinguish normal variation from changes associated with a particular growing condition."},
+    {"id": "generic-017", "text": "The transit planner compares passenger counts across weekdays using the same observation windows. Special events are marked separately, and missing observations remain visible instead of being silently removed."},
+    {"id": "generic-018", "text": "A language learner reads a short story twice, first for general meaning and then for unfamiliar expressions. New terms are checked in context and practiced later in original sentences."},
+    {"id": "generic-019", "text": "The workshop instructor demonstrates how to measure, mark, and assemble a wooden frame. Participants inspect each joint before fastening it and keep small offcuts available for practice."},
+    {"id": "generic-020", "text": "A historian compares newspaper reports, public records, and personal diaries from the same week. Agreements and conflicts among the sources are listed explicitly before a narrative is drafted."},
+    {"id": "generic-021", "text": "The rowing crew practices starts under calm conditions and repeats them when the wind changes. Stroke rate, elapsed time, and crew comments are reviewed together after every set."},
+    {"id": "generic-022", "text": "A shop manager counts inventory after closing and compares the totals with receipts from the day. Differences are investigated item by item, while confirmed entries remain unchanged."},
+    {"id": "generic-023", "text": "The public meeting begins with a summary of the proposal, followed by questions and written comments. The final minutes distinguish factual corrections from preferences and unresolved concerns."},
+    {"id": "generic-024", "text": "A photographer evaluates several exposures of the same landscape while keeping the camera position fixed. The selected image is chosen from recorded settings rather than from memory alone."},
+    {"id": "generic-025", "text": "The science club builds three paper bridges from one template and tests them with equal weights. Members record construction differences, repeat uncertain trials, and report every bridge rather than only the strongest one."}
+  ]
+}

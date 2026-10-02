@@ -22,9 +22,16 @@ cu130 = [
     "torch>=2.7,<3",
     "torchvision==0.29.0",
 ]
+cu126 = [
+    "torch==2.14.0",
+    "torchvision==0.29.0",
+]
 
 [project.scripts]
 vlm-jspace = "vlm_jspace.cli:main"
+vlm-jspace-steering-demo = "vlm_jspace.steering_demo:main"
+vlm-jspace-jlens-view = "vlm_jspace.jlens_view:main"
+vlm-jspace-restoration = "vlm_jspace.restoration:main"
 
 [dependency-groups]
 dev = [
@@ -39,11 +46,13 @@ qwen = [
     "accelerate==1.15.0",
     "transformers==5.17.0",
 ]
+demo = ["gradio>=5,<7", "matplotlib>=3.9,<4"]
 
 [tool.uv]
 conflicts = [
     [
         { extra = "cpu" },
+        { extra = "cu126" },
         { extra = "cu130" },
     ],
 ]
@@ -51,16 +60,23 @@ conflicts = [
 [tool.uv.sources]
 torch = [
     { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cu126" },
     { index = "pytorch-cu130", extra = "cu130" },
 ]
 torchvision = [
     { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cu126" },
     { index = "pytorch-cu130", extra = "cu130" },
 ]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
 explicit = true
 
 [[tool.uv.index]]
@@ -82,6 +98,6 @@ target-version = "py311"
 select = ["B", "E", "F", "I", "UP", "W"]
 
 [tool.mypy]
-files = ["src"]
+files = ["src", "scripts/run_research_queue.py"]
 python_version = "3.11"
 strict = true

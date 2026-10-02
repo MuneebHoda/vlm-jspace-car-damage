@@ -71,7 +71,8 @@ environment beneath that root unless they were explicitly set.
 
 `--check` installs nothing. If uv is missing, the script prints the exact official
 installer command and exits; installation remains an explicit user action.
-`--sync` installs the locked `cu130` dependency profile and runs the CUDA-required
+`--sync` installs the locked `cu130` dependency profile (or `cu126` when
+`VLM_JSPACE_CUDA_PROFILE=cu126`) and runs the CUDA-required
 doctor. It does not load a model or dataset. Source the exact environment-file
 command printed by bootstrap before running experiments.
 

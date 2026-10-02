@@ -16,6 +16,11 @@ EOF
 }
 
 mode=check
+cuda_profile=${VLM_JSPACE_CUDA_PROFILE:-cu130}
+case "$cuda_profile" in
+    cu126 | cu130) ;;
+    *) die "VLM_JSPACE_CUDA_PROFILE must be cu126 or cu130" ;;
+esac
 case "${1:-}" in
     "" | --check) ;;
     --sync) mode=sync ;;
@@ -88,6 +93,7 @@ umask 077
     printf 'export VLM_JSPACE_ARTIFACT_ROOT=%q\n' "$VLM_JSPACE_ARTIFACT_ROOT"
     printf 'export UV_CACHE_DIR=%q\n' "$UV_CACHE_DIR"
     printf 'export UV_PROJECT_ENVIRONMENT=%q\n' "$UV_PROJECT_ENVIRONMENT"
+    printf 'export VLM_JSPACE_CUDA_PROFILE=%q\n' "$cuda_profile"
 } >"$environment_file"
 
 printf 'RAM: '
@@ -121,6 +127,6 @@ if [[ $mode == check ]]; then
 fi
 
 cd "$repo_root"
-uv sync --locked --extra cu130 --group dev --group lens --group qwen
+uv sync --locked --extra "$cuda_profile" --group dev --group lens --group qwen
 "$UV_PROJECT_ENVIRONMENT/bin/python" scripts/environment_preflight.py --require-cuda
 printf 'Locked CUDA environment is ready. No model or dataset was loaded.\n'
