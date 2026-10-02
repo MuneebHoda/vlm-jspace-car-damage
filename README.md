@@ -148,8 +148,9 @@ calibration on a balanced validation subset and evaluation on a disjoint
 balanced validation subset. Its controls are clean, degraded, no-op, full-reference, sparse J-Space,
 ordinary-logit-lens, decomposition-remainder, and three norm-matched random
 conditions. The clean image is privileged reference information; this protocol
-does not claim autonomous robustness or image enhancement. This merged code has
-CPU checks; no executed GPU restoration result is claimed.
+does not claim autonomous robustness or image enhancement. The unified workbench
+includes the archived September 25 GPU pilot with 348 recorded rows. This earlier
+3B pilot remains separate from the completed 7B causal follow-up.
 
 ```bash
 CARDD_ROOT=/authorized/CarDD \

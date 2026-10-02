@@ -2,6 +2,24 @@
 
 One website now presents the resident 7B image assessment, the full original research explorer, the four causal follow-up views, the earlier 3B steering/restoration replays, the CPU text-model J-Lens reference, and figures/briefing material. Shared navigation and presentation mode keep the research story on one URL. Earlier experiments retain their own model, cohort, status and provenance.
 
+The website has 11 navigation views:
+
+| View | Evidence and interaction |
+|---|---|
+| Study overview | Research question, measured findings and links into the study |
+| Image assessment | Existing resident Qwen2.5-VL-7B service; saved cases, authorized uploads, layer inspection, perturbation diagnostics and result export |
+| Saved measurements | Original 7B study; 16,926 prediction/perturbation records, 3,626 image-detail pages and all-checkpoint aggregate readouts |
+| Readability | Train-only supervised probes, omitted-label comparisons, blank and permuted-label controls |
+| Sparse structure | Saved full-vocabulary decompositions, token pieces, coefficients and reconstruction diagnostics |
+| Region grounding | Frozen validation cases, damage masks, matched controls and recorded likelihood/reporting outcomes |
+| Restoration | All 120 frozen lamp-positive validation cases and 12 planned arms, including norm-ineligible cells |
+| 3B steering replay | Three earlier recorded runs; 122 rows, including six explicitly not-run CPU records |
+| Restoration pilot | Earlier 3B single-label study; 348 source records and the original evaluation/showcase selectors |
+| Text J-Lens reference | All five completed CPU SmolLM2-135M reproductions: three September 13 runs and two September 25 presentation runs |
+| Figures & briefing | 43 original-study figure pairs, four follow-up figures, the original briefing and speaker notes, walkthrough video and aggregate downloads |
+
+The eight-step Present mode follows overview, assessment, saved measurements, the four follow-up views and presentation material. The earlier experiment views remain available from navigation. On narrow screens, the View selector provides the same 11 choices. The safe repository inventory is [unified-demo-inventory.json](unified-demo-inventory.json); photographs, predictions, login files and the compiled site stay private.
+
 The original offline packages remain intact. The unified bundle copies their saved evidence into a private directory, compresses large HTML/JSON files without dropping measurements, and loads each inspector when first selected. Same-origin embedded views retain the existing scientific controls and tables. The original explorer shows a compact table; selecting a row exposes every field and its layer-detail link.
 
 Build the bundle outside Git from the completed private artifacts:
@@ -15,6 +33,8 @@ python -m vlm_jspace.unified_demo \
   --jlens-artifacts /private/earlier-runs/cpu-jlens-demo \
   --dataset-root /private/CarDD --output /private/unified-site
 ```
+
+Pass the parent of the earlier `demo`, `demo-cpu` and `demo-gpu` collections to `--steering-artifacts` to include all three recorded steering runs. For all five CPU text runs, prepare a private collection containing their `manifest.json`, `metrics.json`, `readouts.jsonl` and optional `presentation.png`. Model weights and lens checkpoints are unnecessary for replay. Partial, failed and not-run records remain visible; the CPU text reproduction is engineering evidence rather than vehicle-damage evidence.
 
 Serve the private bundle on its existing authorized machine. Keep photographs and case records outside Git. The stdlib server binds to localhost and requires HTTP Basic authentication for the page and every asset. It refuses directory listings, secret files and symlinks escaping the asset directory. Browser caching and indexing are disabled. Expose it through an HTTPS tunnel; do not expose the localhost origin through plaintext public HTTP.
 

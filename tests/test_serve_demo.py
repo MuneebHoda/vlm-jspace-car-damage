@@ -3,6 +3,8 @@ from __future__ import annotations
 import base64
 import gzip
 import json
+import socket
+import struct
 import threading
 import urllib.error
 import urllib.request
@@ -80,6 +82,7 @@ def test_assessment_proxy_preserves_auth_uploads_streaming_and_cache_boundaries(
     (assets / "escape.html.gz").symlink_to(secret)
     calls: list[tuple[str, str, bytes, dict[str, str]]] = []
     release = threading.Event()
+    abandoned_stream_closed = threading.Event()
 
     class Upstream(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -100,6 +103,17 @@ def test_assessment_proxy_preserves_auth_uploads_streaming_and_cache_boundaries(
                 self.send_header("Content-Type", "text/event-stream")
                 self.send_header("Connection", "close")
                 self.end_headers()
+                if "session_hash=abandoned" in self.path:
+                    self.wfile.write(b"data: connected\n\n")
+                    self.wfile.flush()
+                    self.connection.settimeout(2)
+                    try:
+                        if self.connection.recv(1) == b"":
+                            abandoned_stream_closed.set()
+                    except TimeoutError:
+                        pass
+                    self.close_connection = True
+                    return
                 data = (
                     "data: "
                     + json.dumps({"url": origin + "/file", "token": "损伤"}, ensure_ascii=False)
@@ -263,6 +277,28 @@ def test_assessment_proxy_preserves_auth_uploads_streaming_and_cache_boundaries(
         with pytest.raises(urllib.error.HTTPError) as error:
             urllib.request.urlopen(request("/index.html", data=b"x"))
         assert error.value.code == 400
+        with urllib.request.urlopen(
+            request("/assessment/gradio_api/queue/data?session_hash=abandoned"), timeout=2
+        ) as response:
+            assert response.readline() == b"data: connected\n"
+            assert response.readline() == b"\n"
+        assert abandoned_stream_closed.wait(timeout=1), "Aborted SSE must close its upstream reader"
+        abandoned_stream_closed.clear()
+        with socket.create_connection(("127.0.0.1", server.server_port), timeout=2) as connection:
+            connection.sendall(
+                (
+                    "GET /assessment/gradio_api/queue/data?session_hash=abandoned-reset "
+                    "HTTP/1.1\r\n"
+                    f"Host: 127.0.0.1:{server.server_port}\r\nAuthorization: {auth}\r\n\r\n"
+                ).encode()
+            )
+            received = b""
+            while b"data: connected\n\n" not in received:
+                chunk = connection.recv(4096)
+                assert chunk
+                received += chunk
+            connection.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+        assert abandoned_stream_closed.wait(timeout=1), "Reset SSE must close its upstream reader"
         with urllib.request.urlopen(
             request("/assessment/gradio_api/queue/data?session_hash=fixture"), timeout=2
         ) as response:

@@ -1,4 +1,4 @@
-"""Serve saved findings on localhost with authentication for every file."""
+"""Serve authenticated saved and live views for the unified research workbench."""
 
 from __future__ import annotations
 
@@ -10,8 +10,11 @@ import http.client
 import io
 import json
 import re
+import select
 import shutil
+import socket
 import tempfile
+import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, BinaryIO
@@ -251,19 +254,46 @@ def make_server(
                 if data is not None:
                     self.wfile.write(data)
                 else:
-                    pending = b""
-                    while chunk := response.read1(64 * 1024):
-                        pending += chunk
-                        lines = pending.split(b"\n")
-                        pending = lines.pop()
-                        for line in lines:
-                            self.wfile.write(line.replace(old, new) + b"\n")
-                        self.wfile.flush()
-                        if len(pending) > UPLOAD_LIMIT:
-                            raise ValueError("Assessment event exceeds the response limit")
-                    if pending:
-                        self.wfile.write(pending.replace(old, new))
-                    self.wfile.flush()
+                    # Idle upstream reads otherwise hide an abandoned browser's EOF.
+                    # Shutdown wakes read1 and releases that session's queue reader.
+                    with socket.fromfd(
+                        response.fileno(), socket.AF_INET, socket.SOCK_STREAM
+                    ) as sock:
+                        stopped = threading.Event()
+
+                        def close_abandoned_stream() -> None:
+                            while not stopped.wait(0.1):
+                                try:
+                                    readable, _, _ = select.select([self.connection], [], [], 0)
+                                    if not readable or self.connection.recv(1, socket.MSG_PEEK):
+                                        continue
+                                except (OSError, ValueError):
+                                    pass
+                                try:
+                                    sock.shutdown(socket.SHUT_RDWR)
+                                except OSError:
+                                    pass
+                                return
+
+                        watcher = threading.Thread(target=close_abandoned_stream, daemon=True)
+                        watcher.start()
+                        try:
+                            pending = b""
+                            while chunk := response.read1(64 * 1024):
+                                pending += chunk
+                                lines = pending.split(b"\n")
+                                pending = lines.pop()
+                                for line in lines:
+                                    self.wfile.write(line.replace(old, new) + b"\n")
+                                self.wfile.flush()
+                                if len(pending) > UPLOAD_LIMIT:
+                                    raise ValueError("Assessment event exceeds the response limit")
+                            if pending:
+                                self.wfile.write(pending.replace(old, new))
+                            self.wfile.flush()
+                        finally:
+                            stopped.set()
+                            watcher.join(timeout=1)
             except (OSError, http.client.HTTPException, ValueError):
                 if not sent:
                     self.send_error(502, "Live assessment service is unavailable")
