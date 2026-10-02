@@ -706,7 +706,11 @@ def render_figures(result: dict[str, Any], output: Path) -> None:
             axis,
             [
                 (
-                    arm + (" (privileged)" if arm == "full_clean_state" else ""),
+                    arm
+                    + {
+                        "full_clean_state": " (privileged reference)",
+                        "wrong_image": " (privileged donor)",
+                    }.get(arm, ""),
                     restoration["arms"].get(arm, {}).get(metric, {}),
                 )
                 for arm in arms

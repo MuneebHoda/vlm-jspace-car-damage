@@ -127,3 +127,55 @@ def test_same_model_different_run_manifest_cannot_mix_cases_with_aggregate(tmp_p
     )
     with pytest.raises(ValueError, match="aggregate source manifest"):
         run(args)
+
+
+@pytest.mark.parametrize("stage", ["regions", "restoration"])
+def test_intact_protocol_with_same_ids_cannot_relabel_saved_causal_cases(
+    tmp_path: Path, stage: str
+) -> None:
+    report, source = tmp_path / "report", tmp_path / stage
+    report.mkdir()
+    source.mkdir()
+    protocol = {
+        "cohorts": {
+            "region": {"image_ids": ["validation:1"]},
+            "restoration": {"image_ids": ["validation:1"]},
+            "development": {"image_ids": ["train:1"]},
+        },
+        "region_focal_classes": {"validation:1": "lamp broken"},
+    }
+    protocol["protocol_sha256"] = stable_hash(protocol)
+    protocol_path = tmp_path / "protocol.json"
+    protocol_path.write_text(json.dumps(protocol))
+    manifest_path = source / "manifest.json"
+    manifest_path.write_text(
+        json.dumps({"status": "running", "protocol_sha256": protocol["protocol_sha256"]})
+    )
+    (report / "aggregate.json").write_text(
+        json.dumps(
+            {
+                "test_split_used": False,
+                "sources": {stage: {"manifest_sha256": sha256_file(manifest_path)}},
+            }
+        )
+    )
+    args = SimpleNamespace(
+        report=report,
+        protocol=protocol_path,
+        regions=source if stage == "regions" else None,
+        restoration=source if stage == "restoration" else None,
+        sparse=None,
+        dataset_root=None,
+        manifest=None,
+        output=tmp_path / "valid-demo",
+    )
+    run(args)
+    original_ids = protocol["cohorts"]
+    protocol.pop("protocol_sha256")
+    protocol["region_focal_classes"] = {"validation:1": "dent"}
+    protocol["protocol_sha256"] = stable_hash(protocol)
+    assert protocol["cohorts"] == original_ids
+    protocol_path.write_text(json.dumps(protocol))
+    args.output = tmp_path / "mismatched-demo"
+    with pytest.raises(ValueError, match="supplied frozen protocol"):
+        run(args)

@@ -180,6 +180,14 @@ def build_payload(args: argparse.Namespace) -> dict[str, Any]:
         {key: value for key, value in protocol.items() if key != "protocol_sha256"}
     ):
         raise ValueError("demo requires the intact frozen cohort protocol")
+    for stage in ("regions", "restoration"):
+        directory = getattr(args, stage)
+        if (
+            directory is not None
+            and json.loads((directory / "manifest.json").read_text()).get("protocol_sha256")
+            != protocol["protocol_sha256"]
+        ):
+            raise ValueError(f"{stage} demo source differs from the supplied frozen protocol")
     region_ids = protocol["cohorts"]["region"]["image_ids"]
     restoration_ids = protocol["cohorts"]["restoration"]["image_ids"]
     sparse_ids = protocol["cohorts"]["development"]["image_ids"][:12]
