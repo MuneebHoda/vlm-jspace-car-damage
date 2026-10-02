@@ -1,49 +1,78 @@
-# Fall 2026 Weekly Plan
+# Fall 2026 capacity checkpoints
 
-## Operating cadence
+Current plan: October 1, 2026. Follow the
+[research milestones](../docs/milestones.md) and
+[J-Space-first roadmap (#7)](https://github.com/MuneebHoda/vlm-jspace-car-damage/issues/7).
+The [scope decision](../docs/decisions/2026-10-01-research-scope.md) preserves the
+historical calendar and explains the current preliminary-study settings.
+Old scheduled dates are planning history, not proof that work was completed then.
+
+## Recorded operating cadence
 
 - Wednesday, 5 PM Central: freeze reportable results.
 - Thursday morning: cross-review every result with a second contributor.
-- Thursday, noon: submit the weekly report, ahead of the 1 PM cutoff.
+- Thursday, noon: submit the weekly report, ahead of the recorded 1 PM cutoff.
 - Friday, 1–2 PM: advisor meeting; decisions and action items stay in the
   original capstone email thread.
 
-## Team
+This revision preserves that cadence and known course/sponsor obligations. The
+user separately requested an October 2, 9:00 AM Central GPU freeze and noon
+preliminary package. Those dates do not establish a final semester submission
+deadline. Confirm external submission audience, template, format, deadline and
+destination before final delivery; do not infer them from the supplied deck's name.
 
-Contributors are Muneeb, Chenxin, and ShangMing. This plan tracks work and exit
-criteria only; it does not assign tasks to individuals. Every reported result
-must still receive a second review.
+## Team and available capacity
 
-## Weekly execution plan
+Contributors remain Muneeb, Chenxin and ShangMing. Owners and reviewers are
+unassigned until the team agrees; no hours or new commitments are assumed.
+Human second-contributor review remains pending for the preliminary results.
 
-| Week | Dates | Work and exit deliverable | Advisor question | Weekly-report evidence | Gate for next week |
-|---|---|---|---|---|---|
-| 1 | Sep 1–4 | Create the private repository and documentation; submit the CarDD license form; summarize the J-space reference; freeze separate research and product-demo criteria. | Do the research claims, demo scope, and data-use rules match CCC's expectations? | Repository link, data-request status, research gates, demo journey, initial risks. | Clean clone passes; protocols are reviewable; data and GPU statuses are recorded. |
-| 2 | Sep 7–11 | Validate Python 3.11, `uv`, CUDA, Qwen2.5-VL-7B, and the target GPU; define dataset/run manifests and the shared inference interface; complete a two-image smoke test when authorized data is available. | Is the GPU budget compatible with both lens fitting and a responsive live demo? | Environment versions, model revision, smoke output, peak memory, warm inference time. | Compatibility succeeds and versions can be locked; otherwise apply the measured fallback. |
-| 3 | Sep 14–18 | Audit CarDD labels/splits; freeze both prompt protocols; validate concept tokenization; run the validation baseline; prove the baseline function can serve both CLI and demo. | Are the metrics and baseline output understandable to both technical and executive users? | Split counts, prompts, F1, parse rate, response schema, failure cases. | Data and output contracts are frozen without test use; no duplicate demo inference path exists. |
-| 4 | Sep 21–25 | Reproduce Anthropic's J-lens workflow on a small text-only Qwen model and validate activation, Jacobian, and readout shapes. | Is the reproduction evidence strong enough to begin the expensive primary-model fit? | Exact command, model revision, runtime, readout example, limitations. | Small-model lens saves, reloads, and produces meaningful intermediate readouts. |
-| 5 | Sep 28–Oct 2 | Benchmark one Qwen2.5-VL-7B fitting prompt; apply the 72-GPU-hour fallback rule; produce 25/50/100-prompt lens checkpoints where feasible. | Should the team retain 7B or activate the measured 3B interpretability fallback? | Runtime projection, memory profile, fit configuration, hashes, convergence preview. | Primary interpretability model is frozen and at least one usable lens loads successfully. |
-| 6 | Oct 5–9 | Implement the thin multimodal adapter; capture image-token, final-user, and teacher-forced response activations; expose one inspection result schema. | Which positions best represent pre-verbal reasoning without label leakage? | Shape checks, token-position map, controlled heatmap, deterministic replay check. | Two authorized images complete multimodal capture and readout end to end. |
-| 7 | Oct 12–16 | Run class-balanced discovery for all six concepts and build the first demo vertical slice: upload an image and display the shared baseline result. | Do the observed concepts and initial user journey explain the project clearly? | Readout ranks, Recall@10, emergence plots, baseline-demo recording, failures. | Every class has discovery results and the demo uses the research inference function. |
-| 8 | Oct 19–23 | Evaluate controls and stability, freeze the validation layer band, and add the J-space layer visualization to the demo. | Are the controls scientifically sufficient and the visualization understandable without oversimplifying? | AUROC, confidence intervals, control comparisons, frozen layer band, usability notes. | Concept mapping and layer band are frozen; demo renders the same stored scores used in analysis. |
-| 9 | Oct 26–30 | Implement and verify steering, suppression, swaps, and random controls; add validated intervention controls and side-by-side output to the demo. | Which interventions are both scientifically defensible and useful to demonstrate live? | Invariant checks, equations, validation examples, demo comparison recording. | Interventions are deterministic and the interface cannot select unsupported settings. |
-| 10 | Nov 2–6 | Tune strengths on validation only, freeze the causal configuration, and complete the demo's error/loading/reset/export flows. | Does the chosen operating range balance target effect, non-target disruption, and live-demo clarity? | Validation curves, frozen protocol, error-state checklist, export example, latency. | No scientific choice remains open; complete demo journey succeeds on the target GPU. |
-| 11 | Nov 9–13 | Execute and lock the held-out test matrix; connect only frozen research results and controls to the demo. | Are any reruns justified by infrastructure failure rather than unfavorable outcomes? | Run IDs, completeness, flip rates, probability shifts, demo provenance panel. | Results are immutable and the demo displays their exact model/lens/run provenance. |
-| 12 | Nov 16–20 | Complete statistics and robustness analysis; freeze experiments; stabilize the product demo and run its scripted smoke test. | Which limitations must be prominent in both the report and demo disclaimer? | Final effects and intervals, null findings, demo smoke log, latency and failure-state results. | Claims trace to manifests; research and demo acceptance tests pass. |
-| 13 | Nov 23–27 | Write the report, build figures, perform demo usability testing, document limitations, and storyboard the combined presentation; use the holiday as buffer unless CCC confirms the meeting. | Does the combined research-and-product story work for technical and executive audiences? | Report draft, claim-evidence table, usability findings, presentation outline and demo script. | A second review verifies every result and the full presentation path is rehearsable. |
-| 14 | Nov 30–Dec 4 | Reproduce results from a clean checkout; finalize the CSO slides, demo fallback recording, and live rehearsal; tag the reviewed release. | What caveats and next steps should accompany the final conclusion and live product demonstration? | Reproduction log, final report, live-demo checklist, recording, slides, release tag. | Research, product-demo, and delivery criteria pass; repository remains private pending approvals. |
+Proposed parallel lanes are data/evaluation, model/lens implementation, and
+J-Space/intervention analysis. CPU scaffolding, synthetic math and protocol
+drafting can run while data/compute access or real-model work proceeds. Admit
+GPU jobs sequentially using measured runtime/storage and a 25% saving/copying/
+packaging buffer. Never run two heavy GPU workloads concurrently. Record the
+available allocation and team capacity before attaching dates to the next gate.
 
-## Decision log template
+## Next checkpoints
 
-Record decisions in the weekly report and original email thread using:
+| Checkpoint | Work and issues | Required weekly evidence | Exit condition / current status |
+| --- | --- | --- | --- |
+| Preserve and review the preliminary study | #1/#3/#11–#13/#15/#21/#22 | Immutable run IDs, cohort/concept/fit hashes, complete metrics/controls, source checks, claim limitations and reviewer discrepancies | October 2 preliminary workload/package completed; second-contributor review and remaining issue criteria pending. All 374 test images stay frozen. |
+| Complete foundational method contracts | #4/#12/#13 | Reference estimator audit, complete token/prompt/continuation contracts, independent fit diagnostics and modality-transfer decision | Close only the evidenced issue slices; CPU/toy work can proceed in parallel with the next checkpoint. |
+| Build real sparse J-Space | #14, then #15/#16 | Full eligible-vocabulary dictionary; toy/oracle/chunking checks; real k/support/reconstruction/residual/runtime/memory results | Sparse decomposition is core. Readout ranking and the existing fixed-coordinate sensitivity study do not pass this gate. |
+| Validate semantic intervention, grounding and task use | #16/#17/#18 | Geometry-correct semantic controls, multiple random/wrong-class/residual controls, matched-region perturbations/restoration and counterbalanced operation results | Freeze development-selected candidates and retain failed/null outcomes. No semantic steering or cross-task success is currently claimed. |
+| Complete bounded supplied extensions | #19/#20 | Reviewed MLP/component definition and controlled attribution pilot; pure-vision output-space decision and bounded prototype or explicit agreed feasibility limitation | Preserve neuron attribution and pure-vision obligations without a whole-model atlas or model zoo. Dates depend on agreed capacity. |
+| Freeze and evaluate once | #21 | Dated exposure log, second-reviewed primary contrast/sample budget/multiplicity/failure policy, signed protocol/config hashes | Only after methodology lock, perform the one final held-out evaluation. Current validation selection remains exploratory. |
+| Reproduce and deliver the semester report | #5/#22 | Claim-to-evidence report, clean-checkout reproduction/discrepancy log, agreed scope/template, reviewed slides/recording | Preliminary presentation materials exist; semester acceptance, final submission arrangements and human sign-off remain pending. |
+
+The next weekly report should state which artifacts changed, their actual dates,
+remaining acceptance gaps and measured capacity. It should not mark an entire
+issue complete because a supporting slice or demo is ready. Mixed and null
+findings are reportable when their methods and limitations are reviewed.
+
+The completed preliminary study is documented in
+[the committed results](../results/h100-2026-10-02/README.md) and
+[completed versus incomplete work](../results/h100-2026-10-02/completed-vs-incomplete.md).
+The supplied CCC deck is available locally; its role as a required submission
+template is still unconfirmed.
+
+## Decision and exposure record
+
+Record substantive decisions in the repository and carry their links into the
+weekly report and original capstone email thread:
 
 ```text
 Date:
-Decision:
-Evidence:
-Affected task or milestone:
-Impact on preregistration or schedule:
+Decision and authority:
+Evidence and immutable artifact IDs:
+Affected issues / gate:
+Available capacity and schedule impact:
+Split / label / model-outcome exposure:
+Owner / reviewer agreement, if established:
 ```
 
-Changing a frozen research choice requires an explicit entry explaining why the
-change is an infrastructure correction rather than a response to test results.
+Separate infrastructure corrections from outcome-dependent exploratory changes.
+Preserve earlier settings and failures; record changed hypotheses, token aliases,
+layers, strengths or endpoints as new analyses. Freeze confirmatory choices
+before test outcomes, and do not claim human review from automated checks.
