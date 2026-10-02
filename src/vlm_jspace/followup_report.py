@@ -12,6 +12,7 @@ from typing import Any
 import numpy as np
 
 from .artifacts import atomic_write_json, sha256_file, stable_hash
+from .checkpoints import PINNED_QWEN_7B
 from .data.cardd import EXPECTED_DAMAGE_CLASSES
 
 PROMPTS = ("closed_v1", "closed_v2")
@@ -82,6 +83,8 @@ def _index(rows: Sequence[dict[str, Any]]) -> dict[str, dict[str, dict[str, Any]
         identity, prompt, condition = row["base_image_id"], row["prompt_id"], row["condition"]
         if not identity.startswith("validation:") or row.get("split") != "validation":
             raise ValueError("causal aggregates forbid test and unknown splits")
+        if row.get("model_revision") != PINNED_QWEN_7B.model_revision:
+            raise ValueError("causal aggregates require the pinned 7B model revision")
         if prompt not in PROMPTS or row.get("cache") is not False:
             raise ValueError("causal comparisons require both frozen closed prompts and cache off")
         if condition in images[identity][prompt]:

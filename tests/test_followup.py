@@ -172,3 +172,29 @@ def test_batched_teacher_scores_exact_source_hook_and_noop_parity(monkeypatch) -
     modified.model_inputs["image_grid_thw"][0, 1] = 3
     with pytest.raises(ValueError, match="visual preprocessing"):
         followup.batch_scoring_inputs([candidates[0], modified], 0)
+
+
+def test_gpu_qa_only_accepts_frozen_eligible_training_cases() -> None:
+    import runpy
+    from pathlib import Path
+
+    namespace = runpy.run_path(
+        Path(__file__).resolve().parents[1] / "scripts/check_followup_causal.py"
+    )
+    select = namespace["training_qa_cases"]
+    rows = [
+        {"identity": identity, "split": split, "eligible": True}
+        for identity, split in (
+            ("train:1", "train"),
+            ("train:2", "train"),
+            ("validation:1", "validation"),
+            ("test:1", "test"),
+        )
+    ]
+    manifest = {"images": rows, "subsets": {"concept_discovery": ["train:1", "train:2"]}}
+    protocol = {"cohorts": {"development": {"image_ids": ["train:2", "train:1"]}}}
+    assert [row["identity"] for row in select(manifest, protocol)] == ["train:2", "train:1"]
+    for identity in ("validation:1", "test:1", "train:1", "unknown"):
+        invalid = {"cohorts": {"development": {"image_ids": [identity, "train:1"]}}}
+        with pytest.raises(ValueError, match="development train"):
+            select(manifest, invalid)

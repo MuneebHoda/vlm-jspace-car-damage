@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 
+from vlm_jspace.checkpoints import PINNED_QWEN_7B
 from vlm_jspace.followup_report import (
     holm_adjust,
     paired_bootstrap,
@@ -17,6 +18,7 @@ def row(image: int, prompt: str, condition: str, score: float) -> dict:
         "condition": condition,
         "split": "validation",
         "cache": False,
+        "model_revision": PINNED_QWEN_7B.model_revision,
         "focal_class": "lamp broken",
         "status": "completed",
         "parse_success": True,
