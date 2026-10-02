@@ -11,10 +11,10 @@ damage concepts, test whether manipulating those directions causally changes
 the model's conclusions, and expose the resulting workflow through a polished
 working demo.
 
-The project gives equal weight to a reproducible mechanistic-interpretability
-study and a product-level demonstration of the method. The demo is a research
-tool, not a production insurance decision system. A carefully measured null
-result is valid; claims will follow the pre-registered evidence thresholds in
+The research core is full-vocabulary sparse J-Space decomposition, visual
+grounding, selective intervention and cross-task use. The demo supports inspection
+of that evidence. A carefully measured null result is valid; preliminary findings
+and pending confirmatory review are distinguished in
 [the milestone plan](docs/milestones.md).
 
 ```mermaid
@@ -40,16 +40,19 @@ flowchart LR
 4. Do targeted interventions change the intended damage conclusion more than
    norm-matched random and wrong-class controls?
 
-### Pre-registered hypotheses
+### Current evidence and protocol status
 
-- Damage concepts will outperform shuffled-image and random-label controls in
-  at least two adjacent language-model layers.
-- Direction estimates will converge between the 50- and 100-prompt lens fits.
-- Targeted interventions will change held-out target-label likelihood more than
-  the control interventions while preserving parseable output.
-- Positive evidence requires both discovery and causal criteria for at least
-  four of the six CarDD concepts. Otherwise, we report the result as mixed or
-  null without changing the test after seeing test-set outcomes.
+The completed preliminary study measures closed-set behavior, vocabulary
+readouts, whole-image grounding controls and numerical sensitivity. It does not
+establish sparse decomposition or semantic steering. Final primary contrasts,
+precision, multiplicity and exposure handling require second-contributor review
+under [issue #21](https://github.com/MuneebHoda/vlm-jspace-car-damage/issues/21)
+before the one held-out test evaluation.
+
+The inherited adjacent-layer and four-of-six rules are historical proposals,
+not current preregistered acceptance thresholds. Their source and the current
+execution decision remain traceable in
+[the dated scope decision](docs/decisions/2026-10-01-research-scope.md).
 
 ## Team
 
@@ -81,24 +84,27 @@ The official splits have fixed roles:
 
 - Behavioral and primary interpretability model:
   [`Qwen/Qwen2.5-VL-7B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct).
-- Fallback interpretability model: Qwen2.5-VL-3B if the measured 7B lens fit
-  exceeds 72 GPU-hours or fails on an 80 GB GPU at `dim_batch=1`.
+- Fallback interpretability model: Qwen2.5-VL-3B only if the measured/projected
+  7B lens fit exceeds 72 GPU-hours or still fails at `dim_batch=1`.
 - Lens implementation: Anthropic's Apache-licensed
   [`jacobian-lens`](https://github.com/anthropics/jacobian-lens), pinned as a
   dependency rather than copied.
-- Compute target: A100 or H100 with 80 GB memory.
+- Measured compute: NVIDIA H100 with 95,830 MiB total memory; the 7B lens fit
+  completed at `dim_batch=8`. See the
+  [resource audit](results/h100-2026-10-02/resources.json).
 - No VLM fine-tuning is part of the core study.
 
 Two prompt protocols prevent a behavioral benchmark from being confused with
 the interpretability measurement:
 
-- **Label-free:** open-ended damage description without category names in the
-  prompt, used for activation discovery.
+- **Label-free:** category-name-free description prompts, used for activation
+  discovery. The current study captures prefills only; generated open-ended
+  descriptions remain pending.
 - **Closed-set:** deterministic, machine-parseable JSON classification, used
   for behavioral and causal evaluation.
 
 The implementation sequence, controls, metrics, risks, and exit criteria are in
-[docs/milestones.md](docs/milestones.md). The dated semester schedule is in
+[docs/milestones.md](docs/milestones.md). Capacity checkpoints are in
 [planning/weekly-plan.md](planning/weekly-plan.md).
 
 ## Product demo
@@ -128,16 +134,17 @@ clean-reference restoration workflow below remain available. The current 7B
 research app stays at `python -m vlm_jspace.demo` and keeps semantic steering
 disabled. See [setup commands](docs/setup.md#3b-exploratory-tools).
 
-### Recorded clean-reference restoration experiment
+### Exploratory clean-reference restoration workflow
 
-The exploratory Qwen2.5-VL-3B experiment in
-[`configs/jspace-restoration.toml`](configs/jspace-restoration.toml) fits the
-pinned upstream Jacobian lens on project-authored generic text, calibrates only
-on a balanced validation subset, and evaluates a disjoint balanced validation
-subset. It compares clean, degraded, no-op, full-reference, sparse J-Space,
+The Qwen2.5-VL-3B prototype configured in
+[`configs/jspace-restoration.toml`](configs/jspace-restoration.toml) implements
+pinned upstream Jacobian-lens fitting on project-authored generic text,
+calibration on a balanced validation subset and evaluation on a disjoint
+balanced validation subset. Its controls are clean, degraded, no-op, full-reference, sparse J-Space,
 ordinary-logit-lens, decomposition-remainder, and three norm-matched random
 conditions. The clean image is privileged reference information; this protocol
-does not claim autonomous robustness or image enhancement.
+does not claim autonomous robustness or image enhancement. This merged code has
+CPU checks; no executed GPU restoration result is claimed.
 
 ```bash
 CARDD_ROOT=/authorized/CarDD \
