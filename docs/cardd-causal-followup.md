@@ -1,0 +1,15 @@
+# CarDD causal follow-up
+
+The prospectively frozen implementation protocol is [cardd-followup.json](../configs/cardd-followup.json). This study asks whether Qwen2.5-VL-7B retains visually grounded damage information it omits from its generated answer, and whether its sparse J-Space component contributes to that answer.
+
+Reuse the completed 2,780-image training and 810-image validation captures for supervised probes and the full-vocabulary sparse study. Closed-set omissions are joined only to activations from the exact closed-set input. Label-free probes remain a separate analysis. Training-only image-group cross-validation selects regularization; validation cannot select it.
+
+Region experiments develop geometry on 60 training images, then freeze a 240-image validation cohort. The focal class is the least prevalent annotated class under training prevalence. Target masks are annotation polygon unions. Controls translate the same bitmap without clipping and avoid all annotated damage; unmatched controls remain explicit exclusions. Image dimensions and processor visual grids must agree across conditions.
+
+Restoration uses 120 annotation-selected lamp-positive validation images, including recognized and omitted cases. At layer 22/pre-generation, decompose the clean-minus-occluded residual using J100 and the ordinary full-vocabulary dictionary. Compare 12 arms, using three independent random seeds and actual BF16-applied norm matching within 1%. Component and control edits stay at or below 2% of the corrupted residual norm. Full clean-state replacement is a separately labeled privileged reference.
+
+Both causal stages use deterministic generated multilabel answers and actual teacher-forced likelihoods of fixed complete canonical JSON continuations. Cache is disabled. No-op and zero hooks must preserve generated tokens and likelihoods; scoped hooks are removed after errors. Candidate continuation scores are not calibrated category probabilities. No unchanged-accuracy target is assigned to occluded images.
+
+The four predeclared primary contrasts use 2,000 original-image bootstrap resamples and Holm multiplicity adjustment. Other findings are descriptive. Previously exposed validation remains exploratory. All 374 test images stay frozen pending methodology lock and human review.
+
+Each workload benchmarks approximately 50 cells and requires a 25% time buffer before admission. Dictionaries live only in memory. A stage stops with durable partial records at its cap or before disk falls below 2 GiB. Private captures, masks, images, model tensors and image-level records remain outside Git; only code, aggregate results, material hashes and provenance are committed. This release is separate from the original October 2 presentation package.

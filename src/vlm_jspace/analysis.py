@@ -362,6 +362,17 @@ def load_unembedding(model_id: str, revision: str, device: str) -> tuple[Any, An
     return tensors[0], tensors[1], float(config.rms_norm_eps), int(config.num_hidden_layers)
 
 
+def production_logits(
+    residual: Any, norm: Any, head: Any, epsilon: float, jacobian: Any = None
+) -> Any:
+    """The frozen FP32 readout path, shared with its numerical reference audit."""
+    values = residual.float()
+    if jacobian is not None:
+        values = values @ jacobian.float().T
+    normalized = values * torch.rsqrt(values.square().mean(-1, keepdim=True) + epsilon)
+    return (normalized * norm.float()) @ head.float().T
+
+
 def _load_cells(run_dirs: list[Path], revision: str, spec: dict[str, Any]) -> list[dict[str, Any]]:
     cells = []
     seen = set()
@@ -565,10 +576,7 @@ def run(args: argparse.Namespace) -> Path:
                         prediction = []
                     for start in range(0, len(flattened), args.batch_size):
                         residual = flattened[start : start + args.batch_size]
-                        normalized = residual * torch.rsqrt(
-                            residual.square().mean(-1, keepdim=True) + epsilon
-                        )
-                        logits = (normalized * norm) @ head.T
+                        logits = production_logits(residual, norm, head, epsilon)
                         scored = concept_scores(logits, spec)
                         for offset in range(len(residual)):
                             index = start + offset
