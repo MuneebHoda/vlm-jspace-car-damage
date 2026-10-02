@@ -76,9 +76,11 @@ def test_restoration_averages_seeds_before_images_and_retains_norm_exclusions() 
         for condition, score in (
             ("clean", 0),
             ("corrupted", 0),
+            ("full_clean_state", 0),
             ("jspace", 4),
             ("ordinary", 2),
             ("remainder", 1),
+            ("wrong_image", 1),
             ("random_101", 1),
             ("random_202", 3),
             ("random_303", 5),
@@ -87,6 +89,13 @@ def test_restoration_averages_seeds_before_images_and_retains_norm_exclusions() 
     result = restoration_analysis(rows, 2)
     assert result["primary"]["jspace_minus_random_mean"]["mean"] == 1
     assert result["primary"]["jspace_minus_random_mean"]["n_images"] == 2
+    assert result["arms"]["full_clean_state"]["privileged_reference"] is True
+    assert result["arms"]["wrong_image"]["privileged_reference"] is False
+    assert result["arms"]["wrong_image"]["privileged_wrong_image_donor"] is True
+    assert result["arms"]["jspace"]["privileged_wrong_image_donor"] is False
+    assert "only the uncapped full_clean_state comparator" in result["reference_provenance"]
+    assert "components and matched norm calibration" in result["reference_provenance"]
+    assert "privileged training donor" in result["reference_provenance"]
     for item in rows:
         if item["base_image_id"] == "validation:2" and item["condition"] == "jspace":
             item["norm_matching_eligible"] = False

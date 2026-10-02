@@ -394,6 +394,7 @@ def restoration_analysis(rows: list[dict[str, Any]], planned_images: int) -> dic
         }
         arms[arm]["recovery_prompt_pairs"] = int(sum(metrics["recovery_prompt_pairs"]))
         arms[arm]["privileged_reference"] = arm == "full_clean_state"
+        arms[arm]["privileged_wrong_image_donor"] = arm == "wrong_image"
     return {
         "planned_images": planned_images,
         "recorded_images": len(images),
@@ -417,6 +418,12 @@ def restoration_analysis(rows: list[dict[str, Any]], planned_images: int) -> dic
         else None,
         "recovery_definition": "Lamp reported after patch among clean-recognized/corrupt-omitted "
         "prompt pairs; average seeds then eligible prompts within image",
+        "reference_provenance": (
+            "privileged_reference denotes only the uncapped full_clean_state comparator; "
+            "J100, ordinary and remainder components and matched norm calibration rely on the "
+            "privileged target clean state, and wrong_image additionally uses a privileged "
+            "training donor, indicated by privileged_wrong_image_donor."
+        ),
         "inference": "Clean references are privileged; remainder is not guaranteed orthogonal",
     }
 
