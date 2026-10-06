@@ -124,3 +124,42 @@ def select_random_control_neurons(
     """
     candidates = [i for i in range(intermediate_size) if i not in set(exclude)]
     return rng.sample(candidates, count)
+
+
+def ablate_neurons_logprob(
+    model: nn.Module,
+    prepared: PreparedQwenInput,
+    architecture: QwenArchitecture,
+    *,
+    layer: int,
+    neuron_indices: list[int],
+    target_token_id: int,
+    final_position: int,
+    device: torch.device,
+) -> float:
+    """The log-probability of `target_token_id` at `final_position`, after
+    zeroing `neuron_indices` in `layer`'s MLP activation across the WHOLE
+    sequence (a neuron is a persistent computation unit, not specific to one
+    position -- zeroing it only at final_position would not test "this
+    neuron never fires", it would test a different and less meaningful
+    question). Forward-only, no backward pass -- but still wrapped in
+    `torch.enable_grad()` because `gradient_logits` itself requires a
+    grad-enabled context to run at all (confirmed this session), even
+    though nothing here ever calls `.backward()`.
+    """
+    down_proj = architecture.decoder_blocks[layer].mlp.down_proj
+    index_tensor = torch.tensor(neuron_indices, dtype=torch.long)
+
+    def zero_neurons(_module: nn.Module, args: tuple[Tensor, ...]) -> tuple[Tensor, ...]:
+        ablated = args[0].clone()
+        ablated[..., index_tensor] = 0.0
+        return (ablated, *args[1:])
+
+    handle = down_proj.register_forward_pre_hook(zero_neurons)
+    try:
+        with torch.enable_grad():
+            logits = gradient_logits(model, prepared, device=device)
+    finally:
+        handle.remove()
+    log_probability = F.log_softmax(logits[0, final_position].float(), dim=-1)[target_token_id]
+    return float(log_probability.item())
