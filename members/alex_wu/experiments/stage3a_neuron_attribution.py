@@ -98,3 +98,29 @@ def neuron_gradients(
     finally:
         handle.remove()
     return gradient[0, final_position].detach().float().cpu()
+
+
+def stable_neurons_across_images(per_image_top_k: list[list[int]], *, min_images: int) -> list[int]:
+    """Neurons that appear in at least `min_images` of the per-image top-k
+    lists -- the Phase 1 -> Phase 2 handoff: a cheap per-image gradient
+    ranking is noisy, so only neurons that show up consistently across
+    several real images become ablation candidates.
+    """
+    counts: dict[int, int] = {}
+    for image_list in per_image_top_k:
+        for neuron in set(image_list):
+            counts[neuron] = counts.get(neuron, 0) + 1
+    return sorted(neuron for neuron, count in counts.items() if count >= min_images)
+
+
+def select_random_control_neurons(
+    exclude: list[int], *, intermediate_size: int, count: int, rng: random.Random
+) -> list[int]:
+    """`count` neuron indices drawn from [0, intermediate_size), excluding
+    `exclude` -- the control set Phase 2 ablates alongside the stable
+    candidates, so "did ablating this neuron hurt the answer" can be
+    compared against "does ablating ANY neuron hurt the answer about this
+    much by chance".
+    """
+    candidates = [i for i in range(intermediate_size) if i not in set(exclude)]
+    return rng.sample(candidates, count)
