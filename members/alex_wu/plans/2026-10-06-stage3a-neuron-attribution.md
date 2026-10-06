@@ -426,14 +426,18 @@ from members.alex_wu.experiments.stage3a_neuron_attribution import (
 
 
 def test_summarize_ablation_comparison_computes_mean_drops() -> None:
+    # stable_drops/control_drops are ALREADY-computed drops (baseline_logprob
+    # - ablated_logprob, computed by the caller -- see main()'s own call
+    # site), so this is a plain mean of each list, not a baseline-relative
+    # computation inside the function itself.
     result = summarize_ablation_comparison(
         baseline_logprob=-1.0,
-        stable_drops=[-2.0, -3.0],
-        control_drops=[-1.1, -0.9],
+        stable_drops=[2.0, 3.0],
+        control_drops=[0.1, -0.1],
     )
-    assert result["mean_stable_drop"] == 1.5
-    assert result["mean_control_drop"] == pytest.approx(0.1)
-    assert result["stable_minus_control"] == pytest.approx(1.4)
+    assert result["mean_stable_drop"] == 2.5
+    assert result["mean_control_drop"] == pytest.approx(0.0)
+    assert result["stable_minus_control"] == pytest.approx(2.5)
 
 
 def test_summarize_ablation_comparison_handles_empty_lists() -> None:

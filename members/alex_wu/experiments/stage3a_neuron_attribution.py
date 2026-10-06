@@ -163,3 +163,26 @@ def ablate_neurons_logprob(
         handle.remove()
     log_probability = F.log_softmax(logits[0, final_position].float(), dim=-1)[target_token_id]
     return float(log_probability.item())
+
+
+def summarize_ablation_comparison(
+    baseline_logprob: float, stable_drops: list[float], control_drops: list[float]
+) -> dict[str, float]:
+    """Mean log-probability drop for the stable candidate neurons vs. an
+    equal-sized random control set, and their difference -- a positive
+    `stable_minus_control` means the stable neurons hurt the answer more
+    than ablating random neurons does, the causal signal Phase 2 exists to
+    check for. `stable_drops`/`control_drops` are ALREADY-computed drops
+    (`baseline_logprob - ablate_neurons_logprob(...)`, computed by the
+    caller -- see main()'s own call site), so this function is a plain
+    mean of each list; `baseline_logprob` is accepted for interface
+    symmetry with the caller's own bookkeeping but not used in the
+    computation itself.
+    """
+    mean_stable = sum(stable_drops) / len(stable_drops) if stable_drops else 0.0
+    mean_control = sum(control_drops) / len(control_drops) if control_drops else 0.0
+    return {
+        "mean_stable_drop": mean_stable,
+        "mean_control_drop": mean_control,
+        "stable_minus_control": mean_stable - mean_control,
+    }
