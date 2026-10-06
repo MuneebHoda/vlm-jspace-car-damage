@@ -8,11 +8,33 @@ import pytest
 import torch
 
 from members.alex_wu.experiments.stage3a_neuron_attribution import (
+    _final_position,
     select_random_control_neurons,
     stable_neurons_across_images,
     summarize_ablation_comparison,
     top_k_neuron_indices,
 )
+from vlm_jspace.models.qwen_vl import PreparedQwenInput, QwenSequencePositions
+
+
+def _positions_with_distinct_final_user_and_pre_generation() -> QwenSequencePositions:
+    # seq_len=10: user_text True for indices 0-4 (final_user=4),
+    # assistant_prefix True for indices 5-7 (pre_generation=7) -- distinct
+    # on purpose, so a test can tell which property a function actually read.
+    seq_len = 10
+    user_text = torch.zeros((1, seq_len), dtype=torch.bool)
+    user_text[0, 0:5] = True
+    assistant_prefix = torch.zeros((1, seq_len), dtype=torch.bool)
+    assistant_prefix[0, 5:8] = True
+    other = torch.zeros((1, seq_len), dtype=torch.bool)
+    return QwenSequencePositions(
+        image=other.clone(),
+        user_text=user_text,
+        assistant_prefix=assistant_prefix,
+        response=other.clone(),
+        padding=other.clone(),
+        special=other.clone(),
+    )
 
 
 def test_top_k_neuron_indices_returns_the_k_largest_by_absolute_value() -> None:
@@ -89,3 +111,20 @@ def test_summarize_ablation_comparison_handles_empty_lists() -> None:
     assert result["mean_stable_drop"] == 0.0
     assert result["mean_control_drop"] == 0.0
     assert result["stable_minus_control"] == 0.0
+
+
+def test_final_position_reads_pre_generation_not_final_user() -> None:
+    # Regression test for a real finding from this stage's fresh-context
+    # review: main() originally read final_user (the last USER-text
+    # position), several positions before where the forced-choice answer
+    # is actually predicted -- the same category of bug Stage 2e hit.
+    positions = _positions_with_distinct_final_user_and_pre_generation()
+    prepared = PreparedQwenInput(
+        model_inputs={
+            "input_ids": torch.zeros((1, 10), dtype=torch.long),
+            "attention_mask": torch.ones((1, 10), dtype=torch.long),
+        },
+        positions=positions,
+    )
+    assert _final_position(prepared) == 7
+    assert _final_position(prepared) != int(positions.final_user[0].item())

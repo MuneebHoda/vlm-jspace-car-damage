@@ -69,9 +69,10 @@ def neuron_gradients(
     final_position: int,
     device: torch.device,
 ) -> Tensor:
-    """The gradient of `target_token_id`'s log-probability at `final_position`
-    with respect to every one of the 11008 MLP neurons at `layer`, in one
-    real backward pass -- the neuron-level sibling of
+    """The per-neuron IMPORTANCE score (gradient x activation, not raw
+    gradient alone) of `target_token_id`'s log-probability at
+    `final_position`, for every one of the 11008 MLP neurons at `layer`, in
+    one real backward pass -- the neuron-level sibling of
     stage1_jlens_pilot.jacobian_vjp_sensitivity, which does the same thing
     for the 2048-dim residual stream direction instead. Hooks
     `architecture.decoder_blocks[layer].mlp.down_proj` directly: the shared
@@ -79,6 +80,17 @@ def neuron_gradients(
     supports whole-decoder-block [batch, seq, hidden] outputs, not an
     internal MLP submodule's activation, so this stage writes its own hook
     instead of stretching or modifying that shared abstraction.
+
+    Multiplying by the actual activation (not just ranking by |gradient|)
+    matters: a neuron can have a large gradient while contributing almost
+    nothing to the forward pass, because its activation is near zero --
+    ranking such a neuron highly in Phase 1 would send Phase 2 to ablate a
+    neuron that was never going to show much of a drop anyway, since
+    zeroing an already-near-zero value changes little. gradient x
+    activation is the standard first-order (Taylor) approximation of how
+    much the log-probability would actually change if this neuron's
+    activation were zeroed -- it is a cheap, non-circular proxy for exactly
+    what Phase 2's real ablation measures, not an unrelated quantity.
     """
     mlp = cast(nn.Module, architecture.decoder_blocks[layer].mlp)
     down_proj = cast(nn.Module, mlp.down_proj)
@@ -96,9 +108,11 @@ def neuron_gradients(
         logits = gradient_logits(model, prepared, device=device)
         log_probability = F.log_softmax(logits[0, final_position].float(), dim=-1)[target_token_id]
         (gradient,) = torch.autograd.grad(log_probability, captured["neurons"])
+        activation = captured["neurons"].detach()
     finally:
         handle.remove()
-    return gradient[0, final_position].detach().float().cpu()
+    importance = gradient * activation
+    return importance[0, final_position].detach().float().cpu()
 
 
 def stable_neurons_across_images(per_image_top_k: list[list[int]], *, min_images: int) -> list[int]:
@@ -199,6 +213,19 @@ def _generate(model: nn.Module, **inputs: object) -> Tensor:
     return cast(Tensor, generate(**inputs))
 
 
+def _final_position(prepared: PreparedQwenInput) -> int:
+    """The position whose logits predict the forced-choice answer's first
+    token -- `positions.pre_generation` (the last assistant-prefix index),
+    NOT `positions.final_user` (the last user-text index). The two differ
+    by several positions once the chat template's assistant-prefix
+    boilerplate ("<|im_end|>\\n<|im_start|>assistant\\n") is counted;
+    reading at final_user would measure what predicts the FIRST boilerplate
+    token, not the real answer -- the same category of position bug Stage
+    2e hit and fixed earlier in this project.
+    """
+    return int(prepared.positions.pre_generation[0].item())
+
+
 def main() -> int:
     config_path = Path(__file__).parent / "dev-alex.toml"
     config = load_config(config_path)
@@ -248,7 +275,7 @@ def main() -> int:
         for image in class_images:
             pil_image = Image.open(cardd_root / image.relative_path).convert("RGB")
             prepared = prepare_qwen_input(processor, model.config, prompt, image=pil_image)
-            final_position = int(prepared.positions.final_user[0].item())
+            final_position = _final_position(prepared)
             prepared_per_image.append((image, prepared, final_position))
 
         class_summary: dict[str, object] = {}
