@@ -80,7 +80,8 @@ def neuron_gradients(
     internal MLP submodule's activation, so this stage writes its own hook
     instead of stretching or modifying that shared abstraction.
     """
-    down_proj = architecture.decoder_blocks[layer].mlp.down_proj
+    mlp = cast(nn.Module, architecture.decoder_blocks[layer].mlp)
+    down_proj = cast(nn.Module, mlp.down_proj)
     captured: dict[str, Tensor] = {}
 
     def capture_and_require_grad(
@@ -147,7 +148,8 @@ def ablate_neurons_logprob(
     grad-enabled context to run at all (confirmed this session), even
     though nothing here ever calls `.backward()`.
     """
-    down_proj = architecture.decoder_blocks[layer].mlp.down_proj
+    mlp = cast(nn.Module, architecture.decoder_blocks[layer].mlp)
+    down_proj = cast(nn.Module, mlp.down_proj)
     index_tensor = torch.tensor(neuron_indices, dtype=torch.long)
 
     def zero_neurons(_module: nn.Module, args: tuple[Tensor, ...]) -> tuple[Tensor, ...]:
@@ -186,3 +188,172 @@ def summarize_ablation_comparison(
         "mean_control_drop": mean_control,
         "stable_minus_control": mean_stable - mean_control,
     }
+
+
+def _generate(model: nn.Module, **inputs: object) -> Tensor:
+    """Call the model's own .generate() -- mirrors stage2_lens_swap._generate,
+    redefined here per this codebase's own convention of not importing
+    underscore-prefixed names across modules.
+    """
+    generate = cast(Any, model.generate)
+    return cast(Tensor, generate(**inputs))
+
+
+def main() -> int:
+    config_path = Path(__file__).parent / "dev-alex.toml"
+    config = load_config(config_path)
+    if config.paths.cardd_root is None:
+        raise SystemExit("set CARDD_ROOT before running the stage 3a neuron attribution experiment")
+    cardd_root = Path(config.paths.cardd_root)
+
+    split = load_cardd_split(config.paths.cardd_root, "validation")
+
+    device = resolve_device(config.model.device)
+    dtype = _TORCH_DTYPES[config.model.dtype]
+    processor = load_qwen_processor(PINNED_QWEN_3B)
+    model = load_qwen_model(PINNED_QWEN_3B, device=device, dtype=dtype)
+    architecture = inspect_qwen_architecture(model)
+    tokenizer = processor.tokenizer  # type: ignore[attr-defined]
+
+    proxy_words = tuple(CLASS_PROXY_WORDS.values())
+    candidates = single_token_candidates(tokenizer, proxy_words)
+    for cls, word in CLASS_PROXY_WORDS.items():
+        if word not in candidates:
+            print(f"##### {cls}: proxy word {word!r} is not single-token, skipping #####")
+
+    rng = random.Random(RANDOM_SEED)
+    labels = ", ".join(f'"{label}"' for label in CLASS_PROXY_WORDS)
+    prompt = FORCED_CHOICE_PROMPT_TEMPLATE.format(labels=labels)
+
+    summary: dict[str, object] = {}
+
+    for cls, word in CLASS_PROXY_WORDS.items():
+        if word not in candidates:
+            continue
+        target_token_id = candidates[word]
+        class_images = [
+            image for image in split.images if image.eligible and image.labels == (cls,)
+        ][:IMAGES_PER_CLASS]
+        if len(class_images) < IMAGES_PER_CLASS:
+            print(
+                f"##### {cls}: only found {len(class_images)} single-label eligible images "
+                f"(wanted {IMAGES_PER_CLASS}) -- proceeding with what's available #####"
+            )
+        if not class_images:
+            print(f"##### {cls}: no eligible images found, skipping class entirely #####")
+            continue
+
+        print(f"##### class={cls!r}: {len(class_images)} images #####")
+        prepared_per_image = []
+        for image in class_images:
+            pil_image = Image.open(cardd_root / image.relative_path).convert("RGB")
+            prepared = prepare_qwen_input(processor, model.config, prompt, image=pil_image)
+            final_position = int(prepared.positions.final_user[0].item())
+            prepared_per_image.append((image, prepared, final_position))
+
+        class_summary: dict[str, object] = {}
+        for layer in NEURON_ATTRIBUTION_LAYERS:
+            per_image_top_k: list[list[int]] = []
+            for image, prepared, final_position in prepared_per_image:
+                with torch.enable_grad():
+                    gradients = neuron_gradients(
+                        model,
+                        prepared,
+                        architecture,
+                        layer=layer,
+                        target_token_id=target_token_id,
+                        final_position=final_position,
+                        device=device,
+                    )
+                top_k = top_k_neuron_indices(gradients, TOP_K)
+                per_image_top_k.append(top_k)
+                print(f"  layer {layer} image={image.identity}: top-{TOP_K} neurons = {top_k}")
+
+            stable = stable_neurons_across_images(per_image_top_k, min_images=STABILITY_MIN_IMAGES)
+            print(f"  layer {layer}: {len(stable)} stable neurons = {stable}")
+
+            if not stable:
+                class_summary[str(layer)] = {
+                    "stable_neurons": [],
+                    "summary": summarize_ablation_comparison(0.0, [], []),
+                }
+                continue
+
+            control = select_random_control_neurons(
+                exclude=stable,
+                intermediate_size=11008,
+                count=len(stable),
+                rng=rng,
+            )
+
+            # Ablation uses the first image for this class as the real
+            # context to measure against -- the stable set was already
+            # validated for cross-image consistency in Phase 1, so Phase 2
+            # checks the causal effect on one concrete, real example.
+            image, prepared, final_position = prepared_per_image[0]
+            with torch.enable_grad():
+                baseline_logits = gradient_logits(model, prepared, device=device)
+            baseline_logprob = float(
+                F.log_softmax(baseline_logits[0, final_position].float(), dim=-1)[
+                    target_token_id
+                ].item()
+            )
+
+            stable_drops = []
+            for neuron in stable:
+                ablated = ablate_neurons_logprob(
+                    model,
+                    prepared,
+                    architecture,
+                    layer=layer,
+                    neuron_indices=[neuron],
+                    target_token_id=target_token_id,
+                    final_position=final_position,
+                    device=device,
+                )
+                stable_drops.append(baseline_logprob - ablated)
+
+            control_drops = []
+            for neuron in control:
+                ablated = ablate_neurons_logprob(
+                    model,
+                    prepared,
+                    architecture,
+                    layer=layer,
+                    neuron_indices=[neuron],
+                    target_token_id=target_token_id,
+                    final_position=final_position,
+                    device=device,
+                )
+                control_drops.append(baseline_logprob - ablated)
+
+            comparison = summarize_ablation_comparison(
+                baseline_logprob, stable_drops, control_drops
+            )
+            print(
+                f"  layer {layer}: mean stable drop={comparison['mean_stable_drop']:.4f} "
+                f"mean control drop={comparison['mean_control_drop']:.4f} "
+                f"(stable - control = {comparison['stable_minus_control']:.4f})"
+            )
+
+            class_summary[str(layer)] = {
+                "stable_neurons": stable,
+                "control_neurons": control,
+                "baseline_logprob": baseline_logprob,
+                "stable_drops": stable_drops,
+                "control_drops": control_drops,
+                "summary": comparison,
+            }
+        summary[cls] = class_summary
+
+    results_dir = Path(__file__).parent / "results"
+    results_dir.mkdir(exist_ok=True)
+    output_path = results_dir / "stage3a-neuron-attribution-summary.json"
+    with output_path.open("w") as file:
+        json.dump(summary, file, indent=2, sort_keys=True)
+    print(f"wrote summary to {output_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
