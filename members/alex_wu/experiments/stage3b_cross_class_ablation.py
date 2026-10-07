@@ -11,6 +11,7 @@ Runs on Colab.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any, cast
 
@@ -54,8 +55,24 @@ STAGE3A_IMAGES_PER_CLASS = 3  # must match stage3a_neuron_attribution.IMAGES_PER
 # so Stage 3b's "new" images never overlap the ones Stage 3a already used.
 NEW_IMAGES_PER_CLASS = 10
 SUMMARY_INPUT_PATH = Path(__file__).parent / "results" / "stage3a-neuron-attribution-summary.json"
-SUMMARY_OUTPUT_PATH = (
-    Path(__file__).parent / "results" / "stage3b-cross-class-ablation-summary.json"
+
+
+def resolve_results_dir(default: Path) -> Path:
+    """`default`, unless the `STAGE3_RESULTS_DIR` environment variable is
+    set, in which case that path wins -- a real Colab disconnect recycles
+    the WHOLE VM, wiping the default local-disk results directory
+    completely (not just killing the Python process), so writing partial
+    results there alone cannot survive it. Pointing this at a mounted
+    Google Drive path (e.g. `/content/drive/MyDrive/...`) is what actually
+    survives a disconnect: Drive persists across a VM recycle, the VM's
+    local disk does not.
+    """
+    override = os.environ.get("STAGE3_RESULTS_DIR")
+    return Path(override) if override else default
+
+
+SUMMARY_OUTPUT_PATH = resolve_results_dir(Path(__file__).parent / "results") / (
+    "stage3b-cross-class-ablation-summary.json"
 )
 
 
@@ -220,7 +237,7 @@ def main() -> int:
 
     results: dict[str, object] = {}
 
-    SUMMARY_OUTPUT_PATH.parent.mkdir(exist_ok=True)
+    SUMMARY_OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     for layer in NEURON_ATTRIBUTION_LAYERS:
         layer_results: dict[str, object] = {}

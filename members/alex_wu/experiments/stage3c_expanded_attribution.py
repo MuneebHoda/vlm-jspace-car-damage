@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import random
 from pathlib import Path
 
@@ -59,6 +60,23 @@ _TORCH_DTYPES: dict[str, torch.dtype] = {
 
 IMAGES_PER_CLASS = 12  # 4x stage3a's 3 -- the direct fix for the small-sample concern
 RANDOM_SEED = 1  # different from stage3a's 0 -- an independent control draw
+
+
+def resolve_results_dir(default: Path) -> Path:
+    """`default`, unless the `STAGE3_RESULTS_DIR` environment variable is
+    set, in which case that path wins -- a real Colab disconnect recycles
+    the WHOLE VM, wiping the default local-disk results directory
+    completely (not just killing the Python process), so writing partial
+    results there alone cannot survive it. Pointing this at a mounted
+    Google Drive path (e.g. `/content/drive/MyDrive/...`) is what actually
+    survives a disconnect: Drive persists across a VM recycle, the VM's
+    local disk does not. Duplicated from stage3b_cross_class_ablation's
+    identical helper rather than imported, matching this project's own
+    established convention of redefining small local helpers per stage
+    file instead of cross-importing between sibling stages.
+    """
+    override = os.environ.get("STAGE3_RESULTS_DIR")
+    return Path(override) if override else default
 
 
 def stability_threshold(n_images: int) -> int:
@@ -116,8 +134,8 @@ def main() -> int:
 
     summary: dict[str, object] = {}
 
-    results_dir = Path(__file__).parent / "results"
-    results_dir.mkdir(exist_ok=True)
+    results_dir = resolve_results_dir(Path(__file__).parent / "results")
+    results_dir.mkdir(parents=True, exist_ok=True)
     output_path = results_dir / "stage3c-expanded-neuron-attribution-summary.json"
 
     for cls, word in CLASS_PROXY_WORDS.items():

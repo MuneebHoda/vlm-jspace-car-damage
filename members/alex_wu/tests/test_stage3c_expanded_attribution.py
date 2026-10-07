@@ -6,10 +6,14 @@ recurred once across two prior stages).
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
 import torch
 
 from members.alex_wu.experiments.stage3c_expanded_attribution import (
     _final_position,
+    resolve_results_dir,
     stability_threshold,
 )
 from vlm_jspace.models.qwen_vl import PreparedQwenInput, QwenSequencePositions
@@ -65,3 +69,23 @@ def test_stability_threshold_rounds_up_so_the_bar_is_never_looser_than_2_3() -> 
     # ceil(2/3 * 10) = 7 (6.67 rounds up) -- rounding down would let a
     # neuron count as "stable" while appearing in fewer than 2/3 of images.
     assert stability_threshold(10) == 7
+
+
+def test_resolve_results_dir_uses_the_default_when_env_var_unset(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("STAGE3_RESULTS_DIR", raising=False)
+    default = Path("/some/repo/results")
+    assert resolve_results_dir(default) == default
+
+
+def test_resolve_results_dir_uses_the_env_var_when_set(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A real Colab disconnect recycles the whole VM, wiping the default
+    # local-disk results dir entirely -- not just an in-process crash,
+    # which partial-saving to local disk alone cannot survive. Pointing
+    # this at a mounted Google Drive path is what actually survives that.
+    monkeypatch.setenv("STAGE3_RESULTS_DIR", "/content/drive/MyDrive/stage3-results")
+    default = Path("/some/repo/results")
+    assert resolve_results_dir(default) == Path("/content/drive/MyDrive/stage3-results")

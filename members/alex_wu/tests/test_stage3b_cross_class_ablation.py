@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
 import torch
 
 from members.alex_wu.experiments.stage3b_cross_class_ablation import (
     extract_neuron_sets,
     renormalize_over_classes,
+    resolve_results_dir,
 )
 
 
@@ -48,3 +52,23 @@ def test_renormalize_over_classes_sums_to_one_in_probability_space() -> None:
     logits = torch.tensor([5.0, -3.0, 0.5, 7.0])
     result = renormalize_over_classes(logits, [0, 1, 2, 3])
     assert torch.allclose(result.exp().sum(), torch.tensor(1.0), atol=1e-6)
+
+
+def test_resolve_results_dir_uses_the_default_when_env_var_unset(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("STAGE3_RESULTS_DIR", raising=False)
+    default = Path("/some/repo/results")
+    assert resolve_results_dir(default) == default
+
+
+def test_resolve_results_dir_uses_the_env_var_when_set(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A real Colab disconnect recycles the whole VM, wiping the default
+    # local-disk results dir entirely -- not just an in-process crash,
+    # which partial-saving to local disk alone cannot survive. Pointing
+    # this at a mounted Google Drive path is what actually survives that.
+    monkeypatch.setenv("STAGE3_RESULTS_DIR", "/content/drive/MyDrive/stage3-results")
+    default = Path("/some/repo/results")
+    assert resolve_results_dir(default) == Path("/content/drive/MyDrive/stage3-results")
