@@ -74,3 +74,43 @@ def extract_neuron_sets(
         list(layer_entry.get("stable_neurons", [])),
         list(layer_entry.get("control_neurons", [])),
     )
+
+
+def ablate_neurons_logits(
+    model: nn.Module,
+    prepared: PreparedQwenInput,
+    architecture: QwenArchitecture,
+    *,
+    layer: int,
+    neuron_indices: list[int],
+    final_position: int,
+    device: torch.device,
+) -> Tensor:
+    """The full logits vector at `final_position`, after zeroing
+    `neuron_indices` in `layer`'s MLP activation across the whole sequence --
+    the same ablation stage3a_neuron_attribution.ablate_neurons_logprob
+    performs, but returning the whole vocabulary distribution instead of one
+    token's log-probability, so a single ablated forward pass can be read
+    out for several different target classes at once (this stage's whole
+    point: checking whether one class's neurons move OTHER classes'
+    probabilities too, not just their own). An empty `neuron_indices` list
+    ablates nothing -- indexing a tensor's last dimension with an empty
+    index tensor is a documented no-op in PyTorch, so this same function
+    also serves as the "no ablation" baseline read when called with `[]`.
+    """
+    mlp = cast(nn.Module, architecture.decoder_blocks[layer].mlp)
+    down_proj = cast(nn.Module, mlp.down_proj)
+    index_tensor = torch.tensor(neuron_indices, dtype=torch.long)
+
+    def zero_neurons(_module: nn.Module, args: tuple[Tensor, ...]) -> tuple[Tensor, ...]:
+        ablated = args[0].clone()
+        ablated[..., index_tensor] = 0.0
+        return (ablated, *args[1:])
+
+    handle = down_proj.register_forward_pre_hook(zero_neurons)
+    try:
+        with torch.enable_grad():
+            logits = gradient_logits(model, prepared, device=device)
+    finally:
+        handle.remove()
+    return logits[0, final_position].detach().float().cpu()
