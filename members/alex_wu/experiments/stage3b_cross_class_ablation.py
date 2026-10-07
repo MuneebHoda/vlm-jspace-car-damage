@@ -54,7 +54,9 @@ STAGE3A_IMAGES_PER_CLASS = 3  # must match stage3a_neuron_attribution.IMAGES_PER
 # so Stage 3b's "new" images never overlap the ones Stage 3a already used.
 NEW_IMAGES_PER_CLASS = 10
 SUMMARY_INPUT_PATH = Path(__file__).parent / "results" / "stage3a-neuron-attribution-summary.json"
-SUMMARY_OUTPUT_PATH = Path(__file__).parent / "results" / "stage3b-cross-class-ablation-summary.json"
+SUMMARY_OUTPUT_PATH = (
+    Path(__file__).parent / "results" / "stage3b-cross-class-ablation-summary.json"
+)
 
 
 def extract_neuron_sets(
@@ -114,3 +116,161 @@ def ablate_neurons_logits(
     finally:
         handle.remove()
     return logits[0, final_position].detach().float().cpu()
+
+
+def _final_position(prepared: PreparedQwenInput) -> int:
+    """The position whose logits predict the forced-choice answer's first
+    token -- `positions.pre_generation`, NOT `positions.final_user`. Same
+    convention, same reasoning, as stage3a_neuron_attribution._final_position
+    (redefined locally per this project's underscore-import convention).
+    """
+    return int(prepared.positions.pre_generation[0].item())
+
+
+def main() -> int:
+    config_path = Path(__file__).parent / "dev-alex.toml"
+    config = load_config(config_path)
+    if config.paths.cardd_root is None:
+        raise SystemExit(
+            "set CARDD_ROOT before running the stage 3b cross-class ablation experiment"
+        )
+    cardd_root = Path(config.paths.cardd_root)
+
+    if not SUMMARY_INPUT_PATH.exists():
+        raise SystemExit(
+            f"stage 3b needs stage 3a's results JSON at {SUMMARY_INPUT_PATH} -- "
+            "upload your downloaded stage3a-neuron-attribution-summary.json to that "
+            "exact path on this Colab instance before running stage 3b"
+        )
+    with SUMMARY_INPUT_PATH.open() as file:
+        stage3a_summary = json.load(file)
+
+    split = load_cardd_split(config.paths.cardd_root, "validation")
+    device = resolve_device(config.model.device)
+    dtype = _TORCH_DTYPES[config.model.dtype]
+    processor = load_qwen_processor(PINNED_QWEN_3B)
+    model = load_qwen_model(PINNED_QWEN_3B, device=device, dtype=dtype)
+    architecture = inspect_qwen_architecture(model)
+    tokenizer = processor.tokenizer  # type: ignore[attr-defined]
+
+    proxy_words = tuple(CLASS_PROXY_WORDS.values())
+    candidates = single_token_candidates(tokenizer, proxy_words)
+    target_token_ids = {
+        cls: candidates[word] for cls, word in CLASS_PROXY_WORDS.items() if word in candidates
+    }
+    for cls, word in CLASS_PROXY_WORDS.items():
+        if word not in candidates:
+            print(
+                f"##### {cls}: proxy word {word!r} is not single-token, "
+                "dropping as a target class #####"
+            )
+
+    labels = ", ".join(f'"{label}"' for label in CLASS_PROXY_WORDS)
+    prompt = FORCED_CHOICE_PROMPT_TEMPLATE.format(labels=labels)
+
+    # Pool NEW test images across every class -- the whole point of the
+    # cross-class test is to see whether ablating one class's neurons moves
+    # OTHER classes' probabilities, so every image is scored against all 6
+    # target classes regardless of the image's own true label.
+    test_images = []
+    for cls in CLASS_PROXY_WORDS:
+        class_images = [
+            image for image in split.images if image.eligible and image.labels == (cls,)
+        ][STAGE3A_IMAGES_PER_CLASS : STAGE3A_IMAGES_PER_CLASS + NEW_IMAGES_PER_CLASS]
+        if len(class_images) < NEW_IMAGES_PER_CLASS:
+            print(
+                f"##### {cls}: only found {len(class_images)} new eligible images "
+                f"(wanted {NEW_IMAGES_PER_CLASS}) -- proceeding with what's available #####"
+            )
+        test_images.extend(class_images)
+    print(f"##### pooled {len(test_images)} test images across all classes #####")
+
+    prepared_per_image = []
+    for image in test_images:
+        pil_image = Image.open(cardd_root / image.relative_path).convert("RGB")
+        prepared = prepare_qwen_input(processor, model.config, prompt, image=pil_image)
+        final_position = _final_position(prepared)
+        with torch.enable_grad():
+            baseline_logits = gradient_logits(model, prepared, device=device)
+        baseline_log_probs = (
+            F.log_softmax(baseline_logits[0, final_position].float(), dim=-1).detach().cpu()
+        )
+        prepared_per_image.append((image, prepared, final_position, baseline_log_probs))
+
+    results: dict[str, object] = {}
+
+    for layer in NEURON_ATTRIBUTION_LAYERS:
+        layer_results: dict[str, object] = {}
+
+        for source_cls in CLASS_PROXY_WORDS:
+            stable, control = extract_neuron_sets(stage3a_summary, source_cls, layer)
+            if not stable:
+                print(
+                    f"##### layer {layer} source={source_cls!r}: no stable neurons in "
+                    "stage 3a's data, skipping #####"
+                )
+                continue
+
+            stable_drops: dict[str, list[float]] = {cls: [] for cls in target_token_ids}
+            control_drops: dict[str, list[float]] = {cls: [] for cls in target_token_ids}
+
+            for _image, prepared, final_position, baseline_log_probs in prepared_per_image:
+                stable_logits = ablate_neurons_logits(
+                    model,
+                    prepared,
+                    architecture,
+                    layer=layer,
+                    neuron_indices=stable,
+                    final_position=final_position,
+                    device=device,
+                )
+                stable_log_probs = F.log_softmax(stable_logits, dim=-1)
+
+                control_logits = ablate_neurons_logits(
+                    model,
+                    prepared,
+                    architecture,
+                    layer=layer,
+                    neuron_indices=control,
+                    final_position=final_position,
+                    device=device,
+                )
+                control_log_probs = F.log_softmax(control_logits, dim=-1)
+
+                for target_cls, target_token_id in target_token_ids.items():
+                    baseline_lp = float(baseline_log_probs[target_token_id].item())
+                    stable_drops[target_cls].append(
+                        baseline_lp - float(stable_log_probs[target_token_id].item())
+                    )
+                    control_drops[target_cls].append(
+                        baseline_lp - float(control_log_probs[target_token_id].item())
+                    )
+
+            target_summaries: dict[str, object] = {}
+            for target_cls in target_token_ids:
+                comparison = summarize_ablation_comparison(
+                    0.0, stable_drops[target_cls], control_drops[target_cls]
+                )
+                target_summaries[target_cls] = {**comparison, "n_images": len(prepared_per_image)}
+                print(
+                    f"  layer {layer} source={source_cls!r} target={target_cls!r}: "
+                    f"stable-control={comparison['stable_minus_control']:.4f}"
+                )
+
+            layer_results[source_cls] = {
+                "stable_neurons": stable,
+                "control_neurons": control,
+                "targets": target_summaries,
+            }
+
+        results[str(layer)] = layer_results
+
+    SUMMARY_OUTPUT_PATH.parent.mkdir(exist_ok=True)
+    with SUMMARY_OUTPUT_PATH.open("w") as file:
+        json.dump(results, file, indent=2, sort_keys=True)
+    print(f"wrote summary to {SUMMARY_OUTPUT_PATH}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
