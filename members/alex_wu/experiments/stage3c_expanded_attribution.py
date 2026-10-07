@@ -13,6 +13,7 @@ unattended.
 from __future__ import annotations
 
 import json
+import math
 import random
 from pathlib import Path
 
@@ -57,8 +58,21 @@ _TORCH_DTYPES: dict[str, torch.dtype] = {
 }
 
 IMAGES_PER_CLASS = 12  # 4x stage3a's 3 -- the direct fix for the small-sample concern
-STABILITY_MIN_IMAGES = 8  # same 2/3 proportion as stage3a's 2-of-3, scaled to 12 images
 RANDOM_SEED = 1  # different from stage3a's 0 -- an independent control draw
+
+
+def stability_threshold(n_images: int) -> int:
+    """The minimum number of images a neuron must appear in to count as
+    "stable", for a class that actually has `n_images` eligible images --
+    the SAME 2/3 proportion as Stage 3a's 2-of-3 bar, computed per class
+    instead of hardcoded to 8 (which assumes every class reaches the full
+    `IMAGES_PER_CLASS = 12`). A class short on eligible images still gets a
+    2/3 bar on what it actually has, not an accidentally near-impossible
+    8-of-9 or an accidentally looser bar. Rounds UP (`math.ceil`), since
+    rounding down would let a neuron count as "stable" while appearing in
+    fewer than 2/3 of that class's images.
+    """
+    return math.ceil(2 * n_images / 3)
 
 
 def _final_position(prepared: PreparedQwenInput) -> int:
@@ -102,6 +116,10 @@ def main() -> int:
 
     summary: dict[str, object] = {}
 
+    results_dir = Path(__file__).parent / "results"
+    results_dir.mkdir(exist_ok=True)
+    output_path = results_dir / "stage3c-expanded-neuron-attribution-summary.json"
+
     for cls, word in CLASS_PROXY_WORDS.items():
         if word not in candidates:
             continue
@@ -119,6 +137,11 @@ def main() -> int:
             continue
 
         print(f"##### class={cls!r}: {len(class_images)} images #####")
+        min_images = stability_threshold(len(class_images))
+        print(
+            f"##### class={cls!r}: stability threshold = {min_images} of "
+            f"{len(class_images)} images (2/3 proportion) #####"
+        )
         prepared_per_image = []
         for image in class_images:
             pil_image = Image.open(cardd_root / image.relative_path).convert("RGB")
@@ -144,12 +167,14 @@ def main() -> int:
                 per_image_top_k.append(top_k)
                 print(f"  layer {layer} image={image.identity}: top-{TOP_K} neurons = {top_k}")
 
-            stable = stable_neurons_across_images(per_image_top_k, min_images=STABILITY_MIN_IMAGES)
+            stable = stable_neurons_across_images(per_image_top_k, min_images=min_images)
             print(f"  layer {layer}: {len(stable)} stable neurons = {stable}")
 
             if not stable:
                 class_summary[str(layer)] = {
                     "stable_neurons": [],
+                    "n_images": len(prepared_per_image),
+                    "stability_min_images": min_images,
                     "summary": summarize_ablation_comparison(0.0, [], []),
                 }
                 continue
@@ -217,15 +242,20 @@ def main() -> int:
                 "baseline_logprob": baseline_logprob,
                 "stable_drops": stable_drops,
                 "control_drops": control_drops,
+                "n_images": len(prepared_per_image),
+                "stability_min_images": min_images,
                 "summary": comparison,
             }
         summary[cls] = class_summary
 
-    results_dir = Path(__file__).parent / "results"
-    results_dir.mkdir(exist_ok=True)
-    output_path = results_dir / "stage3c-expanded-neuron-attribution-summary.json"
-    with output_path.open("w") as file:
-        json.dump(summary, file, indent=2, sort_keys=True)
+        # Write after every CLASS, not only at the very end -- this is the
+        # expensive, overnight-unattended stage, so a disconnect or crash
+        # mid-run keeps every class finished so far instead of losing all
+        # of them.
+        with output_path.open("w") as file:
+            json.dump(summary, file, indent=2, sort_keys=True)
+        print(f"wrote partial summary ({len(summary)}/6 classes) to {output_path}")
+
     print(f"wrote summary to {output_path}")
     return 0
 

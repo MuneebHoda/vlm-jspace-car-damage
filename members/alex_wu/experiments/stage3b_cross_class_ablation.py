@@ -78,6 +78,20 @@ def extract_neuron_sets(
     )
 
 
+def renormalize_over_classes(logits: Tensor, target_token_ids: list[int]) -> Tensor:
+    """Log-probabilities for `target_token_ids`, renormalized so they sum to
+    1 among THEMSELVES (not the whole vocabulary) -- `log_softmax` computed
+    on the subset, not sliced out of a full-vocabulary `log_softmax`. This
+    is what tells "ablation moved probability mass BETWEEN the 6 classes"
+    apart from "ablation just suppressed the whole answer generically,
+    which drags every class's whole-vocabulary log-probability down
+    together and would look identical to a shared causal signal without
+    being one." Returns a tensor the same length as `target_token_ids`, in
+    the same order.
+    """
+    return torch.log_softmax(logits[target_token_ids], dim=-1)
+
+
 def ablate_neurons_logits(
     model: nn.Module,
     prepared: PreparedQwenInput,
@@ -185,19 +199,28 @@ def main() -> int:
         test_images.extend(class_images)
     print(f"##### pooled {len(test_images)} test images across all classes #####")
 
+    # Ordered once, reused for every renormalize_over_classes call so the
+    # subset log-probabilities always line up with target_classes by index.
+    target_classes = list(target_token_ids.keys())
+    target_ids_list = [target_token_ids[cls] for cls in target_classes]
+
     prepared_per_image = []
     for image in test_images:
         pil_image = Image.open(cardd_root / image.relative_path).convert("RGB")
         prepared = prepare_qwen_input(processor, model.config, prompt, image=pil_image)
         final_position = _final_position(prepared)
         with torch.enable_grad():
-            baseline_logits = gradient_logits(model, prepared, device=device)
-        baseline_log_probs = (
-            F.log_softmax(baseline_logits[0, final_position].float(), dim=-1).detach().cpu()
+            baseline_logits_raw = gradient_logits(model, prepared, device=device)
+        baseline_logits = baseline_logits_raw[0, final_position].float().detach().cpu()
+        baseline_log_probs = F.log_softmax(baseline_logits, dim=-1)
+        baseline_log_probs_renorm = renormalize_over_classes(baseline_logits, target_ids_list)
+        prepared_per_image.append(
+            (image, prepared, final_position, baseline_log_probs, baseline_log_probs_renorm)
         )
-        prepared_per_image.append((image, prepared, final_position, baseline_log_probs))
 
     results: dict[str, object] = {}
+
+    SUMMARY_OUTPUT_PATH.parent.mkdir(exist_ok=True)
 
     for layer in NEURON_ATTRIBUTION_LAYERS:
         layer_results: dict[str, object] = {}
@@ -211,10 +234,19 @@ def main() -> int:
                 )
                 continue
 
-            stable_drops: dict[str, list[float]] = {cls: [] for cls in target_token_ids}
-            control_drops: dict[str, list[float]] = {cls: [] for cls in target_token_ids}
+            stable_drops: dict[str, list[float]] = {cls: [] for cls in target_classes}
+            control_drops: dict[str, list[float]] = {cls: [] for cls in target_classes}
+            stable_drops_renorm: dict[str, list[float]] = {cls: [] for cls in target_classes}
+            control_drops_renorm: dict[str, list[float]] = {cls: [] for cls in target_classes}
+            per_image: list[dict[str, object]] = []
 
-            for _image, prepared, final_position, baseline_log_probs in prepared_per_image:
+            for (
+                image,
+                prepared,
+                final_position,
+                baseline_log_probs,
+                baseline_log_probs_renorm,
+            ) in prepared_per_image:
                 stable_logits = ablate_neurons_logits(
                     model,
                     prepared,
@@ -225,6 +257,7 @@ def main() -> int:
                     device=device,
                 )
                 stable_log_probs = F.log_softmax(stable_logits, dim=-1)
+                stable_log_probs_renorm = renormalize_over_classes(stable_logits, target_ids_list)
 
                 control_logits = ablate_neurons_logits(
                     model,
@@ -236,38 +269,81 @@ def main() -> int:
                     device=device,
                 )
                 control_log_probs = F.log_softmax(control_logits, dim=-1)
+                control_log_probs_renorm = renormalize_over_classes(control_logits, target_ids_list)
 
-                for target_cls, target_token_id in target_token_ids.items():
+                image_stable_drops: dict[str, float] = {}
+                image_control_drops: dict[str, float] = {}
+                image_stable_drops_renorm: dict[str, float] = {}
+                image_control_drops_renorm: dict[str, float] = {}
+                for i, target_cls in enumerate(target_classes):
+                    target_token_id = target_token_ids[target_cls]
                     baseline_lp = float(baseline_log_probs[target_token_id].item())
-                    stable_drops[target_cls].append(
-                        baseline_lp - float(stable_log_probs[target_token_id].item())
-                    )
-                    control_drops[target_cls].append(
-                        baseline_lp - float(control_log_probs[target_token_id].item())
-                    )
+                    stable_lp = float(stable_log_probs[target_token_id].item())
+                    control_lp = float(control_log_probs[target_token_id].item())
+                    stable_drops[target_cls].append(baseline_lp - stable_lp)
+                    control_drops[target_cls].append(baseline_lp - control_lp)
+                    image_stable_drops[target_cls] = baseline_lp - stable_lp
+                    image_control_drops[target_cls] = baseline_lp - control_lp
+
+                    baseline_lp_renorm = float(baseline_log_probs_renorm[i].item())
+                    stable_lp_renorm = float(stable_log_probs_renorm[i].item())
+                    control_lp_renorm = float(control_log_probs_renorm[i].item())
+                    stable_drops_renorm[target_cls].append(baseline_lp_renorm - stable_lp_renorm)
+                    control_drops_renorm[target_cls].append(baseline_lp_renorm - control_lp_renorm)
+                    image_stable_drops_renorm[target_cls] = baseline_lp_renorm - stable_lp_renorm
+                    image_control_drops_renorm[target_cls] = baseline_lp_renorm - control_lp_renorm
+
+                per_image.append(
+                    {
+                        "image_id": image.identity,
+                        "true_labels": list(image.labels),
+                        "stable_drops": image_stable_drops,
+                        "control_drops": image_control_drops,
+                        "stable_drops_renorm": image_stable_drops_renorm,
+                        "control_drops_renorm": image_control_drops_renorm,
+                    }
+                )
 
             target_summaries: dict[str, object] = {}
-            for target_cls in target_token_ids:
+            for target_cls in target_classes:
                 comparison = summarize_ablation_comparison(
                     0.0, stable_drops[target_cls], control_drops[target_cls]
                 )
-                target_summaries[target_cls] = {**comparison, "n_images": len(prepared_per_image)}
+                comparison_renorm = summarize_ablation_comparison(
+                    0.0, stable_drops_renorm[target_cls], control_drops_renorm[target_cls]
+                )
+                target_summaries[target_cls] = {
+                    **comparison,
+                    "n_images": len(prepared_per_image),
+                    "mean_stable_drop_renorm": comparison_renorm["mean_stable_drop"],
+                    "mean_control_drop_renorm": comparison_renorm["mean_control_drop"],
+                    "stable_minus_control_renorm": comparison_renorm["stable_minus_control"],
+                }
                 print(
                     f"  layer {layer} source={source_cls!r} target={target_cls!r}: "
-                    f"stable-control={comparison['stable_minus_control']:.4f}"
+                    f"stable-control={comparison['stable_minus_control']:.4f} "
+                    f"(renorm={comparison_renorm['stable_minus_control']:.4f})"
                 )
 
             layer_results[source_cls] = {
                 "stable_neurons": stable,
                 "control_neurons": control,
                 "targets": target_summaries,
+                "per_image": per_image,
             }
 
         results[str(layer)] = layer_results
 
-    SUMMARY_OUTPUT_PATH.parent.mkdir(exist_ok=True)
-    with SUMMARY_OUTPUT_PATH.open("w") as file:
-        json.dump(results, file, indent=2, sort_keys=True)
+        # Write after every layer, not only at the very end -- an overnight
+        # Colab disconnect or crash mid-run loses nothing finished so far,
+        # instead of losing the whole experiment's output.
+        with SUMMARY_OUTPUT_PATH.open("w") as file:
+            json.dump(results, file, indent=2, sort_keys=True)
+        print(
+            f"wrote partial summary ({len(results)}/{len(NEURON_ATTRIBUTION_LAYERS)} layers) "
+            f"to {SUMMARY_OUTPUT_PATH}"
+        )
+
     print(f"wrote summary to {SUMMARY_OUTPUT_PATH}")
     return 0
 

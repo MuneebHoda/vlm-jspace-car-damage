@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import torch
 
-from members.alex_wu.experiments.stage3c_expanded_attribution import _final_position
+from members.alex_wu.experiments.stage3c_expanded_attribution import (
+    _final_position,
+    stability_threshold,
+)
 from vlm_jspace.models.qwen_vl import PreparedQwenInput, QwenSequencePositions
 
 
@@ -43,3 +46,22 @@ def test_final_position_reads_pre_generation_not_final_user() -> None:
     )
     assert _final_position(prepared) == 7
     assert _final_position(prepared) != int(positions.final_user[0].item())
+
+
+def test_stability_threshold_matches_the_intended_12_image_bar() -> None:
+    # The plan's whole point: 8-of-12 is the SAME 2/3 proportion as Stage
+    # 3a's 2-of-3, scaled up -- not a looser or stricter bar by accident.
+    assert stability_threshold(12) == 8
+
+
+def test_stability_threshold_scales_down_for_a_class_with_fewer_images() -> None:
+    # A class short on eligible images (e.g. only 9 found, not the full 12)
+    # must still use a 2/3 bar on what it actually has, not stage 3a's
+    # fixed 8 -- an 8-of-9 bar would be nearly impossible to pass by chance.
+    assert stability_threshold(9) == 6
+
+
+def test_stability_threshold_rounds_up_so_the_bar_is_never_looser_than_2_3() -> None:
+    # ceil(2/3 * 10) = 7 (6.67 rounds up) -- rounding down would let a
+    # neuron count as "stable" while appearing in fewer than 2/3 of images.
+    assert stability_threshold(10) == 7
