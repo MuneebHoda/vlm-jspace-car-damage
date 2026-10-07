@@ -76,6 +76,31 @@ SUMMARY_OUTPUT_PATH = resolve_results_dir(Path(__file__).parent / "results") / (
 )
 
 
+def resolve_layers(default: list[int]) -> list[int]:
+    """`default`, unless the `STAGE3B_LAYERS` environment variable is set to
+    a comma-separated list of layer numbers, in which case only those
+    layers run -- lets a resumed run do just the layers that didn't finish
+    before a disconnect, instead of redoing layers whose results are
+    already safely in hand.
+    """
+    override = os.environ.get("STAGE3B_LAYERS")
+    if not override:
+        return default
+    return [int(layer.strip()) for layer in override.split(",")]
+
+
+def load_existing_results(path: Path) -> dict[str, Any]:
+    """The JSON already at `path`, or `{}` if nothing is there yet -- a
+    resumed run (e.g. `STAGE3B_LAYERS=28,34` after earlier layers already
+    finished and were saved) merges its newly-run layers into this instead
+    of overwriting whatever finished before.
+    """
+    if not path.exists():
+        return {}
+    with path.open() as file:
+        return cast(dict[str, Any], json.load(file))
+
+
 def extract_neuron_sets(
     summary: dict[str, Any], cls: str, layer: int
 ) -> tuple[list[int], list[int]]:
@@ -235,11 +260,19 @@ def main() -> int:
             (image, prepared, final_position, baseline_log_probs, baseline_log_probs_renorm)
         )
 
-    results: dict[str, object] = {}
-
     SUMMARY_OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-    for layer in NEURON_ATTRIBUTION_LAYERS:
+    results: dict[str, object] = cast(dict[str, object], load_existing_results(SUMMARY_OUTPUT_PATH))
+    if results:
+        print(
+            f"##### resuming: {len(results)} layer(s) already in "
+            f"{SUMMARY_OUTPUT_PATH} will be kept #####"
+        )
+
+    layers_to_run = resolve_layers(NEURON_ATTRIBUTION_LAYERS)
+    print(f"##### running layers: {layers_to_run} #####")
+
+    for layer in layers_to_run:
         layer_results: dict[str, object] = {}
 
         for source_cls in CLASS_PROXY_WORDS:
@@ -357,8 +390,8 @@ def main() -> int:
         with SUMMARY_OUTPUT_PATH.open("w") as file:
             json.dump(results, file, indent=2, sort_keys=True)
         print(
-            f"wrote partial summary ({len(results)}/{len(NEURON_ATTRIBUTION_LAYERS)} layers) "
-            f"to {SUMMARY_OUTPUT_PATH}"
+            f"wrote partial summary ({len(results)} layer(s) total, this run covers "
+            f"{layers_to_run}) to {SUMMARY_OUTPUT_PATH}"
         )
 
     print(f"wrote summary to {SUMMARY_OUTPUT_PATH}")

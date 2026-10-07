@@ -9,7 +9,9 @@ import torch
 
 from members.alex_wu.experiments.stage3b_cross_class_ablation import (
     extract_neuron_sets,
+    load_existing_results,
     renormalize_over_classes,
+    resolve_layers,
     resolve_results_dir,
 )
 
@@ -72,3 +74,34 @@ def test_resolve_results_dir_uses_the_env_var_when_set(
     monkeypatch.setenv("STAGE3_RESULTS_DIR", "/content/drive/MyDrive/stage3-results")
     default = Path("/some/repo/results")
     assert resolve_results_dir(default) == Path("/content/drive/MyDrive/stage3-results")
+
+
+def test_resolve_layers_uses_the_default_when_env_var_unset(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("STAGE3B_LAYERS", raising=False)
+    assert resolve_layers([4, 10, 16, 22, 28, 34]) == [4, 10, 16, 22, 28, 34]
+
+
+def test_resolve_layers_parses_a_comma_separated_override(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Resuming after a disconnect: layers 4/10/16/22 already finished and
+    # were downloaded from the console log, so only 28 and 34 need to run
+    # -- without this, a resume would have to redo all 6 layers from
+    # scratch, including the ones already safely in hand.
+    monkeypatch.setenv("STAGE3B_LAYERS", "28,34")
+    assert resolve_layers([4, 10, 16, 22, 28, 34]) == [28, 34]
+
+
+def test_load_existing_results_returns_empty_dict_when_file_missing(tmp_path: Path) -> None:
+    assert load_existing_results(tmp_path / "does-not-exist.json") == {}
+
+
+def test_load_existing_results_returns_the_parsed_file_when_present(tmp_path: Path) -> None:
+    # A resumed run (e.g. STAGE3B_LAYERS=28,34 after layers 4/10/16/22
+    # already finished) must merge into whatever's already at the output
+    # path, not overwrite it with only the newly-run layers.
+    existing = tmp_path / "stage3b-cross-class-ablation-summary.json"
+    existing.write_text('{"4": {"crack": "placeholder"}}')
+    assert load_existing_results(existing) == {"4": {"crack": "placeholder"}}
