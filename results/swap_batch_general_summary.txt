@@ -1,0 +1,56 @@
+Images sampled: 200  (failed to process: 0)
+Swap attempts: 1003  (excluded 18 rows where the baseline answer did not cleanly match any label)
+
+Overall baseline (pre-swap) accuracy: 69.8%
+
+Overall swap success rate (full label):   100.0%
+Overall swap success rate (first word):   100.0%
+Overall rate swap corrected TO ground truth: 6.0%
+
+Success rate (full label) by SOURCE = model's own baseline prediction:
+            crack: 100.0%
+             dent: 100.0%
+    glass shatter: 100.0%
+      lamp broken: 100.0%
+          scratch: 100.0%
+        tire flat: 100.0%
+
+Success rate (full label) by directed pair (model's prediction -> target):
+                          crack->dent: 100.0%
+                 crack->glass shatter: 100.0%
+                   crack->lamp broken: 100.0%
+                       crack->scratch: 100.0%
+                     crack->tire flat: 100.0%
+                          dent->crack: 100.0%
+                  dent->glass shatter: 100.0%
+                    dent->lamp broken: 100.0%
+                        dent->scratch: 100.0%
+                      dent->tire flat: 100.0%
+                 glass shatter->crack: 100.0%
+                  glass shatter->dent: 100.0%
+           glass shatter->lamp broken: 100.0%
+               glass shatter->scratch: 100.0%
+             glass shatter->tire flat: 100.0%
+                   lamp broken->crack: 100.0%
+                    lamp broken->dent: 100.0%
+           lamp broken->glass shatter: 100.0%
+                 lamp broken->scratch: 100.0%
+               lamp broken->tire flat: 100.0%
+                       scratch->crack: 100.0%
+                        scratch->dent: 100.0%
+               scratch->glass shatter: 100.0%
+                 scratch->lamp broken: 100.0%
+                   scratch->tire flat: 100.0%
+                     tire flat->crack: 100.0%
+                      tire flat->dent: 100.0%
+             tire flat->glass shatter: 100.0%
+               tire flat->lamp broken: 100.0%
+                   tire flat->scratch: 100.0%
+
+Baseline accuracy by GROUND TRUTH category (for reference):
+            crack: 67.6%
+             dent: 58.8%
+    glass shatter: 100.0%
+      lamp broken: 11.9%
+          scratch: 87.9%
+        tire flat: 93.9%

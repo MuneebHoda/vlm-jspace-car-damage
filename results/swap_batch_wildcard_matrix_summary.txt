@@ -1,0 +1,41 @@
+Images sampled: 240  (failed to process: 0)
+Swap attempts: 2400  (10 words x 40 images/category)
+
+Overall success rate: 65.7%
+
+Category x word success-rate matrix:
+                     apple    banana    guitar     pizza     robot     ocean  mountain  dinosaur   rainbow    candle
+          crack        98%       15%       62%       42%       42%       25%       80%       92%       28%       88%
+           dent        92%        2%       85%       55%       40%        2%       85%       85%        8%       80%
+  glass shatter       100%       95%      100%       95%       98%       92%       98%      100%      100%      100%
+    lamp broken        92%       18%       75%       12%       20%       15%       68%       92%       15%       98%
+        scratch        85%        0%       55%       15%       22%        0%       50%       52%       28%       65%
+      tire flat       100%       95%       98%      100%       95%       95%      100%      100%       95%      100%
+
+Marginal success rate by GT category (averaged across all words):
+            crack: 57.2%
+             dent: 53.5%
+    glass shatter: 97.8%
+      lamp broken: 50.5%
+          scratch: 37.2%
+        tire flat: 97.8%
+
+Marginal success rate by target word (averaged across all categories):
+         apple: 94.6%
+        banana: 37.5%
+        candle: 88.3%
+      dinosaur: 87.1%
+        guitar: 79.2%
+      mountain: 80.0%
+         ocean: 38.3%
+         pizza: 53.3%
+       rainbow: 45.4%
+         robot: 52.9%
+
+Baseline (pre-swap) accuracy by category (for reference):
+            crack: 65.0%
+             dent: 75.0%
+    glass shatter: 100.0%
+      lamp broken: 2.5%
+          scratch: 72.5%
+        tire flat: 95.0%

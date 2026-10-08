@@ -1,0 +1,92 @@
+{
+  "n_images_sampled": 200,
+  "n_images_failed": 0,
+  "n_swap_attempts": 200,
+  "wildcard_words_used": [
+    "apple",
+    "banana",
+    "guitar",
+    "pizza",
+    "robot",
+    "ocean",
+    "mountain",
+    "dinosaur",
+    "rainbow",
+    "candle"
+  ],
+  "overall_success_rate": 0.635,
+  "success_rate_by_target_word": {
+    "apple": 0.95,
+    "banana": 0.25,
+    "candle": 0.9,
+    "dinosaur": 0.9,
+    "guitar": 0.8,
+    "mountain": 0.65,
+    "ocean": 0.25,
+    "pizza": 0.65,
+    "rainbow": 0.35,
+    "robot": 0.65
+  },
+  "success_rate_by_source_category": {
+    "crack": 0.5882352941176471,
+    "dent": 0.4117647058823529,
+    "glass shatter": 0.9696969696969697,
+    "lamp broken": 0.48484848484848486,
+    "scratch": 0.36363636363636365,
+    "tire flat": 1.0
+  },
+  "baseline_accuracy_by_category": {
+    "crack": 0.7647058823529411,
+    "dent": 0.7058823529411765,
+    "glass shatter": 1.0,
+    "lamp broken": 0.12121212121212122,
+    "scratch": 0.7575757575757576,
+    "tire flat": 0.9696969696969697
+  },
+  "config": {
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "n_total_images_requested": 200,
+    "wildcard_words_requested": [
+      "apple",
+      "banana",
+      "guitar",
+      "pizza",
+      "robot",
+      "ocean",
+      "mountain",
+      "dinosaur",
+      "rainbow",
+      "candle"
+    ],
+    "random_seed": 3,
+    "coco_split": "train2017",
+    "swap_layers": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+    ]
+  }
+}

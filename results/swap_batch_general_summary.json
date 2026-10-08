@@ -1,0 +1,127 @@
+{
+  "n_images_sampled": 200,
+  "n_images_failed": 0,
+  "n_swap_attempts": 1003,
+  "n_swap_attempts_excluded_unmatched_baseline": 18,
+  "overall_success_rate_full_label": 1.0,
+  "overall_success_rate_first_word_only": 1.0,
+  "overall_rate_corrected_to_ground_truth": 0.05982053838484546,
+  "success_rate_full_label_by_source_category": {
+    "crack": 1.0,
+    "dent": 1.0,
+    "glass shatter": 1.0,
+    "lamp broken": 1.0,
+    "scratch": 1.0,
+    "tire flat": 1.0
+  },
+  "success_rate_full_label_by_directed_pair": {
+    "crack->dent": 1.0,
+    "crack->glass shatter": 1.0,
+    "crack->lamp broken": 1.0,
+    "crack->scratch": 1.0,
+    "crack->tire flat": 1.0,
+    "dent->crack": 1.0,
+    "dent->glass shatter": 1.0,
+    "dent->lamp broken": 1.0,
+    "dent->scratch": 1.0,
+    "dent->tire flat": 1.0,
+    "glass shatter->crack": 1.0,
+    "glass shatter->dent": 1.0,
+    "glass shatter->lamp broken": 1.0,
+    "glass shatter->scratch": 1.0,
+    "glass shatter->tire flat": 1.0,
+    "lamp broken->crack": 1.0,
+    "lamp broken->dent": 1.0,
+    "lamp broken->glass shatter": 1.0,
+    "lamp broken->scratch": 1.0,
+    "lamp broken->tire flat": 1.0,
+    "scratch->crack": 1.0,
+    "scratch->dent": 1.0,
+    "scratch->glass shatter": 1.0,
+    "scratch->lamp broken": 1.0,
+    "scratch->tire flat": 1.0,
+    "tire flat->crack": 1.0,
+    "tire flat->dent": 1.0,
+    "tire flat->glass shatter": 1.0,
+    "tire flat->lamp broken": 1.0,
+    "tire flat->scratch": 1.0
+  },
+  "baseline_accuracy_by_ground_truth_category": {
+    "crack": 0.6764705882352942,
+    "dent": 0.5882352941176471,
+    "glass shatter": 1.0,
+    "lamp broken": 0.11904761904761904,
+    "scratch": 0.8787878787878788,
+    "tire flat": 0.9393939393939394
+  },
+  "overall_baseline_accuracy": 0.6979062811565304,
+  "config": {
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "n_total_images_requested": 200,
+    "categories": [
+      "crack",
+      "dent",
+      "glass shatter",
+      "lamp broken",
+      "scratch",
+      "tire flat"
+    ],
+    "random_seed": 2,
+    "coco_split": "train2017",
+    "swap_layers": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "max_targets_per_image": null,
+    "target_resolution": {
+      "crack": {
+        "is_proxy": false,
+        "first_piece": " crack"
+      },
+      "dent": {
+        "is_proxy": false,
+        "first_piece": " dent"
+      },
+      "glass shatter": {
+        "is_proxy": true,
+        "first_piece": " glass"
+      },
+      "lamp broken": {
+        "is_proxy": true,
+        "first_piece": " lamp"
+      },
+      "scratch": {
+        "is_proxy": false,
+        "first_piece": " scratch"
+      },
+      "tire flat": {
+        "is_proxy": true,
+        "first_piece": " tire"
+      }
+    }
+  }
+}

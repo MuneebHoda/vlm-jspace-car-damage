@@ -1,0 +1,33 @@
+Images sampled: 200  (failed to process: 0)
+Swap attempts: 200  (one swap per image)
+Wildcard words used: apple, banana, guitar, pizza, robot, ocean, mountain, dinosaur, rainbow, candle
+
+Overall success rate: 63.5%
+
+Success rate by TARGET WORD:
+         apple: 95.0%
+        banana: 25.0%
+        candle: 90.0%
+      dinosaur: 90.0%
+        guitar: 80.0%
+      mountain: 65.0%
+         ocean: 25.0%
+         pizza: 65.0%
+       rainbow: 35.0%
+         robot: 65.0%
+
+Success rate by source (ground-truth) category:
+            crack: 58.8%
+             dent: 41.2%
+    glass shatter: 97.0%
+      lamp broken: 48.5%
+          scratch: 36.4%
+        tire flat: 100.0%
+
+Baseline (pre-swap) accuracy by category (for reference):
+            crack: 76.5%
+             dent: 70.6%
+    glass shatter: 100.0%
+      lamp broken: 12.1%
+          scratch: 75.8%
+        tire flat: 97.0%
