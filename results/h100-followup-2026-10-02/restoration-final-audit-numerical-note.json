@@ -1,8 +1,0 @@
-{
-  "audit_initial_attempt_failed": true,
-  "cause": "The independent auditor originally used CPU FP32 source-norm reduction; its numerical reduction differed from H100 by up to 1.3008327794524288e-6 relative. Recomputing CPU FP64 norms of unchanged retained BF16 states agrees with recorded H100 norms within 9.79512842307057e-8. Only the auditor reference reduction was corrected; the consistency bound remains 1e-6 and no experimental settings/results changed.",
-  "failed_attempt_log_sha256": "4ab3e57d22ffcadb9e4b5ed01c8f99e5c08553da46df9891acbadb37bb450a82",
-  "final_audit_result_sha256": "5e7562d382428e4ecf585522f24e902fe4c0b8f463363a1bf5805599882f4287",
-  "final_audit_script_sha256": "1d8e7b8f5cdf678b28091177881e39a0a9f1bd3a78e90eb5efebd51ed6e52d19",
-  "passed_attempt_log_sha256": "c6ca291fe8d8e77aa7c259272737c7c77e2d5997f5a5b712a6df88b4ee84aabe"
-}
