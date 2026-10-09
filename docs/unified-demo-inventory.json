@@ -1,0 +1,56 @@
+{
+  "followup_aggregate_sha256": "13e976c21cdfb77f29815719e4353351fa208b89871e1e6504c17a2280a6ff91",
+  "followup_index_sha256": "1fec95a0f79fb3d2c95eb730b932dd540a5be8be82b4fc5e2602acade77979be",
+  "live_assessment": "same-origin authenticated proxy to existing single-queue7B service",
+  "navigation": [
+    "overview",
+    "assessment",
+    "explorer",
+    "readability",
+    "sparse",
+    "region",
+    "restoration",
+    "steering",
+    "early-restoration",
+    "text-reference",
+    "presentation"
+  ],
+  "private": true,
+  "recorded_replays": {
+    "restoration_cases": 27,
+    "restoration_records": 348,
+    "restoration_runs": 1,
+    "restoration_status_counts": {
+      "completed": 348
+    },
+    "source_manifest_sha256": {
+      "demo-20260925T170435Z-65701d6a": "46f34c245181ffb03b4e27cbcc0bba199061a1d248f6cf8ae7fc63566871e37e",
+      "demo-20260925T170519Z-f6a44177": "7ec7d5941c5e1fa0e5e448b7fbf2438c68ce96b2616d432f5bef3cecbe022d29",
+      "demo-20260925T170825Z-c9a3d948": "266b42206a068c77e2134eaa2e33efccc2d41f1d19a4d3309d262c4b23f93044",
+      "jlens-text-20260913T023251Z-baf2790b": "b4b5fe0cff217154b61efc95a40c0c042e93fd4a51709cc6a2192d84534bc901",
+      "jlens-text-20260913T023938Z-b8451568": "1bce7b87a92fa6cdee3cf5fee27c6dbb1ee04d7858d0b1c508127aab554d4024",
+      "jlens-text-20260913T024155Z-6d02ef40": "b803cea58c67a2035a1622700b5aa491ae8bc7a14a1926b80441a8388aa32e62",
+      "jlens-text-20260925T164635Z-b2aa2b19": "a1c026e6952a991372ddb140fcda5890031e54e20d5cf04d2c70969c4f467580",
+      "jlens-text-20260925T171039Z-3ef4dc78": "a28279d4eb3b0811131ab2ef0f1d2ae14c93658a42d3bf6f2f6d27facf6d3f4d",
+      "restoration-20260925T174527Z-9417142c": "f0a823e3c5151592555a0cc075039deb174db647e82d51fad7e4ee088b37f8c5"
+    },
+    "steering_cases": 22,
+    "steering_records": 122,
+    "steering_runs": 3,
+    "steering_status_counts": {
+      "completed": 116,
+      "not_run": 6
+    },
+    "text_reference_runs": 5,
+    "thumbnail_files": 61
+  },
+  "research_detail_pages": 3626,
+  "research_figures": 43,
+  "research_files": 3735,
+  "research_index_sha256": "0bddc4ce27b459668317ece45d85ec3602d3c763b2f5ed3b6e6f3a18dbc76a22",
+  "research_record_count": 16926,
+  "schema_version": 1,
+  "scope": "Safe compiled-artifact inventory only; private site, photographs, raw predictions, login and hosting metadata are excluded.",
+  "source_unified_provenance_sha256": "78c5a601bd098712ca1079d161d4b6a1f5d2607fbe5cada783bee518db5c7154",
+  "test_split_used": false
+}
