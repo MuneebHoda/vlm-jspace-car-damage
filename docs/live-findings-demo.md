@@ -4,9 +4,9 @@ The existing consolidated workbench now opens in **Present**, a three-question s
 
 ## Open it
 
-In this follow-up checkout, run `./demo`, or double-click **Start Demo.command**. The launcher uses the existing private site and login in the sibling Chicago Capstone Deliverables folder. Private Explore requires that login. Leave Terminal open while presenting; press Ctrl+C to stop the local server.
+Double-click **Start Demo.command** for the full saved demo, or run `./demo` in this follow-up checkout. It opens the existing consolidated site through a protected local server, with actual recorded photographs, saved case answers and all existing Explore viewers. Use the existing private login when prompted. Leave Terminal open while presenting; press Ctrl+C to stop the local server. No model starts.
 
-Use `./demo --aggregate-only` for the portable presentation. You can also double-click the existing `2026-10-02-unified/site/index.html`. It contains the presentation, saved metrics, exact prompts and measurement details in one file and works offline. Photographs and full research inspectors require the authenticated local server. Missing site or login files fall back to the same presentation with bundled safe aggregates.
+Opening `2026-10-02-unified/site/index.html` directly, or using `./demo --aggregate-only`, opens the aggregate-only fallback. That file shows cohort metrics, exact prompts, measurement details and labeled schematics. Its visible banner directs you to **Start Demo.command** for actual photographs and the full recorded viewers. If the private site or login is unavailable, the launcher explains the limitation and uses the same aggregate fallback.
 
 For another authorized artifact location, use `./demo --site /path/to/site --auth-file /private/login.json`. Discovery is limited to the supplied paths and known sibling project locations. The login stays outside the web root with permissions 0600. No GPU, weights, downloads, remote host, SSH tunnel or internet connection is needed.
 
@@ -16,7 +16,7 @@ Press **Start demo**. Reveal each saved result, keep its comparison visible, the
 
 The [three-minute script](presenter-script.md) gives the words and clicks. The [QA report](presentation-qa.md) records the actual tests and three screenshots.
 
-The default screens show labeled schematics and cohort summaries. Optional recorded cases are separately identified and available only through the private launcher. The case selector follows frozen evidence order and compatible completed records; restoration additionally requires baseline-defined recovery eligibility. It does not select for a favorable intervention outcome. Per-photograph probe scores are not saved and remain **Not measured**.
+The full local presentation shows actual recorded photographs and saved answers on each step, alongside a separately labeled cohort summary. Case source and exact output details remain available below. Examples follow deterministic frozen-order rules and compatible completed records; restoration also requires baseline-defined recovery eligibility. Selection does not depend on a favorable patch outcome. The readability photograph illustrates an omitted label in a recorded answer; its ranking score describes the cohort. Per-photograph probe scores are not saved and remain **Not measured**. Labeled schematics appear in the aggregate-only fallback or when compatible private artifacts are unavailable.
 
 ## Explore
 
@@ -48,6 +48,6 @@ PYTHONPATH=src python3 -m vlm_jspace.unified_demo \
   --presentation-reports results/h100-followup-2026-10-02
 ```
 
-Photographs, image-level records, login files and the compiled private bundle stay outside Git. Missing or incompatible optional measurements say **Not measured**. No new uncertainty estimates are generated from aggregates.
+Photographs, image-level records, login files and the compiled private bundle stay outside Git. Unavailable or incompatible measurements say **Not measured**. No new uncertainty estimates are generated from aggregates.
 
 The existing stdlib server still requires authentication for the entry page and every asset, refuses directory listings and secret files, and rejects symlinks escaping the site. Public hosting and sharing have not been changed. The optional historical live assessment proxy remains available in the server implementation, but `./demo` does not enable it.

@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import PurePosixPath
 from typing import Any
 
 from .checkpoints import PINNED_QWEN_7B
 
 CASE_SELECTION_RULE = (
-    "Select each study independently in frozen image order. Region: first available matched "
-    "case, using closed_v1. Restoration: both questions must have eligible clean, corrupted "
+    "Select each study independently in frozen image order. Readability: first frozen "
+    "follow-up case with an original closed_v1 lamp omission and matching clean replay; "
+    "use the canonical baseline answer, never a per-photo ranking score. Region: first available "
+    "matched case whose clean closed_v1 answer reports its selected damage; never filter by "
+    "masked outcomes. Restoration: both questions must have eligible clean, corrupted "
     "and J-Space records; choose the first clean-reported/corrupt-omitted question in "
     "closed_v1, closed_v2 order. This is the baseline-defined recovery sample. Never select "
     "by patch outcome, effect size or visual appeal. Cases illustrate their own records, "
@@ -373,11 +376,163 @@ def _lamp_reported(cell: Mapping[str, Any]) -> bool:
     return bool(cell.get("parse_success") and "lamp broken" in cell.get("predicted_labels", []))
 
 
+def _safe_image_reference(value: Any) -> bool:
+    return bool(
+        isinstance(value, str)
+        and value
+        and not PurePosixPath(value).is_absolute()
+        and ".." not in PurePosixPath(value).parts
+        and ":" not in value
+        and "\\" not in value
+    )
+
+
+def _read_case(
+    aggregate: Mapping[str, Any],
+    evidence: Mapping[str, Any],
+    records: Sequence[Mapping[str, Any]],
+    prompts: Mapping[str, str] | None,
+) -> dict[str, Any] | None:
+    """Link a real omitted answer to its saved photograph, without inventing probe scores."""
+    try:
+        photo_source = _source(aggregate, "restoration")
+        _source(aggregate, "probes")
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None
+    baseline_run = "baseline-20261001T212817Z-b3557c0e"
+    grounding_run = "grounding-20261001T225352Z-b018e02a"
+    for index, case in enumerate(evidence.get("restoration", [])):
+        identity = case.get("identity", "")
+        clean = case.get("cells", {}).get("closed_v1:clean", {})
+        image = case.get("images", {}).get("clean")
+        if (
+            not identity.startswith("validation:")
+            or not _safe_image_reference(image)
+            or "lamp broken" not in case.get("annotation_labels", [])
+            or not _case_cell_eligible(clean, "closed_v1", "clean", "lamp broken")
+            or clean.get("parse_success") is not True
+        ):
+            continue
+        original = [
+            row
+            for row in records
+            if row.get("run_id") == baseline_run
+            and row.get("base_image_id") == identity
+            and row.get("image_id") == identity
+            and row.get("condition") == "original"
+            and row.get("prompt_id") == "closed_v1"
+            and row.get("split") == "validation"
+            and row.get("model_revision") == PINNED_QWEN_7B.model_revision
+            and row.get("processor_revision") == PINNED_QWEN_7B.processor_revision
+        ]
+        if len(original) != 1:
+            continue
+        row = original[0]
+        if (
+            row.get("parse_success") is not True
+            or _lamp_reported(row)
+            or "lamp broken" not in row.get("true_labels", [])
+            or row.get("true_labels") != case.get("annotation_labels")
+            or row.get("predicted_labels") != clean.get("predicted_labels")
+            or not row.get("prepared_input_sha256")
+            or not row.get("image_sha256")
+            or not isinstance(row.get("generated_text"), str)
+        ):
+            continue
+
+        def answer(saved: Mapping[str, Any]) -> dict[str, Any]:
+            return {
+                "condition": saved["condition"],
+                "status": "completed",
+                "predicted_labels": saved["predicted_labels"],
+                "parse_success": saved["parse_success"],
+                "generated_text": saved["generated_text"],
+                "source_run_id": saved["run_id"],
+                "prepared_input_sha256": saved["prepared_input_sha256"],
+            }
+
+        selected = {"clean": answer(row)}
+        paired_original = [
+            control
+            for control in records
+            if control.get("run_id") == grounding_run
+            and control.get("base_image_id") == identity
+            and control.get("image_id") == identity
+            and control.get("condition") == "original"
+            and control.get("prompt_id") == "closed_v1"
+            and control.get("model_revision") == row["model_revision"]
+            and control.get("processor_revision") == row["processor_revision"]
+            and control.get("prepared_input_sha256") == row["prepared_input_sha256"]
+        ]
+        blank = [
+            control
+            for control in records
+            if control.get("run_id") == grounding_run
+            and control.get("base_image_id") == identity
+            and control.get("condition") == "blank"
+            and control.get("prompt_id") == "closed_v1"
+            and control.get("split") == "validation"
+            and control.get("model_revision") == row["model_revision"]
+            and control.get("processor_revision") == row["processor_revision"]
+            and control.get("reference_labels") == row["true_labels"]
+            and control.get("parse_success") is True
+            and isinstance(control.get("generated_text"), str)
+            and control.get("prepared_input_sha256")
+        ]
+        if len(blank) == 1 and len(paired_original) == 1:
+            selected["blank"] = answer(blank[0])
+        return {
+            "status": "recorded",
+            "identity": identity,
+            "prompt_id": "closed_v1",
+            "prompt": {
+                "id": "closed_v1",
+                "text": prompts.get("closed_v1") if prompts else None,
+                "status": "recorded" if prompts and prompts.get("closed_v1") else "Not measured",
+                "source": "Frozen exact prompt definitions supplied by caller",
+                "is_excerpt": False,
+            },
+            "focal_class": "lamp broken",
+            "frozen_index": index,
+            "annotation_labels": row["true_labels"],
+            "images": {"clean": image},
+            "records": selected,
+            "source": {
+                "study": aggregate.get("study"),
+                "stage": "baseline",
+                "run_id": baseline_run,
+                "model": PINNED_QWEN_7B.model_id,
+                "model_revision": row["model_revision"],
+                "processor_revision": row["processor_revision"],
+                "image_sha256": row["image_sha256"],
+                "photo_stage": "restoration",
+                "photo_manifest_sha256": photo_source["manifest_sha256"],
+            },
+            "blank_control": {
+                "status": "recorded" if "blank" in selected else "Not measured",
+                "representation": "Uniform gray replacement; not a healthy-car photograph.",
+                "rgb": [127, 127, 127],
+            },
+            "per_image_probe": {
+                "status": "Not measured",
+                "value": None,
+                "explanation": "No per-photo probe score is available in these saved viewers.",
+            },
+            "selection_rule": CASE_SELECTION_RULE,
+            "scope": (
+                "Actual recorded omission example. Ranking scores describe the separate cohort, "
+                "not this photograph. The clean-photo replay and original baseline answer agree."
+            ),
+        }
+    return None
+
+
 def select_presentation_cases(
     aggregate: Mapping[str, Any],
     evidence: Mapping[str, Any] | None,
     *,
     prompts: Mapping[str, str] | None = None,
+    research_records: Sequence[Mapping[str, Any]] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Choose by frozen order and baseline eligibility, never by intervention outcomes."""
     result: dict[str, dict[str, Any]] = {
@@ -385,11 +540,15 @@ def select_presentation_cases(
         for step in ("read", "hide", "restore")
     }
     result["read"]["reason"] = (
-        "Per-image probe scores are not present in this payload. Show a labeled schematic; "
-        "the ranking score describes the cohort, not an individual photograph."
+        "A verified omission photograph and original answer are unavailable. Per-image probe "
+        "scores are not present in this payload; the ranking score describes the cohort."
     )
     if not evidence or evidence.get("aggregate") != aggregate:
         return result
+    if research_records:
+        read = _read_case(aggregate, evidence, research_records, prompts)
+        if read:
+            result["read"] = read
     for step, stage, conditions, image_conditions in (
         (
             "hide",
@@ -435,19 +594,18 @@ def select_presentation_cases(
             selected = {
                 condition: cells.get(f"{prompt}:{condition}", {}) for condition in conditions
             }
+            if step == "hide" and not (
+                selected["clean"].get("parse_success") is True
+                and focal_class in selected["clean"].get("predicted_labels", [])
+            ):
+                continue
             if not all(
                 _case_cell_eligible(cell, prompt, condition, focal_class)
                 for condition, cell in selected.items()
             ):
                 continue
             if not all(
-                isinstance(images.get(condition), str)
-                and images[condition]
-                and not PurePosixPath(images[condition]).is_absolute()
-                and ".." not in PurePosixPath(images[condition]).parts
-                and ":" not in images[condition]
-                and "\\" not in images[condition]
-                for condition in image_conditions
+                _safe_image_reference(images.get(condition)) for condition in image_conditions
             ):
                 continue
             result[step] = {
@@ -487,6 +645,7 @@ def build_presentation_metadata(
     restoration_outcomes: Mapping[str, Any] | None = None,
     evidence: Mapping[str, Any] | None = None,
     prompts: Mapping[str, str] | None = None,
+    research_records: Sequence[Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Build JSON-safe metadata from supplied saved artifacts; unavailable sources stay explicit.
 
@@ -500,6 +659,11 @@ def build_presentation_metadata(
             **_regions(aggregate, region_audit),
             **_restoration(aggregate, restoration_outcomes),
         },
-        "cases": select_presentation_cases(aggregate, evidence, prompts=prompts),
+        "cases": select_presentation_cases(
+            aggregate,
+            evidence,
+            prompts=prompts,
+            research_records=research_records,
+        ),
         "case_selection_rule": CASE_SELECTION_RULE,
     }

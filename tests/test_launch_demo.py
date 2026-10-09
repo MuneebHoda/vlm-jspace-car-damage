@@ -47,17 +47,24 @@ def test_default_server_uses_saved_assets_loopback_ephemeral_port_and_existing_a
 
     monkeypatch.setattr(launch_demo, "make_server", make_server)
     monkeypatch.setattr(launch_demo.webbrowser, "open", lambda url: opened.append(url))
+    monkeypatch.setattr(launch_demo, "DEFAULT_SITE", site)
+    monkeypatch.setattr(launch_demo, "DEFAULT_AUTH", auth)
 
-    assert launch_demo.main(["--site", str(site), "--auth-file", str(auth)]) == 0
+    assert launch_demo.main([]) == 0
     assert calls == [(site, "presenter", "fixture-secret", {"port": 0})]
     assert opened == ["http://127.0.0.1:54321/#demo/read"]
     assert closed == [True]
-    assert "fixture-secret" not in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "Full saved demo" in output and "aggregate-only fallback" not in output
+    assert "fixture-secret" not in output
 
 
 @pytest.mark.parametrize("private_login", ["missing", "public_permissions", "inside_site"])
 def test_unavailable_or_unsafe_private_login_opens_existing_aggregate_file(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, private_login: str
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    private_login: str,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     site = _site(tmp_path)
     auth = site / "login.json" if private_login == "inside_site" else tmp_path / "login.json"
@@ -74,6 +81,8 @@ def test_unavailable_or_unsafe_private_login_opens_existing_aggregate_file(
 
     assert launch_demo.main(["--site", str(site), "--auth-file", str(auth)]) == 0
     assert opened == [(site / "index.html").as_uri() + "#demo/read"]
+    output = capsys.readouterr().out
+    assert "aggregate-only fallback" in output and "Open Start Demo.command" in output
 
 
 def test_missing_site_uses_same_template_and_safely_embeds_bundled_aggregate(

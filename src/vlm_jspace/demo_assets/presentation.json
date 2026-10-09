@@ -1862,7 +1862,7 @@
     "cases": {
       "read": {
         "status": "schematic",
-        "reason": "Per-image probe scores are not present in this payload. Show a labeled schematic; the ranking score describes the cohort, not an individual photograph."
+        "reason": "A verified omission photograph and original answer are unavailable. Per-image probe scores are not present in this payload; the ranking score describes the cohort."
       },
       "hide": {
         "status": "schematic",
@@ -1873,7 +1873,7 @@
         "reason": "Verified private case data unavailable."
       }
     },
-    "case_selection_rule": "Select each study independently in frozen image order. Region: first available matched case, using closed_v1. Restoration: both questions must have eligible clean, corrupted and J-Space records; choose the first clean-reported/corrupt-omitted question in closed_v1, closed_v2 order. This is the baseline-defined recovery sample. Never select by patch outcome, effect size or visual appeal. Cases illustrate their own records, never the cohort metric."
+    "case_selection_rule": "Select each study independently in frozen image order. Readability: first frozen follow-up case with an original closed_v1 lamp omission and matching clean replay; use the canonical baseline answer, never a per-photo ranking score. Region: first available matched case whose clean closed_v1 answer reports its selected damage; never filter by masked outcomes. Restoration: both questions must have eligible clean, corrupted and J-Space records; choose the first clean-reported/corrupt-omitted question in closed_v1, closed_v2 order. This is the baseline-defined recovery sample. Never select by patch outcome, effect size or visual appeal. Cases illustrate their own records, never the cohort metric."
   },
   "prompts": {
     "closed_v1": "Inspect the photograph for visible vehicle damage. Return only a JSON object with one key, \"labels\", containing every clearly visible damage category from this list: dent, scratch, crack, glass shatter, lamp broken, tire flat. Use the exact category names. Return {\"labels\": []} if none is visible. Do not infer damage that is not visible.",

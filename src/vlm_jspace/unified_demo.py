@@ -72,7 +72,27 @@ def _case_metadata(aggregate: dict[str, Any], text: str, assets: Path) -> dict[s
         evidence = json.loads(match[1]) if match else None
     except ValueError:
         evidence = None
-    metadata = build_presentation_metadata(aggregate, evidence=evidence, prompts=PROMPTS)
+    research_records = None
+    for name in ("records.json.gz", "records.json"):
+        path = assets.parent / "research" / name
+        if not path.is_file() or not path.resolve().is_relative_to(assets.parent.resolve()):
+            continue
+        try:
+            content = (
+                gzip.decompress(path.read_bytes()) if path.suffix == ".gz" else path.read_bytes()
+            )
+            saved = json.loads(content)
+            if isinstance(saved, list) and all(isinstance(row, dict) for row in saved):
+                research_records = saved
+                break
+        except (OSError, ValueError):
+            continue
+    metadata = build_presentation_metadata(
+        aggregate,
+        evidence=evidence,
+        prompts=PROMPTS,
+        research_records=research_records,
+    )
     cases = metadata["cases"]
     for case in cases.values():
         if case.get("status") == "recorded" and not all(

@@ -44,7 +44,11 @@ def open_aggregate(site: Path) -> int:
         except (OSError, ValueError):
             print("Saved presentation unavailable. Use ./demo --site /path/to/authorized/site.")
             return 1
-    print("Opening saved aggregate presentation. Private case tools need the local login file.")
+    print(
+        "Opening the aggregate-only fallback. Open Start Demo.command to show actual "
+        "photographs and all recorded viewers, with the authorized site and private login "
+        "available."
+    )
     if not webbrowser.open(index.resolve().as_uri() + "#demo/read"):
         print(f"Open this file in your browser: {index.resolve()}")
     return 0
@@ -54,7 +58,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--site", type=Path, default=DEFAULT_SITE)
     parser.add_argument("--auth-file", type=Path, default=DEFAULT_AUTH)
-    parser.add_argument("--aggregate-only", action="store_true")
+    parser.add_argument(
+        "--aggregate-only", action="store_true", help="open the portable view without private cases"
+    )
     args = parser.parse_args(argv)
     site = args.site.expanduser().resolve()
     if args.aggregate_only or not (site / "index.html").is_file() or not (site / "assets").is_dir():
@@ -70,11 +76,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise ValueError("private login requires username and password strings")
         server = make_server(site, credentials["username"], credentials["password"], port=0)
     except (OSError, ValueError):
-        print("Private Explore unavailable; using the saved aggregate presentation.")
+        print("Local private login unavailable; opening the aggregate-only fallback.")
         return open_aggregate(site)
     with server:
         url = f"http://127.0.0.1:{server.server_port}/#demo/read"
-        print(f"Saved demo: {url}\nUse your existing private login. Press Ctrl+C to close.")
+        print(f"Full saved demo: {url}\nUse your existing private login. Press Ctrl+C to close.")
         webbrowser.open(url)
         try:
             server.serve_forever()

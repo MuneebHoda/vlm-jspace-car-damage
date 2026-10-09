@@ -303,3 +303,60 @@ def test_missing_or_corrupt_optional_case_script_keeps_schematic_mode(
 ) -> None:
     cases = _case_metadata(aggregate, text, tmp_path)["cases"]
     assert all(row["status"] == "schematic" for row in cases.values())
+
+
+def test_read_case_uses_only_adjacent_saved_research_records_and_existing_photo(
+    tmp_path: Path,
+    aggregate: dict,
+) -> None:
+    assets = tmp_path / "site/assets/followup"
+    write_case_photos(assets)
+    payload = case_payload(aggregate)
+    case = payload["restoration"][0]
+    case["annotation_labels"] = ["lamp broken"]
+    case["cells"]["closed_v1:clean"]["predicted_labels"] = ["scratch"]
+    original = {
+        "run_id": "baseline-20261001T212817Z-b3557c0e",
+        "base_image_id": case["identity"],
+        "image_id": case["identity"],
+        "condition": "original",
+        "prompt_id": "closed_v1",
+        "split": "validation",
+        "model_revision": aggregate["model_revision"],
+        "processor_revision": aggregate["model_revision"],
+        "parse_success": True,
+        "true_labels": ["lamp broken"],
+        "predicted_labels": ["scratch"],
+        "generated_text": '{"labels": ["scratch"]}',
+        "prepared_input_sha256": "original-input",
+        "image_sha256": "original-photo",
+    }
+    research = assets.parent / "research"
+    research.mkdir()
+    path = research / "records.json.gz"
+    path.write_bytes(gzip.compress(json.dumps([original]).encode()))
+    result = _case_metadata(aggregate, evidence_html(payload), assets)["cases"]["read"]
+    assert result["status"] == "recorded"
+    assert result["records"]["clean"]["generated_text"] == original["generated_text"]
+    assert result["blank_control"]["status"] == "Not measured"
+    assert result["per_image_probe"]["value"] is None
+    assert result["prompt"]["text"] == PROMPTS["closed_v1"]
+    (assets / case["images"]["clean"]).unlink()
+    assert (
+        _case_metadata(aggregate, evidence_html(payload), assets)["cases"]["read"]["status"]
+        == "schematic"
+    )
+    write_case_photos(assets)
+    path.write_bytes(gzip.compress(b"broken optional records JSON"))
+    assert (
+        _case_metadata(aggregate, evidence_html(payload), assets)["cases"]["read"]["status"]
+        == "schematic"
+    )
+    outside = tmp_path / "outside-records.json.gz"
+    outside.write_bytes(gzip.compress(json.dumps([original]).encode()))
+    path.unlink()
+    path.symlink_to(outside)
+    assert (
+        _case_metadata(aggregate, evidence_html(payload), assets)["cases"]["read"]["status"]
+        == "schematic"
+    )

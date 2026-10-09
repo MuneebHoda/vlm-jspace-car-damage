@@ -184,8 +184,8 @@ def test_case_selection_uses_frozen_order_not_effect_and_keeps_cohort_separate(
     result = build_presentation_metadata(**sources, evidence=evidence)
     for step in ("hide",):
         selected = result["cases"][step]
-        assert selected["identity"] == "validation:9" and selected["frozen_index"] == 1
-        assert selected["records"]["clean"]["predicted_labels"] == []
+        assert selected["identity"] == "validation:1" and selected["frozen_index"] == 2
+        assert selected["records"]["clean"]["predicted_labels"] == ["lamp broken"]
         assert "separately" in selected["scope"]
         assert "exact_value" not in selected and "denominator" not in selected
         assert selected["source"]["model_revision"] == aggregate["model_revision"]
@@ -264,8 +264,97 @@ def test_restoration_uses_first_eligible_question_and_keeps_exact_prompt_text(
     assert missing["prompt"]["text"] is None and missing["prompt"]["status"] == "Not measured"
 
 
+def original_record(aggregate: dict, identity: str, labels: list[str]) -> dict:
+    return {
+        "run_id": "baseline-20261001T212817Z-b3557c0e",
+        "base_image_id": identity,
+        "image_id": identity,
+        "condition": "original",
+        "prompt_id": "closed_v1",
+        "split": "validation",
+        "model_revision": aggregate["model_revision"],
+        "processor_revision": aggregate["model_revision"],
+        "parse_success": True,
+        "true_labels": ["lamp broken"],
+        "predicted_labels": labels,
+        "generated_text": json.dumps({"labels": labels}),
+        "prepared_input_sha256": f"{identity}-original-input",
+        "image_sha256": "original-photo-hash",
+    }
+
+
+def test_read_case_shows_real_original_omission_with_paired_blank_not_per_photo_probe(
+    sources: dict,
+) -> None:
+    aggregate = sources["aggregate"]
+    first, omitted = case("validation:1"), case("validation:2")
+    for row in (first, omitted):
+        row["annotation_labels"] = ["lamp broken"]
+        row["cells"]["closed_v1:clean"]["predicted_labels"] = ["scratch"]
+    reports_lamp = original_record(aggregate, first["identity"], ["lamp broken"])
+    original = original_record(aggregate, omitted["identity"], ["scratch"])
+    grounding_original = {**original, "run_id": "grounding-20261001T225352Z-b018e02a"}
+    blank = {
+        **grounding_original,
+        "condition": "blank",
+        "reference_labels": ["lamp broken"],
+        "true_labels": [],
+        "predicted_labels": [],
+        "generated_text": '{"labels": []}',
+        "prepared_input_sha256": "paired-gray-input",
+    }
+    records = [reports_lamp, original, grounding_original, blank]
+    evidence = {"aggregate": aggregate, "restoration": [first, omitted]}
+    result = select_presentation_cases(aggregate, evidence, research_records=records)["read"]
+    assert result["status"] == "recorded" and result["identity"] == "validation:2"
+    assert result["frozen_index"] == 1 and result["prompt_id"] == "closed_v1"
+    assert result["records"]["clean"]["generated_text"] == original["generated_text"]
+    assert result["records"]["clean"]["predicted_labels"] == ["scratch"]
+    assert result["records"]["blank"]["predicted_labels"] == []
+    assert result["blank_control"]["status"] == "recorded"
+    assert (
+        result["source"]["stage"] == "baseline" and result["source"]["run_id"] == original["run_id"]
+    )
+    assert result["source"]["photo_stage"] == "restoration"
+    assert result["per_image_probe"] == {
+        "status": "Not measured",
+        "value": None,
+        "explanation": "No per-photo probe score is available in these saved viewers.",
+    }
+    assert "exact_value" not in result and "denominator" not in result
+    blank["prompt_id"] = "closed_v2"
+    missing = select_presentation_cases(aggregate, evidence, research_records=records)["read"]
+    assert missing["status"] == "recorded" and "blank" not in missing["records"]
+    assert missing["blank_control"]["status"] == "Not measured"
+    blank["prompt_id"] = "closed_v1"
+    grounding_original["prepared_input_sha256"] = "different-original-input"
+    mismatch = select_presentation_cases(aggregate, evidence, research_records=records)["read"]
+    assert "blank" not in mismatch["records"]
+    original["model_revision"] = "other-model"
+    assert (
+        select_presentation_cases(aggregate, evidence, research_records=records)["read"]["status"]
+        == "schematic"
+    )
+
+
+def test_hide_illustration_filters_clean_reporting_but_not_masked_outcomes(sources: dict) -> None:
+    omitted = case("validation:0")
+    unchanged = case("validation:9", reports=True)
+    later_drop = case("validation:1", reports=True)
+    later_drop["cells"]["closed_v1:target_gray"]["predicted_labels"] = []
+    evidence = {"aggregate": sources["aggregate"], "regions": [omitted, unchanged, later_drop]}
+    result = select_presentation_cases(sources["aggregate"], evidence)["hide"]
+    assert result["identity"] == "validation:9"
+    assert result["records"]["target_gray"]["predicted_labels"] == ["lamp broken"]
+    unchanged["cells"]["closed_v1:target_gray"]["predicted_labels"] = []
+    assert (
+        select_presentation_cases(sources["aggregate"], evidence)["hide"]["identity"]
+        == "validation:9"
+    )
+
+
 def test_unavailable_or_unsafe_case_references_are_skipped(sources: dict) -> None:
-    bad = case("validation:1")
+    bad = case("validation:1", reports=True)
     bad["images"]["target_gray"] = "../private/secret.jpg"
     evidence = {"aggregate": sources["aggregate"], "regions": [bad, case("test:2")]}
     assert (

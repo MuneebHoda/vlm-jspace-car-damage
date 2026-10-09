@@ -3,7 +3,7 @@ const STEPS = ['read', 'hide', 'restore'];
 const presentation = DATA.presentation || {metrics: {}, cases: {}};
 const revealed = {read: {result: false, blank: false}, hide: {control: false, target: false}, restore: {result: false, full: false}};
 let currentStep = 'read', lastExplore = 'overview', started = false, finished = false;
-let privateCases;
+let privateCases, caseLoad;
 const portable = location.protocol === 'file:';
 const STEP_TEXT = {
   read: {question: 'Can we read what the answer left out?', meaning: 'A trained reader could separate omitted lamp cases from cases without a lamp annotation.', limitation: 'Readable information does not prove the model uses it to write its answer.', explore: 'readability'},
@@ -12,7 +12,7 @@ const STEP_TEXT = {
 };
 const NOTES = {
   read: 'Before the click: a probe is a separately trained reader of saved internal numbers. Show recorded result reveals a ranking score, not Qwen answer accuracy. Compare gray blank keeps the real-image score visible. A uniform gray replacement is not a healthy-car photograph. Readability does not prove causal use.',
-  hide: 'Point to all three views before revealing masks. These are schematic illustrations; a recorded photograph is available separately when local private assets are present. The percentages average question wordings and mask fills within the same matched photographs. They are not integer photograph counts. The control avoids recorded damage annotations.',
+  hide: 'Point to the actual recorded photograph and reveal its saved masks and reported labels. This is one case, separate from the cohort percentages at right. The percentages average question wordings and mask fills within the same matched photographs. They are not integer photograph counts. The control avoids recorded damage annotations.',
   restore: 'This experiment uses a different cohort and privileged clean-image information. A layer is a processing stage; a patch replaces or adds to one internal state. Explain the eligible image–question pair denominator immediately. The full-state comparison has different eligibility. Finish with the conclusion; do not restart automatically.'
 };
 function metricFor(id) { return presentation.metrics[id] || {name: id, display: 'Not measured', status: 'not_measured', details: {}, source: {}}; }
@@ -28,7 +28,63 @@ function schematicCard(title, text, mask = '') {
   const caption = element('div'); caption.append(element('strong', title), element('p', text));
   row.append(image, caption); card.append(row); return card;
 }
+function savedLabels(record) {
+  if (!record || record.status !== 'completed') return 'Not measured';
+  if (!record.parse_success) return 'Invalid structured answer';
+  return record.predicted_labels?.map(label => ({'lamp broken': 'broken lamp', 'tire flat': 'flat tire', 'glass shatter': 'shattered glass'}[label] || label)).join(', ') || 'No listed damage reported';
+}
+function recordedPhoto(title, reference, record, visible = true, blank = false) {
+  const figure = element('figure', undefined, 'recorded-condition');
+  figure.append(element('strong', title));
+  if (!visible) figure.append(element('div', 'Reveal the saved condition', 'photo-pending'));
+  else if (blank && record?.status === 'completed') figure.append(element('div', 'Uniform gray replacement', 'recorded-blank'));
+  else {
+    const path = safePhoto(reference);
+    if (path) {
+      const button = element('button', undefined, 'case-photo-button'), img = element('img');
+      button.setAttribute('aria-label', 'Enlarge ' + title.toLowerCase() + ' photograph');
+      img.src = path; img.alt = title + ' — actual recorded photograph';
+      img.onerror = () => {button.replaceWith(element('p', 'Not measured — photograph unavailable.'));};
+      button.onclick = () => {$('photo-large').src = path; $('photo-large').alt = img.alt; $('photo-caption').textContent = title + ' — actual recorded photograph'; $('photo-dialog').showModal();};
+      button.append(img); figure.append(button);
+    } else figure.append(element('div', 'Not measured — photograph unavailable', 'photo-pending'));
+  }
+  figure.append(element('figcaption', visible ? 'Reported damage labels: ' + savedLabels(record) : 'Recorded labels appear with the condition.'));
+  return figure;
+}
+function recordedIllustration(step, recorded) {
+  const box = element('div', undefined, 'recorded-example');
+  const target = {'lamp broken': 'broken lamp', 'tire flat': 'flat tire', 'glass shatter': 'shattered glass'}[recorded.focal_class] || recorded.focal_class;
+  box.append(element('p', 'One recorded photograph · selected damage: ' + target, 'case-scope'));
+  const photos = element('div', undefined, 'recorded-comparison');
+  if (step === 'read') {
+    photos.classList.add(revealed.read.blank ? 'two-photos' : 'one-photo');
+    photos.append(recordedPhoto('Original image', recorded.images.clean, recorded.records.clean));
+    if (revealed.read.blank) photos.append(recordedPhoto('Gray blank', null, recorded.records.blank, true, true));
+    box.append(photos, element('p', 'Lamp damage was annotated, but the recorded answer omitted it. A separate reader examines saved internal numbers.', 'case-explanation'));
+    $('evidence-kind').textContent = 'Actual omission example. Per-photo reader score: Not measured. The ranking scores at right describe the separate cohort.';
+  } else if (step === 'hide') {
+    photos.classList.add('three-photos');
+    photos.append(recordedPhoto('Original image', recorded.images.clean, recorded.records.clean), recordedPhoto('Matched other area', recorded.images.control_gray, recorded.records.control_gray, revealed.hide.control), recordedPhoto('Damage covered', recorded.images.target_gray, recorded.records.target_gray, revealed.hide.target));
+    box.append(photos);
+    $('evidence-kind').textContent = 'Actual photograph, saved masks and reported labels. This single case is separate from the cohort percentages at right.';
+  } else {
+    photos.classList.add('two-photos');
+    photos.append(recordedPhoto('Original reference', recorded.images.clean, recorded.records.clean), recordedPhoto('Damage stays covered', recorded.images.target_gray, recorded.records.corrupted));
+    box.append(photos);
+    const patch = element('div', undefined, 'state-block changed-state');
+    patch.append(element('b', 'Patch one internal state'), element('small', 'Layer = a processing stage. Patch = replace or add to one state.'));
+    if (revealed.restore.result) patch.append(element('p', 'After component patch — reported labels: ' + savedLabels(recorded.records.jspace)));
+    if (revealed.restore.full) patch.append(element('p', 'After full-state replacement — reported labels: ' + savedLabels(recorded.records.full_clean_state)));
+    box.append(patch);
+    $('evidence-kind').textContent = 'This experiment uses its own cohort, question wording and lamp mask. Original-image information is a privileged reference. Cohort counts remain separate at right.';
+  }
+  $('change-illustration').replaceChildren(box);
+}
 function illustration(step) {
+  const recorded = privateCases?.cases?.[step];
+  if (!portable && recorded?.status === 'recorded' && recorded.identity?.startsWith('validation:')) {recordedIllustration(step, recorded); return;}
+  $('evidence-kind').textContent = !portable && !privateCases ? 'Loading saved local photographs and recorded outputs…' : 'Schematic — actual case unavailable in this view; not measured activations or a photograph.';
   const box = element('div', undefined, 'schematic');
   if (step === 'read') {
     box.append(schematicCard('Recorded image', 'Lamp damage is annotated, but the answer leaves it out.'));
@@ -120,6 +176,7 @@ function details(step) {
   for (const [id, text] of Object.entries(DATA.prompts || {})) { $('exact-prompts').append(element('h3', id === 'closed_v1' ? 'Question wording 1 — exact full prompt' : 'Question wording 2 — exact full prompt'), element('p', text, 'exact-prompt')); }
   if (!Object.keys(DATA.prompts || {}).length) $('exact-prompts').append(element('p', 'Exact prompts are not present in this artifact. Not measured.'));
   $('details-explore-link').href = '#explore/' + STEP_TEXT[step].explore;
+  $('case-explore-link').href = '#explore/' + STEP_TEXT[step].explore;
   $('presenter-notes').textContent = NOTES[step];
 }
 function renderStep(changed = true) {
@@ -183,31 +240,35 @@ function renderPortableExplore(key) {
 function safePhoto(reference) {
   return typeof reference === 'string' && /^assets\/[a-zA-Z0-9_/-]+\.jpg$/.test(reference) && !reference.includes('..') ? 'assets/followup/' + reference : null;
 }
+async function loadPrivateCases() {
+  if (!caseLoad) caseLoad = (async () => {
+    try {
+      const response = await fetch('assets/presentation-cases.json', {credentials: 'same-origin'});
+      if (!response.ok) throw new Error('case export unavailable');
+      privateCases = await response.json();
+    } catch (_) {privateCases = {cases: {}};}
+    return privateCases;
+  })();
+  return caseLoad;
+}
 async function showRecordedCase() {
   const step = currentStep, box = $('recorded-case-body'); box.replaceChildren();
-  if (step === 'read') {box.append(element('p', 'Not measured: per-photograph probe scores are not saved in this export. The ranking score above describes a cohort.')); return;}
   if (portable) {box.append(element('p', 'Private photographs are unavailable in this portable aggregate view. The labeled schematic and cohort results remain available. Use the local Start Demo launcher for recorded cases.')); return;}
   box.append(element('p', 'Loading the saved case records…'));
   try {
-    if (!privateCases) {
-      const response = await fetch('assets/presentation-cases.json', {credentials: 'same-origin'});
-      if (!response.ok) throw new Error('case export unavailable'); privateCases = await response.json();
-    }
+    await loadPrivateCases();
     if (currentStep !== step || !$('recorded-case-details').open) return;
     const recorded = privateCases.cases?.[step];
     if (!recorded || recorded.status !== 'recorded' || !recorded.identity?.startsWith('validation:')) throw new Error('no compatible case');
     box.replaceChildren();
     box.append(element('p', `One recorded photograph — ${recorded.identity}; ${recorded.prompt_id}; selected damage: ${recorded.focal_class}. This is separate from every cohort number above.`, 'case-identity'));
     if (step === 'restore') box.append(element('p', 'This experiment uses its own cohort and lamp-region mask; it is not the same masking intervention as the preceding study.', 'case-identity'));
-    const photos = element('div', undefined, 'case-photos');
-    for (const [condition, reference] of Object.entries(recorded.images)) {
-      const path = safePhoto(reference); if (!path) throw new Error('unsafe image reference');
-      const figure = element('figure'), img = element('img'); img.src = path; img.alt = condition.replaceAll('_', ' ') + ' — recorded ' + recorded.focal_class + ' case';
-      img.onerror = () => {img.replaceWith(element('p', 'Not measured — this photograph is unavailable.'));};
-      figure.append(img, element('figcaption', {clean: 'Original image', control_gray: 'Matched other area covered', target_gray: 'Annotated damage covered'}[condition] || condition)); photos.append(figure);
+    const outcomes = element('div', undefined, 'case-outcomes');
+    for (const [condition, record] of Object.entries(recorded.records)) {
+      const output = element('section'); output.append(element('h3', condition.replaceAll('_', ' ')), element('p', 'Reported damage labels: ' + savedLabels(record)));
+      if (typeof record.generated_text === 'string') output.append(element('pre', record.generated_text));
+      outcomes.append(output);
     }
-    box.append(photos); const outcomes = element('div', undefined, 'case-outcomes');
-    for (const [condition, record] of Object.entries(recorded.records)) outcomes.append(element('p', `${condition.replaceAll('_', ' ')} — ${record.status}: ${record.parse_success ? record.predicted_labels?.join(', ') || 'No listed damage reported' : 'Invalid structured answer'}`));
     box.append(outcomes, element('p', recorded.selection_rule, 'case-identity'));
     const source = element('details'); source.append(element('summary', 'Case source and exact question'), element('pre', JSON.stringify(recorded.source, null, 2)), element('p', DATA.prompts?.[recorded.prompt_id] || 'Exact question unavailable', 'exact-prompt')); box.append(source);
     const controls = element('a', 'All cases, failures and exclusions in Explore'); controls.href = '#explore/' + STEP_TEXT[step].explore; box.append(controls);
@@ -216,15 +277,24 @@ async function showRecordedCase() {
 function moveStep(delta) { const nextIndex = Math.min(2, Math.max(0, STEPS.indexOf(currentStep) + delta)); started = true; location.hash = 'demo/' + STEPS[nextIndex]; }
 $('mode-present').onclick = () => { location.hash = 'demo/' + currentStep; };
 $('mode-explore').onclick = () => { location.hash = 'explore/' + lastExplore; };
-$('start-demo').onclick = () => {started = true; renderStep(false); $('question-title').scrollIntoView({block: 'start'});};
+$('start-demo').onclick = () => {started = true; renderStep(false); window.scrollTo({top: 0, behavior: 'instant'});};
 $('step-prev').onclick = () => moveStep(-1);
 $('step-next').onclick = () => { if (currentStep === 'restore') {finished = true; started = true; renderStep(false); $('tour-conclusion').scrollIntoView({block: 'nearest'});} else moveStep(1); };
 $('start-again').onclick = () => { for (const state of Object.values(revealed)) for (const key of Object.keys(state)) state[key] = false; started = false; finished = false; currentStep = 'read'; $('measurement-details').open = false; $('recorded-case-details').open = false; $('presenter-notes').hidden = true; $('notes-toggle').setAttribute('aria-expanded', 'false'); if (location.hash === '#demo/read') route(); else location.hash = 'demo/read'; };
 $('notes-toggle').onclick = () => {$('presenter-notes').hidden = !$('presenter-notes').hidden; $('notes-toggle').setAttribute('aria-expanded', String(!$('presenter-notes').hidden));};
 $('recorded-case-details').addEventListener('toggle', () => {if ($('recorded-case-details').open) showRecordedCase();});
+$('photo-close').onclick = () => $('photo-dialog').close();
 $('fullscreen-button').onclick = async () => {try {if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen();} catch (_) {$('fullscreen-button').textContent = 'Use browser full screen';}};
 document.addEventListener('fullscreenchange', () => {$('fullscreen-button').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';});
 document.querySelectorAll('.sidebar a, #overview a, #presentation a[href^="#"]').forEach(a => {if (a.hash && Object.hasOwn(VIEWS, a.hash.slice(1))) a.hash = 'explore/' + a.hash.slice(1);});
 window.addEventListener('hashchange', route);
 window.addEventListener('keydown', event => {if (!document.body.classList.contains('presentation-mode') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || (event.target instanceof Element && event.target.closest('button,a,input,textarea,select,summary,[contenteditable="true"]'))) return; if (event.key === 'ArrowRight' && currentStep !== 'restore') {event.preventDefault(); moveStep(1);} if (event.key === 'ArrowLeft' && currentStep !== 'read') {event.preventDefault(); moveStep(-1);}});
 route();
+$('portable-data-notice').hidden = !portable;
+if (!portable) loadPrivateCases().then(() => {
+  if (document.body.classList.contains('presentation-mode')) {
+    const flag = document.activeElement?.dataset?.revealFlag;
+    renderStep(false);
+    if (flag) $('result-controls').querySelector(`[data-reveal-flag="${flag}"]`)?.focus({preventScroll: true});
+  }
+});
