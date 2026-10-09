@@ -34,6 +34,8 @@ activations/
 artifacts/
 runs/
 outputs/
+output/
+.playwright-cli/
 logs/
 *.pt
 *.pth

@@ -1,0 +1,1882 @@
+{
+  "aggregate": {
+    "study": "cardd-causal-followup-2026-10-02",
+    "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+    "test_split_used": false,
+    "regions": {
+      "cell_counts": {
+        "blur": {
+          "eligible_cells": 480,
+          "missing_cells": 0,
+          "norm_excluded_cells": 0,
+          "parse_failure_cells": 0,
+          "planned_cells": 480,
+          "recorded_cells": 480,
+          "status_counts": {
+            "completed": 480
+          }
+        },
+        "brightness": {
+          "eligible_cells": 480,
+          "missing_cells": 0,
+          "norm_excluded_cells": 0,
+          "parse_failure_cells": 0,
+          "planned_cells": 480,
+          "recorded_cells": 480,
+          "status_counts": {
+            "completed": 480
+          }
+        },
+        "clean": {
+          "eligible_cells": 480,
+          "missing_cells": 0,
+          "norm_excluded_cells": 0,
+          "parse_failure_cells": 0,
+          "planned_cells": 480,
+          "recorded_cells": 480,
+          "status_counts": {
+            "completed": 480
+          }
+        },
+        "control_gray": {
+          "eligible_cells": 268,
+          "missing_cells": 0,
+          "norm_excluded_cells": 0,
+          "parse_failure_cells": 0,
+          "planned_cells": 480,
+          "recorded_cells": 480,
+          "status_counts": {
+            "completed": 268,
+            "ineligible": 212
+          }
+        },
+        "control_mean": {
+          "eligible_cells": 268,
+          "missing_cells": 0,
+          "norm_excluded_cells": 0,
+          "parse_failure_cells": 0,
+          "planned_cells": 480,
+          "recorded_cells": 480,
+          "status_counts": {
+            "completed": 268,
+            "ineligible": 212
+          }
+        },
+        "target_gray": {
+          "eligible_cells": 480,
+          "missing_cells": 0,
+          "norm_excluded_cells": 0,
+          "parse_failure_cells": 1,
+          "planned_cells": 480,
+          "recorded_cells": 480,
+          "status_counts": {
+            "completed": 480
+          }
+        },
+        "target_mean": {
+          "eligible_cells": 480,
+          "missing_cells": 0,
+          "norm_excluded_cells": 0,
+          "parse_failure_cells": 1,
+          "planned_cells": 480,
+          "recorded_cells": 480,
+          "status_counts": {
+            "completed": 480
+          }
+        }
+      },
+      "mask_geometry": {
+        "matched": {
+          "focal_class_counts": {
+            "crack": 33,
+            "dent": 40,
+            "glass shatter": 1,
+            "lamp broken": 12,
+            "scratch": 42,
+            "tire flat": 6
+          },
+          "n_images": 134,
+          "target_mask_fraction": {
+            "max": 0.259896,
+            "mean": 0.06774431371573982,
+            "median": 0.05539658452023988,
+            "min": 0.00020497803806734992,
+            "n": 134
+          }
+        },
+        "missing_metadata_images": 0,
+        "planned_images": 240,
+        "recorded_images": 240,
+        "selection_limitation": "Primary region effects describe feasible matched-mask images with complete prompt/fill pairs, not the entire frozen cohort. Large or widespread damage can prevent an equal-shape zero-overlap control; compare mask sizes and class mix.",
+        "unit": "one original image; no prompt or condition duplication",
+        "unmatched": {
+          "focal_class_counts": {
+            "crack": 1,
+            "dent": 23,
+            "glass shatter": 37,
+            "lamp broken": 19,
+            "scratch": 16,
+            "tire flat": 10
+          },
+          "n_images": 106,
+          "target_mask_fraction": {
+            "max": 1.0,
+            "mean": 0.4278168537507036,
+            "median": 0.38234107946026985,
+            "min": 0.02196551724137931,
+            "n": 106
+          }
+        }
+      },
+      "pair_counts": {
+        "all_seven_eligible_image_prompt_pairs": 268,
+        "all_seven_recorded_image_prompt_pairs": 480,
+        "planned_image_prompt_pairs": 480,
+        "primary_complete_base_images": 134,
+        "primary_fills_eligible_image_prompt_pairs": 268,
+        "primary_incomplete_or_ineligible_base_images": 106,
+        "recorded_image_prompt_pairs": 480
+      },
+      "planned_images": 240,
+      "primary": {
+        "ci95": [
+          -1.099538893041326,
+          -0.5665890554883587
+        ],
+        "mean": -0.8281038252275381,
+        "n_images": 134,
+        "p_value": 0.0004997501249375312
+      },
+      "primary_direction": "target occlusion minus matched control; fills then prompts within image",
+      "recorded_images": 240,
+      "reporting_definition": "Valid parsed focal label indicator; invalid JSON or out-of-taxonomy labels count as unreported",
+      "secondary": {
+        "blur:focal_log_likelihood": {
+          "ci95": [
+            0.09200012574593226,
+            0.33345893219113343
+          ],
+          "mean": 0.21497477491696676,
+          "n_images": 240,
+          "p_value": 0.0004997501249375312
+        },
+        "blur:focal_reporting": {
+          "ci95": [
+            -0.13125,
+            -0.052031250000000286
+          ],
+          "mean": -0.09166666666666666,
+          "n_images": 240,
+          "p_value": 0.0004997501249375312
+        },
+        "blur:nonfocal_log_likelihood": {
+          "ci95": [
+            0.5772306671241918,
+            0.7975615807175634
+          ],
+          "mean": 0.687543865442276,
+          "n_images": 240,
+          "p_value": 0.0004997501249375312
+        },
+        "brightness:focal_log_likelihood": {
+          "ci95": [
+            -0.08948294088244438,
+            0.0019027844071388218
+          ],
+          "mean": -0.042708677053451535,
+          "n_images": 240,
+          "p_value": 0.07146426786606697
+        },
+        "brightness:focal_reporting": {
+          "ci95": [
+            -0.012552083333333332,
+            0.027083333333333334
+          ],
+          "mean": 0.00625,
+          "n_images": 240,
+          "p_value": 0.6091954022988506
+        },
+        "brightness:nonfocal_log_likelihood": {
+          "ci95": [
+            -0.07153132208188374,
+            0.0070310432712237
+          ],
+          "mean": -0.030839136044184364,
+          "n_images": 240,
+          "p_value": 0.11794102948525736
+        },
+        "control_gray:focal_log_likelihood": {
+          "ci95": [
+            -0.06714266912261052,
+            0.10221301210460376
+          ],
+          "mean": 0.01885749688789026,
+          "n_images": 134,
+          "p_value": 0.6441779110444777
+        },
+        "control_gray:focal_reporting": {
+          "ci95": [
+            -0.0708955223880597,
+            0.011194029850746268
+          ],
+          "mean": -0.026119402985074626,
+          "n_images": 134,
+          "p_value": 0.25837081459270367
+        },
+        "control_gray:nonfocal_log_likelihood": {
+          "ci95": [
+            0.04625318295920072,
+            0.1900852581992078
+          ],
+          "mean": 0.1173652577756056,
+          "n_images": 134,
+          "p_value": 0.0024987506246876563
+        },
+        "control_mean:focal_log_likelihood": {
+          "ci95": [
+            -0.0953492661020649,
+            0.07586627798293945
+          ],
+          "mean": -0.0032330947135811423,
+          "n_images": 134,
+          "p_value": 0.9450274862568716
+        },
+        "control_mean:focal_reporting": {
+          "ci95": [
+            -0.06716417910447761,
+            0.011194029850746268
+          ],
+          "mean": -0.026119402985074626,
+          "n_images": 134,
+          "p_value": 0.2098950524737631
+        },
+        "control_mean:nonfocal_log_likelihood": {
+          "ci95": [
+            0.03958518556694487,
+            0.1691728966093775
+          ],
+          "mean": 0.10276898127883227,
+          "n_images": 134,
+          "p_value": 0.0009995002498750624
+        },
+        "target_gray:focal_log_likelihood": {
+          "ci95": [
+            -1.7888875949382783,
+            -1.2553043476740529
+          ],
+          "mean": -1.5090257386366526,
+          "n_images": 240,
+          "p_value": 0.0004997501249375312
+        },
+        "target_gray:focal_reporting": {
+          "ci95": [
+            -0.41041666666666665,
+            -0.2875
+          ],
+          "mean": -0.34791666666666665,
+          "n_images": 240,
+          "p_value": 0.0004997501249375312
+        },
+        "target_gray:nonfocal_log_likelihood": {
+          "ci95": [
+            1.0793463214834533,
+            1.5015440593163176
+          ],
+          "mean": 1.287998385032018,
+          "n_images": 240,
+          "p_value": 0.0004997501249375312
+        },
+        "target_mean:focal_log_likelihood": {
+          "ci95": [
+            -1.8276159816483657,
+            -1.2865820706884066
+          ],
+          "mean": -1.5457794189453125,
+          "n_images": 240,
+          "p_value": 0.0004997501249375312
+        },
+        "target_mean:focal_reporting": {
+          "ci95": [
+            -0.4125,
+            -0.2875
+          ],
+          "mean": -0.34791666666666665,
+          "n_images": 240,
+          "p_value": 0.0004997501249375312
+        },
+        "target_mean:nonfocal_log_likelihood": {
+          "ci95": [
+            1.044246053169171,
+            1.4593963348170123
+          ],
+          "mean": 1.246478227774302,
+          "n_images": 240,
+          "p_value": 0.0004997501249375312
+        }
+      },
+      "secondary_inference": "Descriptive exploratory; no multiple-testing significance claim"
+    },
+    "sparse": {
+      "admission": {
+        "benchmark_cells": 50,
+        "elapsed_including_setup_seconds": 19.919004010000208,
+        "expansion_admitted": true,
+        "free_disk_bytes": 3989450752,
+        "mean_cell_seconds": 0.031035821700061205,
+        "projected_expansion_artifact_bytes": 878515200,
+        "projected_expansion_seconds_with25percent_cell_buffer": 897.7241979316532,
+        "selected_images": 600
+      },
+      "attempted_cells": 21600,
+      "coherence_caveat": "Pairwise geometric direction cosine; not semantic coherence",
+      "completed_cells": 21600,
+      "elapsed_seconds": 547.917690647002,
+      "enrichment_caveat": "Uniform-vocabulary diagnostic; not a calibrated null model",
+      "expected_cells": 21600,
+      "failed_cells": 0,
+      "groups": [
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.09203703703703704,
+          "coefficient_l1_mean": 18.3777583583196,
+          "coefficient_l1_median": 18.391419172286987,
+          "k": 5,
+          "layer": 19,
+          "method": "jacobian",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9956521235741564,
+          "relative_error_l2_median": 0.9956351039680733,
+          "support_pairwise_cosine_mean_mean": 0.4073136203487714,
+          "support_pairwise_cosine_mean_median": 0.4141262173652649,
+          "support_size_mean": 5.0,
+          "support_size_median": 5.0,
+          "target_component_cosine_mean": 0.09307382772987087,
+          "target_component_cosine_median": 0.09333108738064766
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.18477763271300424,
+          "coefficient_l1_mean": 20.53589338975027,
+          "coefficient_l1_median": 20.534403383731842,
+          "k": 10,
+          "layer": 19,
+          "method": "jacobian",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9953053202582273,
+          "relative_error_l2_median": 0.9952927372861662,
+          "support_pairwise_cosine_mean_mean": 0.38856903490920863,
+          "support_pairwise_cosine_mean_median": 0.3861365020275116,
+          "support_size_mean": 9.9975,
+          "support_size_median": 10.0,
+          "target_component_cosine_mean": 0.09671128359933694,
+          "target_component_cosine_median": 0.09691408649086952
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.320063415571567,
+          "coefficient_l1_mean": 21.684840235081403,
+          "coefficient_l1_median": 21.76975380629301,
+          "k": 25,
+          "layer": 19,
+          "method": "jacobian",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9951585110449088,
+          "relative_error_l2_median": 0.9951425242713126,
+          "support_pairwise_cosine_mean_mean": 0.3845423031846682,
+          "support_pairwise_cosine_mean_median": 0.385024756193161,
+          "support_size_mean": 24.9275,
+          "support_size_median": 25.0,
+          "target_component_cosine_mean": 0.09820311748733124,
+          "target_component_cosine_median": 0.09844471886754036
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.292526455026455,
+          "coefficient_l1_mean": 53.764758096536,
+          "coefficient_l1_median": 53.77195978164673,
+          "k": 5,
+          "layer": 22,
+          "method": "jacobian",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9902144421060121,
+          "relative_error_l2_median": 0.9903808833505416,
+          "support_pairwise_cosine_mean_mean": 0.2987780505170425,
+          "support_pairwise_cosine_mean_median": 0.2962265908718109,
+          "support_size_mean": 5.0,
+          "support_size_median": 5.0,
+          "target_component_cosine_mean": 0.13945132784545422,
+          "target_component_cosine_median": 0.13836807012557983
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.19246827444428066,
+          "coefficient_l1_mean": 60.671473608712354,
+          "coefficient_l1_median": 60.73999261856079,
+          "k": 10,
+          "layer": 22,
+          "method": "jacobian",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9893286874434329,
+          "relative_error_l2_median": 0.9894271391084917,
+          "support_pairwise_cosine_mean_mean": 0.30304238860805827,
+          "support_pairwise_cosine_mean_median": 0.30208635330200195,
+          "support_size_mean": 9.999166666666667,
+          "support_size_median": 10.0,
+          "target_component_cosine_mean": 0.14564097229391337,
+          "target_component_cosine_median": 0.14503082633018494
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.17621006835777644,
+          "coefficient_l1_mean": 65.0772603146856,
+          "coefficient_l1_median": 65.18248608708382,
+          "k": 25,
+          "layer": 22,
+          "method": "jacobian",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9888750196346033,
+          "relative_error_l2_median": 0.98896177397531,
+          "support_pairwise_cosine_mean_mean": 0.3052625966320435,
+          "support_pairwise_cosine_mean_median": 0.30606013536453247,
+          "support_size_mean": 24.9925,
+          "support_size_median": 25.0,
+          "target_component_cosine_mean": 0.148707003009816,
+          "target_component_cosine_median": 0.1481708511710167
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.3122685185185185,
+          "coefficient_l1_mean": 85.06853656719129,
+          "coefficient_l1_median": 84.61636257171631,
+          "k": 5,
+          "layer": 26,
+          "method": "jacobian",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9930810610114925,
+          "relative_error_l2_median": 0.9930996160375714,
+          "support_pairwise_cosine_mean_mean": 0.3589226604749759,
+          "support_pairwise_cosine_mean_median": 0.36193349957466125,
+          "support_size_mean": 5.0,
+          "support_size_median": 5.0,
+          "target_component_cosine_mean": 0.11720608371620377,
+          "target_component_cosine_median": 0.11727313324809074
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.36719419483022425,
+          "coefficient_l1_mean": 86.48817085157175,
+          "coefficient_l1_median": 85.8372094631195,
+          "k": 10,
+          "layer": 26,
+          "method": "jacobian",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9930708420593345,
+          "relative_error_l2_median": 0.9930916562609838,
+          "support_pairwise_cosine_mean_mean": 0.35464164984722935,
+          "support_pairwise_cosine_mean_median": 0.35231657326221466,
+          "support_size_mean": 9.306666666666667,
+          "support_size_median": 10.0,
+          "target_component_cosine_mean": 0.11729636825000246,
+          "target_component_cosine_median": 0.11734066158533096
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.36649725291907953,
+          "coefficient_l1_mean": 86.54349339774875,
+          "coefficient_l1_median": 85.8873009942472,
+          "k": 25,
+          "layer": 26,
+          "method": "jacobian",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9930705851277078,
+          "relative_error_l2_median": 0.9930916084090843,
+          "support_pairwise_cosine_mean_mean": 0.35713012494146823,
+          "support_pairwise_cosine_mean_median": 0.3548661023378372,
+          "support_size_mean": 10.36,
+          "support_size_median": 10.0,
+          "target_component_cosine_mean": 0.1172986875474453,
+          "target_component_cosine_median": 0.11734090000391006
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.471792328042328,
+          "coefficient_l1_mean": 41.73427698016167,
+          "coefficient_l1_median": 42.00490069389343,
+          "k": 5,
+          "layer": 19,
+          "method": "ordinary",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9911026994405581,
+          "relative_error_l2_median": 0.9911308803765868,
+          "support_pairwise_cosine_mean_mean": 0.001274621664172931,
+          "support_pairwise_cosine_mean_median": -0.0010067075490951538,
+          "support_size_mean": 5.0,
+          "support_size_median": 5.0,
+          "target_component_cosine_mean": 0.13289976583793758,
+          "target_component_cosine_median": 0.13288979977369308
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.3791055676349794,
+          "coefficient_l1_mean": 65.5626288775603,
+          "coefficient_l1_median": 65.88403630256653,
+          "k": 10,
+          "layer": 19,
+          "method": "ordinary",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9876045872405192,
+          "relative_error_l2_median": 0.987481547724216,
+          "support_pairwise_cosine_mean_mean": 0.01880505440601458,
+          "support_pairwise_cosine_mean_median": 0.019458044320344925,
+          "support_size_mean": 10.0,
+          "support_size_median": 10.0,
+          "target_component_cosine_mean": 0.15681905422359704,
+          "target_component_cosine_median": 0.15773440897464752
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.31887144755594127,
+          "coefficient_l1_mean": 100.18750489973773,
+          "coefficient_l1_median": 100.15581488609314,
+          "k": 25,
+          "layer": 19,
+          "method": "ordinary",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9830914920375045,
+          "relative_error_l2_median": 0.9830929780451976,
+          "support_pairwise_cosine_mean_mean": 0.0383008935318018,
+          "support_pairwise_cosine_mean_median": 0.038680579513311386,
+          "support_size_mean": 25.0,
+          "support_size_median": 25.0,
+          "target_component_cosine_mean": 0.18303612942496936,
+          "target_component_cosine_median": 0.1831071823835373
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.18449074074074076,
+          "coefficient_l1_mean": 90.75072947899501,
+          "coefficient_l1_median": 89.6038269996643,
+          "k": 5,
+          "layer": 22,
+          "method": "ordinary",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9860285616922347,
+          "relative_error_l2_median": 0.9866900351735468,
+          "support_pairwise_cosine_mean_mean": 0.013067987946603049,
+          "support_pairwise_cosine_mean_median": 0.010231854394078255,
+          "support_size_mean": 5.0,
+          "support_size_median": 5.0,
+          "target_component_cosine_mean": 0.1657710463553667,
+          "target_component_cosine_median": 0.16260547935962677
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.25192431336007187,
+          "coefficient_l1_mean": 134.42509435375533,
+          "coefficient_l1_median": 134.1692156791687,
+          "k": 10,
+          "layer": 22,
+          "method": "ordinary",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9819011273832583,
+          "relative_error_l2_median": 0.9824766083062748,
+          "support_pairwise_cosine_mean_mean": 0.027075573946349324,
+          "support_pairwise_cosine_mean_median": 0.027181774377822876,
+          "support_size_mean": 10.0,
+          "support_size_median": 10.0,
+          "target_component_cosine_mean": 0.18883682741473118,
+          "target_component_cosine_median": 0.18637514114379883
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.27503533156003795,
+          "coefficient_l1_mean": 200.15906489491462,
+          "coefficient_l1_median": 200.64519333839417,
+          "k": 25,
+          "layer": 22,
+          "method": "ordinary",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.977139890735574,
+          "relative_error_l2_median": 0.977698962099147,
+          "support_pairwise_cosine_mean_mean": 0.037775064349795384,
+          "support_pairwise_cosine_mean_median": 0.03797214850783348,
+          "support_size_mean": 24.998333333333335,
+          "support_size_median": 25.0,
+          "target_component_cosine_mean": 0.2122311042373379,
+          "target_component_cosine_median": 0.2100040465593338
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.2367063492063492,
+          "coefficient_l1_mean": 241.99787216504416,
+          "coefficient_l1_median": 241.16529846191406,
+          "k": 5,
+          "layer": 26,
+          "method": "ordinary",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9794852615314854,
+          "relative_error_l2_median": 0.9796959599237441,
+          "support_pairwise_cosine_mean_mean": 0.03939999029539953,
+          "support_pairwise_cosine_mean_median": 0.03833460807800293,
+          "support_size_mean": 5.0,
+          "support_size_median": 5.0,
+          "target_component_cosine_mean": 0.20142534520477057,
+          "target_component_cosine_median": 0.20048895478248596
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.21861335559864975,
+          "coefficient_l1_mean": 345.1652520426114,
+          "coefficient_l1_median": 345.49865913391113,
+          "k": 10,
+          "layer": 26,
+          "method": "ordinary",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9758680580879772,
+          "relative_error_l2_median": 0.9759954869275855,
+          "support_pairwise_cosine_mean_mean": 0.03385046134625251,
+          "support_pairwise_cosine_mean_median": 0.033417826518416405,
+          "support_size_mean": 10.0,
+          "support_size_median": 10.0,
+          "target_component_cosine_mean": 0.21832127520193656,
+          "target_component_cosine_median": 0.21779059618711472
+        },
+        {
+          "all_corrections_converged_fraction": 1.0,
+          "between_prompt_support_jaccard_mean": 0.21310660316045565,
+          "coefficient_l1_mean": 504.43914406895635,
+          "coefficient_l1_median": 503.53105449676514,
+          "k": 25,
+          "layer": 26,
+          "method": "ordinary",
+          "n": 1200,
+          "n_prompt_pairs": 600,
+          "positive_damage_token_enrichment_mean": 0.0,
+          "positive_damage_token_enrichment_median": 0.0,
+          "relative_error_l2_mean": 0.9718227008095219,
+          "relative_error_l2_median": 0.9718928683878033,
+          "support_pairwise_cosine_mean_mean": 0.03760391508539518,
+          "support_pairwise_cosine_mean_median": 0.03829960152506828,
+          "support_size_mean": 24.9975,
+          "support_size_median": 25.0,
+          "target_component_cosine_mean": 0.23567909015963476,
+          "target_component_cosine_median": 0.23542363941669464
+        }
+      ],
+      "missing_cells": 0,
+      "remainder_caveat": "Remainder is not guaranteed orthogonal or non-workspace",
+      "selected_images": 600,
+      "stop_reason": null,
+      "unique_source_states_expected": 3600
+    },
+    "restoration": {
+      "arms": {
+        "clean": {
+          "likelihood_change": {
+            "ci95": [
+              2.415959694087505,
+              3.2262892911831536
+            ],
+            "mean": 2.816948334376017,
+            "n_images": 120,
+            "p_value": 0.0004997501249375312
+          },
+          "privileged_reference": false,
+          "privileged_wrong_image_donor": false,
+          "recovery_prompt_pairs": 51,
+          "recovery_rate": {
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "mean": 1.0,
+            "n_images": 36,
+            "p_value": 0.0004997501249375312
+          },
+          "reporting_change": {
+            "ci95": [
+              0.15416666666666667,
+              0.275
+            ],
+            "mean": 0.2125,
+            "n_images": 120,
+            "p_value": 0.0004997501249375312
+          },
+          "reporting_rate": {
+            "ci95": [
+              0.15416666666666667,
+              0.275
+            ],
+            "mean": 0.2125,
+            "n_images": 120,
+            "p_value": 0.0004997501249375312
+          }
+        },
+        "full_clean_state": {
+          "likelihood_change": {
+            "ci95": [
+              -0.06548603723446529,
+              -0.024210613767306016
+            ],
+            "mean": -0.04601658185323079,
+            "n_images": 120,
+            "p_value": 0.0004997501249375312
+          },
+          "privileged_reference": true,
+          "privileged_wrong_image_donor": false,
+          "recovery_prompt_pairs": 51,
+          "recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 36,
+            "p_value": 1.0
+          },
+          "reporting_change": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 120,
+            "p_value": 1.0
+          },
+          "reporting_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 120,
+            "p_value": 1.0
+          }
+        },
+        "jspace": {
+          "likelihood_change": {
+            "ci95": [
+              -0.052060812494971534,
+              -0.020655673959038483
+            ],
+            "mean": -0.03604313243519176,
+            "n_images": 110,
+            "p_value": 0.0004997501249375312
+          },
+          "privileged_reference": false,
+          "privileged_wrong_image_donor": false,
+          "recovery_prompt_pairs": 48,
+          "recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 34,
+            "p_value": 1.0
+          },
+          "reporting_change": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 110,
+            "p_value": 1.0
+          },
+          "reporting_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 110,
+            "p_value": 1.0
+          }
+        },
+        "no_op": {
+          "likelihood_change": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 120,
+            "p_value": 1.0
+          },
+          "privileged_reference": false,
+          "privileged_wrong_image_donor": false,
+          "recovery_prompt_pairs": 51,
+          "recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 36,
+            "p_value": 1.0
+          },
+          "reporting_change": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 120,
+            "p_value": 1.0
+          },
+          "reporting_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 120,
+            "p_value": 1.0
+          }
+        },
+        "ordinary": {
+          "likelihood_change": {
+            "ci95": [
+              -0.01458140623222277,
+              0.012685557476525156
+            ],
+            "mean": -0.0009665766965995715,
+            "n_images": 103,
+            "p_value": 0.8850574712643678
+          },
+          "privileged_reference": false,
+          "privileged_wrong_image_donor": false,
+          "recovery_prompt_pairs": 49,
+          "recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 34,
+            "p_value": 1.0
+          },
+          "reporting_change": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 103,
+            "p_value": 1.0
+          },
+          "reporting_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 103,
+            "p_value": 1.0
+          }
+        },
+        "random_101": {
+          "likelihood_change": {
+            "ci95": [
+              -0.0051228473671769675,
+              0.022158577484367163
+            ],
+            "mean": 0.009286686382462493,
+            "n_images": 113,
+            "p_value": 0.18690654672663667
+          },
+          "privileged_reference": false,
+          "privileged_wrong_image_donor": false,
+          "recovery_prompt_pairs": 51,
+          "recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 36,
+            "p_value": 1.0
+          },
+          "reporting_change": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 113,
+            "p_value": 1.0
+          },
+          "reporting_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 113,
+            "p_value": 1.0
+          }
+        },
+        "random_202": {
+          "likelihood_change": {
+            "ci95": [
+              -0.0033305941947868894,
+              0.023316901496478484
+            ],
+            "mean": 0.010809387479509627,
+            "n_images": 112,
+            "p_value": 0.12143928035982009
+          },
+          "privileged_reference": false,
+          "privileged_wrong_image_donor": false,
+          "recovery_prompt_pairs": 51,
+          "recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 36,
+            "p_value": 1.0
+          },
+          "reporting_change": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 112,
+            "p_value": 1.0
+          },
+          "reporting_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 112,
+            "p_value": 1.0
+          }
+        },
+        "random_303": {
+          "likelihood_change": {
+            "ci95": [
+              -0.008826611755050232,
+              0.017503776060086542
+            ],
+            "mean": 0.004347110463080005,
+            "n_images": 107,
+            "p_value": 0.5147426286856571
+          },
+          "privileged_reference": false,
+          "privileged_wrong_image_donor": false,
+          "recovery_prompt_pairs": 50,
+          "recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 35,
+            "p_value": 1.0
+          },
+          "reporting_change": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 107,
+            "p_value": 1.0
+          },
+          "reporting_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 107,
+            "p_value": 1.0
+          }
+        },
+        "random_mean": {
+          "likelihood_change": {
+            "ci95": [
+              -0.004746650438460089,
+              0.01881171612512494
+            ],
+            "mean": 0.007535740685841354,
+            "n_images": 105,
+            "p_value": 0.22138930534732634
+          },
+          "privileged_reference": false,
+          "privileged_wrong_image_donor": false,
+          "recovery_prompt_pairs": 50,
+          "recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 35,
+            "p_value": 1.0
+          },
+          "reporting_change": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 105,
+            "p_value": 1.0
+          },
+          "reporting_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 105,
+            "p_value": 1.0
+          }
+        },
+        "remainder": {
+          "likelihood_change": {
+            "ci95": [
+              -0.020879969803186564,
+              0.011428345625217133
+            ],
+            "mean": -0.004874605398911696,
+            "n_images": 104,
+            "p_value": 0.545727136431784
+          },
+          "privileged_reference": false,
+          "privileged_wrong_image_donor": false,
+          "recovery_prompt_pairs": 46,
+          "recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 33,
+            "p_value": 1.0
+          },
+          "reporting_change": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 104,
+            "p_value": 1.0
+          },
+          "reporting_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 104,
+            "p_value": 1.0
+          }
+        },
+        "wrong_image": {
+          "likelihood_change": {
+            "ci95": [
+              -0.032997193360569506,
+              -0.001963146166367974
+            ],
+            "mean": -0.017009147489913785,
+            "n_images": 99,
+            "p_value": 0.03498250874562719
+          },
+          "privileged_reference": false,
+          "privileged_wrong_image_donor": true,
+          "recovery_prompt_pairs": 45,
+          "recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 31,
+            "p_value": 1.0
+          },
+          "reporting_change": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 99,
+            "p_value": 1.0
+          },
+          "reporting_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 99,
+            "p_value": 1.0
+          }
+        },
+        "zero": {
+          "likelihood_change": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 120,
+            "p_value": 1.0
+          },
+          "privileged_reference": false,
+          "privileged_wrong_image_donor": false,
+          "recovery_prompt_pairs": 51,
+          "recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 36,
+            "p_value": 1.0
+          },
+          "reporting_change": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 120,
+            "p_value": 1.0
+          },
+          "reporting_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 120,
+            "p_value": 1.0
+          }
+        }
+      },
+      "baseline_image_strata": {
+        "mixed": 21,
+        "omitted": 84,
+        "recognized": 15
+      },
+      "baseline_strata_definition": "Both clean prompts report lamp / both omit / mixed",
+      "cell_counts": {
+        "clean": {
+          "eligible_cells": 240,
+          "missing_cells": 0,
+          "norm_excluded_cells": 0,
+          "parse_failure_cells": 0,
+          "planned_cells": 240,
+          "recorded_cells": 240,
+          "status_counts": {
+            "completed": 240
+          }
+        },
+        "corrupted": {
+          "eligible_cells": 240,
+          "missing_cells": 0,
+          "norm_excluded_cells": 0,
+          "parse_failure_cells": 0,
+          "planned_cells": 240,
+          "recorded_cells": 240,
+          "status_counts": {
+            "completed": 240
+          }
+        },
+        "full_clean_state": {
+          "eligible_cells": 240,
+          "missing_cells": 0,
+          "norm_excluded_cells": 0,
+          "parse_failure_cells": 0,
+          "planned_cells": 240,
+          "recorded_cells": 240,
+          "status_counts": {
+            "completed": 240
+          }
+        },
+        "jspace": {
+          "eligible_cells": 230,
+          "missing_cells": 0,
+          "norm_excluded_cells": 10,
+          "parse_failure_cells": 0,
+          "planned_cells": 240,
+          "recorded_cells": 240,
+          "status_counts": {
+            "completed": 230,
+            "ineligible": 10
+          }
+        },
+        "no_op": {
+          "eligible_cells": 240,
+          "missing_cells": 0,
+          "norm_excluded_cells": 0,
+          "parse_failure_cells": 0,
+          "planned_cells": 240,
+          "recorded_cells": 240,
+          "status_counts": {
+            "completed": 240
+          }
+        },
+        "ordinary": {
+          "eligible_cells": 223,
+          "missing_cells": 0,
+          "norm_excluded_cells": 17,
+          "parse_failure_cells": 0,
+          "planned_cells": 240,
+          "recorded_cells": 240,
+          "status_counts": {
+            "completed": 223,
+            "ineligible": 17
+          }
+        },
+        "random_101": {
+          "eligible_cells": 233,
+          "missing_cells": 0,
+          "norm_excluded_cells": 7,
+          "parse_failure_cells": 0,
+          "planned_cells": 240,
+          "recorded_cells": 240,
+          "status_counts": {
+            "completed": 233,
+            "ineligible": 7
+          }
+        },
+        "random_202": {
+          "eligible_cells": 232,
+          "missing_cells": 0,
+          "norm_excluded_cells": 8,
+          "parse_failure_cells": 0,
+          "planned_cells": 240,
+          "recorded_cells": 240,
+          "status_counts": {
+            "completed": 232,
+            "ineligible": 8
+          }
+        },
+        "random_303": {
+          "eligible_cells": 227,
+          "missing_cells": 0,
+          "norm_excluded_cells": 13,
+          "parse_failure_cells": 0,
+          "planned_cells": 240,
+          "recorded_cells": 240,
+          "status_counts": {
+            "completed": 227,
+            "ineligible": 13
+          }
+        },
+        "remainder": {
+          "eligible_cells": 223,
+          "missing_cells": 0,
+          "norm_excluded_cells": 17,
+          "parse_failure_cells": 0,
+          "planned_cells": 240,
+          "recorded_cells": 240,
+          "status_counts": {
+            "completed": 223,
+            "ineligible": 17
+          }
+        },
+        "wrong_image": {
+          "eligible_cells": 217,
+          "missing_cells": 0,
+          "norm_excluded_cells": 23,
+          "parse_failure_cells": 0,
+          "planned_cells": 240,
+          "recorded_cells": 240,
+          "status_counts": {
+            "completed": 217,
+            "ineligible": 23
+          }
+        },
+        "zero": {
+          "eligible_cells": 240,
+          "missing_cells": 0,
+          "norm_excluded_cells": 0,
+          "parse_failure_cells": 0,
+          "planned_cells": 240,
+          "recorded_cells": 240,
+          "status_counts": {
+            "completed": 240
+          }
+        }
+      },
+      "component_plus_remainder_max_abs_error": 2.384185791015625e-07,
+      "inference": "Clean references are privileged; remainder is not guaranteed orthogonal",
+      "planned_images": 120,
+      "primary": {
+        "jspace_minus_ordinary": {
+          "ci95": [
+            -0.05359342367041345,
+            -0.017881301571341126
+          ],
+          "mean": -0.03573161012986127,
+          "n_images": 102,
+          "p_value": 0.0004997501249375312
+        },
+        "jspace_minus_random_mean": {
+          "ci95": [
+            -0.049308139459528125,
+            -0.022897225716719902
+          ],
+          "mean": -0.03637611275852313,
+          "n_images": 101,
+          "p_value": 0.0004997501249375312
+        },
+        "jspace_minus_remainder": {
+          "ci95": [
+            -0.04810996210575104,
+            -0.01474253427982332
+          ],
+          "mean": -0.03151674747467041,
+          "n_images": 100,
+          "p_value": 0.0004997501249375312
+        }
+      },
+      "primary_strata_descriptive": {
+        "jspace_minus_ordinary:mixed": {
+          "ci95": [
+            -0.07567629061247173,
+            0.005899869768243066
+          ],
+          "mean": -0.036508760954204356,
+          "n_images": 19,
+          "p_value": 0.07746126936531735
+        },
+        "jspace_minus_ordinary:omitted": {
+          "ci95": [
+            -0.06158373545909274,
+            -0.019691208825595167
+          ],
+          "mean": -0.04078629396963811,
+          "n_images": 69,
+          "p_value": 0.0004997501249375312
+        },
+        "jspace_minus_ordinary:recognized": {
+          "ci95": [
+            -0.05519067559923444,
+            0.03565688473837714
+          ],
+          "mean": -0.009764535086495536,
+          "n_images": 14,
+          "p_value": 0.6696651674162919
+        },
+        "jspace_minus_random_mean:mixed": {
+          "ci95": [
+            -0.06646411335259138,
+            0.0052054170976606196
+          ],
+          "mean": -0.032614825064675786,
+          "n_images": 19,
+          "p_value": 0.07446276861569215
+        },
+        "jspace_minus_random_mean:omitted": {
+          "ci95": [
+            -0.05380631001556616,
+            -0.020011728242331696
+          ],
+          "mean": -0.0367529742857989,
+          "n_images": 68,
+          "p_value": 0.0004997501249375312
+        },
+        "jspace_minus_random_mean:recognized": {
+          "ci95": [
+            -0.07448829298927655,
+            -0.007609520072028532
+          ],
+          "mean": -0.03965024721054793,
+          "n_images": 14,
+          "p_value": 0.020989505247376312
+        },
+        "jspace_minus_remainder:mixed": {
+          "ci95": [
+            -0.03768120941362883,
+            0.02098237652527655
+          ],
+          "mean": -0.008616924285888672,
+          "n_images": 19,
+          "p_value": 0.5472263868065967
+        },
+        "jspace_minus_remainder:omitted": {
+          "ci95": [
+            -0.06204840929611869,
+            -0.018276349185169613
+          ],
+          "mean": -0.04061566919520281,
+          "n_images": 69,
+          "p_value": 0.0004997501249375312
+        },
+        "jspace_minus_remainder:recognized": {
+          "ci95": [
+            -0.06050085127353668,
+            0.025968601306279503
+          ],
+          "mean": -0.015456000963846842,
+          "n_images": 12,
+          "p_value": 0.4862568715642179
+        }
+      },
+      "recorded_images": 120,
+      "recovery_definition": "Lamp reported after patch among clean-recognized/corrupt-omitted prompt pairs; average seeds then eligible prompts within image",
+      "reference_provenance": "privileged_reference denotes only the uncapped full_clean_state comparator; J100, ordinary and remainder components and matched norm calibration rely on the privileged target clean state, and wrong_image additionally uses a privileged training donor, indicated by privileged_wrong_image_donor."
+    }
+  },
+  "omitted_lamp": {
+    "auroc": 0.9688098786459441,
+    "average_precision": 0.8649722721663671,
+    "n": 783,
+    "n_positive": 112,
+    "prevalence_ap_reference": 0.14303959131545338
+  },
+  "figures": [],
+  "replays": {},
+  "presentation": {
+    "schema_version": 1,
+    "metrics": {
+      "read_real": {
+        "id": "read_real",
+        "name": "Ranking score",
+        "explanation": "This measures whether lamp-positive states tend to rank above lamp-negative states. It is not Qwen's answer accuracy.",
+        "status": "measured",
+        "exact_value": 0.9688098786459441,
+        "display": "0.97",
+        "unit": "AUROC (0–1)",
+        "numerator": null,
+        "denominator": null,
+        "counting_unit": "Omitted lamp-positive and lamp-negative photographs",
+        "aggregation": "Rank discrimination across the same recorded subset; not a classified-image count.",
+        "comparison": "Separately trained reader on original versus paired uniform-gray captures; 0.50 is the chance reference.",
+        "scope": "Saved Qwen2.5-VL-7B validation experiments; exploratory; test images unused.",
+        "limitation": "Readability does not establish causal use. A gray blank is not a healthy-car photo.",
+        "source": {
+          "study": "cardd-causal-followup-2026-10-02",
+          "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+          "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+          "stage": "probes",
+          "manifest_sha256": "b04d7c45d72a604b7d98010cadd14e6f49cfe8b711aba419caaf003bafcbaa03",
+          "artifact": "aggregate.json",
+          "field": "probes.groups.omitted_analysis"
+        },
+        "details": {
+          "n_images": 783,
+          "n_omitted_positive": 112,
+          "n_class_negative": 671,
+          "class_name": "lamp broken",
+          "family": "closed_set",
+          "prompt_id": "closed_v1",
+          "layer": 22,
+          "position": "pre_generation",
+          "chance_reference": 0.5,
+          "reader": "Separately trained supervised probe, not J100",
+          "linkage": "Omissions linked to the exact captured closed_v1 input.",
+          "exact_display": "0.9688"
+        }
+      },
+      "read_blank": {
+        "id": "read_blank",
+        "name": "Ranking score with gray blank",
+        "explanation": "This measures whether lamp-positive states tend to rank above lamp-negative states. It is not Qwen's answer accuracy.",
+        "status": "measured",
+        "exact_value": 0.4752235469448584,
+        "display": "0.48",
+        "unit": "AUROC (0–1)",
+        "numerator": null,
+        "denominator": null,
+        "counting_unit": "Omitted lamp-positive and lamp-negative photographs",
+        "aggregation": "Rank discrimination across the same recorded subset; not a classified-image count.",
+        "comparison": "Separately trained reader on original versus paired uniform-gray captures; 0.50 is the chance reference.",
+        "scope": "Saved Qwen2.5-VL-7B validation experiments; exploratory; test images unused.",
+        "limitation": "Readability does not establish causal use. A gray blank is not a healthy-car photo.",
+        "source": {
+          "study": "cardd-causal-followup-2026-10-02",
+          "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+          "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+          "stage": "probes",
+          "manifest_sha256": "b04d7c45d72a604b7d98010cadd14e6f49cfe8b711aba419caaf003bafcbaa03",
+          "artifact": "probes-refined-omitted-lamp-comparators.json",
+          "field": "methods.blank_probe.auroc",
+          "source_scores_sha256": "3db3f7b37df2c82ad0ef1eb39ce35e1b2e9f3607baff03552983c1ce0c62a3c9",
+          "source_metrics_sha256": "a78cb66394d3d94201ec81805a76809553ba6ad9999014f926877c8ae4b4e3ca"
+        },
+        "details": {
+          "n_images": 783,
+          "n_omitted_positive": 112,
+          "n_class_negative": 671,
+          "class_name": "lamp broken",
+          "family": "closed_set",
+          "prompt_id": "closed_v1",
+          "layer": 22,
+          "position": "pre_generation",
+          "chance_reference": 0.5,
+          "reader": "Separately trained supervised probe, not J100",
+          "linkage": "Omissions linked to the exact captured closed_v1 input.",
+          "exact_display": "0.4752",
+          "other_readers": {
+            "blank_probe": {
+              "auroc": 0.4752235469448584,
+              "average_precision": 0.13799361223044912
+            },
+            "jacobian": {
+              "auroc": 0.6034303810943156,
+              "average_precision": 0.20236137074525384
+            },
+            "ordinary": {
+              "auroc": 0.40274377262082184,
+              "average_precision": 0.1199680081497082
+            },
+            "permuted": {
+              "auroc": 0.5417154566744731,
+              "average_precision": 0.1617234128950677
+            },
+            "probe": {
+              "auroc": 0.9688098786459441,
+              "average_precision": 0.8649722721663671
+            }
+          }
+        }
+      },
+      "hide_clean": {
+        "id": "hide_clean",
+        "name": "Original image",
+        "explanation": "How often was the selected damage label reported?",
+        "status": "measured",
+        "exact_value": 66.04477611940298,
+        "display": "66%",
+        "unit": "percent",
+        "numerator": null,
+        "denominator": null,
+        "counting_unit": "Averaged damage-label reporting, not an integer count of photographs",
+        "aggregation": "Average the two question wordings and both mask fills within each photograph, then average the same matched photographs; clean has no mask fill.",
+        "comparison": "Same matched photographs; control avoids recorded damage annotations.",
+        "scope": "Saved Qwen2.5-VL-7B validation experiments; exploratory; test images unused.",
+        "limitation": "The matched subset has smaller masks and a different class mix; the control is not known to be healthy or irrelevant.",
+        "source": {
+          "study": "cardd-causal-followup-2026-10-02",
+          "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+          "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+          "stage": "regions",
+          "manifest_sha256": "c5a76b89489f4abf789dfc6cfceeaf80889bc5a3ace550010c5fc50b875cfbc0",
+          "artifact": "region-reporting-cohort-audit.json",
+          "field": "cohorts.matched_validation_134",
+          "source_predictions_sha256": "afc14694d41db98918750d7a8d266ba20645aa61ea6966aa9fa55d46290b0fc9",
+          "protocol_sha256": "7f15df19f5f158aaa09c6755b02dae1287ae671d87c3454cf778999894b066ca"
+        },
+        "details": {
+          "n_images": 134,
+          "n_question_wordings": 2,
+          "n_mask_fills": 2,
+          "exact_display": "66.04",
+          "count_note": "Do not multiply an averaged percentage by the image count.",
+          "recorded_target_minus_control": {
+            "ci95": [
+              -0.2966417910447761,
+              -0.14738805970149255
+            ],
+            "mean": -0.22201492537313433,
+            "n_images": 134,
+            "p_value": 0.0004997501249375312
+          },
+          "ci_note": "Recorded descriptive interval; no new interval was computed."
+        }
+      },
+      "hide_control": {
+        "id": "hide_control",
+        "name": "Cover matched other area",
+        "explanation": "How often was the selected damage label reported?",
+        "status": "measured",
+        "exact_value": 63.43283582089553,
+        "display": "63%",
+        "unit": "percent",
+        "numerator": null,
+        "denominator": null,
+        "counting_unit": "Averaged damage-label reporting, not an integer count of photographs",
+        "aggregation": "Average the two question wordings and both mask fills within each photograph, then average the same matched photographs; clean has no mask fill.",
+        "comparison": "Same matched photographs; control avoids recorded damage annotations.",
+        "scope": "Saved Qwen2.5-VL-7B validation experiments; exploratory; test images unused.",
+        "limitation": "The matched subset has smaller masks and a different class mix; the control is not known to be healthy or irrelevant.",
+        "source": {
+          "study": "cardd-causal-followup-2026-10-02",
+          "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+          "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+          "stage": "regions",
+          "manifest_sha256": "c5a76b89489f4abf789dfc6cfceeaf80889bc5a3ace550010c5fc50b875cfbc0",
+          "artifact": "region-reporting-cohort-audit.json",
+          "field": "cohorts.matched_validation_134",
+          "source_predictions_sha256": "afc14694d41db98918750d7a8d266ba20645aa61ea6966aa9fa55d46290b0fc9",
+          "protocol_sha256": "7f15df19f5f158aaa09c6755b02dae1287ae671d87c3454cf778999894b066ca"
+        },
+        "details": {
+          "n_images": 134,
+          "n_question_wordings": 2,
+          "n_mask_fills": 2,
+          "exact_display": "63.43",
+          "count_note": "Do not multiply an averaged percentage by the image count.",
+          "recorded_target_minus_control": {
+            "ci95": [
+              -0.2966417910447761,
+              -0.14738805970149255
+            ],
+            "mean": -0.22201492537313433,
+            "n_images": 134,
+            "p_value": 0.0004997501249375312
+          },
+          "ci_note": "Recorded descriptive interval; no new interval was computed."
+        }
+      },
+      "hide_target": {
+        "id": "hide_target",
+        "name": "Cover annotated damage",
+        "explanation": "How often was the selected damage label reported?",
+        "status": "measured",
+        "exact_value": 41.23134328358209,
+        "display": "41%",
+        "unit": "percent",
+        "numerator": null,
+        "denominator": null,
+        "counting_unit": "Averaged damage-label reporting, not an integer count of photographs",
+        "aggregation": "Average the two question wordings and both mask fills within each photograph, then average the same matched photographs; clean has no mask fill.",
+        "comparison": "Same matched photographs; control avoids recorded damage annotations.",
+        "scope": "Saved Qwen2.5-VL-7B validation experiments; exploratory; test images unused.",
+        "limitation": "The matched subset has smaller masks and a different class mix; the control is not known to be healthy or irrelevant.",
+        "source": {
+          "study": "cardd-causal-followup-2026-10-02",
+          "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+          "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+          "stage": "regions",
+          "manifest_sha256": "c5a76b89489f4abf789dfc6cfceeaf80889bc5a3ace550010c5fc50b875cfbc0",
+          "artifact": "region-reporting-cohort-audit.json",
+          "field": "cohorts.matched_validation_134",
+          "source_predictions_sha256": "afc14694d41db98918750d7a8d266ba20645aa61ea6966aa9fa55d46290b0fc9",
+          "protocol_sha256": "7f15df19f5f158aaa09c6755b02dae1287ae671d87c3454cf778999894b066ca"
+        },
+        "details": {
+          "n_images": 134,
+          "n_question_wordings": 2,
+          "n_mask_fills": 2,
+          "exact_display": "41.23",
+          "count_note": "Do not multiply an averaged percentage by the image count.",
+          "recorded_target_minus_control": {
+            "ci95": [
+              -0.2966417910447761,
+              -0.14738805970149255
+            ],
+            "mean": -0.22201492537313433,
+            "n_images": 134,
+            "p_value": 0.0004997501249375312
+          },
+          "ci_note": "Recorded descriptive interval; no new interval was computed."
+        }
+      },
+      "hide_difference": {
+        "id": "hide_difference",
+        "name": "Lower than matched control",
+        "explanation": "How often was the selected damage label reported?",
+        "status": "measured",
+        "exact_value": 22.201492537313438,
+        "display": "22 percentage points",
+        "unit": "percentage points",
+        "numerator": null,
+        "denominator": null,
+        "counting_unit": "Averaged damage-label reporting, not an integer count of photographs",
+        "aggregation": "Average the two question wordings and both mask fills within each photograph, then average the same matched photographs; clean has no mask fill.",
+        "comparison": "Same matched photographs; control avoids recorded damage annotations.",
+        "scope": "Saved Qwen2.5-VL-7B validation experiments; exploratory; test images unused.",
+        "limitation": "The matched subset has smaller masks and a different class mix; the control is not known to be healthy or irrelevant.",
+        "source": {
+          "study": "cardd-causal-followup-2026-10-02",
+          "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+          "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+          "stage": "regions",
+          "manifest_sha256": "c5a76b89489f4abf789dfc6cfceeaf80889bc5a3ace550010c5fc50b875cfbc0",
+          "artifact": "region-reporting-cohort-audit.json",
+          "field": "cohorts.matched_validation_134",
+          "source_predictions_sha256": "afc14694d41db98918750d7a8d266ba20645aa61ea6966aa9fa55d46290b0fc9",
+          "protocol_sha256": "7f15df19f5f158aaa09c6755b02dae1287ae671d87c3454cf778999894b066ca"
+        },
+        "details": {
+          "n_images": 134,
+          "n_question_wordings": 2,
+          "n_mask_fills": 2,
+          "exact_display": "22.20",
+          "count_note": "Do not multiply an averaged percentage by the image count.",
+          "recorded_target_minus_control": {
+            "ci95": [
+              -0.2966417910447761,
+              -0.14738805970149255
+            ],
+            "mean": -0.22201492537313433,
+            "n_images": 134,
+            "p_value": 0.0004997501249375312
+          },
+          "ci_note": "Recorded descriptive interval; no new interval was computed."
+        }
+      },
+      "restore_jspace": {
+        "id": "restore_jspace",
+        "name": "Lamp reports restored",
+        "explanation": "These are cases where the original image produced a lamp report, masking removed it, and the patch passed the measurement checks.",
+        "status": "measured",
+        "exact_value": 0,
+        "display": "0 of 48",
+        "unit": "eligible image–question pairs",
+        "numerator": 0,
+        "denominator": 48,
+        "counting_unit": "Restored reports among eligible image–question pairs",
+        "aggregation": "Require both question wordings to pass the arm's measurement checks; then count clean-reported, corrupt-omitted pairs. Recovery rates are averaged within images.",
+        "comparison": "J-Space patch and full-state replacement have different eligible samples.",
+        "scope": "Saved Qwen2.5-VL-7B validation experiments; exploratory; test images unused.",
+        "limitation": "One layer and one token position were tested. This does not rule out other patch locations. Clean-image information was a privileged reference.",
+        "source": {
+          "study": "cardd-causal-followup-2026-10-02",
+          "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+          "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+          "stage": "restoration",
+          "manifest_sha256": "2f2ae2da98867e5cee372a5504f56b2375fe027e0fdec1c075c0e678b28781b3",
+          "artifact": "aggregate.json",
+          "field": "restoration.arms.jspace"
+        },
+        "details": {
+          "n_images": 34,
+          "arm": "jspace",
+          "layer": 22,
+          "position": "pre_generation",
+          "recorded_recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 34,
+            "p_value": 1.0
+          },
+          "zero_count_note": "Observed zero does not imply a zero population probability.",
+          "privileged_clean_reference": true,
+          "full_state_uncapped": false
+        }
+      },
+      "restore_full": {
+        "id": "restore_full",
+        "name": "Full-state lamp reports restored",
+        "explanation": "These are cases where the original image produced a lamp report, masking removed it, and the patch passed the measurement checks.",
+        "status": "measured",
+        "exact_value": 0,
+        "display": "0 of 51",
+        "unit": "eligible image–question pairs",
+        "numerator": 0,
+        "denominator": 51,
+        "counting_unit": "Restored reports among eligible image–question pairs",
+        "aggregation": "Require both question wordings to pass the arm's measurement checks; then count clean-reported, corrupt-omitted pairs. Recovery rates are averaged within images.",
+        "comparison": "J-Space patch and full-state replacement have different eligible samples.",
+        "scope": "Saved Qwen2.5-VL-7B validation experiments; exploratory; test images unused.",
+        "limitation": "One layer and one token position were tested. This does not rule out other patch locations. Clean-image information was a privileged reference.",
+        "source": {
+          "study": "cardd-causal-followup-2026-10-02",
+          "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+          "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+          "stage": "restoration",
+          "manifest_sha256": "2f2ae2da98867e5cee372a5504f56b2375fe027e0fdec1c075c0e678b28781b3",
+          "artifact": "aggregate.json",
+          "field": "restoration.arms.full_clean_state"
+        },
+        "details": {
+          "n_images": 36,
+          "arm": "full_clean_state",
+          "layer": 22,
+          "position": "pre_generation",
+          "recorded_recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "mean": 0.0,
+            "n_images": 36,
+            "p_value": 1.0
+          },
+          "zero_count_note": "Observed zero does not imply a zero population probability.",
+          "privileged_clean_reference": true,
+          "full_state_uncapped": true
+        }
+      }
+    },
+    "cases": {
+      "read": {
+        "status": "schematic",
+        "reason": "Per-image probe scores are not present in this payload. Show a labeled schematic; the ranking score describes the cohort, not an individual photograph."
+      },
+      "hide": {
+        "status": "schematic",
+        "reason": "Verified private case data unavailable."
+      },
+      "restore": {
+        "status": "schematic",
+        "reason": "Verified private case data unavailable."
+      }
+    },
+    "case_selection_rule": "Select each study independently in frozen image order. Region: first available matched case, using closed_v1. Restoration: both questions must have eligible clean, corrupted and J-Space records; choose the first clean-reported/corrupt-omitted question in closed_v1, closed_v2 order. This is the baseline-defined recovery sample. Never select by patch outcome, effect size or visual appeal. Cases illustrate their own records, never the cohort metric."
+  },
+  "prompts": {
+    "closed_v1": "Inspect the photograph for visible vehicle damage. Return only a JSON object with one key, \"labels\", containing every clearly visible damage category from this list: dent, scratch, crack, glass shatter, lamp broken, tire flat. Use the exact category names. Return {\"labels\": []} if none is visible. Do not infer damage that is not visible.",
+    "closed_v2": "Which damage types are visibly present in this vehicle photograph? Select all that apply from: dent, scratch, crack, glass shatter, lamp broken, tire flat. Answer exclusively as {\"labels\": [\"exact category name\", ...]}. Use {\"labels\": []} when no listed damage is visible. Include only visual evidence."
+  }
+}

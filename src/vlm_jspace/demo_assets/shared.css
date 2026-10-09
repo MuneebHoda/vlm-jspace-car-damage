@@ -1,23 +1,23 @@
 :root {
   color-scheme: light;
-  --ink: #142c39;
-  --muted: #526675;
-  --line: #d5e0e5;
-  --blue: #006e8a;
-  --pale: #edf5f7;
-  --orange: #925212;
-  --body-text-color: #142c39;
-  --body-text-color-subdued: #526675;
+  --ink: #122b49;
+  --muted: #526176;
+  --line: #d8e0e9;
+  --blue: #173c66;
+  --pale: #f1f4f8;
+  --orange: #b65a20;
+  --body-text-color: #122b49;
+  --body-text-color-subdued: #526176;
   --background-fill-primary: #fff;
-  --background-fill-secondary: #edf5f7;
+  --background-fill-secondary: #f1f4f8;
   --block-background-fill: #fff;
-  --block-border-color: #d5e0e5;
+  --block-border-color: #d8e0e9;
   --block-radius: 14px;
   --input-background-fill: #fff;
   --input-border-color: #acbdc7;
   --input-radius: 8px;
-  --button-primary-background-fill: #006e8a;
-  --button-primary-background-fill-hover: #005c73;
+  --button-primary-background-fill: #b65a20;
+  --button-primary-background-fill-hover: #994719;
   --button-primary-text-color: #fff;
 }
 

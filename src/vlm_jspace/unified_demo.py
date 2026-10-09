@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any
@@ -12,12 +13,132 @@ from typing import Any
 from .artifacts import atomic_write_json, sha256_file
 from .data.manifest import _inside_git_worktree
 from .followup_demo import embed_json
+from .presentation import build_presentation_metadata
 from .recorded_demo import build_recorded_page
 from .reporting import viewer_html
 
 UI = Path(__file__).with_name("demo_assets")
 TEXT = {".html", ".json", ".csv", ".md"}
 REPORT_FILES = TEXT | {".png", ".pdf", ".svg", ".webm"}
+PROMPTS = {
+    "closed_v1": (
+        "Inspect the photograph for visible vehicle damage. Return only a JSON object with "
+        'one key, "labels", containing every clearly visible damage category from this list: '
+        "dent, scratch, crack, glass shatter, lamp broken, tire flat. "
+        'Use the exact category names. Return {"labels": []} if none is visible. '
+        "Do not infer damage that is not visible."
+    ),
+    "closed_v2": (
+        "Which damage types are visibly present in this vehicle photograph? Select all that "
+        "apply from: dent, scratch, crack, glass shatter, lamp broken, tire flat. "
+        'Answer exclusively as {"labels": ["exact category name", ...]}. '
+        'Use {"labels": []} when no listed damage is visible. Include only visual evidence.'
+    ),
+}
+
+
+def render_workbench(payload: dict[str, Any]) -> str:
+    """Render the existing workbench as one self-contained aggregate entry page."""
+    return (
+        (UI / "workbench.html")
+        .read_text()
+        .replace("__DATA__", embed_json(payload))
+        .replace("__PRESENT_STYLE__", (UI / "present.css").read_text())
+        .replace("__PRESENT_SCRIPT__", (UI / "present.js").read_text())
+    )
+
+
+def _optional_json(directory: Path, name: str) -> dict[str, Any] | None:
+    try:
+        value = json.loads((directory / name).read_text())
+        return value if isinstance(value, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def _presentation(aggregate: dict[str, Any], reports: Path) -> dict[str, Any]:
+    return build_presentation_metadata(
+        aggregate,
+        omitted_comparators=_optional_json(reports, "probes-refined-omitted-lamp-comparators.json"),
+        region_audit=_optional_json(reports, "region-reporting-cohort-audit.json"),
+        restoration_outcomes=_optional_json(reports, "restoration-final-arm-outcomes.json"),
+        prompts=PROMPTS,
+    )
+
+
+def _case_metadata(aggregate: dict[str, Any], text: str, assets: Path) -> dict[str, Any]:
+    match = re.search(r'<script type="application/json" id="evidence">(.*?)</script>', text, re.S)
+    try:
+        evidence = json.loads(match[1]) if match else None
+    except ValueError:
+        evidence = None
+    metadata = build_presentation_metadata(aggregate, evidence=evidence, prompts=PROMPTS)
+    cases = metadata["cases"]
+    for case in cases.values():
+        if case.get("status") == "recorded" and not all(
+            (assets / reference).is_file()
+            and (assets / reference).resolve().is_relative_to(assets.resolve())
+            for reference in case["images"].values()
+        ):
+            case.clear()
+            case.update(status="schematic", reason="Verified local case photos unavailable.")
+    return {"cases": cases, "case_selection_rule": metadata["case_selection_rule"]}
+
+
+def _catalog(output: Path) -> None:
+    atomic_write_json(
+        output / "file-sha256.json",
+        {
+            str(path.relative_to(output)): sha256_file(path)
+            for path in sorted(output.rglob("*"))
+            if path.is_file() and path.name != "file-sha256.json"
+        },
+    )
+
+
+def refresh_site(output: Path, reports: Path) -> dict[str, Any]:
+    """Update only the presentation layer of an existing verified private bundle."""
+    if output.is_symlink() or not (output / "index.html").is_file():
+        raise ValueError("Select the existing consolidated site directory.")
+    catalog = json.loads((output / "file-sha256.json").read_text())
+    for name, expected in catalog.items():
+        source = output / name
+        if not source.resolve().is_relative_to(output.resolve()) or sha256_file(source) != expected:
+            raise ValueError("Existing bundle differs from its catalog; preserve changes first.")
+    text = (output / "index.html").read_text()
+    match = re.search(
+        r'<script type="application/json" id="workbench-data">(.*?)</script>', text, re.S
+    )
+    if not match:
+        raise ValueError(
+            "Existing workbench data is unavailable; saved research assets remain intact."
+        )
+    payload = json.loads(match[1])
+    payload["presentation"] = _presentation(payload["aggregate"], reports)
+    payload["prompts"] = PROMPTS
+    cases_path = output / "assets/presentation-cases.json.gz"
+    followup = output / "assets/followup/index.html.gz"
+    if followup.is_file():
+        cases = _case_metadata(
+            payload["aggregate"],
+            gzip.decompress(followup.read_bytes()).decode(),
+            output / "assets/followup",
+        )
+        cases_path.write_bytes(gzip.compress(embed_json(cases).encode(), compresslevel=6, mtime=0))
+    (output / "index.html").write_text(render_workbench(payload), encoding="utf-8")
+    shutil.copyfile(UI / "shared.css", output / "assets/shared.css")
+    provenance = json.loads((output / "unified-provenance.json").read_text())
+    summary: dict[str, Any] = {
+        "version": 1,
+        "default_route": "#demo/read",
+        "steps": ["read", "hide", "restore"],
+        "saved_evidence_only": True,
+        "portable_aggregate_entry": True,
+    }
+    provenance["presentation"] = summary
+    atomic_write_json(output / "unified-provenance.json", provenance)
+    _catalog(output)
+    return summary
 
 
 def _embedded_html(text: str) -> str:
@@ -137,10 +258,18 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         "omitted_lamp": omitted,
         "figures": figures,
         "replays": replay_counts,
+        "presentation": _presentation(
+            aggregate, getattr(args, "presentation_reports", None) or followup.parent / "results"
+        ),
+        "prompts": PROMPTS,
     }
     (output / "index.html").write_text(
-        (UI / "workbench.html").read_text().replace("__DATA__", embed_json(payload)),
+        render_workbench(payload),
         encoding="utf-8",
+    )
+    cases = _case_metadata(aggregate, (followup / "index.html").read_text(), assets / "followup")
+    (assets / "presentation-cases.json.gz").write_bytes(
+        gzip.compress(embed_json(cases).encode(), compresslevel=6, mtime=0)
     )
     summary = {
         "schema_version": 1,
@@ -172,16 +301,14 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         "live_assessment": "same-origin authenticated proxy to existing single-queue7B service",
     }
     atomic_write_json(output / "unified-provenance.json", summary)
-    files = sorted(path for path in output.rglob("*") if path.is_file())
-    atomic_write_json(
-        output / "file-sha256.json",
-        {str(path.relative_to(output)): sha256_file(path) for path in files},
-    )
+    _catalog(output)
     return summary
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--refresh-site", type=Path, help="Update the existing bundle in place")
+    parser.add_argument("--presentation-reports", type=Path)
     for name in (
         "research-report",
         "followup-demo",
@@ -191,8 +318,27 @@ def main() -> int:
         "dataset-root",
         "output",
     ):
-        parser.add_argument("--" + name, type=Path, required=True)
-    summary = build(parser.parse_args())
+        parser.add_argument("--" + name, type=Path)
+    args = parser.parse_args()
+    if args.refresh_site:
+        if not args.presentation_reports:
+            parser.error("--refresh-site requires the saved --presentation-reports directory")
+        summary = refresh_site(args.refresh_site, args.presentation_reports)
+    else:
+        if any(
+            getattr(args, name) is None
+            for name in (
+                "research_report",
+                "followup_demo",
+                "steering_artifacts",
+                "restoration_artifacts",
+                "jlens_artifacts",
+                "dataset_root",
+                "output",
+            )
+        ):
+            parser.error("Specify --refresh-site, or all original bundle source directories")
+        summary = build(args)
     print(json.dumps(summary, indent=2))
     return 0
 

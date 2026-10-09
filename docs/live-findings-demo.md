@@ -1,54 +1,53 @@
-# Unified live research demo
+# Saved research demo
 
-One website now presents the resident 7B image assessment, the full original research explorer, the four causal follow-up views, the earlier 3B steering/restoration replays, the CPU text-model J-Lens reference, and figures/briefing material. Shared navigation and presentation mode keep the research story on one URL. Earlier experiments retain their own model, cohort, status and provenance.
+The existing consolidated workbench now opens in **Present**, a three-question story: read omitted damage information, hide the damaged region, and restore an internal component. **Explore** retains the detailed research viewers. Every screen identifies this as a saved experiment replay; the daily launcher never starts a model.
 
-The website has 11 navigation views:
+## Open it
 
-| View | Evidence and interaction |
+In this follow-up checkout, run `./demo`, or double-click **Start Demo.command**. The launcher uses the existing private site and login in the sibling Chicago Capstone Deliverables folder. Private Explore requires that login. Leave Terminal open while presenting; press Ctrl+C to stop the local server.
+
+Use `./demo --aggregate-only` for the portable presentation. You can also double-click the existing `2026-10-02-unified/site/index.html`. It contains the presentation, saved metrics, exact prompts and measurement details in one file and works offline. Photographs and full research inspectors require the authenticated local server. Missing site or login files fall back to the same presentation with bundled safe aggregates.
+
+For another authorized artifact location, use `./demo --site /path/to/site --auth-file /private/login.json`. Discovery is limited to the supplied paths and known sibling project locations. The login stays outside the web root with permissions 0600. No GPU, weights, downloads, remote host, SSH tunnel or internet connection is needed.
+
+## Present
+
+Press **Start demo**. Reveal each saved result, keep its comparison visible, then use **Next**. **Finish** ends with a conclusion. **Start again** resets the reveals and notes. Deep links are `#demo/read`, `#demo/hide` and `#demo/restore`; browser Back preserves the recorded condition. Arrow keys navigate when focus is outside an interactive control. Presenter notes are off by default.
+
+The [three-minute script](presenter-script.md) gives the words and clicks. The [QA report](presentation-qa.md) records the actual tests and three screenshots.
+
+The default screens show labeled schematics and cohort summaries. Optional recorded cases are separately identified and available only through the private launcher. The case selector follows frozen evidence order and compatible completed records; restoration additionally requires baseline-defined recovery eligibility. It does not select for a favorable intervention outcome. Per-photograph probe scores are not saved and remain **Not measured**.
+
+## Explore
+
+The existing tools remain grouped under the saved 7B study, separate earlier experiments, and presentation material:
+
+| View | Saved evidence |
 |---|---|
-| Study overview | Research question, measured findings and links into the study |
-| Image assessment | Existing resident Qwen2.5-VL-7B service; saved cases, authorized uploads, layer inspection, perturbation diagnostics and result export |
-| Saved measurements | Original 7B study; 16,926 prediction/perturbation records, 3,626 image-detail pages and all-checkpoint aggregate readouts |
-| Readability | Train-only supervised probes, omitted-label comparisons, blank and permuted-label controls |
-| Sparse structure | Saved full-vocabulary decompositions, token pieces, coefficients and reconstruction diagnostics |
-| Region grounding | Frozen validation cases, damage masks, matched controls and recorded likelihood/reporting outcomes |
-| Restoration | All 120 frozen lamp-positive validation cases and 12 planned arms, including norm-ineligible cells |
-| 3B steering replay | Three earlier recorded runs; 122 rows, including six explicitly not-run CPU records |
-| Restoration pilot | Earlier 3B single-label study; 348 source records and the original evaluation/showcase selectors |
-| Text J-Lens reference | All five completed CPU SmolLM2-135M reproductions: three September 13 runs and two September 25 presentation runs |
-| Figures & briefing | 43 original-study figure pairs, four follow-up figures, the original briefing and speaker notes, walkthrough video and aggregate downloads |
+| Study overview | Research scope and measured findings |
+| Image assessment | Original saved image records; no live inference in this launch path |
+| Saved measurements | Original predictions, perturbations, layer records and aggregate readouts |
+| Readability | Supervised readers, omitted-label comparisons, blank and permuted controls |
+| Sparse structure | Vocabulary decompositions, coefficients and reconstruction diagnostics |
+| Region grounding | Frozen validation cases, masks, controls and recorded outcomes |
+| Restoration | All frozen lamp cases and planned arms, including exclusions |
+| 3B steering replay | Earlier 3B runs, including not-run records |
+| Restoration pilot | Earlier 3B study and its original selectors |
+| Text J-Lens reference | Five CPU text-model reproductions with separate provenance |
+| Figures & briefing | Original and follow-up figures, briefing and aggregate downloads |
 
-The eight-step Present mode follows overview, assessment, saved measurements, the four follow-up views and presentation material. The earlier experiment views remain available from navigation. On narrow screens, the View selector provides the same 11 choices. The safe repository inventory is [unified-demo-inventory.json](unified-demo-inventory.json), and current hosting and verification evidence is in [unified-demo-deployment.json](unified-demo-deployment.json). Photographs, predictions, login files and the compiled site stay private.
+The 3B, 7B and text studies retain separate models, cohorts and sources. Do not pool them. Scientific artifacts remain unchanged. The prior standalone compiled exports were removed on October 9; the consolidated bundle retains their recorded viewers.
 
-The original offline packages remain intact. The unified bundle copies their saved evidence into a private directory, compresses large HTML/JSON files without dropping measurements, and loads each inspector when first selected. Same-origin embedded views retain the existing scientific controls and tables. The original explorer shows a compact table; selecting a row exposes every field and its layer-detail link.
+## Refresh this bundle in place
 
-Build the bundle outside Git from the completed private artifacts:
-
-```bash
-python -m vlm_jspace.unified_demo \
-  --research-report /private/original-report \
-  --followup-demo /private/followup-demo \
-  --steering-artifacts /private/earlier-runs \
-  --restoration-artifacts /private/earlier-runs/jspace-restoration \
-  --jlens-artifacts /private/earlier-runs/cpu-jlens-demo \
-  --dataset-root /private/CarDD --output /private/unified-site
-```
-
-Pass the parent of the earlier `demo`, `demo-cpu` and `demo-gpu` collections to `--steering-artifacts` to include all three recorded steering runs. For all five CPU text runs, prepare a private collection containing their `manifest.json`, `metrics.json`, `readouts.jsonl` and optional `presentation.png`. Model weights and lens checkpoints are unnecessary for replay. Partial, failed and not-run records remain visible; the CPU text reproduction is engineering evidence rather than vehicle-damage evidence.
-
-Serve the private bundle on its existing authorized machine. Keep photographs and case records outside Git. The stdlib server binds to localhost and requires HTTP Basic authentication for the page and every asset. It refuses directory listings, secret files and symlinks escaping the asset directory. Browser caching and indexing are disabled. Expose it through an HTTPS tunnel; do not expose the localhost origin through plaintext public HTTP.
-
-Store a JSON file with `username` and a strong random `password` outside the web root, with file permissions 0600. Do not put passwords in commands, Git, URLs or shared logs.
+The presentation updater checks the existing hash catalog before replacing the entry page, shared style and presentation metadata. It preserves every recorded scientific asset and rejects unaccounted local changes. The supplied report directory contains the canonical omitted-lamp comparator, matched region-cohort audit and restoration-arm audit.
 
 ```bash
-python -m vlm_jspace.serve_demo /private/completed-demo \
-  --auth-file /private/login.json --port 8130 --assessment-port 7860
-
-cloudflared --no-autoupdate tunnel --url http://127.0.0.1:8130 --protocol http2
+PYTHONPATH=src python3 -m vlm_jspace.unified_demo \
+  --refresh-site /private/existing-unified-site \
+  --presentation-reports results/h100-followup-2026-10-02
 ```
 
-Run the server and tunnel under a persistent session on the hosting machine. The generated HTTPS URL survives closing the local laptop, provided the remote machine and tunnel keep running. A Quick Tunnel URL changes when a new tunnel is created and is intended for temporary demonstrations; a stable production address requires a named tunnel/domain. [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
+Photographs, image-level records, login files and the compiled private bundle stay outside Git. Missing or incompatible optional measurements say **Not measured**. No new uncertainty estimates are generated from aggregates.
 
-The optional assessment port must refer to the existing localhost-only Gradio service. The server forwards its UI, queue events and bounded uploads under `/assessment/`, keeping the warmed model and single GPU queue. Every route and request method requires the same login. File downloads are limited to the assessment cache/export directories; direct dataset and arbitrary file paths are refused. Assessment uploads retain the existing PNG/JPEG, size, pixel-count and frozen-test hash checks. Omitting `--assessment-port` runs only the saved-evidence server.
-
-Before publishing the link, verify anonymous and incorrect-password access is rejected for HTML, assets, uploads, queue events and cached files. Exercise every navigation view, selectors, downloads, assessment export/reset and mobile layout in a real browser. Verify the bundle against its file SHA256 catalog. Keep the research files immutable, preserve the original warm GPU service, and retain at least 2 GiB of durable-disk reserve. The deployed site uses the existing tunnel and login.
+The existing stdlib server still requires authentication for the entry page and every asset, refuses directory listings and secret files, and rejects symlinks escaping the site. Public hosting and sharing have not been changed. The optional historical live assessment proxy remains available in the server implementation, but `./demo` does not enable it.

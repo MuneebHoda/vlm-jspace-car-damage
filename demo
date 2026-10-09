@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+demo_root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+demo_python=python3
+if [ -x "$demo_root/.venv/bin/python" ]; then
+    demo_python="$demo_root/.venv/bin/python"
+elif [ -x "$demo_root/../Chicago Capstone Project/.venv/bin/python" ]; then
+    demo_python="$demo_root/../Chicago Capstone Project/.venv/bin/python"
+fi
+export PYTHONPATH="$demo_root/src${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONDONTWRITEBYTECODE=1
+exec "$demo_python" -m vlm_jspace.launch_demo "$@"
