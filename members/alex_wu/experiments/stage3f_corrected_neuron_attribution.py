@@ -107,6 +107,22 @@ RESULTS_PATH = resolve_results_dir(Path(__file__).parent / "results") / (
 )
 
 
+def release_cuda_cache() -> None:
+    """Frees PyTorch's cached (but currently unused) CUDA allocations back
+    to the allocator pool. Each gradient/ablation call below allocates a
+    differently-shaped computation graph (sequence length varies by
+    target_token_ids length and by image), and on a memory-tight GPU like
+    Colab's T4 (~15.6GB, a 3B-param bf16 model already uses ~6GB of that)
+    repeated alloc/free of varying shapes fragments the cache badly enough
+    to OOM well before the GPU is actually full -- confirmed by a real
+    Colab run that died on the 3rd image of the very first layer with
+    hundreds of MB still nominally free. A no-op off CUDA (e.g. local MPS
+    runs).
+    """
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
 def download_to_local_machine(path: Path) -> None:
     """Triggers a browser download of `path` on Colab -- a no-op (just a
     printed note) anywhere else. Called once per completed class (not
@@ -186,6 +202,7 @@ def main() -> int:
                     )
                 top_k = top_k_neuron_indices(gradients, TOP_K)
                 per_image_top_k.append(top_k)
+                release_cuda_cache()
                 print(f"  layer {layer} image={image.identity}: top-{TOP_K} neurons = {top_k}")
 
             stable = stable_neurons_across_images(per_image_top_k, min_images=STABILITY_MIN_IMAGES)
@@ -224,6 +241,7 @@ def main() -> int:
                 target_token_ids=target_token_ids,
                 device=device,
             )
+            release_cuda_cache()
 
             stable_drops = []
             for neuron in stable:
@@ -237,6 +255,7 @@ def main() -> int:
                     device=device,
                 )
                 stable_drops.append(baseline_logprob - ablated)
+                release_cuda_cache()
 
             control_drops = []
             for neuron in control:
@@ -250,6 +269,7 @@ def main() -> int:
                     device=device,
                 )
                 control_drops.append(baseline_logprob - ablated)
+                release_cuda_cache()
 
             comparison = summarize_ablation_comparison(
                 baseline_logprob, stable_drops, control_drops
