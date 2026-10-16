@@ -164,7 +164,13 @@ def render(table: Sequence[Mapping[str, Any]], output: Path) -> None:
                 ax.axhline(0, linewidth=0.7, color="#667085")
                 ax.set_ylabel("Image-averaged margin change (nats)")
                 ax.legend(fontsize=8)
-            ax.set_xticks(x, [f"Block {r['layer']}" for r in subset])
+            ax.set_xticks(
+                x,
+                [
+                    f"Block {r['layer']}" + ("\n(reference)" if r["layer"] == 19 else "")
+                    for r in subset
+                ],
+            )
             ax.set_title(
                 f"{title}\n{max(r['original_images'] for r in subset)} distinct photographs",
                 fontsize=11,
@@ -177,6 +183,11 @@ def render(table: Sequence[Mapping[str, Any]], output: Path) -> None:
             if kind == "recovery"
             else "A2: complete-answer scores, separate from generated recovery",
             fontsize=13,
+        )
+        fig.supxlabel(
+            "Full clean original-prefix copying; masked image held fixed. "
+            "Block 19 is a patched reference.",
+            fontsize=9,
         )
         for suffix in ("png", "svg"):
             path = output / f"earlier-prefix-{kind}.{suffix}"
