@@ -18,5 +18,13 @@
   "lease_end_utc": "2026-10-16T21:27:00.000000Z",
   "reservation_hours": 4,
   "gpu_execution_started": true,
-  "status": "numerical_gate_passed_screening_running"
+  "status": "completed_backed_up_and_released",
+  "completion_checked_at_utc": "2026-10-16T18:32:41.983012+00:00",
+  "scientific_execution_completed": true,
+  "runner_wall_seconds": 2342.638721768,
+  "gpu_execution_currently_running": false,
+  "released_at_utc": "2026-10-16T18:28:56.927907+00:00",
+  "remaining_experiment_instances": 0,
+  "remaining_experiment_leases": 0,
+  "verified_backup_before_release": true
 }

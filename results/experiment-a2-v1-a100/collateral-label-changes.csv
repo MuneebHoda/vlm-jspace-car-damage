@@ -1,0 +1,7 @@
+condition,eligible_pairs,comparison_pairs,crack_added,glass_shatter_added,scratch_added,dent_removed,scratch_removed
+D:0:prefix,16,16,6,8,4,3,0
+D:7:prefix,16,16,6,8,4,3,0
+D:11:prefix,16,16,8,7,5,3,0
+D:19:prefix,16,16,4,2,4,3,0
+R:0:prefix,36,36,26,24,12,4,0
+R:19:prefix,36,36,4,3,7,0,4

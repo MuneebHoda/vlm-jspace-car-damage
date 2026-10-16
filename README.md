@@ -55,10 +55,12 @@ but every tested site had zero generated lamp-report recovery. All numerical
 controls passed; the training-only results and image-disjoint confirmation are
 reported separately from the unrun H100 replication.
 
-[Experiment A2](docs/experiment-a2-v1-a100.md) tests earlier full-prefix copying at
-blocks 0/7/11 against block 19, with rechecked historical development pairs and
-fresh training-image replication. See its separate
-[execution status](results/experiment-a2-v1-a100/README.md).
+[Experiment A2 is complete](results/experiment-a2-v1-a100/README.md): full clean-prefix
+copying at block 0 recovered lamp reports in **35/36 eligible pairs from 24 fresh
+training photographs**, versus **0/36** at the block-19 patched reference. Mean
+within-photo recovery was **95.8%** (median 100%). Numerical checks and independent
+audit passed; compute was released. This is privileged full-prefix restoration,
+with exploratory training-only scope and human cross-review pending.
 
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
