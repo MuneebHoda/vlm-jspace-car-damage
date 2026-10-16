@@ -1,0 +1,17 @@
+{
+  "producer_commit": "67f1abe1f266b21a474b0050daed3426c67f51c9",
+  "ci_url": "https://github.com/MuneebHoda/vlm-jspace-car-damage/actions/runs/38938600657",
+  "ci_conclusion": "success",
+  "cpu_tests_passed": 280,
+  "cpu_tests_seconds": 21.42,
+  "ruff_lint_passed": true,
+  "ruff_format_passed": true,
+  "formatted_python_files": 111,
+  "strict_mypy_passed": true,
+  "mypy_files": 47,
+  "tracked_file_policy_passed": true,
+  "offline_synthetic_cli_smoke_passed": true,
+  "gpu_execution_seconds": 0,
+  "real_7b_a2_numerical_gate_run": false,
+  "limitation": "Synthetic CPU checks validate machinery, not trained-7B behavior or CUDA parity."
+}

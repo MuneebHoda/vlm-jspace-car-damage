@@ -14,11 +14,14 @@ will be screened to recruit 24 qualifying replication photographs before new
 scientific patch outcomes. Below 12 qualifying replication images, execution
 must stop for a revised plan.
 
-CPU validation: **279 tests passed in 23.04 seconds**, including image-based
+CPU validation: **280 tests passed in Linux CI in 21.42 seconds**, including image-based
 selection, complete two-prompt recruitment, bounded shortfall, unselected/generated
 position preservation, actual block changes, immutable resume compatibility,
 token-boundary score partitioning, image-weighted medians and incomplete/invalid
-measurement reporting. Ruff lint/format and strict mypy passed. No dependency
+measurement reporting. The full orchestration test verifies cohort freeze before
+patching and replication of only the selected early site plus block 19.
+[CI evidence](cpu-validation-2026-10-16.json) also records passed Ruff lint/format,
+strict mypy, tracked-file policy and offline CLI smoke checks. No dependency
 lock change was needed. CPU tests do not establish trained-7B behavior or CUDA
 numerical parity.
 

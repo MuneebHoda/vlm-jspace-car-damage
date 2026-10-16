@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-10-16T17:09:51.697011+00:00",
+  "site": "CHI@UC",
+  "a100_pcie_hosts_checked": 4,
+  "hosts_with_no_four_hour_calendar_conflict": 1,
+  "calendar_is_not_a_booking": true,
+  "physical_host_gpu_count": 4,
+  "planned_visible_gpu_count": 1,
+  "max_reservation_hours": 4,
+  "a2_multi_gpu_host_approval_received": false,
+  "a2_lease_created": false,
+  "a2_instance_created": false,
+  "gpu_execution_seconds": 0,
+  "private_artifacts_verified": true,
+  "source_bundle_sha256": "f94998df3c56b3ad148f493a9dbf4f29461f0e84b0834e79545b51bdf02d9274",
+  "predecessor_sha256": "1cc13296b3c5b25a726532287152a41c15cdf0f24e5a434d6eab0bb5bf45cd7c",
+  "resource_boundary": "The A2 request explicitly requires approval before an unapproved multi-GPU host reservation."
+}
