@@ -164,6 +164,7 @@ def render(table: Sequence[Mapping[str, Any]], output: Path) -> None:
                 ax.axhline(0, linewidth=0.7, color="#667085")
                 ax.set_ylabel("Image-averaged margin change (nats)")
                 ax.legend(fontsize=8)
+                ax.margins(y=0.35)
             ax.set_xticks(
                 x,
                 [
