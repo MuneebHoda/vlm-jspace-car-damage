@@ -54,5 +54,36 @@
       "cardd-train": "d5a36d85373d3af4ff0039aec2bf527578543f15afee05283a975c02ed778cc2"
     },
     "pilot_status": "not_started_no_KVM_H100_capacity"
+  },
+  "h100_only_recheck": {
+    "checked_at_utc": "2026-10-16T15:10:53.917063+00:00",
+    "hardware_requirement": "single H100 retained by explicit user instruction",
+    "alternate_hardware_authorized": false,
+    "KVM@TACC": {
+      "hours_attempted": [
+        4,
+        2,
+        1
+      ],
+      "outcomes": [
+        "Not enough hosts available",
+        "Not enough hosts available",
+        "Not enough hosts available"
+      ]
+    },
+    "CHI@TACC": {
+      "hours_attempted": [
+        4,
+        2,
+        1
+      ],
+      "outcomes": [
+        "Not enough resources available",
+        "Not enough resources available",
+        "Not enough resources available"
+      ]
+    },
+    "new_leases_allocated": 0,
+    "gpu_execution_seconds": 0
   }
 }

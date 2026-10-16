@@ -79,8 +79,9 @@ completed October 2 findings, these new input/control checks and the staged
 site-search design. The brief contains authorized training-photo previews and
 is deliberately outside Git. Existing presentation slides and demos are unchanged.
 The October 16 KVM four-/two-/one-hour retry still failed with insufficient host
-capacity. CHI@UC shows a possible A100 calendar window; no alternate-hardware
-reservation or protocol change has been made without the user's hardware choice.
+capacity. The user explicitly retained the H100 requirement on October 16; no alternate-
+hardware reservation or protocol change is authorized. A further KVM@TACC and
+CHI@TACC four-/two-/one-hour recheck again failed for insufficient capacity.
 
 ## Research coverage
 
