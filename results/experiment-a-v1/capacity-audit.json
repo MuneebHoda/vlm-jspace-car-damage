@@ -23,5 +23,36 @@
   "instances_created": 0,
   "gpu_execution_seconds": 0,
   "pilot_status": "not_started_no_H100_capacity",
-  "test_images_evaluated": 0
+  "test_images_evaluated": 0,
+  "kvm_retry": {
+    "checked_at_utc": "2026-10-16T03:12:53.217897+00:00",
+    "site": "KVM@TACC",
+    "authentication": "succeeded; correct site project discovered",
+    "flavor": "g1.h100.pci.1",
+    "requested_full_h100_count": 1,
+    "direct_launch_outcome": "ERROR: No valid host was found; failed instance removed",
+    "reservation_resource_type": "flavor:instance",
+    "reservation_hours_attempted": [
+      4,
+      2,
+      1
+    ],
+    "reservation_outcomes": [
+      "Not enough hosts available",
+      "Not enough hosts available",
+      "Not enough hosts available"
+    ],
+    "instances_ever_booted": 0,
+    "remaining_experiment_instances": 0,
+    "new_volumes": 0,
+    "existing_private_volumes_unchanged": true,
+    "public_ingress_rules": 0,
+    "gpu_execution_seconds": 0,
+    "private_staged_bytes": 2134791402,
+    "private_stage_sha256": {
+      "source": "3c4d3dfb8160ac73494328b05341356695f2efe5f613e089288477713d29183c",
+      "cardd-train": "d5a36d85373d3af4ff0039aec2bf527578543f15afee05283a975c02ed778cc2"
+    },
+    "pilot_status": "not_started_no_KVM_H100_capacity"
+  }
 }

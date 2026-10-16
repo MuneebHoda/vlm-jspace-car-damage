@@ -11,7 +11,25 @@ past the current date, with the earlier current allocation ending October 21 at
 10:41 AM Central. This is not a guarantee of subsequent availability. UC was
 authenticated and exposed no H100 nodes to this project. The safe
 [capacity audit](capacity-audit.json) records these observations. No lease or
-instance was created; **GPU execution: 0 seconds**. No test image was evaluated.
+instance was created during those initial checks. No test image was evaluated.
+
+The subsequent **KVM@TACC retry** authenticated to the correct project and found
+the full single-GPU flavor `g1.h100.pci.1`. A direct launch request entered ERROR
+immediately with “No valid host was found”; it never booted and was removed.
+The reservation-backed workflow used by this project's October study was then
+tested explicitly: four-, two-, and one-hour `flavor:instance` reservations each
+failed with **“Not enough hosts available.”** The accessible allocation records
+also showed no useful immediate H100 window. Listing a flavor is not evidence of
+available launch capacity.
+
+The failed request and its outbound-only security group were removed. No new
+volume or running instance remains, and all three pre-existing private volumes
+are unchanged. The clean producer bundle and authorized training-only dataset
+archive are staged as private Chameleon artifacts, with their SHA256 values and
+combined 2,134,791,402-byte size recorded in the capacity audit. No public SSH
+service or demo was exposed. **GPU execution remains 0 seconds; the numerical
+H100 gate and scientific pilot have not run.** Authentication is no longer the
+blocker; an available full-H100 reservation is required.
 
 ## Completed verification
 

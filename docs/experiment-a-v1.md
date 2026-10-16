@@ -198,3 +198,11 @@ Repeat the identical run command to resume; use a new aggregate directory when
 rebuilding a report. A code fix requires a new private run, preserving the failed
 one. Provisioning, network access restrictions and teardown remain explicit
 operator actions. No public demo or public SSH ingress is part of this study.
+
+KVM@TACC offers `g1.h100.pci.1` for one full H100. Its reservation workflow uses
+Blazar resource type `flavor:instance`; launch with the reservation's generated
+flavor once active. The 12 GiB vGPU flavor does not provide enough memory for this
+unchanged BF16 runtime. The October 15 retry found the full flavor but both direct
+launch and immediate four-/two-/one-hour reservation attempts were rejected by
+the scheduler. Availability, authentication and successful numerical validation
+are separate gates; none can substitute for another.
