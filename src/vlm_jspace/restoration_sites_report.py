@@ -152,6 +152,8 @@ def build_report(run: Path, output: Path) -> dict[str, Any]:
     lines = [
         "# Experiment A: where clean internal states restore lamp reporting",
         "",
+        f"Hardware protocol: **{result['study']}**.",
+        "",
         f"Run completed: **{result['run_completed']}**. Screened {len(screens)} pairs; "
         f"{result['screening']['eligible_pairs']} met baseline eligibility. "
         "Test images used: **0**.",

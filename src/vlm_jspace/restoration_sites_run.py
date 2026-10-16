@@ -38,6 +38,29 @@ from .restoration_sites import (
     prefill,
 )
 
+GPU_PROTOCOLS = {
+    "experiment-a-restoration-sites-v1": "H100",
+    "experiment-a-restoration-sites-v1-a100": "A100",
+}
+
+
+def gpu_preflight(config: Mapping[str, Any]) -> dict[str, Any]:
+    if not torch.cuda.is_available() or torch.cuda.device_count() != 1:
+        raise ValueError("exactly one visible CUDA GPU is required")
+    expected = GPU_PROTOCOLS[config["study"]]
+    name = torch.cuda.get_device_name(0)
+    memory = torch.cuda.get_device_properties(0).total_memory
+    if expected not in name or not torch.cuda.is_bf16_supported():
+        raise ValueError(f"pilot requires the authorized {expected} with native BF16")
+    if expected == "A100" and memory < 75 * 1024**3:
+        raise ValueError("A100 protocol requires a full 80 GB GPU")
+    return {
+        "torch": torch.__version__,
+        "cuda": torch.version.cuda,
+        "device": name,
+        "total_vram_bytes": memory,
+    }
+
 
 def checkpoint_preflight() -> dict[str, Any]:
     """Require a complete pinned local snapshot before starting the bounded GPU run."""
@@ -75,7 +98,7 @@ def checkpoint_preflight() -> dict[str, Any]:
 
 def load_config(path: Path) -> dict[str, Any]:
     config: dict[str, Any] = json.loads(path.read_text())
-    if config["schema_version"] != 1 or config["study"] != "experiment-a-restoration-sites-v1":
+    if config["schema_version"] != 1 or config["study"] not in GPU_PROTOCOLS:
         raise ValueError("use the versioned Experiment A v1 protocol")
     if config["revision"] != REVISION or config["test_split_used"] is not False:
         raise ValueError("only the pinned model and training-only protocol are supported")
@@ -608,10 +631,7 @@ def run(args: argparse.Namespace) -> None:
     if _inside_git_worktree(root) or _inside_git_worktree(output):
         raise ValueError("dataset and private records must be outside every Git worktree")
     output.mkdir(parents=True, exist_ok=True, mode=0o700)
-    if not torch.cuda.is_available() or torch.cuda.device_count() != 1:
-        raise ValueError("exactly one visible CUDA GPU is required")
-    if "H100" not in torch.cuda.get_device_name(0) or not torch.cuda.is_bf16_supported():
-        raise ValueError("pilot requires the authorized H100 with native BF16")
+    gpu_resources = gpu_preflight(config)
     split = load_cardd_split(root, "train")
     if split.annotation_sha256 != config["train_annotation_sha256"]:
         raise ValueError("training annotation checksum differs from the authorized dataset")
@@ -657,10 +677,7 @@ def run(args: argparse.Namespace) -> None:
             ):
                 raise ValueError("v1 benchmark requires four distinct valid decoder layers")
             resources = {
-                "torch": torch.__version__,
-                "cuda": torch.version.cuda,
-                "device": torch.cuda.get_device_name(0),
-                "total_vram_bytes": torch.cuda.get_device_properties(0).total_memory,
+                **gpu_resources,
                 "python": platform.python_version(),
                 "free_disk_bytes": shutil.disk_usage(output).free,
                 "model_load_seconds": runtime.model_load_seconds,

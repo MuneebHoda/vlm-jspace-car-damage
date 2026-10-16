@@ -36,6 +36,41 @@ def test_versioned_config_rejects_unbounded_or_changed_protocol(tmp_path, field,
         runner.load_config(tmp_path / "config.json")
 
 
+@pytest.mark.parametrize(
+    "study,name,memory,count,bf16,accepted",
+    [
+        ("experiment-a-restoration-sites-v1", "NVIDIA H100", 94, 1, True, True),
+        ("experiment-a-restoration-sites-v1-a100", "NVIDIA A100 PCIe 80GB", 80, 1, True, True),
+        ("experiment-a-restoration-sites-v1", "NVIDIA A100 PCIe 80GB", 80, 1, True, False),
+        ("experiment-a-restoration-sites-v1-a100", "NVIDIA H100", 94, 1, True, False),
+        ("experiment-a-restoration-sites-v1-a100", "NVIDIA A100", 40, 1, True, False),
+        ("experiment-a-restoration-sites-v1-a100", "NVIDIA A100", 80, 4, True, False),
+        ("experiment-a-restoration-sites-v1-a100", "NVIDIA A100", 80, 1, False, False),
+    ],
+)
+def test_hardware_protocol_rejects_wrong_gpu_precision_or_memory(
+    monkeypatch, study, name, memory, count, bf16, accepted
+):
+    from pathlib import Path
+
+    config_name = "experiment-a-v1-a100.json" if study.endswith("-a100") else "experiment-a-v1.json"
+    config = runner.load_config(Path(__file__).resolve().parents[1] / "configs" / config_name)
+    monkeypatch.setattr(runner.torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(runner.torch.cuda, "device_count", lambda: count)
+    monkeypatch.setattr(runner.torch.cuda, "get_device_name", lambda index: name)
+    monkeypatch.setattr(runner.torch.cuda, "is_bf16_supported", lambda: bf16)
+    monkeypatch.setattr(
+        runner.torch.cuda,
+        "get_device_properties",
+        lambda index: SimpleNamespace(total_memory=memory * 1024**3),
+    )
+    if accepted:
+        assert runner.gpu_preflight(config)["device"] == name
+    else:
+        with pytest.raises(ValueError):
+            runner.gpu_preflight(config)
+
+
 def test_cells_are_atomic_immutable_and_resume_does_not_run_twice(tmp_path):
     store = runner.CellStore(tmp_path / "cells")
     budget = SimpleNamespace(check=lambda: None)
