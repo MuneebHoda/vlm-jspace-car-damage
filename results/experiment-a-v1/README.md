@@ -1,8 +1,10 @@
 # Experiment A v1 — implementation and execution status
 
-**The H100 pilot has not run. There are no new restoration results.** The new
-implementation and versioned [protocol](../../docs/experiment-a-v1.md) are ready
-for hardware validation. The October 2 predecessor remains immutable.
+**The H100 pilot has not run.** A separately authorized
+[A100 pilot](../experiment-a-v1-a100/README.md) is now complete; its evidence is
+separate. This directory records H100 provisioning and the preceding CPU/input
+checks. Pending GPU measurements below refer to the H100 protocol. The October 2
+predecessor remains immutable.
 
 On October 15, 2026, authenticated Chameleon queries found two H100 nodes at TACC.
 Immediate four-, two-, and one-hour reservation requests each failed with
@@ -27,7 +29,7 @@ volume or running instance remains, and all three pre-existing private volumes
 are unchanged. The clean producer bundle and authorized training-only dataset
 archive are staged as private Chameleon artifacts, with their SHA256 values and
 combined 2,134,791,402-byte size recorded in the capacity audit. No public SSH
-service or demo was exposed. **GPU execution remains 0 seconds; the numerical
+service or demo was exposed. **H100 GPU execution remains 0 seconds; the numerical
 H100 gate and scientific pilot have not run.** Authentication is no longer the
 blocker; an available full-H100 reservation is required.
 
@@ -79,9 +81,11 @@ completed October 2 findings, these new input/control checks and the staged
 site-search design. The brief contains authorized training-photo previews and
 is deliberately outside Git. Existing presentation slides and demos are unchanged.
 The October 16 KVM four-/two-/one-hour retry still failed with insufficient host
-capacity. The user explicitly retained the H100 requirement on October 16; no alternate-
-hardware reservation or protocol change is authorized. A further KVM@TACC and
-CHI@TACC four-/two-/one-hour recheck again failed for insufficient capacity.
+capacity. At that stage the user retained the H100 requirement, so no alternate
+hardware was reserved. A further KVM@TACC and CHI@TACC four-/two-/one-hour recheck
+again failed for insufficient capacity. The user subsequently authorized the
+separately labeled [A100 amendment](../../docs/experiment-a-v1-a100.md), whose
+completed results are linked above.
 
 ## Research coverage
 
@@ -112,6 +116,6 @@ and benchmark. Proceed to Stage A only if its measured 25%-buffered forecast fit
 the smaller of four hours and the actual reservation deadline. Follow the staged
 position/confirmation rules without changing selection after seeing patch results.
 
-Until that work completes, the scientific question remains unanswered. The earlier
-layer-22 null result remains evidence about one tested coordinate, and no J-Space
-restoration or wider impossibility claim follows from this implementation.
+H100 replication remains untested. The separately labeled A100 pilot now supplies
+broader site evidence; its score-only findings do not establish J-Space restoration
+or a wider impossibility claim.

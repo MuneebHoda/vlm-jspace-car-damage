@@ -49,6 +49,11 @@ The completed [H100 causal follow-up](results/h100-followup-2026-10-02/README.md
 layers and aligned prefix positions, with separate numerical, complete-answer and
 behavioral endpoints. Its implementation has CPU validation; the H100 pilot is
 [pending available capacity](results/experiment-a-v1/README.md).
+The separately authorized [A100 pilot is complete](results/experiment-a-v1-a100/README.md):
+full-prefix patches improved answer scores and reproduced clean next-token logits,
+but every tested site had zero generated lamp-report recovery. All numerical
+controls passed; the training-only results and image-disjoint confirmation are
+reported separately from the unrun H100 replication.
 
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
