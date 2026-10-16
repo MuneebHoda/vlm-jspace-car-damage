@@ -121,6 +121,7 @@ class RestorationTrace:
     calls: list[dict[str, Any]] = field(default_factory=list)
     max_state_error: float = 0.0
     verified_calls: int = 0
+    max_unselected_error: float = 0.0
 
 
 @contextmanager
@@ -148,13 +149,19 @@ def restoration_hooks(
 
     def callbacks(site: RestorationSite) -> tuple[Any, Any]:
         intended: Tensor | None = None
+        unselected: Tensor | None = None
+        untouched: Tensor | None = None
 
         def replace(hidden: Tensor) -> Tensor:
-            nonlocal intended
+            nonlocal intended, unselected, untouched
             if hidden.shape[1] < site.prefix_length:
                 raise ValueError("restoration requires complete cache-free prefix recomputation")
             indices = torch.tensor(site.positions, device=hidden.device)
             selected = hidden.index_select(1, indices)
+            mask = torch.ones(hidden.shape[1], dtype=torch.bool, device=hidden.device)
+            mask[indices] = False
+            unselected = mask.nonzero(as_tuple=True)[0]
+            untouched = hidden.index_select(1, unselected).clone()
             changed = selected + 0 if zero else selected
             if clean_states is not None:
                 source = clean_states[site.layer]
@@ -187,7 +194,7 @@ def restoration_hooks(
             return updated
 
         def verify(hidden: Tensor) -> Tensor:
-            if intended is None:
+            if intended is None or unselected is None or untouched is None:
                 raise ValueError("replacement verification ran before replacement")
             actual = hidden[:, list(site.positions)]
             error = float((actual.float() - intended.float()).abs().max())
@@ -195,6 +202,17 @@ def restoration_hooks(
             trace.verified_calls += 1
             if error != 0:
                 raise ValueError("actual block output differs from intended native-dtype state")
+            outside = hidden.index_select(1, unselected)
+            outside_error = (
+                float((outside.float() - untouched.float()).abs().max()) if outside.numel() else 0.0
+            )
+            trace.max_unselected_error = max(trace.max_unselected_error, outside_error)
+            trace.calls[-1]["unselected_max_state_error"] = outside_error
+            trace.calls[-1]["generated_positions_checked"] = max(
+                0, hidden.shape[1] - site.prefix_length
+            )
+            if outside_error != 0:
+                raise ValueError("restoration changed an unselected or generated position")
             return hidden
 
         return replace, verify
