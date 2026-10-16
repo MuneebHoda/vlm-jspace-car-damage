@@ -45,6 +45,16 @@ flowchart LR
 
 The completed [H100 causal follow-up](results/h100-followup-2026-10-02/README.md) adds supervised probes, 21,600 sparse decomposition cells, 3,360 region cells and 2,880 restoration cells on real CarDD with pinned Qwen2.5-VL-7B. It finds readable omitted damage and region sensitivity, with no lamp-report recovery from the tested J-Space patch. Its four-tab private findings demo and aggregate figures are complete; validation remains exploratory and the test split is frozen.
 
+[Experiment A v1](docs/experiment-a-v1.md) extends restoration to selected decoder
+layers and aligned prefix positions, with separate numerical, complete-answer and
+behavioral endpoints. Its implementation has CPU validation; the H100 pilot is
+[pending available capacity](results/experiment-a-v1/README.md).
+The separately authorized [A100 pilot is complete](results/experiment-a-v1-a100/README.md):
+full-prefix patches improved answer scores and reproduced clean next-token logits,
+but every tested site had zero generated lamp-report recovery. All numerical
+controls passed; the training-only results and image-disjoint confirmation are
+reported separately from the unrun H100 replication.
+
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
 establish sparse decomposition or semantic steering. Final primary contrasts,

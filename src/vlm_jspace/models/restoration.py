@@ -1,0 +1,215 @@
+"""Aligned, absolute-prefix restoration using the existing post-block hook contract."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from dataclasses import dataclass, field, fields
+from typing import Any, Literal
+
+import torch
+from torch import Tensor, nn
+
+from .hooks import ResidualHookSpec, scoped_decoder_residual_hooks
+from .qwen_vl import PreparedQwenInput
+
+PatchScope = Literal["pre_generation", "final_user", "image", "prefix"]
+
+
+def verify_alignment(
+    clean: PreparedQwenInput, corrupted: PreparedQwenInput, *, spatial_merge_size: int
+) -> dict[str, Any]:
+    """Require identical discrete geometry; only processed pixel values may differ."""
+    expected = {
+        "input_ids",
+        "attention_mask",
+        "mm_token_type_ids",
+        "pixel_values",
+        "image_grid_thw",
+    }
+    if set(clean.model_inputs) != expected or set(corrupted.model_inputs) != expected:
+        raise ValueError("processor fields require an explicit alignment audit")
+    for name in sorted(expected):
+        left, right = clean.model_inputs[name], corrupted.model_inputs[name]
+        if left.dtype != right.dtype or left.shape != right.shape:
+            raise ValueError(f"processor shape/dtype mismatch: {name}")
+        if name != "pixel_values" and not torch.equal(left, right):
+            raise ValueError(f"processor token/grid mismatch: {name}")
+        if not bool(torch.isfinite(left).all() & torch.isfinite(right).all()):
+            raise ValueError(f"nonfinite processor tensor: {name}")
+    ids = clean.model_inputs["input_ids"]
+    if ids.ndim != 2 or ids.shape[0] != 1:
+        raise ValueError("alignment requires one unpadded input pair")
+    if not bool(clean.model_inputs["attention_mask"].eq(1).all()):
+        raise ValueError("alignment requires an unpadded prefix")
+    for item in fields(clean.positions):
+        if not torch.equal(
+            getattr(clean.positions, item.name), getattr(corrupted.positions, item.name)
+        ):
+            raise ValueError(f"semantic position mismatch: {item.name}")
+    grid = clean.model_inputs["image_grid_thw"]
+    if spatial_merge_size <= 0 or grid.shape != (1, 3):
+        raise ValueError("one image grid and positive merge size required")
+    if bool(grid.le(0).any()) or bool((grid[:, 1:] % spatial_merge_size).ne(0).any()):
+        raise ValueError("image grid is incompatible with the spatial merger")
+    count = int(grid.prod()) // spatial_merge_size**2
+    if count != int(clean.positions.image.sum()) or count == 0:
+        raise ValueError("image token count does not match the merged processor grid")
+    return {
+        "passed": True,
+        "sequence_length": ids.shape[1],
+        "grid_thw": grid.tolist(),
+        "image_token_count": count,
+        "spatial_merge_size": spatial_merge_size,
+        "token_ids_equal": True,
+        "position_masks_equal": True,
+        "processor_tensors": {
+            name: {"shape": list(value.shape), "dtype": str(value.dtype)}
+            for name, value in sorted(clean.model_inputs.items())
+        },
+        "pixel_mapping": "aligned sequence indices only; no pixel-to-region correspondence claimed",
+    }
+
+
+@dataclass(frozen=True)
+class RestorationSite:
+    """Zero-based decoder block output and immutable original-prefix indices."""
+
+    layer: int
+    scope: PatchScope
+    positions: tuple[int, ...]
+    prefix_length: int
+
+    def __post_init__(self) -> None:
+        if self.layer < 0 or self.scope not in ("pre_generation", "final_user", "image", "prefix"):
+            raise ValueError("invalid restoration layer or scope")
+        if not self.positions or tuple(sorted(set(self.positions))) != self.positions:
+            raise ValueError("positions must be nonempty, unique and increasing")
+        if self.positions[0] < 0 or self.positions[-1] >= self.prefix_length:
+            raise ValueError("positions must lie inside the original input prefix")
+
+    @classmethod
+    def from_prepared(
+        cls,
+        prepared: PreparedQwenInput,
+        layer: int,
+        scope: PatchScope,
+        *,
+        image_positions: Sequence[int] | None = None,
+    ) -> RestorationSite:
+        length = prepared.model_inputs["input_ids"].shape[1]
+        if scope == "pre_generation":
+            indices = [int(prepared.positions.pre_generation[0])]
+        elif scope == "final_user":
+            indices = [int(prepared.positions.final_user[0])]
+        elif scope == "prefix":
+            indices = list(range(length))
+        elif scope == "image":
+            available = prepared.positions.image[0].nonzero(as_tuple=True)[0].tolist()
+            indices = available if image_positions is None else list(image_positions)
+            if not set(indices).issubset(available):
+                raise ValueError("selected image positions include a non-image token")
+        else:
+            raise ValueError("unknown restoration scope")
+        if scope != "image" and image_positions is not None:
+            raise ValueError("explicit image positions require image scope")
+        return cls(layer, scope, tuple(indices), length)
+
+
+@dataclass
+class RestorationTrace:
+    calls: list[dict[str, Any]] = field(default_factory=list)
+    max_state_error: float = 0.0
+    verified_calls: int = 0
+
+
+@contextmanager
+def restoration_hooks(
+    blocks: Sequence[nn.Module],
+    sites: Sequence[RestorationSite],
+    *,
+    clean_states: Mapping[int, Tensor] | None = None,
+    zero: bool = False,
+) -> Iterator[RestorationTrace]:
+    """Patch fixed indices on every cache-free forward, including teacher forcing.
+
+    Clean states are native-dtype unpadded [prefix, hidden] post-block outputs.
+    A second hook inspects the actual reconstructed block output after replacement.
+    Cache-only decoding is rejected instead of silently shifting the intervention.
+    """
+    if not sites or len({site.layer for site in sites}) != len(sites):
+        raise ValueError("one restoration site per selected layer is required")
+    if zero and clean_states is not None:
+        raise ValueError("zero edit and clean-state replacement are separate controls")
+    if clean_states is not None and set(clean_states) != {site.layer for site in sites}:
+        raise ValueError("clean state layers must exactly match restoration sites")
+    trace = RestorationTrace()
+    specs: list[ResidualHookSpec] = []
+
+    def callbacks(site: RestorationSite) -> tuple[Any, Any]:
+        intended: Tensor | None = None
+
+        def replace(hidden: Tensor) -> Tensor:
+            nonlocal intended
+            if hidden.shape[1] < site.prefix_length:
+                raise ValueError("restoration requires complete cache-free prefix recomputation")
+            indices = torch.tensor(site.positions, device=hidden.device)
+            selected = hidden.index_select(1, indices)
+            changed = selected + 0 if zero else selected
+            if clean_states is not None:
+                source = clean_states[site.layer]
+                if source.shape != (site.prefix_length, hidden.shape[-1]):
+                    raise ValueError("clean residual shape does not match original prefix")
+                if source.dtype != hidden.dtype:
+                    raise ValueError("clean residual dtype must match the native activation dtype")
+                changed = source.to(hidden.device).index_select(0, indices).unsqueeze(0)
+                changed = changed.expand_as(selected)
+            if not bool(torch.isfinite(changed).all()):
+                raise ValueError("clean state is not finite")
+            intended = changed
+            trace.calls.append(
+                {
+                    "layer": site.layer,
+                    "sequence_length": hidden.shape[1],
+                    "positions": list(site.positions),
+                    "batch_size": hidden.shape[0],
+                    "actual_edit_norms": (changed.float() - selected.float())
+                    .flatten(1)
+                    .norm(dim=1)
+                    .tolist(),
+                    "dtype": str(hidden.dtype),
+                }
+            )
+            if clean_states is None and not zero:
+                return hidden
+            updated = hidden.clone()
+            updated[:, indices] = changed
+            return updated
+
+        def verify(hidden: Tensor) -> Tensor:
+            if intended is None:
+                raise ValueError("replacement verification ran before replacement")
+            actual = hidden[:, list(site.positions)]
+            error = float((actual.float() - intended.float()).abs().max())
+            trace.max_state_error = max(trace.max_state_error, error)
+            trace.verified_calls += 1
+            if error != 0:
+                raise ValueError("actual block output differs from intended native-dtype state")
+            return hidden
+
+        return replace, verify
+
+    for site in sites:
+        replace, verify = callbacks(site)
+        specs.extend(
+            [
+                ResidualHookSpec(
+                    f"restore_{site.layer}", site.layer, replacement=replace, capture=False
+                ),
+                ResidualHookSpec(
+                    f"verify_{site.layer}", site.layer, replacement=verify, capture=False
+                ),
+            ]
+        )
+    with scoped_decoder_residual_hooks(blocks, specs):
+        yield trace
