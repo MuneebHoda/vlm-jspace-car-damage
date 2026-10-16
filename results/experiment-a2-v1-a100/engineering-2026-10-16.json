@@ -1,0 +1,203 @@
+{
+  "alignment": {
+    "grid_thw": [
+      [
+        1,
+        48,
+        72
+      ]
+    ],
+    "image_token_count": 864,
+    "passed": true,
+    "pixel_mapping": "aligned sequence indices only; no pixel-to-region correspondence claimed",
+    "position_masks_equal": true,
+    "processor_tensors": {
+      "attention_mask": {
+        "dtype": "torch.int64",
+        "shape": [
+          1,
+          957
+        ]
+      },
+      "image_grid_thw": {
+        "dtype": "torch.int64",
+        "shape": [
+          1,
+          3
+        ]
+      },
+      "input_ids": {
+        "dtype": "torch.int64",
+        "shape": [
+          1,
+          957
+        ]
+      },
+      "mm_token_type_ids": {
+        "dtype": "torch.int64",
+        "shape": [
+          1,
+          957
+        ]
+      },
+      "pixel_values": {
+        "dtype": "torch.float32",
+        "shape": [
+          3456,
+          1176
+        ]
+      }
+    },
+    "rope_position_ids_equal": true,
+    "rope_shape": [
+      3,
+      1,
+      957
+    ],
+    "sequence_length": 957,
+    "spatial_merge_size": 2,
+    "token_ids_equal": true
+  },
+  "final_next_token": {
+    "argmax_equal": true,
+    "kl_clean_to_changed": 0.0,
+    "max_abs_logit_error": 0.0,
+    "rms_logit_error": 0.0
+  },
+  "measured_cells": 21,
+  "parity": [
+    {
+      "atol": 1e-05,
+      "layer": 0,
+      "max_answer_ll_error": 0.0,
+      "mode": "no_op",
+      "next_token_max_abs_error": 0.0,
+      "scope": "prefix",
+      "tokens_equal": true
+    },
+    {
+      "atol": 1e-05,
+      "layer": 0,
+      "max_answer_ll_error": 0.0,
+      "mode": "zero",
+      "next_token_max_abs_error": 0.0,
+      "scope": "prefix",
+      "tokens_equal": true
+    },
+    {
+      "atol": 1e-05,
+      "layer": 0,
+      "max_answer_ll_error": 0.0,
+      "mode": "masked_state",
+      "next_token_max_abs_error": 0.0,
+      "scope": "prefix",
+      "tokens_equal": true
+    },
+    {
+      "atol": 1e-05,
+      "layer": 7,
+      "max_answer_ll_error": 0.0,
+      "mode": "no_op",
+      "next_token_max_abs_error": 0.0,
+      "scope": "prefix",
+      "tokens_equal": true
+    },
+    {
+      "atol": 1e-05,
+      "layer": 7,
+      "max_answer_ll_error": 0.0,
+      "mode": "zero",
+      "next_token_max_abs_error": 0.0,
+      "scope": "prefix",
+      "tokens_equal": true
+    },
+    {
+      "atol": 1e-05,
+      "layer": 7,
+      "max_answer_ll_error": 0.0,
+      "mode": "masked_state",
+      "next_token_max_abs_error": 0.0,
+      "scope": "prefix",
+      "tokens_equal": true
+    },
+    {
+      "atol": 1e-05,
+      "layer": 11,
+      "max_answer_ll_error": 0.0,
+      "mode": "no_op",
+      "next_token_max_abs_error": 0.0,
+      "scope": "prefix",
+      "tokens_equal": true
+    },
+    {
+      "atol": 1e-05,
+      "layer": 11,
+      "max_answer_ll_error": 0.0,
+      "mode": "zero",
+      "next_token_max_abs_error": 0.0,
+      "scope": "prefix",
+      "tokens_equal": true
+    },
+    {
+      "atol": 1e-05,
+      "layer": 11,
+      "max_answer_ll_error": 0.0,
+      "mode": "masked_state",
+      "next_token_max_abs_error": 0.0,
+      "scope": "prefix",
+      "tokens_equal": true
+    },
+    {
+      "atol": 1e-05,
+      "layer": 19,
+      "max_answer_ll_error": 0.0,
+      "mode": "no_op",
+      "next_token_max_abs_error": 0.0,
+      "scope": "prefix",
+      "tokens_equal": true
+    },
+    {
+      "atol": 1e-05,
+      "layer": 19,
+      "max_answer_ll_error": 0.0,
+      "mode": "zero",
+      "next_token_max_abs_error": 0.0,
+      "scope": "prefix",
+      "tokens_equal": true
+    },
+    {
+      "atol": 1e-05,
+      "layer": 19,
+      "max_answer_ll_error": 0.0,
+      "mode": "masked_state",
+      "next_token_max_abs_error": 0.0,
+      "scope": "prefix",
+      "tokens_equal": true
+    },
+    {
+      "atol": 1e-05,
+      "layer": 27,
+      "max_answer_ll_error": 0.0,
+      "mode": "no_op",
+      "next_token_max_abs_error": 0.0,
+      "scope": "pre_generation",
+      "tokens_equal": true
+    },
+    {
+      "atol": 1e-05,
+      "layer": 27,
+      "max_answer_ll_error": 0.0,
+      "mode": "zero",
+      "next_token_max_abs_error": 0.0,
+      "scope": "pre_generation",
+      "tokens_equal": true
+    }
+  ],
+  "passed": true,
+  "peak_vram_bytes": 16787234304,
+  "prompt_id": "closed_v1",
+  "seconds_per_cell": 4.1539816188571415,
+  "study": "experiment-a2-earlier-prefix-v1-a100",
+  "producer_commit": "67f1abe1f266b21a474b0050daed3426c67f51c9",
+  "private_source_sha256": "22908684de9ebc1d93c64abcc81f37aa014ae786a8a7ad5661afa6dd399ee9f2"
+}

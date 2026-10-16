@@ -1,7 +1,8 @@
 # Experiment A2: implementation and execution status
 
 The earlier-prefix extension is implemented on a new branch from merged PR #38.
-**Scientific GPU execution has not started. No A2 behavioral result is claimed.**
+**The real 7B numerical gate passed; baseline recheck and fresh recruitment are running.
+No A2 behavioral result is claimed yet.**
 The [versioned protocol](../../docs/experiment-a2-v1-a100.md) and
 [config](../../configs/experiment-a2-v1-a100.json) freeze blocks 0/7/11/19, original
 prefix scope, model/data provenance, cohorts, selection rule and resource bounds.
@@ -27,8 +28,12 @@ numerical parity.
 
 The user explicitly approved a fresh four-A100 host reservation for up to four
 hours on October 16. CHI@UC accepted **17:27-21:27 UTC (12:27-4:27 p.m. Central)**.
-Only one full 80 GB A100 is exposed to the single execution queue. Host launch
-and the real 7B A2 numerical gate precede scientific interpretation. The immutable
+Only one full 80 GB A100 is exposed to the single execution queue. The new private host is active.
+The [21-cell A2 engineering gate](engineering-2026-10-16.json) passed with exact
+generated tokens and **zero answer-LL/next-logit error in all 14 identity controls**,
+including masked-to-masked copying at 0/7/11/19. The final-block clean-next-logit
+error is zero. The measured benchmark averaged **4.15398 seconds per cell**, at
+**15.63 GiB peak VRAM**. These are numerical checks, not behavioral findings. The immutable
 GPU producer is `67f1abe1f266b21a474b0050daed3426c67f51c9`. Source and verified
 predecessor material are backed up privately; no public services are provisioned.
 
