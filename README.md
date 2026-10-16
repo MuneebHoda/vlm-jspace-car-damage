@@ -65,8 +65,8 @@ with exploratory training-only scope and human cross-review pending.
 [Experiment A3](docs/experiment-a3-v1-a100.md) implements an exact block-0
 image/non-image/full-prefix token-scope comparison on a new training cohort,
 with annotation-aware collateral-label measurements.
-[Execution awaits fresh resource approval](results/experiment-a3-v1-a100/README.md);
-no A3 GPU findings are claimed.
+[Approved execution is booked for October 17, 2:02–6:02 a.m. Central](results/experiment-a3-v1-a100/README.md),
+with one visible A100 and an automatic local queue; no A3 GPU findings exist yet.
 
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not

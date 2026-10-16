@@ -1,8 +1,20 @@
-# Experiment A3: implementation ready, execution awaiting fresh approval
+# Experiment A3: approved, reserved and queued
 
-The exact token-group comparison is implemented on a separate research branch
-from merged PR #39. **No A3 GPU reservation, engineering gate, recruitment or
-scientific evaluation has run. There are no A3 behavioral findings yet.**
+Fresh user approval has been received. One CHI@UC four-A100 80GB host is booked
+for **October 17, 2026, 2:02–6:02 a.m. Central** (07:02–11:02 UTC), with **one
+visible GPU and one queue**. Chameleon reports the lease as pending. The automatic
+local controller is installed, running and waiting for that window. Source,
+exposure exclusions, approval and the authorized training archive are privately
+staged with verified hashes. The GPU producer remains frozen at
+`0e2edbcad70120d906fb82db1173fb816dbfe033`.
+
+**No A3 GPU instance, engineering gate, recruitment or scientific evaluation has
+run yet. There are no A3 behavioral findings.** The controller needs the Mac
+plugged into power, online and logged in, with its lid open through 6:30 a.m.
+Central. It will launch inside this lease, run the numerical gate and bounded
+study, retrieve private backups, independently audit the raw records, release
+owned compute after preservation, and publish safe evidence without merging.
+See the [dated execution status](execution-status-2026-10-16.json).
 
 The [prospective protocol](../../docs/experiment-a3-v1-a100.md) and
 [frozen config](../../configs/experiment-a3-v1-a100.json) compare masked baseline,
@@ -47,17 +59,18 @@ CUDA parity. The real two-prompt engineering gate will require **58 cells and
 checks, before scientific execution.
 
 The [capacity audit](capacity-audit-2026-10-16.json) is read-only and is not a
-booking. The [resource proposal](resource-proposal.json) requests one matching
+booking. The [pre-approval resource proposal](resource-proposal.json) requested one matching
 four-A100 host for at most four hours, with only one 80GB A100 visible and one
 queue. Expected active execution is roughly one to two hours; the conservative
 bounded workload forecasts about 111 minutes at A2's measured rate with a 25%
 buffer, plus engineering/provisioning/retrieval. New measured A3 admission must
 pass, with a 2 GiB disk reserve and the actual lease deadline.
 
-The A3 request explicitly requires fresh approval before creating another lease;
-A2 authorization has not been reused. No public services, raw photos, generated
+The A3 request required fresh approval before this lease; that approval was
+received explicitly and A2 authorization was not reused. The capacity audit and
+resource proposal retain their original pre-approval timestamps/status. No public services, raw photos, generated
 answers, activations or secrets are committed. Prior scientific artifacts,
 slides, demo and local collaborator changes are preserved. The PR will remain
-unmerged. After approved execution, replace this status with complete audited
+unmerged. After execution, replace this status with complete audited
 results, figures, provenance and teardown records; choose the subsequent research
 question from actual scope outcomes.
