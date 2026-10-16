@@ -55,6 +55,11 @@ but every tested site had zero generated lamp-report recovery. All numerical
 controls passed; the training-only results and image-disjoint confirmation are
 reported separately from the unrun H100 replication.
 
+[Experiment A2](docs/experiment-a2-v1-a100.md) tests earlier full-prefix copying at
+blocks 0/7/11 against block 19, with rechecked historical development pairs and
+fresh training-image replication. See its separate
+[execution status](results/experiment-a2-v1-a100/README.md).
+
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
 establish sparse decomposition or semantic steering. Final primary contrasts,

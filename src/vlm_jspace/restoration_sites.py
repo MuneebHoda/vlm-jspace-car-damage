@@ -104,6 +104,7 @@ def _trace_summary(trace: RestorationTrace) -> dict[str, Any]:
         "calls": trace.calls,
         "verified_calls": trace.verified_calls,
         "max_state_error": trace.max_state_error,
+        "max_unselected_error": trace.max_unselected_error,
     }
 
 
