@@ -25,11 +25,12 @@ strict mypy, tracked-file policy and offline CLI smoke checks. No dependency
 lock change was needed. CPU tests do not establish trained-7B behavior or CUDA
 numerical parity.
 
-Current authenticated capacity inspection found one CHI@UC A100 PCIe host without
-a four-hour calendar conflict. The site reserves complete four-GPU hosts; explicit
-approval is requested under the A2 resource boundary before booking, with one
-visible full 80 GB A100 and one execution queue. KVM@TACC lists H100 GPU flavors,
-not A100 flavors. No A2 compute reservation or instance has been created.
+The user explicitly approved a fresh four-A100 host reservation for up to four
+hours on October 16. CHI@UC accepted **17:27-21:27 UTC (12:27-4:27 p.m. Central)**.
+Only one full 80 GB A100 is exposed to the single execution queue. Host launch
+and the real 7B A2 numerical gate precede scientific interpretation. The immutable
+GPU producer is `67f1abe1f266b21a474b0050daed3426c67f51c9`. Source and verified
+predecessor material are backed up privately; no public services are provisioned.
 
 Existing scientific artifacts, private volumes, collaborators' work, the demo,
 slides and the 374-image frozen test set are preserved. Private predecessor
