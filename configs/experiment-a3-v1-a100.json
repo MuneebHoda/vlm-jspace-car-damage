@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "study": "experiment-a3-token-scope-v1-a100",
+  "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+  "train_annotation_sha256": "175052757f0c85a5fe7bf3d0f3d3b27fcfd5e2d7ed0246309f5ea1864ee9637a",
+  "exposure_source_sha256": "1c2485301b6011fdee658bba8baeffad1c8e316ea76ca984a8a69abf4d14ee74",
+  "a2_archive_sha256": "e6cf6eb978b09e0c6865d4b84cd5ebb2df10b10ec9c80d628f29a7b624b90d94",
+  "seed": 17,
+  "prompts": [
+    "closed_v1",
+    "closed_v2"
+  ],
+  "layer": 0,
+  "primary_scopes": [
+    "image",
+    "non_image",
+    "prefix"
+  ],
+  "secondary_scopes": [
+    "user_text",
+    "assistant_prefix",
+    "image_assistant_prefix"
+  ],
+  "secondary_trigger": "non_image_recovers_or_prefix_recovers_without_image",
+  "cohort_images": 24,
+  "max_screen_images": 200,
+  "execution_budget_seconds": 14400,
+  "reserve_disk_bytes": 2147483648,
+  "forecast_buffer": 1.25,
+  "benchmark_cells": 58,
+  "parity_atol": 1e-05,
+  "final_logit_atol": 1e-05,
+  "candidate_batch_size": 1,
+  "mask_fill": 128,
+  "test_split_used": false
+}

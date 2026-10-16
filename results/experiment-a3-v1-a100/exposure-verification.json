@@ -1,0 +1,13 @@
+{
+  "status": "private_exposure_records_verified_for_planning",
+  "excluded_original_images": 166,
+  "a2_screened_images": 94,
+  "a2_screen_record_hashes_verified": 188,
+  "a2_native_state_hashes_verified": 53,
+  "a2_archive_sha256": "e6cf6eb978b09e0c6865d4b84cd5ebb2df10b10ec9c80d628f29a7b624b90d94",
+  "exposure_source_sha256": "1c2485301b6011fdee658bba8baeffad1c8e316ea76ca984a8a69abf4d14ee74",
+  "a2_model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+  "a2_records_reused_for_a3_scientific_pairs": false,
+  "a3_scientific_gpu_cells_run": 0,
+  "test_images_accessed": 0
+}

@@ -391,7 +391,7 @@ def measure(
         selected,
         baseline,
         stage,
-        f"{stage}:{site.layer}:prefix",
+        f"{stage}:{site.layer}:{site.scope}",
     )
     verify_traces(result, site)
     before, after = (
