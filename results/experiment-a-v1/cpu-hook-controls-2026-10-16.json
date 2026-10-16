@@ -1,0 +1,1908 @@
+{
+  "schema_version": 1,
+  "record_type": "random_tiny_qwen_numerical_engineering",
+  "created_at_utc": "2026-10-16T15:03:47.585036+00:00",
+  "script_sha256": "a7dc9586ed5f2534980430a59f55b502d7551e635851dc26c900c208ae22eee2",
+  "code_commit": "1a0df3feafdfb7ae662fc772a1ef28bf8a8e9720",
+  "torch": "2.14.0",
+  "transformers": "5.17.0",
+  "seed": 17,
+  "device": "cpu",
+  "trained_model": false,
+  "cardd_images_used": 0,
+  "model_dimensions": {
+    "decoder_blocks": 4,
+    "hidden_size": 32,
+    "vocabulary_size": 128
+  },
+  "patch_conditions": 32,
+  "no_op_zero_controls": [
+    {
+      "dtype": "torch.float32",
+      "control": "noop",
+      "max_abs_logit_error": 0.0
+    },
+    {
+      "dtype": "torch.float32",
+      "control": "zero",
+      "max_abs_logit_error": 0.0
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "control": "noop",
+      "max_abs_logit_error": 0.0
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "control": "zero",
+      "max_abs_logit_error": 0.0
+    }
+  ],
+  "exact_state_replacement_conditions": 32,
+  "final_block_clean_next_logits_exact_in_both_dtypes": true,
+  "fixed_position_verified_at_prefix_lengths": [
+    8,
+    11
+  ],
+  "model_derived_rope_equal": true,
+  "elapsed_seconds": 0.12447275000158697,
+  "conditions": [
+    {
+      "dtype": "torch.float32",
+      "layer": 0,
+      "scope": "pre_generation",
+      "positions": [
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.2096104919910431,
+        "rms_logit_error": 0.09399492293596268,
+        "kl_clean_to_changed": 0.0044100480154156685,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          15,
+          21,
+          46,
+          47,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          104,
+          117,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.01823633536696434
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 0,
+      "scope": "final_user",
+      "positions": [
+        6
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.222604900598526,
+        "rms_logit_error": 0.09973648935556412,
+        "kl_clean_to_changed": 0.0049561792984604836,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.02114476077258587
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 0,
+      "scope": "image",
+      "positions": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.041693344712257385,
+        "rms_logit_error": 0.01745915599167347,
+        "kl_clean_to_changed": 0.00014986135647632182,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          21,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.2865971028804779
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 0,
+      "scope": "prefix",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.0,
+        "rms_logit_error": 0.0,
+        "kl_clean_to_changed": 0.0,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          21,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          86
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.2889625132083893
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 1,
+      "scope": "pre_generation",
+      "positions": [
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.17680811882019043,
+        "rms_logit_error": 0.0768720880150795,
+        "kl_clean_to_changed": 0.002944959094747901,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          104,
+          117,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.05437499284744263
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 1,
+      "scope": "final_user",
+      "positions": [
+        6
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.22203463315963745,
+        "rms_logit_error": 0.0981726422905922,
+        "kl_clean_to_changed": 0.0047970907762646675,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.06108348071575165
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 1,
+      "scope": "image",
+      "positions": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.1380862444639206,
+        "rms_logit_error": 0.05108344554901123,
+        "kl_clean_to_changed": 0.001290332991629839,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          15,
+          21,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          90,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.32417944073677063
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 1,
+      "scope": "prefix",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.0,
+        "rms_logit_error": 0.0,
+        "kl_clean_to_changed": 0.0,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          21,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          86
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.3414391279220581
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 2,
+      "scope": "pre_generation",
+      "positions": [
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.20447368919849396,
+        "rms_logit_error": 0.06733376532793045,
+        "kl_clean_to_changed": 0.0022648104932159185,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          34,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.09214796870946884
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 2,
+      "scope": "final_user",
+      "positions": [
+        6
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.2264060378074646,
+        "rms_logit_error": 0.09747142344713211,
+        "kl_clean_to_changed": 0.004737124312669039,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.0987597107887268
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 2,
+      "scope": "image",
+      "positions": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.22251249849796295,
+        "rms_logit_error": 0.08081767708063126,
+        "kl_clean_to_changed": 0.003299941308796406,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          10,
+          21,
+          43,
+          46,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.37567138671875
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 2,
+      "scope": "prefix",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.0,
+        "rms_logit_error": 0.0,
+        "kl_clean_to_changed": 0.0,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          21,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          86
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.41317370533943176
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 3,
+      "scope": "pre_generation",
+      "positions": [
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.0,
+        "rms_logit_error": 0.0,
+        "kl_clean_to_changed": 0.0,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          21,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          86
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.11436545103788376
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 3,
+      "scope": "final_user",
+      "positions": [
+        6
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.1210164800286293
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 3,
+      "scope": "image",
+      "positions": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.3624378740787506
+    },
+    {
+      "dtype": "torch.float32",
+      "layer": 3,
+      "scope": "prefix",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.2282310426235199,
+        "rms_logit_error": 0.10129193961620331,
+        "kl_clean_to_changed": 0.005108776036649942,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.0,
+        "rms_logit_error": 0.0,
+        "kl_clean_to_changed": 0.0,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          21,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          86
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.41868072748184204
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 0,
+      "scope": "pre_generation",
+      "positions": [
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.20947265625,
+        "rms_logit_error": 0.09410030394792557,
+        "kl_clean_to_changed": 0.004418635740876198,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          15,
+          21,
+          46,
+          47,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          104,
+          117,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.01812756434082985
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 0,
+      "scope": "final_user",
+      "positions": [
+        6
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.22265625,
+        "rms_logit_error": 0.0997997522354126,
+        "kl_clean_to_changed": 0.004963522776961327,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.020982807502150536
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 0,
+      "scope": "image",
+      "positions": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.041015625,
+        "rms_logit_error": 0.01719687692821026,
+        "kl_clean_to_changed": 0.0001452532596886158,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          21,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.2867186963558197
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 0,
+      "scope": "prefix",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.0,
+        "rms_logit_error": 0.0,
+        "kl_clean_to_changed": 0.0,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          21,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          86
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.28906258940696716
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 1,
+      "scope": "pre_generation",
+      "positions": [
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.1767578125,
+        "rms_logit_error": 0.07694365829229355,
+        "kl_clean_to_changed": 0.0029509966261684895,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          104,
+          117,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.05443949997425079
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 1,
+      "scope": "final_user",
+      "positions": [
+        6
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.2216796875,
+        "rms_logit_error": 0.0979720801115036,
+        "kl_clean_to_changed": 0.0047791264951229095,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.061232876032590866
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 1,
+      "scope": "image",
+      "positions": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.1386566162109375,
+        "rms_logit_error": 0.05120111629366875,
+        "kl_clean_to_changed": 0.0012967882212251425,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          15,
+          21,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          90,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.32424676418304443
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 1,
+      "scope": "prefix",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.0,
+        "rms_logit_error": 0.0,
+        "kl_clean_to_changed": 0.0,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          21,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          86
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.3415650725364685
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 2,
+      "scope": "pre_generation",
+      "positions": [
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.20458984375,
+        "rms_logit_error": 0.06747545301914215,
+        "kl_clean_to_changed": 0.0022755644749850035,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          34,
+          47,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.0924629271030426
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 2,
+      "scope": "final_user",
+      "positions": [
+        6
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.2265625,
+        "rms_logit_error": 0.0975738912820816,
+        "kl_clean_to_changed": 0.004748775158077478,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          10,
+          21,
+          46,
+          47,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.09882855415344238
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 2,
+      "scope": "image",
+      "positions": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.224609375,
+        "rms_logit_error": 0.08102033287286758,
+        "kl_clean_to_changed": 0.0033165295608341694,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          10,
+          21,
+          43,
+          46,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.37547096610069275
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 2,
+      "scope": "prefix",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.0,
+        "rms_logit_error": 0.0,
+        "kl_clean_to_changed": 0.0,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          21,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          86
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.41311153769493103
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 3,
+      "scope": "pre_generation",
+      "positions": [
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.0,
+        "rms_logit_error": 0.0,
+        "kl_clean_to_changed": 0.0,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          21,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          86
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.11439121514558792
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 3,
+      "scope": "final_user",
+      "positions": [
+        6
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.12101791799068451
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 3,
+      "scope": "image",
+      "positions": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.3617021143436432
+    },
+    {
+      "dtype": "torch.bfloat16",
+      "layer": 3,
+      "scope": "prefix",
+      "positions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "clean_to_masked": {
+        "max_abs_logit_error": 0.22802734375,
+        "rms_logit_error": 0.10124828666448593,
+        "kl_clean_to_changed": 0.005104834213852882,
+        "argmax_equal": false,
+        "top_token_ids": [
+          3,
+          21,
+          46,
+          47,
+          56,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          85,
+          86,
+          117,
+          127
+        ]
+      },
+      "clean_to_patched": {
+        "max_abs_logit_error": 0.0,
+        "rms_logit_error": 0.0,
+        "kl_clean_to_changed": 0.0,
+        "argmax_equal": true,
+        "top_token_ids": [
+          3,
+          21,
+          58,
+          65,
+          67,
+          69,
+          71,
+          73,
+          77,
+          86
+        ]
+      },
+      "native_state_error": 0.0,
+      "actual_edit_norm": 0.417955219745636
+    }
+  ],
+  "interpretation": "Numerical engineering only with random weights and synthetic image tensors. These are not 7B damage-restoration results and do not validate H100 kernels."
+}

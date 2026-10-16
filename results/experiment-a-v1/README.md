@@ -36,14 +36,15 @@ blocker; an available full-H100 reservation is required.
 | Check | Actual outcome |
 |---|---|
 | Locked CPU/dev/lens/demo dependency installation | Passed; dependency lock unchanged |
-| Full CPU suite | **257 passed in 10.81 seconds** |
+| Full CPU suite | **257 passed; October 16 rerun: 20.87 seconds** |
 | Ruff formatting and lint | Passed; 103 Python files formatted consistently |
 | Strict mypy | Passed; 45 source files |
 | Locked dependency consistency | Passed; 126 resolved packages |
 | Run/report CLI help | Passed without loading a model |
 | Native FP32/BF16 synthetic replacement | Exact state equality; no-op/zero parity; absolute indices persist |
 | Official tiny Qwen architecture, random weights | Exact final-block clean next-token logits; complete-answer scores match direct causal scoring; cache-free generation parity |
-| Pinned real 7B processor on one authorized training photograph and its polygon-masked pair | Alignment passed: 957 prefix tokens, 864 image tokens, grid `[1,48,72]`, merger size 2 |
+| Pinned real 7B processor, October 16 expansion | **48/48 pairs passed across 24 deterministic training images and both closed prompts**; 806–1,353 prefix tokens and 720–1,260 image tokens |
+| Standalone official tiny Qwen numerical controls, October 16 | **32/32 native state copies exact** across 4 layers × 4 scopes × FP32/BF16; final-block clean next logits exact in both dtypes; four no-op/zero controls have zero logit error |
 | Real pinned 7B H100 numerical gate | **Not run** |
 | H100 23-cell benchmark and runtime forecast | **Not run; cost unmeasured** |
 | Baseline eligibility screening and scientific pilot | **Not run** |
@@ -53,6 +54,33 @@ behavior. The additional processor check used the established preprocessing and
 no model weights/inference. Local pytest used an absolute `PYTHONPATH=src` because
 this host did not load the editable installation's `.pth` path in subprocesses.
 No source/dependency change was made to work around that host behavior.
+
+## October 16 input and CPU evidence
+
+The [input preflight](input-preflight-2026-10-16.json) uses the first 24 eligible,
+lamp-annotated training images in the frozen seed-17 ordering and both fixed
+closed prompts. All 48 pairs preserve exact input token IDs, grids, shapes, dtypes
+and semantic position masks. Photograph changes remain inside the polygon masks.
+These are processor-only checks: no model weights were loaded, model-derived
+RoPE was not checked, and behavioral eligibility is not established.
+
+The separate [CPU hook-control artifact](cpu-hook-controls-2026-10-16.json)
+records 32 exact replacements in a randomly initialized, four-block, width-32
+**official Qwen architecture**, with synthetic image tensors. All four scopes
+were tested in FP32 and BF16. The final-block/pre-generation patch reproduces
+clean next logits exactly in both dtypes; four no-op/zero controls have zero
+logit error. A longer forward preserves original absolute index 7. These are
+numerical engineering controls, not trained-7B restoration results or H100 kernel
+validation. Full scripts, private input records and their hashes are preserved
+locally outside Git. The CPU regression rerun passed 257 tests in 20.87 seconds.
+
+A separate private three-page meeting brief and speaker notes now combine the
+completed October 2 findings, these new input/control checks and the staged
+site-search design. The brief contains authorized training-photo previews and
+is deliberately outside Git. Existing presentation slides and demos are unchanged.
+The October 16 KVM four-/two-/one-hour retry still failed with insufficient host
+capacity. CHI@UC shows a possible A100 calendar window; no alternate-hardware
+reservation or protocol change has been made without the user's hardware choice.
 
 ## Research coverage
 
