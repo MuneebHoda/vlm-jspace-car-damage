@@ -47,6 +47,95 @@ def test_freeze_rejects_changed_code_or_cohort_and_preserves_original(tmp_path):
     assert json.loads(path.read_text())["source"] == "a"
 
 
+def test_full_orchestration_freezes_fresh_images_before_patches_and_replicates_only_selected_site(
+    monkeypatch, tmp_path
+):
+    from datetime import UTC, datetime, timedelta
+
+    config = runner.load_config(ROOT / "configs/experiment-a2-v1-a100.json")
+    previous = [
+        {
+            "base_image_id": f"train:{i % 13 + 1}",
+            "prompt_id": f"closed_v{i // 13 + 1}",
+            "image_sha256": "a" * 64,
+            "clean": {"generated_token_ids": [1]},
+            "corrupted": {"generated_token_ids": [2]},
+        }
+        for i in range(16)
+    ]
+    source = {
+        "development_pairs": previous,
+        "excluded_original_images": [f"train:{i}" for i in range(1, 72)],
+    }
+    monkeypatch.setattr(runner, "load_predecessor", lambda *args: source)
+    monkeypatch.setattr(runner, "gpu_preflight", lambda c: {"device": "synthetic"})
+    monkeypatch.setattr(runner, "checkpoint_preflight", lambda: {})
+    annotations = [
+        SimpleNamespace(identity=f"train:{i}", image_id=i, eligible=True, labels=["lamp broken"])
+        for i in range(1, 101)
+    ]
+    monkeypatch.setattr(
+        runner,
+        "load_cardd_split",
+        lambda *args: SimpleNamespace(
+            images=annotations, annotation_sha256=config["train_annotation_sha256"]
+        ),
+    )
+    monkeypatch.setattr(
+        runner,
+        "ExperimentRuntime",
+        lambda *args: SimpleNamespace(
+            architecture=SimpleNamespace(num_layers=28), dtype=torch.bfloat16, model_load_seconds=0
+        ),
+    )
+    monkeypatch.setattr(
+        runner,
+        "engineering",
+        lambda *args: {"measured_cells": 21, "seconds_per_cell": 1, "peak_vram_bytes": 0},
+    )
+    monkeypatch.setattr(
+        runner,
+        "screen_pair",
+        lambda r, p, a, prompt: {
+            "base_image_id": a.identity,
+            "prompt_id": prompt,
+            "eligible": True,
+            "exclusion_reason": None,
+            "image_sha256": "a" * 64,
+            "clean": {"generated_token_ids": [1]},
+            "corrupted": {"generated_token_ids": [2]},
+        },
+    )
+    calls = []
+    output = tmp_path / "output"
+
+    def search(runtime, root, by_id, pairs, layers, stage, directory, budget):
+        frozen = json.loads((directory / "selected.json").read_text())
+        assert frozen["frozen_before_new_patch_outcomes"]
+        assert frozen["replication_images"] == 24
+        assert not {r["base_image_id"] for r in frozen["replication"]} & {
+            *source["excluded_original_images"],
+            "train:72",
+        }
+        calls.append((stage, list(layers)))
+        return [selection_row(layer, pair["base_image_id"]) for layer in layers for pair in pairs]
+
+    monkeypatch.setattr(runner, "search", search)
+    prior_path = tmp_path / "prior.json"
+    prior_path.write_text("{}")
+    runner.run(
+        SimpleNamespace(
+            config=ROOT / "configs/experiment-a2-v1-a100.json",
+            predecessor=prior_path,
+            dataset_root=tmp_path / "dataset",
+            output=output,
+            reservation_ends_at=(datetime.now(UTC) + timedelta(hours=1)).isoformat(),
+        )
+    )
+    assert calls == [("D", [0, 7, 11, 19]), ("R", [0, 19])]
+    assert (output / "completed.json").is_file()
+
+
 def test_recruitment_counts_distinct_images_records_both_prompts_and_excludes_prior(
     monkeypatch, tmp_path
 ):

@@ -67,6 +67,9 @@ def aggregate(
                 if all_completed
                 else {"mean": None, "median": None},
                 "parse_failures": sum(not r["generation"]["parse_success"] for r in complete),
+                "collateral_label_comparison_pairs": sum(
+                    r["generation"]["parse_success"] for r in complete
+                ),
                 "all_eligible_pairs_completed": all_completed,
                 "other_labels_added": dict(
                     Counter(label for r in complete for label in r["other_labels_added"])

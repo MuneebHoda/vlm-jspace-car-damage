@@ -398,8 +398,10 @@ def measure(
         set(baseline["generation"]["predicted_labels"]),
         set(result["generation"]["predicted_labels"]),
     )
-    result["other_labels_added"] = sorted(after - before - {FOCAL})
-    result["other_labels_removed"] = sorted(before - after - {FOCAL})
+    comparable = result["generation"]["parse_success"]
+    result["collateral_labels_comparable"] = comparable
+    result["other_labels_added"] = sorted(after - before - {FOCAL}) if comparable else []
+    result["other_labels_removed"] = sorted(before - after - {FOCAL}) if comparable else []
     result["clean_report_margin_gain"] = (
         result["paired_clean_report_margin"] - baseline["paired_clean_report_margin"]
     )

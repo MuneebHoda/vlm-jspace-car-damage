@@ -16,7 +16,8 @@ must stop for a revised plan.
 
 CPU validation: **279 tests passed in 23.04 seconds**, including image-based
 selection, complete two-prompt recruitment, bounded shortfall, unselected/generated
-position preservation, actual block changes, immutable resume compatibility,+token-boundary score partitioning, image-weighted medians and incomplete/invalid
+position preservation, actual block changes, immutable resume compatibility,
+token-boundary score partitioning, image-weighted medians and incomplete/invalid
 measurement reporting. Ruff lint/format and strict mypy passed. No dependency
 lock change was needed. CPU tests do not establish trained-7B behavior or CUDA
 numerical parity.
