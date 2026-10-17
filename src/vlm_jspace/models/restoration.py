@@ -13,7 +13,52 @@ from torch import Tensor, nn
 from .hooks import ResidualHookSpec, scoped_decoder_residual_hooks
 from .qwen_vl import PreparedQwenInput
 
-PatchScope = Literal["pre_generation", "final_user", "image", "prefix"]
+PatchScope = Literal[
+    "pre_generation",
+    "final_user",
+    "image",
+    "prefix",
+    "non_image",
+    "user_text",
+    "assistant_prefix",
+    "image_assistant_prefix",
+]
+
+
+def prefix_token_groups(prepared: PreparedQwenInput) -> dict[str, tuple[int, ...]]:
+    """Partition an unpadded prefill using verified modality/template masks."""
+    ids = prepared.model_inputs["input_ids"]
+    positions = prepared.positions
+    if (
+        ids.ndim != 2
+        or ids.shape[0] != 1
+        or not bool(prepared.model_inputs["attention_mask"].eq(1).all())
+    ):
+        raise ValueError("token groups require one unpadded original prefix")
+    if bool(positions.padding.any() | positions.response.any()):
+        raise ValueError("token groups must be frozen before response tokens or padding")
+    masks = (positions.image, positions.user_text, positions.assistant_prefix)
+    if any(mask.shape != ids.shape for mask in masks):
+        raise ValueError("token group masks must match the original prefix")
+    if any(bool((left & right).any()) for i, left in enumerate(masks) for right in masks[i + 1 :]):
+        raise ValueError("image, question and assistant spans must be disjoint")
+    groups = {
+        name: tuple(mask[0].nonzero(as_tuple=True)[0].tolist())
+        for name, mask in zip(("image", "user_text", "assistant_prefix"), masks, strict=True)
+    }
+    if any(not value for value in groups.values()):
+        raise ValueError("expected image, user-question and assistant-prefix spans")
+    prefix = set(range(ids.shape[1]))
+    groups["template_remainder"] = tuple(sorted(prefix - set().union(*groups.values())))
+    groups["non_image"] = tuple(sorted(prefix - set(groups["image"])))
+    groups["image_assistant_prefix"] = tuple(sorted(groups["image"] + groups["assistant_prefix"]))
+    groups["prefix"] = tuple(range(ids.shape[1]))
+    if (
+        set(groups["image"]) & set(groups["non_image"])
+        or set(groups["image"]) | set(groups["non_image"]) != prefix
+    ):
+        raise ValueError("image/non-image groups must partition the complete prefix")
+    return groups
 
 
 def verify_alignment(
@@ -81,7 +126,16 @@ class RestorationSite:
     prefix_length: int
 
     def __post_init__(self) -> None:
-        if self.layer < 0 or self.scope not in ("pre_generation", "final_user", "image", "prefix"):
+        if self.layer < 0 or self.scope not in (
+            "pre_generation",
+            "final_user",
+            "image",
+            "prefix",
+            "non_image",
+            "user_text",
+            "assistant_prefix",
+            "image_assistant_prefix",
+        ):
             raise ValueError("invalid restoration layer or scope")
         if not self.positions or tuple(sorted(set(self.positions))) != self.positions:
             raise ValueError("positions must be nonempty, unique and increasing")
@@ -109,6 +163,8 @@ class RestorationSite:
             indices = available if image_positions is None else list(image_positions)
             if not set(indices).issubset(available):
                 raise ValueError("selected image positions include a non-image token")
+        elif scope in ("non_image", "user_text", "assistant_prefix", "image_assistant_prefix"):
+            indices = list(prefix_token_groups(prepared)[scope])
         else:
             raise ValueError("unknown restoration scope")
         if scope != "image" and image_positions is not None:
@@ -151,13 +207,15 @@ def restoration_hooks(
         intended: Tensor | None = None
         unselected: Tensor | None = None
         untouched: Tensor | None = None
+        original_selected: Tensor | None = None
 
         def replace(hidden: Tensor) -> Tensor:
-            nonlocal intended, unselected, untouched
+            nonlocal intended, unselected, untouched, original_selected
             if hidden.shape[1] < site.prefix_length:
                 raise ValueError("restoration requires complete cache-free prefix recomputation")
             indices = torch.tensor(site.positions, device=hidden.device)
             selected = hidden.index_select(1, indices)
+            original_selected = selected
             mask = torch.ones(hidden.shape[1], dtype=torch.bool, device=hidden.device)
             mask[indices] = False
             unselected = mask.nonzero(as_tuple=True)[0]
@@ -179,6 +237,9 @@ def restoration_hooks(
                     "layer": site.layer,
                     "sequence_length": hidden.shape[1],
                     "positions": list(site.positions),
+                    "selected_position_count": len(site.positions),
+                    "copied_position_count": len(site.positions) if clean_states is not None else 0,
+                    "changed_token_counts": changed.ne(selected).any(dim=-1).sum(dim=1).tolist(),
                     "batch_size": hidden.shape[0],
                     "actual_edit_norms": (changed.float() - selected.float())
                     .flatten(1)
@@ -194,7 +255,12 @@ def restoration_hooks(
             return updated
 
         def verify(hidden: Tensor) -> Tensor:
-            if intended is None or unselected is None or untouched is None:
+            if (
+                intended is None
+                or unselected is None
+                or untouched is None
+                or original_selected is None
+            ):
                 raise ValueError("replacement verification ran before replacement")
             actual = hidden[:, list(site.positions)]
             error = float((actual.float() - intended.float()).abs().max())
@@ -202,6 +268,9 @@ def restoration_hooks(
             trace.verified_calls += 1
             if error != 0:
                 raise ValueError("actual block output differs from intended native-dtype state")
+            actual_counts = actual.ne(original_selected).any(dim=-1).sum(dim=1).tolist()
+            if actual_counts != trace.calls[-1]["changed_token_counts"]:
+                raise ValueError("actual changed-token count differs from intended replacement")
             outside = hidden.index_select(1, unselected)
             outside_error = (
                 float((outside.float() - untouched.float()).abs().max()) if outside.numel() else 0.0

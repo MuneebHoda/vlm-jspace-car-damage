@@ -62,6 +62,13 @@ within-photo recovery was **95.8%** (median 100%). Numerical checks and independ
 audit passed; compute was released. This is privileged full-prefix restoration,
 with exploratory training-only scope and human cross-review pending.
 
+[Experiment A3 is complete](results/experiment-a3-v1-a100/README.md): on 24 fresh
+training photographs (34 eligible pairs), image-only/non-image/full-prefix copying
+recovered **29/34**, **0/34** and **33/34** lamp reports.
+The report keeps collateral labels, scores and conditional exploration separate.
+Independent audit passed; compute was released. Results remain exploratory and
+privileged; human cross-review is pending.
+
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
 establish sparse decomposition or semantic steering. Final primary contrasts,

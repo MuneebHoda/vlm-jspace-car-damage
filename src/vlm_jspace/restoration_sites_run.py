@@ -42,6 +42,7 @@ GPU_PROTOCOLS = {
     "experiment-a-restoration-sites-v1": "H100",
     "experiment-a-restoration-sites-v1-a100": "A100",
     "experiment-a2-earlier-prefix-v1-a100": "A100",
+    "experiment-a3-token-scope-v1-a100": "A100",
 }
 
 
