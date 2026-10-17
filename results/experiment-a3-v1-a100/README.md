@@ -1,20 +1,24 @@
-# Experiment A3: approved, reserved and queued
+# Experiment A3: reserved window missed; no GPU results
 
-Fresh user approval has been received. One CHI@UC four-A100 80GB host is booked
-for **October 17, 2026, 2:02–6:02 a.m. Central** (07:02–11:02 UTC), with **one
-visible GPU and one queue**. Chameleon reports the lease as pending. The automatic
-local controller is installed, running and waiting for that window. Source,
-exposure exclusions, approval and the authorized training archive are privately
-staged with verified hashes. The GPU producer remains frozen at
-`0e2edbcad70120d906fb82db1173fb816dbfe033`.
+The approved October 17, 2026, **2:02–6:02 a.m. Central** window passed while
+the local controller was suspended. The Mac power log records low-power sleep
+at **8:35:53 p.m. October 16** and wake on AC at **12:34:55 p.m. October 17**.
+The controller then stopped with `approved lease window expired before launch`.
+**No A3 GPU instance was launched, and no engineering gate, scientific recruitment
+or patched evaluation ran. There are no A3 behavioral findings.**
 
-**No A3 GPU instance, engineering gate, recruitment or scientific evaluation has
-run yet. There are no A3 behavioral findings.** The controller needs the Mac
-plugged into power, online and logged in, with its lid open through 6:30 a.m.
-Central. It will launch inside this lease, run the numerical gate and bounded
-study, retrieve private backups, independently audit the raw records, release
-owned compute after preservation, and publish safe evidence without merging.
-See the [dated execution status](execution-status-2026-10-16.json).
+The expired automatic queue is disabled. Chameleon login must be renewed to
+verify the old lease and current capacity. Fresh approval has been requested for
+a replacement four-hour host reservation, with one visible A100 and one queue;
+**no replacement has been booked**. The user’s A3 instructions require fresh
+approval for each new reservation. See the [current failure/status record](execution-status-2026-10-17.json).
+The [October 16 record](execution-status-2026-10-16.json) preserves the original
+booking and queue setup; it is historical, not the live execution status.
+
+The source/config/exposure plan remains frozen at
+`0e2edbcad70120d906fb82db1173fb816dbfe033`, with 319 CPU tests and CI passed.
+Private staged inputs and exact scripts are retained. CPU machinery validation
+and synthetic reports are not GPU numerical or behavioral results.
 
 The [prospective protocol](../../docs/experiment-a3-v1-a100.md) and
 [frozen config](../../configs/experiment-a3-v1-a100.json) compare masked baseline,
@@ -66,9 +70,9 @@ bounded workload forecasts about 111 minutes at A2's measured rate with a 25%
 buffer, plus engineering/provisioning/retrieval. New measured A3 admission must
 pass, with a 2 GiB disk reserve and the actual lease deadline.
 
-The A3 request required fresh approval before this lease; that approval was
-received explicitly and A2 authorization was not reused. The capacity audit and
-resource proposal retain their original pre-approval timestamps/status. No public services, raw photos, generated
+Fresh approval was received for the expired October 17 lease. It does not
+authorize a replacement lease. Historical capacity/proposal records retain their
+original timestamps/status. No public services, raw photos, generated
 answers, activations or secrets are committed. Prior scientific artifacts,
 slides, demo and local collaborator changes are preserved. The PR will remain
 unmerged. After execution, replace this status with complete audited
