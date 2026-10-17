@@ -1,24 +1,25 @@
-# Experiment A3: reserved window missed; no GPU results
+# Experiment A3: replacement approved and booked for today
 
-The approved October 17, 2026, **2:02–6:02 a.m. Central** window passed while
-the local controller was suspended. The Mac power log records low-power sleep
-at **8:35:53 p.m. October 16** and wake on AC at **12:34:55 p.m. October 17**.
-The controller then stopped with `approved lease window expired before launch`.
-**No A3 GPU instance was launched, and no engineering gate, scientific recruitment
-or patched evaluation ran. There are no A3 behavioral findings.**
+Fresh replacement approval and Chameleon login were received. One CHI@UC
+four-A100 80GB host is confirmed for **October 17, 2026, 12:49–4:49 p.m. Central**
+(17:49–21:49 UTC), using **one visible GPU and one queue**. The automatic
+controller is running on AC power and waiting for that window. Source, exposure
+exclusions, authorized training data and the new approval were privately
+reverified/staged with matching hashes. See the [replacement status](replacement-status-2026-10-17.json).
 
-The expired automatic queue is disabled. Chameleon login must be renewed to
-verify the old lease and current capacity. Fresh approval has been requested for
-a replacement four-hour host reservation, with one visible A100 and one queue;
-**no replacement has been booked**. The user’s A3 instructions require fresh
-approval for each new reservation. See the [current failure/status record](execution-status-2026-10-17.json).
-The [October 16 record](execution-status-2026-10-16.json) preserves the original
-booking and queue setup; it is historical, not the live execution status.
-
-The source/config/exposure plan remains frozen at
+**No A3 GPU result exists yet.** The frozen producer remains
 `0e2edbcad70120d906fb82db1173fb816dbfe033`, with 319 CPU tests and CI passed.
-Private staged inputs and exact scripts are retained. CPU machinery validation
-and synthetic reports are not GPU numerical or behavioral results.
+The real 58-cell numerical gate and measured buffered admission must pass before
+bounded fresh-cohort evaluation. The controller will preserve checkpoints and
+full raw records, retrieve/independently audit results, release owned compute
+after verified preservation, and publish safe evidence without merging.
+Keep this Mac powered, online and logged in with its lid open until completion.
+
+The earlier **2:02–6:02 a.m.** window was missed during low-power sleep; no GPU
+instance or evaluation launched in that window. The old lease is confirmed
+terminated with zero matching study instances. Its [failure record](execution-status-2026-10-17.json)
+and [original setup record](execution-status-2026-10-16.json) are historical.
+The replacement uses a new explicit approval; the scientific plan is unchanged.
 
 The [prospective protocol](../../docs/experiment-a3-v1-a100.md) and
 [frozen config](../../configs/experiment-a3-v1-a100.json) compare masked baseline,
