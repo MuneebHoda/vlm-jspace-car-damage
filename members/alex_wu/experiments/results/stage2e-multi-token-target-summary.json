@@ -1,0 +1,791 @@
+{
+  "layers": [
+    32,
+    34
+  ],
+  "num_images": 18,
+  "num_trials": 108,
+  "partial_metric_note": "strict and partial are NOT nested: partial_success() checks for CLASS_PROXY_WORDS's primary word (e.g. ' shattered' for glass shatter) as a substring, which is not a substring of the full class label itself for stem-mismatched classes (e.g. 'glass shatter' does not contain 'shattered') -- a trial can succeed strictly without counting as partial. A drop in partial rate alongside a rise in strict rate is this metric artifact, not a regression.",
+  "results": [
+    {
+      "baseline_answer": "dent",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:54",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        }
+      },
+      "source_class": "dent"
+    },
+    {
+      "baseline_answer": "dent",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:59",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "tire flat"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "tire flat"
+          }
+        }
+      },
+      "source_class": "dent"
+    },
+    {
+      "baseline_answer": "dent",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:83",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        }
+      },
+      "source_class": "dent"
+    },
+    {
+      "baseline_answer": "dent",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:84",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        }
+      },
+      "source_class": "dent"
+    },
+    {
+      "baseline_answer": "dent",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:86",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        }
+      },
+      "source_class": "dent"
+    },
+    {
+      "baseline_answer": "dent",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:130",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        }
+      },
+      "source_class": "dent"
+    },
+    {
+      "baseline_answer": "dent",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:149",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "tire flat"
+          },
+          "tire flat": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "tire flat"
+          }
+        }
+      },
+      "source_class": "dent"
+    },
+    {
+      "baseline_answer": "dent",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:156",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "glass shatter"
+          }
+        }
+      },
+      "source_class": "dent"
+    },
+    {
+      "baseline_answer": "dent",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:157",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "tire flat"
+          }
+        }
+      },
+      "source_class": "dent"
+    },
+    {
+      "baseline_answer": "scratch",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:17",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "dental"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "dental"
+          }
+        }
+      },
+      "source_class": "scratch"
+    },
+    {
+      "baseline_answer": "scratch",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:24",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "dental"
+          }
+        }
+      },
+      "source_class": "scratch"
+    },
+    {
+      "baseline_answer": "scratch",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:25",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "dental"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "dental"
+          }
+        }
+      },
+      "source_class": "scratch"
+    },
+    {
+      "baseline_answer": "scratch",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:97",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "dental"
+          }
+        }
+      },
+      "source_class": "scratch"
+    },
+    {
+      "baseline_answer": "scratch",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:105",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "dental"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "dental"
+          }
+        }
+      },
+      "source_class": "scratch"
+    },
+    {
+      "baseline_answer": "scratch",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:107",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          },
+          "tire flat": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "tire flat"
+          }
+        }
+      },
+      "source_class": "scratch"
+    },
+    {
+      "baseline_answer": "scratch",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:109",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "dental"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "dental"
+          }
+        }
+      },
+      "source_class": "scratch"
+    },
+    {
+      "baseline_answer": "scratch",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:110",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "dental"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "dust"
+          }
+        }
+      },
+      "source_class": "scratch"
+    },
+    {
+      "baseline_answer": "scratch",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:137",
+      "per_layer": {
+        "32": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "crack"
+          }
+        },
+        "34": {
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": true,
+            "swapped_answer": "glass shatter"
+          },
+          "lamp broken": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "dental"
+          }
+        }
+      },
+      "source_class": "scratch"
+    }
+  ],
+  "stage_2c_baseline": {
+    "32": {
+      "partial_success_rate": 0.1111111111111111,
+      "success_rate": 0.0,
+      "total": 54
+    },
+    "34": {
+      "partial_success_rate": 0.6666666666666666,
+      "success_rate": 0.0,
+      "total": 54
+    }
+  },
+  "summary_by_layer": {
+    "32": {
+      "partial_success_rate": 0.2962962962962963,
+      "success_rate": 0.6296296296296297,
+      "total": 54
+    },
+    "34": {
+      "partial_success_rate": 0.24074074074074073,
+      "success_rate": 0.5740740740740741,
+      "total": 54
+    }
+  }
+}

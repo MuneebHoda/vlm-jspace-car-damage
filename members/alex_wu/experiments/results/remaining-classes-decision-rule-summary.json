@@ -1,0 +1,170 @@
+{
+  "glass shatter": [
+    {
+      "blank_value": 0.5340249349904614,
+      "check_1_beats_blank": true,
+      "check_2_beats_shuffled": true,
+      "check_3_survives_paraphrase": false,
+      "check_4_beats_random_labels": false,
+      "image": "validation:91",
+      "losing_random_labels": [
+        " weather"
+      ],
+      "paraphrase_value": 0.7226104736328125,
+      "passed_count": 2,
+      "random_label_values": {
+        " banana": 0.7703519368039969,
+        " elephant": 0.4827308654785156,
+        " weather": 1.5025673606178978
+      },
+      "real_value": 0.9112387013989826,
+      "shuffled_value": 0.8179560461709666
+    },
+    {
+      "blank_value": 0.5340249349904614,
+      "check_1_beats_blank": true,
+      "check_2_beats_shuffled": true,
+      "check_3_survives_paraphrase": true,
+      "check_4_beats_random_labels": false,
+      "image": "validation:103",
+      "losing_random_labels": [
+        " weather"
+      ],
+      "paraphrase_value": 0.765615347928779,
+      "passed_count": 3,
+      "random_label_values": {
+        " banana": 0.7751508681155042,
+        " elephant": 0.4749662700452303,
+        " weather": 1.4310076626864348
+      },
+      "real_value": 0.8167122774345931,
+      "shuffled_value": 0.7655916435773983
+    }
+  ],
+  "lamp broken": [
+    {
+      "blank_value": 0.8411056098588016,
+      "check_1_beats_blank": true,
+      "check_2_beats_shuffled": true,
+      "check_3_survives_paraphrase": true,
+      "check_4_beats_random_labels": false,
+      "image": "validation:35",
+      "losing_random_labels": [
+        " weather"
+      ],
+      "paraphrase_value": 1.1890689954845184,
+      "passed_count": 3,
+      "random_label_values": {
+        " banana": 0.8127037596307407,
+        " elephant": 0.4865367287083676,
+        " weather": 1.3321352871981533
+      },
+      "real_value": 1.3221417348319238,
+      "shuffled_value": 0.8903521616524512
+    },
+    {
+      "blank_value": 0.8531037076897577,
+      "check_1_beats_blank": true,
+      "check_2_beats_shuffled": true,
+      "check_3_survives_paraphrase": true,
+      "check_4_beats_random_labels": false,
+      "image": "validation:38",
+      "losing_random_labels": [
+        " weather"
+      ],
+      "paraphrase_value": 0.9869160783400229,
+      "passed_count": 3,
+      "random_label_values": {
+        " banana": 0.7544432582117576,
+        " elephant": 0.4968731930381373,
+        " weather": 1.1751577203924006
+      },
+      "real_value": 1.1732673994991758,
+      "shuffled_value": 0.9243659623172304
+    }
+  ],
+  "scratch": [
+    {
+      "blank_value": 0.6853067951817666,
+      "check_1_beats_blank": true,
+      "check_2_beats_shuffled": false,
+      "check_3_survives_paraphrase": true,
+      "check_4_beats_random_labels": false,
+      "image": "validation:17",
+      "losing_random_labels": [
+        " weather"
+      ],
+      "paraphrase_value": 0.8005169899232926,
+      "passed_count": 2,
+      "random_label_values": {
+        " banana": 0.7806189942755093,
+        " elephant": 0.7022731580232319,
+        " weather": 1.349114435369318
+      },
+      "real_value": 0.8923373068532636,
+      "shuffled_value": 0.9064798662739415
+    },
+    {
+      "blank_value": 0.6853067951817666,
+      "check_1_beats_blank": true,
+      "check_2_beats_shuffled": false,
+      "check_3_survives_paraphrase": false,
+      "check_4_beats_random_labels": false,
+      "image": "validation:24",
+      "losing_random_labels": [
+        " weather"
+      ],
+      "paraphrase_value": 0.5488268329251197,
+      "passed_count": 1,
+      "random_label_values": {
+        " banana": 0.6307800883087664,
+        " elephant": 0.5152281108655428,
+        " weather": 1.1157587224786931
+      },
+      "real_value": 0.7341699292582851,
+      "shuffled_value": 0.8439339668520035
+    }
+  ],
+  "tire flat": [
+    {
+      "blank_value": 0.899077562508604,
+      "check_1_beats_blank": false,
+      "check_2_beats_shuffled": false,
+      "check_3_survives_paraphrase": false,
+      "check_4_beats_random_labels": false,
+      "image": "validation:54",
+      "losing_random_labels": [
+        " weather"
+      ],
+      "paraphrase_value": 0.47345955466383877,
+      "passed_count": 0,
+      "random_label_values": {
+        " banana": 0.8044284377967456,
+        " elephant": 0.49569055657637745,
+        " weather": 1.3368914517489348
+      },
+      "real_value": 0.8335016729548114,
+      "shuffled_value": 0.9115694020813258
+    },
+    {
+      "blank_value": 0.899077562508604,
+      "check_1_beats_blank": false,
+      "check_2_beats_shuffled": true,
+      "check_3_survives_paraphrase": false,
+      "check_4_beats_random_labels": false,
+      "image": "validation:58",
+      "losing_random_labels": [
+        " weather"
+      ],
+      "paraphrase_value": 0.5258061749294466,
+      "passed_count": 1,
+      "random_label_values": {
+        " banana": 0.7569146762236706,
+        " elephant": 0.4777575041118421,
+        " weather": 1.4318273370916192
+      },
+      "real_value": 0.8532645607834871,
+      "shuffled_value": 0.8108964155424009
+    }
+  ]
+}
