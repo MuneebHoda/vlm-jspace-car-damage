@@ -12,8 +12,14 @@ other. Runs on Colab or locally.
 from __future__ import annotations
 
 import random
+from collections.abc import Sequence
+from typing import cast
 
+import torch
 from PIL import Image, ImageDraw
+from torch import Tensor, nn
+
+from vlm_jspace.models.qwen_vl import PreparedQwenInput, QwenArchitecture
 
 
 def mask_region(
@@ -100,3 +106,40 @@ def summarize_localization_comparison(
         "mean_control_region_delta": mean_control,
         "real_minus_control": mean_real - mean_control,
     }
+
+
+def read_neuron_activations(
+    model: nn.Module,
+    prepared: PreparedQwenInput,
+    architecture: QwenArchitecture,
+    *,
+    layer: int,
+    neuron_indices: Sequence[int],
+    device: torch.device,
+) -> dict[int, float]:
+    """Each requested neuron's raw activation at the position right after
+    the forced-choice prompt ends, before any answer token exists.
+    Deliberately does NOT take target_token_ids (unlike
+    joint_neuron_gradients/joint_ablate_neurons_logprob): the model is
+    causal, so this position's activations depend only on positions at or
+    before it -- nothing teacher-forced onto later positions could change
+    it, so there is nothing to extend the input with. Forward-only, no
+    backward pass."""
+    answer_position = prepared.model_inputs["input_ids"].shape[1] - 1
+    mlp = cast(nn.Module, architecture.decoder_blocks[layer].mlp)
+    down_proj = cast(nn.Module, mlp.down_proj)
+    index_tensor = torch.tensor(list(neuron_indices), dtype=torch.long)
+    captured: dict[int, float] = {}
+
+    def capture_activations(_module: nn.Module, args: tuple[Tensor, ...]) -> None:
+        values = args[0][0, answer_position, index_tensor]
+        for neuron, value in zip(neuron_indices, values.tolist(), strict=True):
+            captured[neuron] = value
+
+    handle = down_proj.register_forward_pre_hook(capture_activations)
+    try:
+        with torch.no_grad():
+            model(**prepared.on(device))
+    finally:
+        handle.remove()
+    return captured
