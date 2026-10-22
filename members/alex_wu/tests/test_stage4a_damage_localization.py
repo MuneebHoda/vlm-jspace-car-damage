@@ -3,9 +3,15 @@ GPU-touching primitives (read_neuron_activations) and main() orchestration
 are verified manually against a real model/image instead, matching every
 prior stage's convention (see test_stage3a_neuron_attribution.py etc.)."""
 
+import random
+
+import pytest
 from PIL import Image
 
-from members.alex_wu.experiments.stage4a_damage_localization import mask_region
+from members.alex_wu.experiments.stage4a_damage_localization import (
+    mask_region,
+    select_random_control_region,
+)
 
 
 def test_mask_region_fills_only_the_given_rectangle():
@@ -25,3 +31,79 @@ def test_mask_region_rounds_float_bbox_coordinates():
     image = Image.new("RGB", (10, 10), (255, 0, 0))
     masked = mask_region(image, (2.4, 2.6, 3.4, 3.6), fill=(0, 0, 0))
     assert masked.getpixel((3, 4)) == (0, 0, 0)
+
+
+def _overlaps(a, b):
+    ax, ay, aw, ah = a
+    bx, by, bw, bh = b
+    return not (ax + aw <= bx or bx + bw <= ax or ay + ah <= by or by + bh <= ay)
+
+
+def test_select_random_control_region_matches_requested_size():
+    rng = random.Random(0)
+    region = select_random_control_region(
+        image_width=100,
+        image_height=100,
+        region_size=(10.0, 20.0),
+        exclude_bbox=(0.0, 0.0, 1.0, 1.0),
+        rng=rng,
+    )
+    assert region[2:] == (10.0, 20.0)
+
+
+def test_select_random_control_region_stays_inside_the_image():
+    rng = random.Random(1)
+    region = select_random_control_region(
+        image_width=50,
+        image_height=50,
+        region_size=(15.0, 15.0),
+        exclude_bbox=(0.0, 0.0, 1.0, 1.0),
+        rng=rng,
+    )
+    x, y, w, h = region
+    assert x >= 0 and y >= 0 and x + w <= 50 and y + h <= 50
+
+
+def test_select_random_control_region_never_overlaps_the_excluded_bbox():
+    rng = random.Random(2)
+    exclude = (10.0, 10.0, 10.0, 10.0)
+    for _ in range(50):
+        region = select_random_control_region(
+            image_width=40,
+            image_height=40,
+            region_size=(5.0, 5.0),
+            exclude_bbox=exclude,
+            rng=rng,
+        )
+        assert not _overlaps(region, exclude)
+
+
+def test_select_random_control_region_is_deterministic_for_a_given_rng_seed():
+    region_a = select_random_control_region(
+        image_width=100,
+        image_height=100,
+        region_size=(10.0, 10.0),
+        exclude_bbox=(0.0, 0.0, 1.0, 1.0),
+        rng=random.Random(42),
+    )
+    region_b = select_random_control_region(
+        image_width=100,
+        image_height=100,
+        region_size=(10.0, 10.0),
+        exclude_bbox=(0.0, 0.0, 1.0, 1.0),
+        rng=random.Random(42),
+    )
+    assert region_a == region_b
+
+
+def test_select_random_control_region_raises_when_no_placement_fits():
+    rng = random.Random(3)
+    with pytest.raises(ValueError):
+        select_random_control_region(
+            image_width=20,
+            image_height=20,
+            region_size=(15.0, 15.0),
+            exclude_bbox=(0.0, 0.0, 20.0, 20.0),
+            rng=rng,
+            max_attempts=10,
+        )
