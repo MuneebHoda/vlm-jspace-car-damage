@@ -11,15 +11,38 @@ other. Runs on Colab or locally.
 
 from __future__ import annotations
 
+import json
+import os
 import random
 from collections.abc import Sequence
+from pathlib import Path
 from typing import cast
 
 import torch
 from PIL import Image, ImageDraw
 from torch import Tensor, nn
 
-from vlm_jspace.models.qwen_vl import PreparedQwenInput, QwenArchitecture
+from members.alex_wu.experiments.stage0_cardd_baseline import resolve_device
+from members.alex_wu.experiments.stage2_lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
+from members.alex_wu.experiments.stage3f_corrected_neuron_attribution import (
+    TARGET_TOKEN_SEQUENCES,
+)
+from members.alex_wu.private.scratch_neuron_heatmap_demo import load_merged_neuron_lists
+from vlm_jspace.config import load_config
+from vlm_jspace.data.cardd import load_cardd_split
+from vlm_jspace.models.qwen_vl import (
+    PINNED_QWEN_3B,
+    PreparedQwenInput,
+    QwenArchitecture,
+    inspect_qwen_architecture,
+    load_qwen_model,
+    load_qwen_processor,
+    prepare_qwen_input,
+)
+
+LOCALIZATION_LAYER = 34
+IMAGES_PER_CLASS = 5
+RANDOM_SEED = 0
 
 
 def mask_region(
@@ -143,3 +166,173 @@ def read_neuron_activations(
     finally:
         handle.remove()
     return captured
+
+
+# Mirrors stage2_lens_swap._TORCH_DTYPES (private there, redefined here per
+# this project's own underscore-import convention).
+_TORCH_DTYPES: dict[str, torch.dtype] = {
+    "bfloat16": torch.bfloat16,
+    "float16": torch.float16,
+    "float32": torch.float32,
+}
+
+
+def resolve_results_dir(default: Path) -> Path:
+    """Mirrors stage3f_corrected_neuron_attribution.resolve_results_dir
+    (redefined here per this project's own convention of each stage
+    staying self-contained): `default`, unless the `STAGE4_RESULTS_DIR`
+    environment variable is set, in which case that path wins."""
+    override = os.environ.get("STAGE4_RESULTS_DIR")
+    return Path(override) if override else default
+
+
+RESULTS_PATH = resolve_results_dir(Path(__file__).parent / "results") / (
+    "stage4a-damage-localization-summary.json"
+)
+
+
+def main() -> int:
+    config = load_config(Path(__file__).parent / "dev-alex.toml")
+    if config.paths.cardd_root is None:
+        raise SystemExit("set CARDD_ROOT before running the stage 4a damage-localization pilot")
+    cardd_root = Path(config.paths.cardd_root)
+
+    split = load_cardd_split(config.paths.cardd_root, "validation")
+    device = resolve_device(config.model.device)
+    dtype = _TORCH_DTYPES[config.model.dtype]
+    processor = load_qwen_processor(PINNED_QWEN_3B)
+    model = load_qwen_model(PINNED_QWEN_3B, device=device, dtype=dtype)
+    architecture = inspect_qwen_architecture(model)
+    neuron_data = load_merged_neuron_lists()
+
+    labels = ", ".join(f'"{label}"' for label in TARGET_TOKEN_SEQUENCES)
+    prompt = FORCED_CHOICE_PROMPT_TEMPLATE.format(labels=labels)
+    rng = random.Random(RANDOM_SEED)
+
+    summary: dict[str, object] = {}
+
+    for cls in TARGET_TOKEN_SEQUENCES:
+        stable_neurons = (
+            neuron_data.get(cls, {}).get(str(LOCALIZATION_LAYER), {}).get("stable_neurons", [])
+        )
+        if not stable_neurons:
+            print(f"##### {cls}: no stable neurons at layer {LOCALIZATION_LAYER}, skipping #####")
+            continue
+
+        class_images = [
+            image
+            for image in split.images
+            if image.eligible
+            and image.labels == (cls,)
+            and any(r.category == cls for r in image.regions)
+        ][:IMAGES_PER_CLASS]
+        if not class_images:
+            print(f"##### {cls}: no eligible images with a matching region, skipping #####")
+            continue
+
+        image_records: list[dict[str, object]] = []
+        real_deltas: list[float] = []
+        control_deltas: list[float] = []
+
+        for image_info in class_images:
+            region = next(r for r in image_info.regions if r.category == cls)
+
+            # Compute the control placement FIRST, before any forward pass --
+            # a real run found a crack image whose annotated bbox covers most
+            # of the frame, leaving no room for a non-overlapping same-size
+            # control region. select_random_control_region correctly raises
+            # for that case (by design); skip just this one image rather than
+            # losing the whole class's run to it.
+            try:
+                control_bbox = select_random_control_region(
+                    image_width=image_info.width,
+                    image_height=image_info.height,
+                    region_size=region.bbox_xywh[2:],
+                    exclude_bbox=region.bbox_xywh,
+                    rng=rng,
+                )
+            except ValueError as exc:
+                print(f"  {cls}: image={image_info.identity} skipped -- {exc}")
+                continue
+
+            pil_image = Image.open(cardd_root / image_info.relative_path).convert("RGB")
+
+            baseline_prepared = prepare_qwen_input(processor, model.config, prompt, image=pil_image)
+            baseline = read_neuron_activations(
+                model,
+                baseline_prepared,
+                architecture,
+                layer=LOCALIZATION_LAYER,
+                neuron_indices=stable_neurons,
+                device=device,
+            )
+
+            real_masked_image = mask_region(pil_image, region.bbox_xywh)
+            real_masked_prepared = prepare_qwen_input(
+                processor, model.config, prompt, image=real_masked_image
+            )
+            masked_real = read_neuron_activations(
+                model,
+                real_masked_prepared,
+                architecture,
+                layer=LOCALIZATION_LAYER,
+                neuron_indices=stable_neurons,
+                device=device,
+            )
+
+            control_masked_image = mask_region(pil_image, control_bbox)
+            control_masked_prepared = prepare_qwen_input(
+                processor, model.config, prompt, image=control_masked_image
+            )
+            masked_control = read_neuron_activations(
+                model,
+                control_masked_prepared,
+                architecture,
+                layer=LOCALIZATION_LAYER,
+                neuron_indices=stable_neurons,
+                device=device,
+            )
+
+            deltas = compute_region_deltas(baseline, masked_real, masked_control)
+            for per_neuron in deltas.values():
+                real_deltas.append(per_neuron["real_region_delta"])
+                control_deltas.append(per_neuron["control_region_delta"])
+
+            image_records.append(
+                {
+                    "identity": image_info.identity,
+                    "real_bbox": list(region.bbox_xywh),
+                    "control_bbox": list(control_bbox),
+                    "deltas": {str(n): d for n, d in deltas.items()},
+                }
+            )
+            print(f"  {cls}: image={image_info.identity} done")
+
+        if not image_records:
+            print(f"##### {cls}: every candidate image was skipped, nothing to summarize #####")
+            continue
+
+        comparison = summarize_localization_comparison(real_deltas, control_deltas)
+        print(
+            f"{cls}: {len(image_records)}/{len(class_images)} image(s) used, "
+            f"real_minus_control={comparison['real_minus_control']:.4f}"
+        )
+
+        summary[cls] = {
+            "neurons": stable_neurons,
+            "images": image_records,
+            "summary": comparison,
+        }
+        RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with RESULTS_PATH.open("w") as file:
+            json.dump(summary, file, indent=2, sort_keys=True)
+        print(
+            f"  wrote partial summary ({len(summary)}/{len(TARGET_TOKEN_SEQUENCES)} "
+            f"classes done) to {RESULTS_PATH}"
+        )
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
