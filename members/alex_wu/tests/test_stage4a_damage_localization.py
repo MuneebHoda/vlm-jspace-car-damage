@@ -47,7 +47,7 @@ def test_select_random_control_region_matches_requested_size():
         image_width=100,
         image_height=100,
         region_size=(10.0, 20.0),
-        exclude_bbox=(0.0, 0.0, 1.0, 1.0),
+        exclude_bboxes=[(0.0, 0.0, 1.0, 1.0)],
         rng=rng,
     )
     assert region[2:] == (10.0, 20.0)
@@ -59,7 +59,7 @@ def test_select_random_control_region_stays_inside_the_image():
         image_width=50,
         image_height=50,
         region_size=(15.0, 15.0),
-        exclude_bbox=(0.0, 0.0, 1.0, 1.0),
+        exclude_bboxes=[(0.0, 0.0, 1.0, 1.0)],
         rng=rng,
     )
     x, y, w, h = region
@@ -74,10 +74,24 @@ def test_select_random_control_region_never_overlaps_the_excluded_bbox():
             image_width=40,
             image_height=40,
             region_size=(5.0, 5.0),
-            exclude_bbox=exclude,
+            exclude_bboxes=[exclude],
             rng=rng,
         )
         assert not _overlaps(region, exclude)
+
+
+def test_select_random_control_region_never_overlaps_any_of_several_excluded_bboxes():
+    rng = random.Random(4)
+    excludes = [(0.0, 0.0, 10.0, 10.0), (30.0, 30.0, 10.0, 10.0)]
+    for _ in range(50):
+        region = select_random_control_region(
+            image_width=40,
+            image_height=40,
+            region_size=(5.0, 5.0),
+            exclude_bboxes=excludes,
+            rng=rng,
+        )
+        assert not any(_overlaps(region, exclude) for exclude in excludes)
 
 
 def test_select_random_control_region_is_deterministic_for_a_given_rng_seed():
@@ -85,14 +99,14 @@ def test_select_random_control_region_is_deterministic_for_a_given_rng_seed():
         image_width=100,
         image_height=100,
         region_size=(10.0, 10.0),
-        exclude_bbox=(0.0, 0.0, 1.0, 1.0),
+        exclude_bboxes=[(0.0, 0.0, 1.0, 1.0)],
         rng=random.Random(42),
     )
     region_b = select_random_control_region(
         image_width=100,
         image_height=100,
         region_size=(10.0, 10.0),
-        exclude_bbox=(0.0, 0.0, 1.0, 1.0),
+        exclude_bboxes=[(0.0, 0.0, 1.0, 1.0)],
         rng=random.Random(42),
     )
     assert region_a == region_b
@@ -105,7 +119,7 @@ def test_select_random_control_region_raises_when_no_placement_fits():
             image_width=20,
             image_height=20,
             region_size=(15.0, 15.0),
-            exclude_bbox=(0.0, 0.0, 20.0, 20.0),
+            exclude_bboxes=[(0.0, 0.0, 20.0, 20.0)],
             rng=rng,
             max_attempts=10,
         )

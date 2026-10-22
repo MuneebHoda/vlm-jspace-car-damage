@@ -1,0 +1,4328 @@
+{
+  "crack": {
+    "candidates_considered": 6,
+    "images": [
+      {
+        "control_bbox": [
+          299.0726568446222,
+          130.75036973044357,
+          288.89,
+          162.01
+        ],
+        "deltas": {
+          "10186": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.15625
+          },
+          "10758": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.0
+          },
+          "2098": {
+            "control_region_delta": 0.140625,
+            "real_region_delta": 0.25
+          },
+          "2580": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.25
+          },
+          "260": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.25
+          },
+          "2770": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.8125
+          },
+          "439": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.09375
+          },
+          "4541": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.046875
+          },
+          "5749": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.8125
+          },
+          "6366": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.90625
+          },
+          "6377": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 1.09375
+          },
+          "6864": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.59375
+          },
+          "7133": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 0.0625
+          },
+          "7140": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.28125
+          },
+          "7338": {
+            "control_region_delta": 0.53125,
+            "real_region_delta": 1.71875
+          },
+          "9379": {
+            "control_region_delta": 1.40625,
+            "real_region_delta": 0.15625
+          },
+          "9470": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.640625
+          },
+          "9959": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.09375
+          }
+        },
+        "identity": "validation:84",
+        "real_bboxes": [
+          [
+            632.66,
+            359.38,
+            288.89,
+            162.01
+          ],
+          [
+            633.63,
+            499.92,
+            351.36,
+            82.96
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          729.1419977810385,
+          201.7586643501181,
+          197.08,
+          350.23
+        ],
+        "deltas": {
+          "10186": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.265625
+          },
+          "10758": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.125
+          },
+          "2098": {
+            "control_region_delta": 0.078125,
+            "real_region_delta": 0.0625
+          },
+          "2580": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.125
+          },
+          "260": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.375
+          },
+          "2770": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.0625
+          },
+          "439": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.3125
+          },
+          "4541": {
+            "control_region_delta": 0.078125,
+            "real_region_delta": 0.171875
+          },
+          "5749": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 0.75
+          },
+          "6366": {
+            "control_region_delta": 1.03125,
+            "real_region_delta": 0.6875
+          },
+          "6377": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.3125
+          },
+          "6864": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.28125
+          },
+          "7133": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.125
+          },
+          "7140": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.625
+          },
+          "7338": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 0.25
+          },
+          "9379": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 5.8125
+          },
+          "9470": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.34375
+          },
+          "9959": {
+            "control_region_delta": 1.25,
+            "real_region_delta": 1.9375
+          }
+        },
+        "identity": "validation:89",
+        "real_bboxes": [
+          [
+            527.72,
+            139.5,
+            197.08,
+            350.23
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          808.036624550991,
+          388.15112376107106,
+          111.8,
+          376.05
+        ],
+        "deltas": {
+          "10186": {
+            "control_region_delta": 0.390625,
+            "real_region_delta": 0.40625
+          },
+          "10758": {
+            "control_region_delta": 0.75,
+            "real_region_delta": 0.625
+          },
+          "2098": {
+            "control_region_delta": 0.015625,
+            "real_region_delta": 0.390625
+          },
+          "2580": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 0.875
+          },
+          "260": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.0
+          },
+          "2770": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 1.25
+          },
+          "439": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.109375
+          },
+          "4541": {
+            "control_region_delta": 0.203125,
+            "real_region_delta": 0.34375
+          },
+          "5749": {
+            "control_region_delta": 0.5625,
+            "real_region_delta": 0.3125
+          },
+          "6366": {
+            "control_region_delta": 0.46875,
+            "real_region_delta": 0.59375
+          },
+          "6377": {
+            "control_region_delta": 0.328125,
+            "real_region_delta": 0.296875
+          },
+          "6864": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 0.8125
+          },
+          "7133": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 0.0625
+          },
+          "7140": {
+            "control_region_delta": 0.4375,
+            "real_region_delta": 0.9375
+          },
+          "7338": {
+            "control_region_delta": 0.28125,
+            "real_region_delta": 0.25
+          },
+          "9379": {
+            "control_region_delta": 2.8125,
+            "real_region_delta": 2.4375
+          },
+          "9470": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.96875
+          },
+          "9959": {
+            "control_region_delta": 0.40625,
+            "real_region_delta": 3.0
+          }
+        },
+        "identity": "validation:130",
+        "real_bboxes": [
+          [
+            317.78,
+            394.95,
+            111.8,
+            376.05
+          ],
+          [
+            491.91,
+            324.2,
+            304.39,
+            216.18
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          37.360463471777905,
+          56.3223968816384,
+          284.93,
+          526.32
+        ],
+        "deltas": {
+          "10186": {
+            "control_region_delta": 0.015625,
+            "real_region_delta": 0.1875
+          },
+          "10758": {
+            "control_region_delta": 1.125,
+            "real_region_delta": 0.625
+          },
+          "2098": {
+            "control_region_delta": 0.4375,
+            "real_region_delta": 0.0
+          },
+          "2580": {
+            "control_region_delta": 1.25,
+            "real_region_delta": 1.125
+          },
+          "260": {
+            "control_region_delta": 1.375,
+            "real_region_delta": 0.125
+          },
+          "2770": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 0.375
+          },
+          "439": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.65625
+          },
+          "4541": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.375
+          },
+          "5749": {
+            "control_region_delta": 0.9375,
+            "real_region_delta": 1.625
+          },
+          "6366": {
+            "control_region_delta": 1.296875,
+            "real_region_delta": 0.8125
+          },
+          "6377": {
+            "control_region_delta": 0.78125,
+            "real_region_delta": 0.15625
+          },
+          "6864": {
+            "control_region_delta": 0.75,
+            "real_region_delta": 0.15625
+          },
+          "7133": {
+            "control_region_delta": 0.4375,
+            "real_region_delta": 0.4375
+          },
+          "7140": {
+            "control_region_delta": 0.53125,
+            "real_region_delta": 1.15625
+          },
+          "7338": {
+            "control_region_delta": 0.40625,
+            "real_region_delta": 0.25
+          },
+          "9379": {
+            "control_region_delta": 3.5625,
+            "real_region_delta": 7.09375
+          },
+          "9470": {
+            "control_region_delta": 1.0625,
+            "real_region_delta": 1.28125
+          },
+          "9959": {
+            "control_region_delta": 4.21875,
+            "real_region_delta": 1.84375
+          }
+        },
+        "identity": "validation:149",
+        "real_bboxes": [
+          [
+            348.45,
+            28.9,
+            284.93,
+            526.32
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          589.8511458639066,
+          403.38344357126607,
+          91.51,
+          205.28
+        ],
+        "deltas": {
+          "10186": {
+            "control_region_delta": 0.109375,
+            "real_region_delta": 0.15625
+          },
+          "10758": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 1.375
+          },
+          "2098": {
+            "control_region_delta": 0.359375,
+            "real_region_delta": 0.34375
+          },
+          "2580": {
+            "control_region_delta": 1.1875,
+            "real_region_delta": 1.5625
+          },
+          "260": {
+            "control_region_delta": 0.625,
+            "real_region_delta": 0.5
+          },
+          "2770": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 0.875
+          },
+          "439": {
+            "control_region_delta": 0.046875,
+            "real_region_delta": 0.796875
+          },
+          "4541": {
+            "control_region_delta": 0.515625,
+            "real_region_delta": 0.375
+          },
+          "5749": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 0.3125
+          },
+          "6366": {
+            "control_region_delta": 0.5625,
+            "real_region_delta": 0.28125
+          },
+          "6377": {
+            "control_region_delta": 0.703125,
+            "real_region_delta": 0.15625
+          },
+          "6864": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 0.0625
+          },
+          "7133": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 0.625
+          },
+          "7140": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 1.5625
+          },
+          "7338": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.96875
+          },
+          "9379": {
+            "control_region_delta": 2.5625,
+            "real_region_delta": 8.5
+          },
+          "9470": {
+            "control_region_delta": 0.65625,
+            "real_region_delta": 2.203125
+          },
+          "9959": {
+            "control_region_delta": 1.875,
+            "real_region_delta": 2.6875
+          }
+        },
+        "identity": "validation:157",
+        "real_bboxes": [
+          [
+            766.45,
+            170.21,
+            91.51,
+            205.28
+          ]
+        ]
+      }
+    ],
+    "neurons": [
+      260,
+      439,
+      2098,
+      2580,
+      2770,
+      4541,
+      5749,
+      6366,
+      6377,
+      6864,
+      7133,
+      7140,
+      7338,
+      9379,
+      9470,
+      9959,
+      10186,
+      10758
+    ],
+    "skipped_images": [
+      {
+        "identity": "validation:146",
+        "real_bboxes": [
+          [
+            226.29,
+            105.58,
+            711.85,
+            405.07
+          ]
+        ],
+        "reason": "no non-overlapping (711.85, 405.07) placement found in 100 attempts (exclude_bboxes=[(226.29, 105.58, 711.85, 405.07)] may be too large)"
+      }
+    ],
+    "summary": {
+      "mean_control_region_delta": 0.5347222222222222,
+      "mean_real_region_delta": 0.8460069444444445,
+      "real_minus_control": 0.31128472222222225
+    }
+  },
+  "dent": {
+    "candidates_considered": 7,
+    "images": [
+      {
+        "control_bbox": [
+          227.4973237757271,
+          36.21823336188857,
+          426.52,
+          221.76
+        ],
+        "deltas": {
+          "10758": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 0.5
+          },
+          "1779": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.15625
+          },
+          "2061": {
+            "control_region_delta": 0.28125,
+            "real_region_delta": 1.5
+          },
+          "2580": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 0.125
+          },
+          "260": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 1.25
+          },
+          "2720": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.375
+          },
+          "4541": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.484375
+          },
+          "5422": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.92578125
+          },
+          "5749": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 2.125
+          },
+          "6366": {
+            "control_region_delta": 0.28125,
+            "real_region_delta": 0.71875
+          },
+          "7133": {
+            "control_region_delta": 0.5625,
+            "real_region_delta": 0.25
+          },
+          "7140": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 1.1875
+          },
+          "7338": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 1.0
+          },
+          "9005": {
+            "control_region_delta": 0.28125,
+            "real_region_delta": 0.4375
+          },
+          "9024": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.8125
+          },
+          "9379": {
+            "control_region_delta": 1.75,
+            "real_region_delta": 0.0625
+          },
+          "9470": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.53125
+          },
+          "9504": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.1875
+          }
+        },
+        "identity": "validation:423",
+        "real_bboxes": [
+          [
+            471.1,
+            357.1,
+            426.52,
+            221.76
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          228.71301033870662,
+          140.77656027771138,
+          167.45,
+          351.22
+        ],
+        "deltas": {
+          "10758": {
+            "control_region_delta": 0.75,
+            "real_region_delta": 0.625
+          },
+          "1779": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.0
+          },
+          "2061": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.5234375
+          },
+          "2580": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.375
+          },
+          "260": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.0
+          },
+          "2720": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.3125
+          },
+          "4541": {
+            "control_region_delta": 0.015625,
+            "real_region_delta": 0.109375
+          },
+          "5422": {
+            "control_region_delta": 0.83984375,
+            "real_region_delta": 0.16796875
+          },
+          "5749": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.0625
+          },
+          "6366": {
+            "control_region_delta": 0.75,
+            "real_region_delta": 0.3125
+          },
+          "7133": {
+            "control_region_delta": 0.4375,
+            "real_region_delta": 0.0
+          },
+          "7140": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.15625
+          },
+          "7338": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.21875
+          },
+          "9005": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.25
+          },
+          "9024": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.875
+          },
+          "9379": {
+            "control_region_delta": 0.40625,
+            "real_region_delta": 0.59375
+          },
+          "9470": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 0.015625
+          },
+          "9504": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.0
+          }
+        },
+        "identity": "validation:454",
+        "real_bboxes": [
+          [
+            551.08,
+            70.02,
+            167.45,
+            351.22
+          ],
+          [
+            712.57,
+            100.11,
+            78.81,
+            238.12
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          543.2280557317774,
+          17.880885594776117,
+          271.04,
+          408.8
+        ],
+        "deltas": {
+          "10758": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 0.125
+          },
+          "1779": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.171875
+          },
+          "2061": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 1.203125
+          },
+          "2580": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.75
+          },
+          "260": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.875
+          },
+          "2720": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 0.53125
+          },
+          "4541": {
+            "control_region_delta": 0.015625,
+            "real_region_delta": 0.078125
+          },
+          "5422": {
+            "control_region_delta": 0.078125,
+            "real_region_delta": 1.9609375
+          },
+          "5749": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 1.125
+          },
+          "6366": {
+            "control_region_delta": 0.40625,
+            "real_region_delta": 1.25
+          },
+          "7133": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.3125
+          },
+          "7140": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 0.84375
+          },
+          "7338": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.8125
+          },
+          "9005": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.65625
+          },
+          "9024": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 1.3125
+          },
+          "9379": {
+            "control_region_delta": 1.109375,
+            "real_region_delta": 1.953125
+          },
+          "9470": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.1875
+          },
+          "9504": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.375
+          }
+        },
+        "identity": "validation:517",
+        "real_bboxes": [
+          [
+            267.17,
+            212.32,
+            271.04,
+            408.8
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          448.51435636939635,
+          12.336549366439229,
+          277.92,
+          172.1
+        ],
+        "deltas": {
+          "10758": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 1.0
+          },
+          "1779": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.1875
+          },
+          "2061": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 1.234375
+          },
+          "2580": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.125
+          },
+          "260": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.375
+          },
+          "2720": {
+            "control_region_delta": 0.53125,
+            "real_region_delta": 0.78125
+          },
+          "4541": {
+            "control_region_delta": 0.203125,
+            "real_region_delta": 0.21875
+          },
+          "5422": {
+            "control_region_delta": 0.7744140625,
+            "real_region_delta": 0.3828125
+          },
+          "5749": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 1.0625
+          },
+          "6366": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 0.03125
+          },
+          "7133": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.0625
+          },
+          "7140": {
+            "control_region_delta": 0.53125,
+            "real_region_delta": 0.6875
+          },
+          "7338": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.25
+          },
+          "9005": {
+            "control_region_delta": 0.28125,
+            "real_region_delta": 0.1875
+          },
+          "9024": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.9375
+          },
+          "9379": {
+            "control_region_delta": 2.4375,
+            "real_region_delta": 1.4375
+          },
+          "9470": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.875
+          },
+          "9504": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.0625
+          }
+        },
+        "identity": "validation:524",
+        "real_bboxes": [
+          [
+            323.46,
+            271.27,
+            277.92,
+            172.1
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          6.692477822653862,
+          267.4284398443443,
+          338.04,
+          159.38
+        ],
+        "deltas": {
+          "10758": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.25
+          },
+          "1779": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.265625
+          },
+          "2061": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 0.59375
+          },
+          "2580": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 0.75
+          },
+          "260": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.875
+          },
+          "2720": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 0.6875
+          },
+          "4541": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.046875
+          },
+          "5422": {
+            "control_region_delta": 0.2890625,
+            "real_region_delta": 0.984375
+          },
+          "5749": {
+            "control_region_delta": 0.75,
+            "real_region_delta": 0.0625
+          },
+          "6366": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.625
+          },
+          "7133": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.125
+          },
+          "7140": {
+            "control_region_delta": 0.4375,
+            "real_region_delta": 0.1875
+          },
+          "7338": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 1.125
+          },
+          "9005": {
+            "control_region_delta": 0.40625,
+            "real_region_delta": 0.5
+          },
+          "9024": {
+            "control_region_delta": 0.4375,
+            "real_region_delta": 1.25
+          },
+          "9379": {
+            "control_region_delta": 0.90625,
+            "real_region_delta": 3.75
+          },
+          "9470": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.34375
+          },
+          "9504": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.3125
+          }
+        },
+        "identity": "validation:537",
+        "real_bboxes": [
+          [
+            538.03,
+            320.8,
+            338.04,
+            159.38
+          ]
+        ]
+      }
+    ],
+    "neurons": [
+      260,
+      1779,
+      2061,
+      2580,
+      2720,
+      4541,
+      5422,
+      5749,
+      6366,
+      7133,
+      7140,
+      7338,
+      9005,
+      9024,
+      9379,
+      9470,
+      9504,
+      10758
+    ],
+    "skipped_images": [
+      {
+        "identity": "validation:475",
+        "real_bboxes": [
+          [
+            353.76,
+            195.98,
+            544.52,
+            552.02
+          ]
+        ],
+        "reason": "no non-overlapping (544.52, 552.02) placement found in 100 attempts (exclude_bboxes=[(353.76, 195.98, 544.52, 552.02)] may be too large)"
+      },
+      {
+        "identity": "validation:515",
+        "real_bboxes": [
+          [
+            70.03,
+            25.71,
+            805.35,
+            544.29
+          ]
+        ],
+        "reason": "no non-overlapping (805.35, 544.29) placement found in 100 attempts (exclude_bboxes=[(70.03, 25.71, 805.35, 544.29)] may be too large)"
+      }
+    ],
+    "summary": {
+      "mean_control_region_delta": 0.3133355034722222,
+      "mean_real_region_delta": 0.6042534722222223,
+      "real_minus_control": 0.29091796875000003
+    }
+  },
+  "glass shatter": {
+    "candidates_considered": 110,
+    "images": [
+      {
+        "control_bbox": [
+          334.0622388410234,
+          322.9064292568512,
+          492.77,
+          264.55
+        ],
+        "deltas": {
+          "10289": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 3.125
+          },
+          "10326": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 2.21875
+          },
+          "10663": {
+            "control_region_delta": 0.046875,
+            "real_region_delta": 0.75
+          },
+          "1163": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 5.08984375
+          },
+          "1699": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 4.375
+          },
+          "1962": {
+            "control_region_delta": 0.453125,
+            "real_region_delta": 5.46875
+          },
+          "2575": {
+            "control_region_delta": 0.4375,
+            "real_region_delta": 2.46875
+          },
+          "2770": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 3.1875
+          },
+          "473": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 2.7578125
+          },
+          "5025": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 5.671875
+          },
+          "5181": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 2.5625
+          },
+          "7133": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 1.625
+          },
+          "7393": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 4.6875
+          },
+          "7871": {
+            "control_region_delta": 0.4375,
+            "real_region_delta": 6.90625
+          },
+          "8066": {
+            "control_region_delta": 0.140625,
+            "real_region_delta": 2.5078125
+          },
+          "8593": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 0.1875
+          },
+          "9379": {
+            "control_region_delta": 0.296875,
+            "real_region_delta": 8.21875
+          },
+          "938": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.125
+          },
+          "9470": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 3.5
+          },
+          "9504": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 2.0
+          }
+        },
+        "identity": "validation:341",
+        "real_bboxes": [
+          [
+            0.0,
+            34.93,
+            492.77,
+            264.55
+          ],
+          [
+            493.56,
+            32.55,
+            506.44,
+            277.88
+          ]
+        ]
+      }
+    ],
+    "neurons": [
+      473,
+      938,
+      1163,
+      1699,
+      1962,
+      2575,
+      2770,
+      5025,
+      5181,
+      7133,
+      7393,
+      7871,
+      8066,
+      8593,
+      9379,
+      9470,
+      9504,
+      10289,
+      10326,
+      10663
+    ],
+    "skipped_images": [
+      {
+        "identity": "validation:91",
+        "real_bboxes": [
+          [
+            0.0,
+            62.1,
+            920.74,
+            604.9
+          ]
+        ],
+        "reason": "no non-overlapping (920.74, 604.9) placement found in 100 attempts (exclude_bboxes=[(0.0, 62.1, 920.74, 604.9)] may be too large)"
+      },
+      {
+        "identity": "validation:166",
+        "real_bboxes": [
+          [
+            0.0,
+            216.14,
+            750.0,
+            720.26
+          ]
+        ],
+        "reason": "no non-overlapping (750.0, 720.26) placement found in 100 attempts (exclude_bboxes=[(0.0, 216.14, 750.0, 720.26)] may be too large)"
+      },
+      {
+        "identity": "validation:167",
+        "real_bboxes": [
+          [
+            369.74,
+            51.96,
+            630.26,
+            508.44
+          ]
+        ],
+        "reason": "no non-overlapping (630.26, 508.44) placement found in 100 attempts (exclude_bboxes=[(369.74, 51.96, 630.26, 508.44)] may be too large)"
+      },
+      {
+        "identity": "validation:176",
+        "real_bboxes": [
+          [
+            105.4,
+            19.0,
+            477.46,
+            461.61
+          ]
+        ],
+        "reason": "no non-overlapping (477.46, 461.61) placement found in 100 attempts (exclude_bboxes=[(105.4, 19.0, 477.46, 461.61)] may be too large)"
+      },
+      {
+        "identity": "validation:177",
+        "real_bboxes": [
+          [
+            21.98,
+            53.05,
+            768.23,
+            639.52
+          ]
+        ],
+        "reason": "no non-overlapping (768.23, 639.52) placement found in 100 attempts (exclude_bboxes=[(21.98, 53.05, 768.23, 639.52)] may be too large)"
+      },
+      {
+        "identity": "validation:186",
+        "real_bboxes": [
+          [
+            318.1,
+            250.32,
+            385.77,
+            298.71
+          ]
+        ],
+        "reason": "no non-overlapping (385.77, 298.71) placement found in 100 attempts (exclude_bboxes=[(318.1, 250.32, 385.77, 298.71)] may be too large)"
+      },
+      {
+        "identity": "validation:187",
+        "real_bboxes": [
+          [
+            269.0,
+            230.32,
+            560.03,
+            389.03
+          ]
+        ],
+        "reason": "no non-overlapping (560.03, 389.03) placement found in 100 attempts (exclude_bboxes=[(269.0, 230.32, 560.03, 389.03)] may be too large)"
+      },
+      {
+        "identity": "validation:205",
+        "real_bboxes": [
+          [
+            82.36,
+            20.24,
+            917.64,
+            512.41
+          ]
+        ],
+        "reason": "no non-overlapping (917.64, 512.41) placement found in 100 attempts (exclude_bboxes=[(82.36, 20.24, 917.64, 512.41)] may be too large)"
+      },
+      {
+        "identity": "validation:206",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            667.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 667.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 667.0)] may be too large)"
+      },
+      {
+        "identity": "validation:215",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            750.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 750.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 750.0)] may be too large)"
+      },
+      {
+        "identity": "validation:216",
+        "real_bboxes": [
+          [
+            96.18,
+            13.56,
+            903.82,
+            653.44
+          ]
+        ],
+        "reason": "no non-overlapping (903.82, 653.44) placement found in 100 attempts (exclude_bboxes=[(96.18, 13.56, 903.82, 653.44)] may be too large)"
+      },
+      {
+        "identity": "validation:225",
+        "real_bboxes": [
+          [
+            0.0,
+            45.66,
+            833.9,
+            431.38
+          ]
+        ],
+        "reason": "no non-overlapping (833.9, 431.38) placement found in 100 attempts (exclude_bboxes=[(0.0, 45.66, 833.9, 431.38)] may be too large)"
+      },
+      {
+        "identity": "validation:226",
+        "real_bboxes": [
+          [
+            0.0,
+            116.84,
+            1000.0,
+            411.52
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 411.52) placement found in 100 attempts (exclude_bboxes=[(0.0, 116.84, 1000.0, 411.52)] may be too large)"
+      },
+      {
+        "identity": "validation:235",
+        "real_bboxes": [
+          [
+            123.0,
+            0.0,
+            877.0,
+            471.49
+          ]
+        ],
+        "reason": "no non-overlapping (877.0, 471.49) placement found in 100 attempts (exclude_bboxes=[(123.0, 0.0, 877.0, 471.49)] may be too large)"
+      },
+      {
+        "identity": "validation:242",
+        "real_bboxes": [
+          [
+            0.0,
+            45.47,
+            1000.0,
+            481.96
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 481.96) placement found in 100 attempts (exclude_bboxes=[(0.0, 45.47, 1000.0, 481.96)] may be too large)"
+      },
+      {
+        "identity": "validation:255",
+        "real_bboxes": [
+          [
+            0.0,
+            39.98,
+            990.92,
+            628.02
+          ]
+        ],
+        "reason": "no non-overlapping (990.92, 628.02) placement found in 100 attempts (exclude_bboxes=[(0.0, 39.98, 990.92, 628.02)] may be too large)"
+      },
+      {
+        "identity": "validation:259",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            668.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 668.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 668.0)] may be too large)"
+      },
+      {
+        "identity": "validation:260",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            668.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 668.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 668.0)] may be too large)"
+      },
+      {
+        "identity": "validation:278",
+        "real_bboxes": [
+          [
+            303.95,
+            21.98,
+            607.43,
+            548.12
+          ]
+        ],
+        "reason": "no non-overlapping (607.43, 548.12) placement found in 100 attempts (exclude_bboxes=[(303.95, 21.98, 607.43, 548.12)] may be too large)"
+      },
+      {
+        "identity": "validation:289",
+        "real_bboxes": [
+          [
+            0.0,
+            37.23,
+            871.45,
+            629.77
+          ]
+        ],
+        "reason": "no non-overlapping (871.45, 629.77) placement found in 100 attempts (exclude_bboxes=[(0.0, 37.23, 871.45, 629.77)] may be too large)"
+      },
+      {
+        "identity": "validation:290",
+        "real_bboxes": [
+          [
+            184.43,
+            92.54,
+            815.57,
+            450.19
+          ]
+        ],
+        "reason": "no non-overlapping (815.57, 450.19) placement found in 100 attempts (exclude_bboxes=[(184.43, 92.54, 815.57, 450.19)] may be too large)"
+      },
+      {
+        "identity": "validation:311",
+        "real_bboxes": [
+          [
+            89.27,
+            62.55,
+            910.73,
+            687.45
+          ]
+        ],
+        "reason": "no non-overlapping (910.73, 687.45) placement found in 100 attempts (exclude_bboxes=[(89.27, 62.55, 910.73, 687.45)] may be too large)"
+      },
+      {
+        "identity": "validation:321",
+        "real_bboxes": [
+          [
+            242.52,
+            126.69,
+            757.48,
+            408.42
+          ]
+        ],
+        "reason": "no non-overlapping (757.48, 408.42) placement found in 100 attempts (exclude_bboxes=[(242.52, 126.69, 757.48, 408.42)] may be too large)"
+      },
+      {
+        "identity": "validation:322",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            667.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 667.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 667.0)] may be too large)"
+      },
+      {
+        "identity": "validation:331",
+        "real_bboxes": [
+          [
+            327.53,
+            96.1,
+            618.87,
+            426.62
+          ]
+        ],
+        "reason": "no non-overlapping (618.87, 426.62) placement found in 100 attempts (exclude_bboxes=[(327.53, 96.1, 618.87, 426.62)] may be too large)"
+      },
+      {
+        "identity": "validation:332",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            667.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 667.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 667.0)] may be too large)"
+      },
+      {
+        "identity": "validation:342",
+        "real_bboxes": [
+          [
+            0.0,
+            136.62,
+            1000.0,
+            328.9
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 328.9) placement found in 100 attempts (exclude_bboxes=[(0.0, 136.62, 1000.0, 328.9)] may be too large)"
+      },
+      {
+        "identity": "validation:343",
+        "real_bboxes": [
+          [
+            55.03,
+            65.92,
+            944.97,
+            313.66
+          ]
+        ],
+        "reason": "no non-overlapping (944.97, 313.66) placement found in 100 attempts (exclude_bboxes=[(55.03, 65.92, 944.97, 313.66)] may be too large)"
+      },
+      {
+        "identity": "validation:469",
+        "real_bboxes": [
+          [
+            0.0,
+            50.01,
+            1000.0,
+            438.26
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 438.26) placement found in 100 attempts (exclude_bboxes=[(0.0, 50.01, 1000.0, 438.26)] may be too large)"
+      },
+      {
+        "identity": "validation:470",
+        "real_bboxes": [
+          [
+            187.11,
+            154.88,
+            633.05,
+            272.28
+          ]
+        ],
+        "reason": "no non-overlapping (633.05, 272.28) placement found in 100 attempts (exclude_bboxes=[(187.11, 154.88, 633.05, 272.28)] may be too large)"
+      },
+      {
+        "identity": "validation:573",
+        "real_bboxes": [
+          [
+            303.16,
+            151.52,
+            696.84,
+            426.6
+          ]
+        ],
+        "reason": "no non-overlapping (696.84, 426.6) placement found in 100 attempts (exclude_bboxes=[(303.16, 151.52, 696.84, 426.6)] may be too large)"
+      },
+      {
+        "identity": "validation:577",
+        "real_bboxes": [
+          [
+            0.0,
+            162.49,
+            1000.0,
+            410.14
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 410.14) placement found in 100 attempts (exclude_bboxes=[(0.0, 162.49, 1000.0, 410.14)] may be too large)"
+      },
+      {
+        "identity": "validation:789",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            854.81,
+            667.0
+          ]
+        ],
+        "reason": "no non-overlapping (854.81, 667.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 854.81, 667.0)] may be too large)"
+      },
+      {
+        "identity": "validation:790",
+        "real_bboxes": [
+          [
+            331.8,
+            6.0,
+            668.2,
+            438.94
+          ]
+        ],
+        "reason": "no non-overlapping (668.2, 438.94) placement found in 100 attempts (exclude_bboxes=[(331.8, 6.0, 668.2, 438.94)] may be too large)"
+      },
+      {
+        "identity": "validation:890",
+        "real_bboxes": [
+          [
+            18.01,
+            37.95,
+            981.99,
+            599.01
+          ]
+        ],
+        "reason": "no non-overlapping (981.99, 599.01) placement found in 100 attempts (exclude_bboxes=[(18.01, 37.95, 981.99, 599.01)] may be too large)"
+      },
+      {
+        "identity": "validation:933",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            693.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 693.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 693.0)] may be too large)"
+      },
+      {
+        "identity": "validation:934",
+        "real_bboxes": [
+          [
+            83.16,
+            79.1,
+            916.84,
+            583.9
+          ]
+        ],
+        "reason": "no non-overlapping (916.84, 583.9) placement found in 100 attempts (exclude_bboxes=[(83.16, 79.1, 916.84, 583.9)] may be too large)"
+      },
+      {
+        "identity": "validation:1002",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            763.99,
+            563.87
+          ]
+        ],
+        "reason": "no non-overlapping (763.99, 563.87) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 763.99, 563.87)] may be too large)"
+      },
+      {
+        "identity": "validation:1152",
+        "real_bboxes": [
+          [
+            67.27,
+            140.91,
+            885.8,
+            319.37
+          ]
+        ],
+        "reason": "no non-overlapping (885.8, 319.37) placement found in 100 attempts (exclude_bboxes=[(67.27, 140.91, 885.8, 319.37)] may be too large)"
+      },
+      {
+        "identity": "validation:1159",
+        "real_bboxes": [
+          [
+            72.83,
+            58.61,
+            703.87,
+            608.39
+          ]
+        ],
+        "reason": "no non-overlapping (703.87, 608.39) placement found in 100 attempts (exclude_bboxes=[(72.83, 58.61, 703.87, 608.39)] may be too large)"
+      },
+      {
+        "identity": "validation:1281",
+        "real_bboxes": [
+          [
+            0.0,
+            147.78,
+            924.2,
+            507.22
+          ]
+        ],
+        "reason": "no non-overlapping (924.2, 507.22) placement found in 100 attempts (exclude_bboxes=[(0.0, 147.78, 924.2, 507.22)] may be too large)"
+      },
+      {
+        "identity": "validation:1341",
+        "real_bboxes": [
+          [
+            243.5,
+            39.52,
+            650.94,
+            433.96
+          ]
+        ],
+        "reason": "no non-overlapping (650.94, 433.96) placement found in 100 attempts (exclude_bboxes=[(243.5, 39.52, 650.94, 433.96)] may be too large)"
+      },
+      {
+        "identity": "validation:1661",
+        "real_bboxes": [
+          [
+            0.0,
+            127.57,
+            1000.0,
+            413.59
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 413.59) placement found in 100 attempts (exclude_bboxes=[(0.0, 127.57, 1000.0, 413.59)] may be too large)"
+      },
+      {
+        "identity": "validation:3028",
+        "real_bboxes": [
+          [
+            0.0,
+            58.12,
+            1000.0,
+            608.88
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 608.88) placement found in 100 attempts (exclude_bboxes=[(0.0, 58.12, 1000.0, 608.88)] may be too large)"
+      },
+      {
+        "identity": "validation:3029",
+        "real_bboxes": [
+          [
+            46.93,
+            137.56,
+            873.88,
+            434.3
+          ]
+        ],
+        "reason": "no non-overlapping (873.88, 434.3) placement found in 100 attempts (exclude_bboxes=[(46.93, 137.56, 873.88, 434.3)] may be too large)"
+      },
+      {
+        "identity": "validation:3041",
+        "real_bboxes": [
+          [
+            0.0,
+            52.39,
+            1000.0,
+            614.61
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 614.61) placement found in 100 attempts (exclude_bboxes=[(0.0, 52.39, 1000.0, 614.61)] may be too large)"
+      },
+      {
+        "identity": "validation:3042",
+        "real_bboxes": [
+          [
+            347.83,
+            41.91,
+            652.17,
+            443.3
+          ]
+        ],
+        "reason": "no non-overlapping (652.17, 443.3) placement found in 100 attempts (exclude_bboxes=[(347.83, 41.91, 652.17, 443.3)] may be too large)"
+      },
+      {
+        "identity": "validation:3051",
+        "real_bboxes": [
+          [
+            140.67,
+            314.78,
+            859.33,
+            352.22
+          ]
+        ],
+        "reason": "no non-overlapping (859.33, 352.22) placement found in 100 attempts (exclude_bboxes=[(140.67, 314.78, 859.33, 352.22)] may be too large)"
+      },
+      {
+        "identity": "validation:3054",
+        "real_bboxes": [
+          [
+            0.0,
+            34.28,
+            1000.0,
+            632.72
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 632.72) placement found in 100 attempts (exclude_bboxes=[(0.0, 34.28, 1000.0, 632.72)] may be too large)"
+      },
+      {
+        "identity": "validation:3063",
+        "real_bboxes": [
+          [
+            0.0,
+            56.33,
+            1000.0,
+            610.67
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 610.67) placement found in 100 attempts (exclude_bboxes=[(0.0, 56.33, 1000.0, 610.67)] may be too large)"
+      },
+      {
+        "identity": "validation:3064",
+        "real_bboxes": [
+          [
+            0.0,
+            73.37,
+            771.11,
+            593.63
+          ]
+        ],
+        "reason": "no non-overlapping (771.11, 593.63) placement found in 100 attempts (exclude_bboxes=[(0.0, 73.37, 771.11, 593.63)] may be too large)"
+      },
+      {
+        "identity": "validation:3073",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            603.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 603.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 603.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3074",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            475.93
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 475.93) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 475.93)] may be too large)"
+      },
+      {
+        "identity": "validation:3083",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            667.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 667.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 667.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3084",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            667.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 667.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 667.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3100",
+        "real_bboxes": [
+          [
+            180.05,
+            87.67,
+            703.55,
+            610.13
+          ]
+        ],
+        "reason": "no non-overlapping (703.55, 610.13) placement found in 100 attempts (exclude_bboxes=[(180.05, 87.67, 703.55, 610.13)] may be too large)"
+      },
+      {
+        "identity": "validation:3101",
+        "real_bboxes": [
+          [
+            0.0,
+            60.02,
+            1000.0,
+            528.15
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 528.15) placement found in 100 attempts (exclude_bboxes=[(0.0, 60.02, 1000.0, 528.15)] may be too large)"
+      },
+      {
+        "identity": "validation:3102",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            667.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 667.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 667.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3116",
+        "real_bboxes": [
+          [
+            9.4,
+            0.0,
+            963.47,
+            664.0
+          ]
+        ],
+        "reason": "no non-overlapping (963.47, 664.0) placement found in 100 attempts (exclude_bboxes=[(9.4, 0.0, 963.47, 664.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3125",
+        "real_bboxes": [
+          [
+            47.49,
+            0.0,
+            952.51,
+            619.68
+          ]
+        ],
+        "reason": "no non-overlapping (952.51, 619.68) placement found in 100 attempts (exclude_bboxes=[(47.49, 0.0, 952.51, 619.68)] may be too large)"
+      },
+      {
+        "identity": "validation:3141",
+        "real_bboxes": [
+          [
+            151.83,
+            82.91,
+            720.71,
+            502.49
+          ]
+        ],
+        "reason": "no non-overlapping (720.71, 502.49) placement found in 100 attempts (exclude_bboxes=[(151.83, 82.91, 720.71, 502.49)] may be too large)"
+      },
+      {
+        "identity": "validation:3142",
+        "real_bboxes": [
+          [
+            101.03,
+            67.81,
+            728.96,
+            566.97
+          ]
+        ],
+        "reason": "no non-overlapping (728.96, 566.97) placement found in 100 attempts (exclude_bboxes=[(101.03, 67.81, 728.96, 566.97)] may be too large)"
+      },
+      {
+        "identity": "validation:3157",
+        "real_bboxes": [
+          [
+            0.0,
+            44.81,
+            791.55,
+            583.59
+          ]
+        ],
+        "reason": "no non-overlapping (791.55, 583.59) placement found in 100 attempts (exclude_bboxes=[(0.0, 44.81, 791.55, 583.59)] may be too large)"
+      },
+      {
+        "identity": "validation:3158",
+        "real_bboxes": [
+          [
+            111.83,
+            179.73,
+            888.17,
+            570.27
+          ]
+        ],
+        "reason": "no non-overlapping (888.17, 570.27) placement found in 100 attempts (exclude_bboxes=[(111.83, 179.73, 888.17, 570.27)] may be too large)"
+      },
+      {
+        "identity": "validation:3167",
+        "real_bboxes": [
+          [
+            144.96,
+            73.3,
+            855.04,
+            593.7
+          ]
+        ],
+        "reason": "no non-overlapping (855.04, 593.7) placement found in 100 attempts (exclude_bboxes=[(144.96, 73.3, 855.04, 593.7)] may be too large)"
+      },
+      {
+        "identity": "validation:3168",
+        "real_bboxes": [
+          [
+            0.0,
+            233.92,
+            766.84,
+            433.08
+          ]
+        ],
+        "reason": "no non-overlapping (766.84, 433.08) placement found in 100 attempts (exclude_bboxes=[(0.0, 233.92, 766.84, 433.08)] may be too large)"
+      },
+      {
+        "identity": "validation:3180",
+        "real_bboxes": [
+          [
+            0.0,
+            58.4,
+            1000.0,
+            609.6
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 609.6) placement found in 100 attempts (exclude_bboxes=[(0.0, 58.4, 1000.0, 609.6)] may be too large)"
+      },
+      {
+        "identity": "validation:3182",
+        "real_bboxes": [
+          [
+            192.92,
+            25.99,
+            422.28,
+            607.27
+          ]
+        ],
+        "reason": "no non-overlapping (422.28, 607.27) placement found in 100 attempts (exclude_bboxes=[(192.92, 25.99, 422.28, 607.27)] may be too large)"
+      },
+      {
+        "identity": "validation:3203",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            750.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 750.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 750.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3205",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            667.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 667.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 667.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3234",
+        "real_bboxes": [
+          [
+            0.0,
+            128.09,
+            1000.0,
+            494.78
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 494.78) placement found in 100 attempts (exclude_bboxes=[(0.0, 128.09, 1000.0, 494.78)] may be too large)"
+      },
+      {
+        "identity": "validation:3235",
+        "real_bboxes": [
+          [
+            0.0,
+            71.84,
+            1000.0,
+            647.31
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 647.31) placement found in 100 attempts (exclude_bboxes=[(0.0, 71.84, 1000.0, 647.31)] may be too large)"
+      },
+      {
+        "identity": "validation:3245",
+        "real_bboxes": [
+          [
+            0.0,
+            9.0,
+            954.53,
+            578.31
+          ]
+        ],
+        "reason": "no non-overlapping (954.53, 578.31) placement found in 100 attempts (exclude_bboxes=[(0.0, 9.0, 954.53, 578.31)] may be too large)"
+      },
+      {
+        "identity": "validation:3248",
+        "real_bboxes": [
+          [
+            0.0,
+            34.38,
+            1000.0,
+            632.62
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 632.62) placement found in 100 attempts (exclude_bboxes=[(0.0, 34.38, 1000.0, 632.62)] may be too large)"
+      },
+      {
+        "identity": "validation:3257",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            667.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 667.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 667.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3259",
+        "real_bboxes": [
+          [
+            289.77,
+            0.0,
+            710.23,
+            584.64
+          ]
+        ],
+        "reason": "no non-overlapping (710.23, 584.64) placement found in 100 attempts (exclude_bboxes=[(289.77, 0.0, 710.23, 584.64)] may be too large)"
+      },
+      {
+        "identity": "validation:3270",
+        "real_bboxes": [
+          [
+            90.53,
+            129.04,
+            909.47,
+            620.96
+          ]
+        ],
+        "reason": "no non-overlapping (909.47, 620.96) placement found in 100 attempts (exclude_bboxes=[(90.53, 129.04, 909.47, 620.96)] may be too large)"
+      },
+      {
+        "identity": "validation:3290",
+        "real_bboxes": [
+          [
+            0.0,
+            56.86,
+            854.0,
+            610.14
+          ]
+        ],
+        "reason": "no non-overlapping (854.0, 610.14) placement found in 100 attempts (exclude_bboxes=[(0.0, 56.86, 854.0, 610.14)] may be too large)"
+      },
+      {
+        "identity": "validation:3292",
+        "real_bboxes": [
+          [
+            214.48,
+            44.94,
+            785.52,
+            533.87
+          ]
+        ],
+        "reason": "no non-overlapping (785.52, 533.87) placement found in 100 attempts (exclude_bboxes=[(214.48, 44.94, 785.52, 533.87)] may be too large)"
+      },
+      {
+        "identity": "validation:3302",
+        "real_bboxes": [
+          [
+            40.52,
+            80.79,
+            871.71,
+            646.9
+          ]
+        ],
+        "reason": "no non-overlapping (871.71, 646.9) placement found in 100 attempts (exclude_bboxes=[(40.52, 80.79, 871.71, 646.9)] may be too large)"
+      },
+      {
+        "identity": "validation:3303",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            886.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 886.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 886.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3318",
+        "real_bboxes": [
+          [
+            0.0,
+            89.28,
+            1000.0,
+            561.72
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 561.72) placement found in 100 attempts (exclude_bboxes=[(0.0, 89.28, 1000.0, 561.72)] may be too large)"
+      },
+      {
+        "identity": "validation:3328",
+        "real_bboxes": [
+          [
+            179.35,
+            0.0,
+            820.65,
+            665.0
+          ]
+        ],
+        "reason": "no non-overlapping (820.65, 665.0) placement found in 100 attempts (exclude_bboxes=[(179.35, 0.0, 820.65, 665.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3329",
+        "real_bboxes": [
+          [
+            0.0,
+            69.93,
+            1000.0,
+            597.07
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 597.07) placement found in 100 attempts (exclude_bboxes=[(0.0, 69.93, 1000.0, 597.07)] may be too large)"
+      },
+      {
+        "identity": "validation:3721",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            750.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 750.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 750.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3722",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            750.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 750.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 750.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3749",
+        "real_bboxes": [
+          [
+            3.61,
+            0.0,
+            996.39,
+            449.55
+          ]
+        ],
+        "reason": "no non-overlapping (996.39, 449.55) placement found in 100 attempts (exclude_bboxes=[(3.61, 0.0, 996.39, 449.55)] may be too large)"
+      },
+      {
+        "identity": "validation:3753",
+        "real_bboxes": [
+          [
+            0.0,
+            120.5,
+            749.69,
+            422.31
+          ]
+        ],
+        "reason": "no non-overlapping (749.69, 422.31) placement found in 100 attempts (exclude_bboxes=[(0.0, 120.5, 749.69, 422.31)] may be too large)"
+      },
+      {
+        "identity": "validation:3769",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            750.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 750.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 750.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3770",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            612.48,
+            521.06
+          ]
+        ],
+        "reason": "no non-overlapping (612.48, 521.06) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 612.48, 521.06)] may be too large)"
+      },
+      {
+        "identity": "validation:3783",
+        "real_bboxes": [
+          [
+            0.0,
+            266.03,
+            667.0,
+            541.35
+          ]
+        ],
+        "reason": "no non-overlapping (667.0, 541.35) placement found in 100 attempts (exclude_bboxes=[(0.0, 266.03, 667.0, 541.35)] may be too large)"
+      },
+      {
+        "identity": "validation:3785",
+        "real_bboxes": [
+          [
+            129.03,
+            36.3,
+            835.06,
+            471.67
+          ]
+        ],
+        "reason": "no non-overlapping (835.06, 471.67) placement found in 100 attempts (exclude_bboxes=[(129.03, 36.3, 835.06, 471.67)] may be too large)"
+      },
+      {
+        "identity": "validation:3795",
+        "real_bboxes": [
+          [
+            195.21,
+            0.0,
+            804.79,
+            635.09
+          ]
+        ],
+        "reason": "no non-overlapping (804.79, 635.09) placement found in 100 attempts (exclude_bboxes=[(195.21, 0.0, 804.79, 635.09)] may be too large)"
+      },
+      {
+        "identity": "validation:3796",
+        "real_bboxes": [
+          [
+            0.0,
+            78.26,
+            1000.0,
+            588.74
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 588.74) placement found in 100 attempts (exclude_bboxes=[(0.0, 78.26, 1000.0, 588.74)] may be too large)"
+      },
+      {
+        "identity": "validation:3805",
+        "real_bboxes": [
+          [
+            0.0,
+            20.2,
+            1000.0,
+            646.8
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 646.8) placement found in 100 attempts (exclude_bboxes=[(0.0, 20.2, 1000.0, 646.8)] may be too large)"
+      },
+      {
+        "identity": "validation:3813",
+        "real_bboxes": [
+          [
+            53.03,
+            92.41,
+            877.59,
+            300.0
+          ]
+        ],
+        "reason": "no non-overlapping (877.59, 300.0) placement found in 100 attempts (exclude_bboxes=[(53.03, 92.41, 877.59, 300.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3828",
+        "real_bboxes": [
+          [
+            0.0,
+            64.34,
+            1000.0,
+            461.54
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 461.54) placement found in 100 attempts (exclude_bboxes=[(0.0, 64.34, 1000.0, 461.54)] may be too large)"
+      },
+      {
+        "identity": "validation:3874",
+        "real_bboxes": [
+          [
+            0.0,
+            83.14,
+            1000.0,
+            474.86
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 474.86) placement found in 100 attempts (exclude_bboxes=[(0.0, 83.14, 1000.0, 474.86)] may be too large)"
+      },
+      {
+        "identity": "validation:3875",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            667.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 667.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 667.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3889",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            751.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 751.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 751.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3896",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            563.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 563.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 563.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3906",
+        "real_bboxes": [
+          [
+            247.32,
+            0.0,
+            752.68,
+            397.13
+          ]
+        ],
+        "reason": "no non-overlapping (752.68, 397.13) placement found in 100 attempts (exclude_bboxes=[(247.32, 0.0, 752.68, 397.13)] may be too large)"
+      },
+      {
+        "identity": "validation:3929",
+        "real_bboxes": [
+          [
+            0.0,
+            46.95,
+            1000.0,
+            620.05
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 620.05) placement found in 100 attempts (exclude_bboxes=[(0.0, 46.95, 1000.0, 620.05)] may be too large)"
+      },
+      {
+        "identity": "validation:3930",
+        "real_bboxes": [
+          [
+            0.0,
+            43.1,
+            1000.0,
+            558.9
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 558.9) placement found in 100 attempts (exclude_bboxes=[(0.0, 43.1, 1000.0, 558.9)] may be too large)"
+      },
+      {
+        "identity": "validation:3947",
+        "real_bboxes": [
+          [
+            0.0,
+            169.78,
+            1000.0,
+            506.22
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 506.22) placement found in 100 attempts (exclude_bboxes=[(0.0, 169.78, 1000.0, 506.22)] may be too large)"
+      },
+      {
+        "identity": "validation:3960",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            1000.0,
+            667.0
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 667.0) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 1000.0, 667.0)] may be too large)"
+      },
+      {
+        "identity": "validation:3966",
+        "real_bboxes": [
+          [
+            294.49,
+            0.0,
+            418.24,
+            523.08
+          ]
+        ],
+        "reason": "no non-overlapping (418.24, 523.08) placement found in 100 attempts (exclude_bboxes=[(294.49, 0.0, 418.24, 523.08)] may be too large)"
+      },
+      {
+        "identity": "validation:3982",
+        "real_bboxes": [
+          [
+            0.0,
+            25.87,
+            1000.0,
+            598.13
+          ]
+        ],
+        "reason": "no non-overlapping (1000.0, 598.13) placement found in 100 attempts (exclude_bboxes=[(0.0, 25.87, 1000.0, 598.13)] may be too large)"
+      },
+      {
+        "identity": "validation:3995",
+        "real_bboxes": [
+          [
+            236.19,
+            0.0,
+            763.81,
+            667.0
+          ]
+        ],
+        "reason": "no non-overlapping (763.81, 667.0) placement found in 100 attempts (exclude_bboxes=[(236.19, 0.0, 763.81, 667.0)] may be too large)"
+      }
+    ],
+    "summary": {
+      "mean_control_region_delta": 0.2,
+      "mean_real_region_delta": 3.3716796875,
+      "real_minus_control": 3.1716796874999997
+    }
+  },
+  "lamp broken": {
+    "candidates_considered": 8,
+    "images": [
+      {
+        "control_bbox": [
+          7.480888648576077,
+          78.59512736624927,
+          352.27,
+          511.73
+        ],
+        "deltas": {
+          "10326": {
+            "control_region_delta": 0.46875,
+            "real_region_delta": 0.71875
+          },
+          "10588": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.15625
+          },
+          "10758": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 4.125
+          },
+          "1550": {
+            "control_region_delta": 0.35546875,
+            "real_region_delta": 0.359375
+          },
+          "2061": {
+            "control_region_delta": 0.0078125,
+            "real_region_delta": 0.1484375
+          },
+          "2189": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 7.25
+          },
+          "2575": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 1.84375
+          },
+          "260": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 2.6875
+          },
+          "2675": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 6.28125
+          },
+          "3184": {
+            "control_region_delta": 0.875,
+            "real_region_delta": 2.0
+          },
+          "324": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 4.5
+          },
+          "4595": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 1.1875
+          },
+          "4721": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 1.21875
+          },
+          "4792": {
+            "control_region_delta": 0.75,
+            "real_region_delta": 7.94140625
+          },
+          "7524": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.03125
+          },
+          "8228": {
+            "control_region_delta": 0.015625,
+            "real_region_delta": 1.23046875
+          },
+          "9024": {
+            "control_region_delta": 1.0625,
+            "real_region_delta": 3.375
+          },
+          "9284": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.53125
+          },
+          "9379": {
+            "control_region_delta": 0.02734375,
+            "real_region_delta": 6.2109375
+          },
+          "9504": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 2.46875
+          },
+          "9624": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 1.03125
+          }
+        },
+        "identity": "validation:136",
+        "real_bboxes": [
+          [
+            480.02,
+            80.46,
+            352.27,
+            511.73
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          32.142232107660696,
+          17.491266496101606,
+          300.36,
+          584.03
+        ],
+        "deltas": {
+          "10326": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 1.0625
+          },
+          "10588": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.640625
+          },
+          "10758": {
+            "control_region_delta": 0.625,
+            "real_region_delta": 3.25
+          },
+          "1550": {
+            "control_region_delta": 0.0859375,
+            "real_region_delta": 0.0390625
+          },
+          "2061": {
+            "control_region_delta": 0.046875,
+            "real_region_delta": 1.0078125
+          },
+          "2189": {
+            "control_region_delta": 0.71875,
+            "real_region_delta": 3.0
+          },
+          "2575": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 2.125
+          },
+          "260": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 3.0625
+          },
+          "2675": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 6.0625
+          },
+          "3184": {
+            "control_region_delta": 0.875,
+            "real_region_delta": 5.375
+          },
+          "324": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 2.8125
+          },
+          "4595": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 1.65625
+          },
+          "4721": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 1.25
+          },
+          "4792": {
+            "control_region_delta": 0.953125,
+            "real_region_delta": 2.453125
+          },
+          "7524": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.59375
+          },
+          "8228": {
+            "control_region_delta": 0.1015625,
+            "real_region_delta": 1.0234375
+          },
+          "9024": {
+            "control_region_delta": 0.53125,
+            "real_region_delta": 6.46875
+          },
+          "9284": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.5
+          },
+          "9379": {
+            "control_region_delta": 0.046875,
+            "real_region_delta": 5.75
+          },
+          "9504": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 1.9375
+          },
+          "9624": {
+            "control_region_delta": 0.015625,
+            "real_region_delta": 1.34375
+          }
+        },
+        "identity": "validation:300",
+        "real_bboxes": [
+          [
+            410.3,
+            43.42,
+            300.36,
+            584.03
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          4.738466466089784,
+          384.722323309092,
+          423.85,
+          265.87
+        ],
+        "deltas": {
+          "10326": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 0.5625
+          },
+          "10588": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.375
+          },
+          "10758": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 3.375
+          },
+          "1550": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.2890625
+          },
+          "2061": {
+            "control_region_delta": 0.0078125,
+            "real_region_delta": 0.6328125
+          },
+          "2189": {
+            "control_region_delta": 0.78125,
+            "real_region_delta": 4.765625
+          },
+          "2575": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 1.59375
+          },
+          "260": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 3.125
+          },
+          "2675": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 3.8125
+          },
+          "3184": {
+            "control_region_delta": 1.0625,
+            "real_region_delta": 1.0
+          },
+          "324": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.625
+          },
+          "4595": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 1.78125
+          },
+          "4721": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.453125
+          },
+          "4792": {
+            "control_region_delta": 1.21875,
+            "real_region_delta": 5.7109375
+          },
+          "7524": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.6875
+          },
+          "8228": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 1.1328125
+          },
+          "9024": {
+            "control_region_delta": 0.6875,
+            "real_region_delta": 4.375
+          },
+          "9284": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 0.09375
+          },
+          "9379": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 7.390625
+          },
+          "9504": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 2.09375
+          },
+          "9624": {
+            "control_region_delta": 0.046875,
+            "real_region_delta": 0.921875
+          }
+        },
+        "identity": "validation:957",
+        "real_bboxes": [
+          [
+            251.22,
+            112.17,
+            423.85,
+            265.87
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          23.92625616106725,
+          663.854697062431,
+          376.01,
+          249.19
+        ],
+        "deltas": {
+          "10326": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.09375
+          },
+          "10588": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.046875
+          },
+          "10758": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 2.625
+          },
+          "1550": {
+            "control_region_delta": 0.1328125,
+            "real_region_delta": 0.296875
+          },
+          "2061": {
+            "control_region_delta": 0.0234375,
+            "real_region_delta": 1.3203125
+          },
+          "2189": {
+            "control_region_delta": 0.90625,
+            "real_region_delta": 6.9609375
+          },
+          "2575": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 1.625
+          },
+          "260": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 3.375
+          },
+          "2675": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 5.5
+          },
+          "3184": {
+            "control_region_delta": 1.46875,
+            "real_region_delta": 3.515625
+          },
+          "324": {
+            "control_region_delta": 0.5625,
+            "real_region_delta": 1.875
+          },
+          "4595": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 1.6875
+          },
+          "4721": {
+            "control_region_delta": 0.234375,
+            "real_region_delta": 0.890625
+          },
+          "4792": {
+            "control_region_delta": 1.59375,
+            "real_region_delta": 6.716796875
+          },
+          "7524": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.90625
+          },
+          "8228": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 1.0546875
+          },
+          "9024": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 1.625
+          },
+          "9284": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.71875
+          },
+          "9379": {
+            "control_region_delta": 1.15625,
+            "real_region_delta": 2.96875
+          },
+          "9504": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 2.25
+          },
+          "9624": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 1.015625
+          }
+        },
+        "identity": "validation:958",
+        "real_bboxes": [
+          [
+            264.57,
+            294.61,
+            376.01,
+            249.19
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          9.85380329682679,
+          305.87429193955677,
+          481.68,
+          407.16
+        ],
+        "deltas": {
+          "10326": {
+            "control_region_delta": 0.34375,
+            "real_region_delta": 0.125
+          },
+          "10588": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.8125
+          },
+          "10758": {
+            "control_region_delta": 0.75,
+            "real_region_delta": 4.375
+          },
+          "1550": {
+            "control_region_delta": 0.1015625,
+            "real_region_delta": 0.578125
+          },
+          "2061": {
+            "control_region_delta": 0.2890625,
+            "real_region_delta": 0.8203125
+          },
+          "2189": {
+            "control_region_delta": 1.15625,
+            "real_region_delta": 5.078125
+          },
+          "2575": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 1.8125
+          },
+          "260": {
+            "control_region_delta": 0.625,
+            "real_region_delta": 4.625
+          },
+          "2675": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 6.34375
+          },
+          "3184": {
+            "control_region_delta": 1.75,
+            "real_region_delta": 7.484375
+          },
+          "324": {
+            "control_region_delta": 0.71875,
+            "real_region_delta": 1.59375
+          },
+          "4595": {
+            "control_region_delta": 0.171875,
+            "real_region_delta": 2.28125
+          },
+          "4721": {
+            "control_region_delta": 0.328125,
+            "real_region_delta": 0.8125
+          },
+          "4792": {
+            "control_region_delta": 2.796875,
+            "real_region_delta": 4.837890625
+          },
+          "7524": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 1.3125
+          },
+          "8228": {
+            "control_region_delta": 0.5859375,
+            "real_region_delta": 1.5234375
+          },
+          "9024": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 6.9375
+          },
+          "9284": {
+            "control_region_delta": 0.46875,
+            "real_region_delta": 0.09375
+          },
+          "9379": {
+            "control_region_delta": 6.15625,
+            "real_region_delta": 4.53125
+          },
+          "9504": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 2.65625
+          },
+          "9624": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 1.171875
+          }
+        },
+        "identity": "validation:960",
+        "real_bboxes": [
+          [
+            492.62,
+            237.87,
+            481.68,
+            407.16
+          ]
+        ]
+      }
+    ],
+    "neurons": [
+      260,
+      324,
+      1550,
+      2061,
+      2189,
+      2575,
+      2675,
+      3184,
+      4595,
+      4721,
+      4792,
+      7524,
+      8228,
+      9024,
+      9284,
+      9379,
+      9504,
+      9624,
+      10326,
+      10588,
+      10758
+    ],
+    "skipped_images": [
+      {
+        "identity": "validation:192",
+        "real_bboxes": [
+          [
+            103.27,
+            75.46,
+            889.96,
+            439.41
+          ]
+        ],
+        "reason": "no non-overlapping (889.96, 439.41) placement found in 100 attempts (exclude_bboxes=[(103.27, 75.46, 889.96, 439.41)] may be too large)"
+      },
+      {
+        "identity": "validation:272",
+        "real_bboxes": [
+          [
+            30.96,
+            71.01,
+            915.54,
+            476.12
+          ]
+        ],
+        "reason": "no non-overlapping (915.54, 476.12) placement found in 100 attempts (exclude_bboxes=[(30.96, 71.01, 915.54, 476.12)] may be too large)"
+      },
+      {
+        "identity": "validation:299",
+        "real_bboxes": [
+          [
+            62.11,
+            147.77,
+            756.46,
+            394.91
+          ]
+        ],
+        "reason": "no non-overlapping (756.46, 394.91) placement found in 100 attempts (exclude_bboxes=[(62.11, 147.77, 756.46, 394.91)] may be too large)"
+      }
+    ],
+    "summary": {
+      "mean_control_region_delta": 0.40089285714285716,
+      "mean_real_region_delta": 2.4607886904761904,
+      "real_minus_control": 2.059895833333333
+    }
+  },
+  "scratch": {
+    "candidates_considered": 8,
+    "images": [
+      {
+        "control_bbox": [
+          25.680912685074432,
+          481.5060586958108,
+          613.57,
+          111.7
+        ],
+        "deltas": {
+          "10758": {
+            "control_region_delta": 0.875,
+            "real_region_delta": 0.5
+          },
+          "2180": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 0.5
+          },
+          "2318": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.265625
+          },
+          "2558": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.203125
+          },
+          "2666": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.0625
+          },
+          "4228": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.03125
+          },
+          "4595": {
+            "control_region_delta": 0.28125,
+            "real_region_delta": 0.03125
+          },
+          "5163": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.125
+          },
+          "6366": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.4375
+          },
+          "6515": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.328125
+          },
+          "6606": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 0.46875
+          },
+          "6864": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.34375
+          },
+          "7140": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 1.28125
+          },
+          "7524": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.3125
+          },
+          "7878": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.5
+          },
+          "8593": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 0.09375
+          },
+          "8963": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.0
+          },
+          "9379": {
+            "control_region_delta": 1.125,
+            "real_region_delta": 1.84375
+          },
+          "9563": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 1.1875
+          },
+          "9959": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 0.71875
+          }
+        },
+        "identity": "validation:17",
+        "real_bboxes": [
+          [
+            203.03,
+            349.84,
+            613.57,
+            111.7
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          554.2727799851682,
+          3.7347886837128406,
+          171.5,
+          96.57
+        ],
+        "deltas": {
+          "10758": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 1.25
+          },
+          "2180": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 1.46875
+          },
+          "2318": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 0.140625
+          },
+          "2558": {
+            "control_region_delta": 0.234375,
+            "real_region_delta": 0.09375
+          },
+          "2666": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.03125
+          },
+          "4228": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.34375
+          },
+          "4595": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.75
+          },
+          "5163": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 0.3125
+          },
+          "6366": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 1.4375
+          },
+          "6515": {
+            "control_region_delta": 0.171875,
+            "real_region_delta": 0.46875
+          },
+          "6606": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 0.3125
+          },
+          "6864": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.59375
+          },
+          "7140": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.25
+          },
+          "7524": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.0625
+          },
+          "7878": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 0.5
+          },
+          "8593": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.0625
+          },
+          "8963": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.46875
+          },
+          "9379": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 0.75
+          },
+          "9563": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.0
+          },
+          "9959": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 0.28125
+          }
+        },
+        "identity": "validation:24",
+        "real_bboxes": [
+          [
+            486.35,
+            133.3,
+            171.5,
+            96.57
+          ],
+          [
+            297.98,
+            138.4,
+            423.67,
+            489.1
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          175.52551642140833,
+          130.4339749610675,
+          305.36,
+          694.08
+        ],
+        "deltas": {
+          "10758": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 1.25
+          },
+          "2180": {
+            "control_region_delta": 0.75,
+            "real_region_delta": 0.90625
+          },
+          "2318": {
+            "control_region_delta": 0.4375,
+            "real_region_delta": 0.3125
+          },
+          "2558": {
+            "control_region_delta": 0.015625,
+            "real_region_delta": 0.25
+          },
+          "2666": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.125
+          },
+          "4228": {
+            "control_region_delta": 0.53125,
+            "real_region_delta": 0.28125
+          },
+          "4595": {
+            "control_region_delta": 0.34375,
+            "real_region_delta": 0.0
+          },
+          "5163": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.1875
+          },
+          "6366": {
+            "control_region_delta": 0.4375,
+            "real_region_delta": 1.96875
+          },
+          "6515": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 0.21875
+          },
+          "6606": {
+            "control_region_delta": 0.59375,
+            "real_region_delta": 0.25
+          },
+          "6864": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.8125
+          },
+          "7140": {
+            "control_region_delta": 0.875,
+            "real_region_delta": 1.15625
+          },
+          "7524": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.125
+          },
+          "7878": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.625
+          },
+          "8593": {
+            "control_region_delta": 0.6875,
+            "real_region_delta": 0.34375
+          },
+          "8963": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 0.46875
+          },
+          "9379": {
+            "control_region_delta": 3.15625,
+            "real_region_delta": 7.46875
+          },
+          "9563": {
+            "control_region_delta": 0.609375,
+            "real_region_delta": 0.15625
+          },
+          "9959": {
+            "control_region_delta": 0.40625,
+            "real_region_delta": 2.875
+          }
+        },
+        "identity": "validation:105",
+        "real_bboxes": [
+          [
+            603.33,
+            71.48,
+            305.36,
+            694.08
+          ],
+          [
+            776.76,
+            64.92,
+            223.24,
+            777.08
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          117.69099238451693,
+          256.218167754226,
+          146.12,
+          164.86
+        ],
+        "deltas": {
+          "10758": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.25
+          },
+          "2180": {
+            "control_region_delta": 0.6875,
+            "real_region_delta": 0.15625
+          },
+          "2318": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.1875
+          },
+          "2558": {
+            "control_region_delta": 0.171875,
+            "real_region_delta": 0.40625
+          },
+          "2666": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 0.75
+          },
+          "4228": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.03125
+          },
+          "4595": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.15625
+          },
+          "5163": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.0625
+          },
+          "6366": {
+            "control_region_delta": 0.53125,
+            "real_region_delta": 1.1875
+          },
+          "6515": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.0
+          },
+          "6606": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.15625
+          },
+          "6864": {
+            "control_region_delta": 0.46875,
+            "real_region_delta": 0.71875
+          },
+          "7140": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 0.8125
+          },
+          "7524": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.0
+          },
+          "7878": {
+            "control_region_delta": 0.5625,
+            "real_region_delta": 1.125
+          },
+          "8593": {
+            "control_region_delta": 0.40625,
+            "real_region_delta": 0.25
+          },
+          "8963": {
+            "control_region_delta": 0.46875,
+            "real_region_delta": 0.9375
+          },
+          "9379": {
+            "control_region_delta": 2.0,
+            "real_region_delta": 4.5
+          },
+          "9563": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.15625
+          },
+          "9959": {
+            "control_region_delta": 3.3125,
+            "real_region_delta": 4.5625
+          }
+        },
+        "identity": "validation:109",
+        "real_bboxes": [
+          [
+            571.48,
+            306.68,
+            146.12,
+            164.86
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          401.4405779287503,
+          43.04367683629132,
+          247.32,
+          77.75
+        ],
+        "deltas": {
+          "10758": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.25
+          },
+          "2180": {
+            "control_region_delta": 0.5625,
+            "real_region_delta": 0.96875
+          },
+          "2318": {
+            "control_region_delta": 0.34375,
+            "real_region_delta": 0.3125
+          },
+          "2558": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.0625
+          },
+          "2666": {
+            "control_region_delta": 0.28125,
+            "real_region_delta": 0.1875
+          },
+          "4228": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.09375
+          },
+          "4595": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.21875
+          },
+          "5163": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 0.3125
+          },
+          "6366": {
+            "control_region_delta": 1.265625,
+            "real_region_delta": 1.828125
+          },
+          "6515": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.3125
+          },
+          "6606": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.25
+          },
+          "6864": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.375
+          },
+          "7140": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 0.59375
+          },
+          "7524": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.25
+          },
+          "7878": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 0.625
+          },
+          "8593": {
+            "control_region_delta": 0.03125,
+            "real_region_delta": 0.40625
+          },
+          "8963": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 0.53125
+          },
+          "9379": {
+            "control_region_delta": 2.0625,
+            "real_region_delta": 0.21875
+          },
+          "9563": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.109375
+          },
+          "9959": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 1.25
+          }
+        },
+        "identity": "validation:110",
+        "real_bboxes": [
+          [
+            233.3,
+            308.55,
+            247.32,
+            77.75
+          ]
+        ]
+      }
+    ],
+    "neurons": [
+      2180,
+      2318,
+      2558,
+      2666,
+      4228,
+      4595,
+      5163,
+      6366,
+      6515,
+      6606,
+      6864,
+      7140,
+      7524,
+      7878,
+      8593,
+      8963,
+      9379,
+      9563,
+      9959,
+      10758
+    ],
+    "skipped_images": [
+      {
+        "identity": "validation:25",
+        "real_bboxes": [
+          [
+            370.59,
+            175.11,
+            432.44,
+            493.88
+          ],
+          [
+            570.56,
+            46.78,
+            200.08,
+            162.23
+          ]
+        ],
+        "reason": "no non-overlapping (432.44, 493.88) placement found in 100 attempts (exclude_bboxes=[(370.59, 175.11, 432.44, 493.88), (570.56, 46.78, 200.08, 162.23)] may be too large)"
+      },
+      {
+        "identity": "validation:97",
+        "real_bboxes": [
+          [
+            8.34,
+            0.0,
+            991.66,
+            667.0
+          ]
+        ],
+        "reason": "no non-overlapping (991.66, 667.0) placement found in 100 attempts (exclude_bboxes=[(8.34, 0.0, 991.66, 667.0)] may be too large)"
+      },
+      {
+        "identity": "validation:107",
+        "real_bboxes": [
+          [
+            95.64,
+            144.63,
+            645.38,
+            400.9
+          ],
+          [
+            375.71,
+            167.11,
+            136.76,
+            74.94
+          ],
+          [
+            627.68,
+            97.8,
+            372.32,
+            64.63
+          ]
+        ],
+        "reason": "no non-overlapping (645.38, 400.9) placement found in 100 attempts (exclude_bboxes=[(95.64, 144.63, 645.38, 400.9), (375.71, 167.11, 136.76, 74.94), (627.68, 97.8, 372.32, 64.63)] may be too large)"
+      }
+    ],
+    "summary": {
+      "mean_control_region_delta": 0.3709375,
+      "mean_real_region_delta": 0.6415625,
+      "real_minus_control": 0.27062500000000006
+    }
+  },
+  "tire flat": {
+    "candidates_considered": 18,
+    "images": [
+      {
+        "control_bbox": [
+          623.3858270382742,
+          37.06468329208044,
+          315.19,
+          385.71
+        ],
+        "deltas": {
+          "10326": {
+            "control_region_delta": 0.28125,
+            "real_region_delta": 1.28125
+          },
+          "10874": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.2734375
+          },
+          "1439": {
+            "control_region_delta": 0.015625,
+            "real_region_delta": 1.65234375
+          },
+          "1779": {
+            "control_region_delta": 0.078125,
+            "real_region_delta": 0.40625
+          },
+          "2770": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 1.375
+          },
+          "439": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 3.359375
+          },
+          "5163": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 2.34375
+          },
+          "6787": {
+            "control_region_delta": 0.4375,
+            "real_region_delta": 2.875
+          },
+          "7133": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 0.125
+          },
+          "7140": {
+            "control_region_delta": 0.4375,
+            "real_region_delta": 2.34375
+          },
+          "7620": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 0.5
+          },
+          "7793": {
+            "control_region_delta": 0.390625,
+            "real_region_delta": 0.09375
+          },
+          "7850": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 1.1875
+          },
+          "8830": {
+            "control_region_delta": 0.203125,
+            "real_region_delta": 1.234375
+          },
+          "9024": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 5.0
+          },
+          "9379": {
+            "control_region_delta": 1.875,
+            "real_region_delta": 0.375
+          },
+          "9472": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 2.9375
+          },
+          "9504": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 1.8125
+          },
+          "9624": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 1.5
+          }
+        },
+        "identity": "validation:58",
+        "real_bboxes": [
+          [
+            281.67,
+            196.82,
+            315.19,
+            385.71
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          644.3898834388368,
+          58.51179095423214,
+          312.98,
+          296.45
+        ],
+        "deltas": {
+          "10326": {
+            "control_region_delta": 0.46875,
+            "real_region_delta": 0.46875
+          },
+          "10874": {
+            "control_region_delta": 0.0390625,
+            "real_region_delta": 0.0625
+          },
+          "1439": {
+            "control_region_delta": 0.0390625,
+            "real_region_delta": 0.40234375
+          },
+          "1779": {
+            "control_region_delta": 0.53125,
+            "real_region_delta": 0.625
+          },
+          "2770": {
+            "control_region_delta": 0.5625,
+            "real_region_delta": 0.6875
+          },
+          "439": {
+            "control_region_delta": 0.703125,
+            "real_region_delta": 1.234375
+          },
+          "5163": {
+            "control_region_delta": 0.75,
+            "real_region_delta": 1.59375
+          },
+          "6787": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.75
+          },
+          "7133": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 0.9375
+          },
+          "7140": {
+            "control_region_delta": 0.34375,
+            "real_region_delta": 0.71875
+          },
+          "7620": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.125
+          },
+          "7793": {
+            "control_region_delta": 0.28125,
+            "real_region_delta": 0.84375
+          },
+          "7850": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.46875
+          },
+          "8830": {
+            "control_region_delta": 0.109375,
+            "real_region_delta": 0.453125
+          },
+          "9024": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.25
+          },
+          "9379": {
+            "control_region_delta": 3.3125,
+            "real_region_delta": 3.75
+          },
+          "9472": {
+            "control_region_delta": 0.4296875,
+            "real_region_delta": 0.7578125
+          },
+          "9504": {
+            "control_region_delta": 0.4375,
+            "real_region_delta": 0.59375
+          },
+          "9624": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.71875
+          }
+        },
+        "identity": "validation:59",
+        "real_bboxes": [
+          [
+            162.65,
+            202.33,
+            312.98,
+            296.45
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          140.48626996714842,
+          321.18359344938455,
+          86.37,
+          110.46
+        ],
+        "deltas": {
+          "10326": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 1.625
+          },
+          "10874": {
+            "control_region_delta": 0.0234375,
+            "real_region_delta": 0.0390625
+          },
+          "1439": {
+            "control_region_delta": 0.0546875,
+            "real_region_delta": 1.10546875
+          },
+          "1779": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 0.578125
+          },
+          "2770": {
+            "control_region_delta": 0.125,
+            "real_region_delta": 0.5
+          },
+          "439": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 2.453125
+          },
+          "5163": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 2.375
+          },
+          "6787": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 2.8125
+          },
+          "7133": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.6875
+          },
+          "7140": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 1.0625
+          },
+          "7620": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 0.28125
+          },
+          "7793": {
+            "control_region_delta": 0.140625,
+            "real_region_delta": 0.359375
+          },
+          "7850": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 1.484375
+          },
+          "8830": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.625
+          },
+          "9024": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 2.625
+          },
+          "9379": {
+            "control_region_delta": 1.15625,
+            "real_region_delta": 0.90625
+          },
+          "9472": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 2.1484375
+          },
+          "9504": {
+            "control_region_delta": 0.28125,
+            "real_region_delta": 1.9375
+          },
+          "9624": {
+            "control_region_delta": 0.0625,
+            "real_region_delta": 1.53125
+          }
+        },
+        "identity": "validation:604",
+        "real_bboxes": [
+          [
+            128.87,
+            154.76,
+            86.37,
+            110.46
+          ],
+          [
+            423.93,
+            141.53,
+            355.1,
+            389.54
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          574.0103889086677,
+          225.24194526336586,
+          397.19,
+          355.29
+        ],
+        "deltas": {
+          "10326": {
+            "control_region_delta": 1.65625,
+            "real_region_delta": 0.4375
+          },
+          "10874": {
+            "control_region_delta": 0.296875,
+            "real_region_delta": 0.1484375
+          },
+          "1439": {
+            "control_region_delta": 0.859375,
+            "real_region_delta": 0.50390625
+          },
+          "1779": {
+            "control_region_delta": 1.296875,
+            "real_region_delta": 0.28125
+          },
+          "2770": {
+            "control_region_delta": 1.4375,
+            "real_region_delta": 0.125
+          },
+          "439": {
+            "control_region_delta": 1.90625,
+            "real_region_delta": 1.25
+          },
+          "5163": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 1.78125
+          },
+          "6787": {
+            "control_region_delta": 2.1875,
+            "real_region_delta": 0.6875
+          },
+          "7133": {
+            "control_region_delta": 0.5625,
+            "real_region_delta": 0.375
+          },
+          "7140": {
+            "control_region_delta": 2.4375,
+            "real_region_delta": 0.5625
+          },
+          "7620": {
+            "control_region_delta": 0.21875,
+            "real_region_delta": 0.21875
+          },
+          "7793": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.15625
+          },
+          "7850": {
+            "control_region_delta": 0.46875,
+            "real_region_delta": 0.359375
+          },
+          "8830": {
+            "control_region_delta": 1.046875,
+            "real_region_delta": 0.671875
+          },
+          "9024": {
+            "control_region_delta": 3.5,
+            "real_region_delta": 0.3125
+          },
+          "9379": {
+            "control_region_delta": 6.46875,
+            "real_region_delta": 4.625
+          },
+          "9472": {
+            "control_region_delta": 1.9375,
+            "real_region_delta": 1.3515625
+          },
+          "9504": {
+            "control_region_delta": 1.21875,
+            "real_region_delta": 0.96875
+          },
+          "9624": {
+            "control_region_delta": 0.375,
+            "real_region_delta": 0.84375
+          }
+        },
+        "identity": "validation:750",
+        "real_bboxes": [
+          [
+            163.36,
+            239.62,
+            397.19,
+            355.29
+          ]
+        ]
+      },
+      {
+        "control_bbox": [
+          104.98852199433928,
+          91.5478952385294,
+          331.83,
+          551.34
+        ],
+        "deltas": {
+          "10326": {
+            "control_region_delta": 0.6875,
+            "real_region_delta": 1.96875
+          },
+          "10874": {
+            "control_region_delta": 0.078125,
+            "real_region_delta": 0.0234375
+          },
+          "1439": {
+            "control_region_delta": 0.0078125,
+            "real_region_delta": 1.1796875
+          },
+          "1779": {
+            "control_region_delta": 0.15625,
+            "real_region_delta": 0.3125
+          },
+          "2770": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 0.9375
+          },
+          "439": {
+            "control_region_delta": 0.3125,
+            "real_region_delta": 2.734375
+          },
+          "5163": {
+            "control_region_delta": 0.1875,
+            "real_region_delta": 2.25
+          },
+          "6787": {
+            "control_region_delta": 0.0,
+            "real_region_delta": 2.0
+          },
+          "7133": {
+            "control_region_delta": 0.6875,
+            "real_region_delta": 0.625
+          },
+          "7140": {
+            "control_region_delta": 0.34375,
+            "real_region_delta": 1.46875
+          },
+          "7620": {
+            "control_region_delta": 1.0,
+            "real_region_delta": 0.03125
+          },
+          "7793": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 0.125
+          },
+          "7850": {
+            "control_region_delta": 0.078125,
+            "real_region_delta": 0.59375
+          },
+          "8830": {
+            "control_region_delta": 0.078125,
+            "real_region_delta": 1.25
+          },
+          "9024": {
+            "control_region_delta": 0.6875,
+            "real_region_delta": 4.25
+          },
+          "9379": {
+            "control_region_delta": 1.21875,
+            "real_region_delta": 0.78125
+          },
+          "9472": {
+            "control_region_delta": 0.5,
+            "real_region_delta": 2.890625
+          },
+          "9504": {
+            "control_region_delta": 0.25,
+            "real_region_delta": 2.21875
+          },
+          "9624": {
+            "control_region_delta": 0.09375,
+            "real_region_delta": 0.6875
+          }
+        },
+        "identity": "validation:751",
+        "real_bboxes": [
+          [
+            502.74,
+            0.0,
+            331.83,
+            551.34
+          ]
+        ]
+      }
+    ],
+    "neurons": [
+      439,
+      1439,
+      1779,
+      2770,
+      5163,
+      6787,
+      7133,
+      7140,
+      7620,
+      7793,
+      7850,
+      8830,
+      9024,
+      9379,
+      9472,
+      9504,
+      9624,
+      10326,
+      10874
+    ],
+    "skipped_images": [
+      {
+        "identity": "validation:60",
+        "real_bboxes": [
+          [
+            273.96,
+            48.04,
+            397.84,
+            465.06
+          ]
+        ],
+        "reason": "no non-overlapping (397.84, 465.06) placement found in 100 attempts (exclude_bboxes=[(273.96, 48.04, 397.84, 465.06)] may be too large)"
+      },
+      {
+        "identity": "validation:354",
+        "real_bboxes": [
+          [
+            265.51,
+            112.45,
+            456.89,
+            420.92
+          ]
+        ],
+        "reason": "no non-overlapping (456.89, 420.92) placement found in 100 attempts (exclude_bboxes=[(265.51, 112.45, 456.89, 420.92)] may be too large)"
+      },
+      {
+        "identity": "validation:355",
+        "real_bboxes": [
+          [
+            104.03,
+            155.31,
+            699.49,
+            473.72
+          ]
+        ],
+        "reason": "no non-overlapping (699.49, 473.72) placement found in 100 attempts (exclude_bboxes=[(104.03, 155.31, 699.49, 473.72)] may be too large)"
+      },
+      {
+        "identity": "validation:595",
+        "real_bboxes": [
+          [
+            213.16,
+            59.8,
+            597.86,
+            547.34
+          ]
+        ],
+        "reason": "no non-overlapping (597.86, 547.34) placement found in 100 attempts (exclude_bboxes=[(213.16, 59.8, 597.86, 547.34)] may be too large)"
+      },
+      {
+        "identity": "validation:605",
+        "real_bboxes": [
+          [
+            230.61,
+            124.08,
+            516.12,
+            445.41
+          ]
+        ],
+        "reason": "no non-overlapping (516.12, 445.41) placement found in 100 attempts (exclude_bboxes=[(230.61, 124.08, 516.12, 445.41)] may be too large)"
+      },
+      {
+        "identity": "validation:660",
+        "real_bboxes": [
+          [
+            222.38,
+            0.0,
+            511.35,
+            654.05
+          ]
+        ],
+        "reason": "no non-overlapping (511.35, 654.05) placement found in 100 attempts (exclude_bboxes=[(222.38, 0.0, 511.35, 654.05)] may be too large)"
+      },
+      {
+        "identity": "validation:661",
+        "real_bboxes": [
+          [
+            168.16,
+            148.33,
+            613.84,
+            524.57
+          ]
+        ],
+        "reason": "no non-overlapping (613.84, 524.57) placement found in 100 attempts (exclude_bboxes=[(168.16, 148.33, 613.84, 524.57)] may be too large)"
+      },
+      {
+        "identity": "validation:671",
+        "real_bboxes": [
+          [
+            193.51,
+            126.29,
+            582.98,
+            495.91
+          ]
+        ],
+        "reason": "no non-overlapping (582.98, 495.91) placement found in 100 attempts (exclude_bboxes=[(193.51, 126.29, 582.98, 495.91)] may be too large)"
+      },
+      {
+        "identity": "validation:672",
+        "real_bboxes": [
+          [
+            52.2,
+            0.0,
+            797.54,
+            508.88
+          ]
+        ],
+        "reason": "no non-overlapping (797.54, 508.88) placement found in 100 attempts (exclude_bboxes=[(52.2, 0.0, 797.54, 508.88)] may be too large)"
+      },
+      {
+        "identity": "validation:721",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            501.73,
+            433.6
+          ]
+        ],
+        "reason": "no non-overlapping (501.73, 433.6) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 501.73, 433.6)] may be too large)"
+      },
+      {
+        "identity": "validation:722",
+        "real_bboxes": [
+          [
+            416.43,
+            52.75,
+            431.54,
+            328.48
+          ]
+        ],
+        "reason": "no non-overlapping (431.54, 328.48) placement found in 100 attempts (exclude_bboxes=[(416.43, 52.75, 431.54, 328.48)] may be too large)"
+      },
+      {
+        "identity": "validation:731",
+        "real_bboxes": [
+          [
+            262.24,
+            244.65,
+            453.34,
+            385.45
+          ]
+        ],
+        "reason": "no non-overlapping (453.34, 385.45) placement found in 100 attempts (exclude_bboxes=[(262.24, 244.65, 453.34, 385.45)] may be too large)"
+      },
+      {
+        "identity": "validation:732",
+        "real_bboxes": [
+          [
+            0.0,
+            0.0,
+            641.84,
+            656.92
+          ]
+        ],
+        "reason": "no non-overlapping (641.84, 656.92) placement found in 100 attempts (exclude_bboxes=[(0.0, 0.0, 641.84, 656.92)] may be too large)"
+      }
+    ],
+    "summary": {
+      "mean_control_region_delta": 0.5654605263157895,
+      "mean_real_region_delta": 1.1920230263157894,
+      "real_minus_control": 0.6265624999999999
+    }
+  }
+}

@@ -23,6 +23,7 @@ from PIL import Image, ImageDraw
 from torch import Tensor, nn
 
 from members.alex_wu.experiments.stage0_cardd_baseline import resolve_device
+from members.alex_wu.experiments.stage1_jlens_pilot import CLASS_PROXY_WORDS
 from members.alex_wu.experiments.stage2_lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from members.alex_wu.experiments.stage3f_corrected_neuron_attribution import (
     TARGET_TOKEN_SEQUENCES,
@@ -69,16 +70,19 @@ def select_random_control_region(
     image_width: int,
     image_height: int,
     region_size: tuple[float, float],
-    exclude_bbox: tuple[float, float, float, float],
+    exclude_bboxes: Sequence[tuple[float, float, float, float]],
     rng: random.Random,
     max_attempts: int = 100,
 ) -> tuple[float, float, float, float]:
     """A random `(x, y, w, h)` of exactly `region_size`, fully inside the
-    image, that does not overlap `exclude_bbox` -- the control region a
-    real damage-bbox mask is compared against. Raises ValueError if no
-    such placement exists (region too big for the image) or none is
-    found within `max_attempts` draws (exclude_bbox too large a share of
-    the image)."""
+    image, that does not overlap ANY box in `exclude_bboxes` -- a single-
+    label image can carry several regions of the same class, and the
+    control must avoid all of them, not just the first one named (a
+    control that lands on a second, unmasked region of the same damage
+    isn't a control at all). Raises ValueError if no such placement
+    exists (region too big for the image) or none is found within
+    `max_attempts` draws (the excluded area is too large a share of the
+    image)."""
     w, h = region_size
     if w > image_width or h > image_height:
         raise ValueError(
@@ -88,11 +92,11 @@ def select_random_control_region(
         x = rng.uniform(0, image_width - w)
         y = rng.uniform(0, image_height - h)
         candidate = (x, y, w, h)
-        if not _overlaps(candidate, exclude_bbox):
+        if not any(_overlaps(candidate, exclude) for exclude in exclude_bboxes):
             return candidate
     raise ValueError(
         f"no non-overlapping {region_size} placement found in "
-        f"{max_attempts} attempts (exclude_bbox={exclude_bbox!r} may be too large)"
+        f"{max_attempts} attempts (exclude_bboxes={list(exclude_bboxes)!r} may be too large)"
     )
 
 
@@ -205,7 +209,11 @@ def main() -> int:
     architecture = inspect_qwen_architecture(model)
     neuron_data = load_merged_neuron_lists()
 
-    labels = ", ".join(f'"{label}"' for label in TARGET_TOKEN_SEQUENCES)
+    # Must match stage3f's own label order exactly (CLASS_PROXY_WORDS, not
+    # TARGET_TOKEN_SEQUENCES -- the two dicts hold the same 6 classes in a
+    # different order) so the forced-choice prompt is byte-identical to the
+    # one these neurons were originally characterized under.
+    labels = ", ".join(f'"{label}"' for label in CLASS_PROXY_WORDS)
     prompt = FORCED_CHOICE_PROMPT_TEMPLATE.format(labels=labels)
     rng = random.Random(RANDOM_SEED)
 
@@ -219,27 +227,38 @@ def main() -> int:
             print(f"##### {cls}: no stable neurons at layer {LOCALIZATION_LAYER}, skipping #####")
             continue
 
-        class_images = [
+        candidate_images = [
             image
             for image in split.images
             if image.eligible
             and image.labels == (cls,)
             and any(r.category == cls for r in image.regions)
-        ][:IMAGES_PER_CLASS]
-        if not class_images:
+        ]
+        if not candidate_images:
             print(f"##### {cls}: no eligible images with a matching region, skipping #####")
             continue
 
         image_records: list[dict[str, object]] = []
+        skipped_images: list[dict[str, object]] = []
         real_deltas: list[float] = []
         control_deltas: list[float] = []
+        candidates_considered = 0
 
-        for image_info in class_images:
-            region = next(r for r in image_info.regions if r.category == cls)
+        for image_info in candidate_images:
+            if len(image_records) >= IMAGES_PER_CLASS:
+                break
+            candidates_considered += 1
+
+            # A single-label image can carry several regions of this same
+            # class -- mask and exclude ALL of them, not just the first, or
+            # the "control" can land on a second, unmasked region of the
+            # same damage (a real run confirmed this happening) and the
+            # "real" condition leaves other real damage visible.
+            real_bboxes = [r.bbox_xywh for r in image_info.regions if r.category == cls]
 
             # Compute the control placement FIRST, before any forward pass --
-            # a real run found a crack image whose annotated bbox covers most
-            # of the frame, leaving no room for a non-overlapping same-size
+            # a real run found images whose annotated bbox(es) cover most of
+            # the frame, leaving no room for a non-overlapping same-size
             # control region. select_random_control_region correctly raises
             # for that case (by design); skip just this one image rather than
             # losing the whole class's run to it.
@@ -247,12 +266,19 @@ def main() -> int:
                 control_bbox = select_random_control_region(
                     image_width=image_info.width,
                     image_height=image_info.height,
-                    region_size=region.bbox_xywh[2:],
-                    exclude_bbox=region.bbox_xywh,
+                    region_size=real_bboxes[0][2:],
+                    exclude_bboxes=real_bboxes,
                     rng=rng,
                 )
             except ValueError as exc:
                 print(f"  {cls}: image={image_info.identity} skipped -- {exc}")
+                skipped_images.append(
+                    {
+                        "identity": image_info.identity,
+                        "real_bboxes": [list(b) for b in real_bboxes],
+                        "reason": str(exc),
+                    }
+                )
                 continue
 
             pil_image = Image.open(cardd_root / image_info.relative_path).convert("RGB")
@@ -267,7 +293,9 @@ def main() -> int:
                 device=device,
             )
 
-            real_masked_image = mask_region(pil_image, region.bbox_xywh)
+            real_masked_image = pil_image
+            for bbox in real_bboxes:
+                real_masked_image = mask_region(real_masked_image, bbox)
             real_masked_prepared = prepare_qwen_input(
                 processor, model.config, prompt, image=real_masked_image
             )
@@ -301,26 +329,32 @@ def main() -> int:
             image_records.append(
                 {
                     "identity": image_info.identity,
-                    "real_bbox": list(region.bbox_xywh),
+                    "real_bboxes": [list(b) for b in real_bboxes],
                     "control_bbox": list(control_bbox),
                     "deltas": {str(n): d for n, d in deltas.items()},
                 }
             )
             print(f"  {cls}: image={image_info.identity} done")
 
-        if not image_records:
-            print(f"##### {cls}: every candidate image was skipped, nothing to summarize #####")
-            continue
-
         comparison = summarize_localization_comparison(real_deltas, control_deltas)
-        print(
-            f"{cls}: {len(image_records)}/{len(class_images)} image(s) used, "
-            f"real_minus_control={comparison['real_minus_control']:.4f}"
-        )
+        if image_records:
+            print(
+                f"{cls}: {len(image_records)} image(s) used "
+                f"({candidates_considered} candidate(s) considered, "
+                f"{len(skipped_images)} skipped), "
+                f"real_minus_control={comparison['real_minus_control']:.4f}"
+            )
+        else:
+            print(
+                f"##### {cls}: every one of {candidates_considered} candidate(s) was "
+                "skipped, nothing to summarize #####"
+            )
 
         summary[cls] = {
             "neurons": stable_neurons,
             "images": image_records,
+            "skipped_images": skipped_images,
+            "candidates_considered": candidates_considered,
             "summary": comparison,
         }
         RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
