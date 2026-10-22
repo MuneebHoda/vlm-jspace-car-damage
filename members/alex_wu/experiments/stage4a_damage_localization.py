@@ -65,3 +65,38 @@ def select_random_control_region(
         f"no non-overlapping {region_size} placement found in "
         f"{max_attempts} attempts (exclude_bbox={exclude_bbox!r} may be too large)"
     )
+
+
+def compute_region_deltas(
+    baseline: dict[int, float],
+    masked_real: dict[int, float],
+    masked_control: dict[int, float],
+) -> dict[int, dict[str, float]]:
+    """For each neuron in `baseline`: how much masking the real damage
+    region moved its activation vs. how much masking the random control
+    region did. Absolute difference (never relative/percentage), so a
+    neuron that happens to read exactly 0.0 at baseline never divides by
+    zero."""
+    return {
+        neuron: {
+            "real_region_delta": abs(masked_real[neuron] - baseline[neuron]),
+            "control_region_delta": abs(masked_control[neuron] - baseline[neuron]),
+        }
+        for neuron in baseline
+    }
+
+
+def summarize_localization_comparison(
+    real_deltas: list[float], control_deltas: list[float]
+) -> dict[str, float]:
+    """Mean real-region delta vs. mean control-region delta, and their
+    gap -- a positive `real_minus_control` is the causal signal this
+    stage exists to find (mirrors
+    stage3a_neuron_attribution.summarize_ablation_comparison's shape)."""
+    mean_real = sum(real_deltas) / len(real_deltas) if real_deltas else 0.0
+    mean_control = sum(control_deltas) / len(control_deltas) if control_deltas else 0.0
+    return {
+        "mean_real_region_delta": mean_real,
+        "mean_control_region_delta": mean_control,
+        "real_minus_control": mean_real - mean_control,
+    }

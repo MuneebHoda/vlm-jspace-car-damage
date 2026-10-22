@@ -9,8 +9,10 @@ import pytest
 from PIL import Image
 
 from members.alex_wu.experiments.stage4a_damage_localization import (
+    compute_region_deltas,
     mask_region,
     select_random_control_region,
+    summarize_localization_comparison,
 )
 
 
@@ -107,3 +109,40 @@ def test_select_random_control_region_raises_when_no_placement_fits():
             rng=rng,
             max_attempts=10,
         )
+
+
+def test_compute_region_deltas_uses_absolute_difference():
+    deltas = compute_region_deltas(
+        baseline={7: 0.5, 9: -0.2},
+        masked_real={7: 0.8, 9: -0.9},
+        masked_control={7: 0.5, 9: -0.3},
+    )
+    assert deltas[7] == {
+        "real_region_delta": pytest.approx(0.3),
+        "control_region_delta": pytest.approx(0.0),
+    }
+    assert deltas[9] == {
+        "real_region_delta": pytest.approx(0.7),
+        "control_region_delta": pytest.approx(0.1),
+    }
+
+
+def test_compute_region_deltas_handles_a_zero_baseline_without_dividing():
+    deltas = compute_region_deltas(baseline={3: 0.0}, masked_real={3: 0.4}, masked_control={3: 0.0})
+    assert deltas[3]["real_region_delta"] == pytest.approx(0.4)
+
+
+def test_summarize_localization_comparison_computes_mean_and_gap():
+    summary = summarize_localization_comparison(real_deltas=[0.4, 0.6], control_deltas=[0.1, 0.1])
+    assert summary["mean_real_region_delta"] == pytest.approx(0.5)
+    assert summary["mean_control_region_delta"] == pytest.approx(0.1)
+    assert summary["real_minus_control"] == pytest.approx(0.4)
+
+
+def test_summarize_localization_comparison_handles_empty_lists():
+    summary = summarize_localization_comparison(real_deltas=[], control_deltas=[])
+    assert summary == {
+        "mean_real_region_delta": 0.0,
+        "mean_control_region_delta": 0.0,
+        "real_minus_control": 0.0,
+    }
