@@ -1,9 +1,11 @@
 # Experiment A6 — compact block-0 restoration
 
-Status: CPU implementation and saved-state reconstruction evidence only. No A6 GPU
-authorization, reservation, model generation or compatible fitted Jacobian exists.
+Status: CPU validation is complete. Fresh A6 GPU authorization was received on
+October 23, 2026; one H100 is reserved for 17:15–21:15 UTC. No audited GPU result
+or compatible fitted Jacobian is available yet. See the
+[execution status](../results/experiment-a6-v1-h100/execution-status.json).
 The [config](../configs/experiment-a6-v1-h100.json) freezes the study before new
-confirmatory outcomes. A6 and A7 do not start automatically.
+confirmatory outcomes. A7 does not start automatically.
 
 ## Evidence and dependency
 
@@ -172,8 +174,8 @@ An interrupted fit is not a complete J-Space checkpoint or scientific failure re
 
 The [resource proposal](../results/experiment-a6-v1-h100/resource-proposal.json)
 uses measured A5 H100 engineering time and measured A6 CPU replay, with new GPU
-feasibility and decomposition admission gates. **No new GPU authorization exists.**
-Propose one full H100, one queue, at most **4 hours / 16 SUs**, with an owned
+feasibility and decomposition admission gates. **Fresh A6 GPU authorization was
+received on October 23, 2026.** Execute on one full H100, one queue, at most **4 hours / 16 SUs**, with an owned
 150 GiB boot disk. GPU execution stops 45 minutes before lease end for private
 preservation; no automatic extension. Archive/dictionary hashes must verify before
 early owned-resource cleanup. The independent CPU audit follows compute release.

@@ -87,7 +87,7 @@ A5 remains open as PR #42; A4 / PR #41 is now merged into main.
 [Experiment A6](results/experiment-a6-v1-h100/README.md) implements signed compact
 restoration at A5's verified block-0 lamp region. An image-disjoint CPU replay
 retains 58.74% of delta energy with K=25 training SVD components; generated recovery
-and compatible block-0 J-Space fitting await separately authorized GPU execution.
+and compatible block-0 J-Space fitting await the authorized H100 run and audit.
 The protocol preserves ordinary/random comparators, unavailable arms and a
 donor-independent future interface. A6 depends on unmerged A5 / PR #42.
 

@@ -1,0 +1,20 @@
+{
+  "study": "experiment-a6-compact-jspace-v1-h100",
+  "status": "authorized_reserved_awaiting_activation",
+  "updated_at_utc": "2026-10-23T17:12:37.598522+00:00",
+  "producer_commit": "1a31a0dfe1069b07c4d613fb670894cb0ae8f671",
+  "authorization": "User: Run it on GPU and commit all",
+  "gpu_count": 1,
+  "execution_queues": 1,
+  "gpu_flavor": "g1.h100.pci.1",
+  "lease_start_utc": "2026-10-23T17:15:00Z",
+  "lease_end_utc": "2026-10-23T21:15:00Z",
+  "science_deadline_utc": "2026-10-23T20:30:00Z",
+  "max_hours": 4,
+  "max_project_service_units": 16,
+  "owned_boot_volume_gib": 150,
+  "prior_a5_cleanup_verified": true,
+  "raw_results_private": true,
+  "a6_gpu_results_audited": false,
+  "a7_executed": false
+}

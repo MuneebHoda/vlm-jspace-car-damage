@@ -1,7 +1,11 @@
-# Experiment A6 — CPU-validated compact restoration, GPU execution pending
+# Experiment A6 — compact restoration, authorized H100 run in progress
 
-**No A6 GPU reservation, compatible fitted block-0 Jacobian, or new model generation
-exists.** This directory contains implementation/readiness evidence and genuine CPU
+**A fresh single-H100 run is authorized and reserved for October 23, 2026,
+17:15–21:15 UTC (12:15–4:15 PM Central).** Science stops by 20:30 UTC; the final
+45 minutes are reserved for private preservation and cleanup. The immutable
+producer is `1a31a0dfe1069b07c4d613fb670894cb0ae8f671`. See
+[execution status](execution-status.json). No audited A6 GPU result or compatible
+fitted block-0 Jacobian is available yet. This directory contains implementation/readiness evidence and genuine CPU
 reconstruction measurements from previously saved A5 GPU states. It contains no
 new behavioral restoration result. A5's actual lamp-region success selects A6's
 post-block-0 lamp-region site prospectively; A6 does not select a site using its
@@ -58,7 +62,7 @@ exactly zero. No new model inference or test-image access occurred. The CPU fit
 and reconstruction run took **4.53 seconds**. Validation and source hashes are in
 [cpu-validation.json](cpu-validation.json).
 
-## What is implemented but awaits new GPU evidence
+## What is implemented and awaits audited GPU evidence
 
 The older J100 supplies only blocks 19/22/26 and cannot become a block-0 dictionary.
 Its layer-22/pre-generation intervention recovered **0/48** eligible pairs; K=25
@@ -89,7 +93,7 @@ labels, collateral metrics and paired outcomes. Six real-measurement figures are
 implemented and CPU-tested using synthetic fixtures. No unrun behavioral panels
 are exported here. Ordinary and J-Space dictionary construction, actual generation,
 best behavioral method/K, collateral improvements and empirical J-Space advantage
-are all **unknown until separately authorized execution and audit**.
+are all **unknown until the authorized execution and independent audit finish**.
 
 ## Resource proposal and executable entry points
 
@@ -150,6 +154,6 @@ magnitude or site. Report target and collateral changes on both strata, not only
 successful cases. This remains conditional on A6 review; no measured A6 result
 currently justifies choosing a winning deployment method. **A7 has not run.**
 
-Human scientific review is pending. Do not merge automatically. New A6 GPU
-resources require fresh authorization under section 12 of the user's brief;
-earlier A4/A5 approval does not carry over.
+Human scientific review is pending. Do not merge automatically. Fresh A6 GPU
+authorization was received on October 23; the four-hour / 16-SU cap applies.
+A7 has not been authorized or executed.
