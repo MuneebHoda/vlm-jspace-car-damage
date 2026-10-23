@@ -1,15 +1,17 @@
-# A6 J-Space follow-up — full fit passed; persistence fix ready
+# A6 J-Space follow-up — full dictionary built; comparison running
 
-The deterministic H100 attempt completed all four full context matrices in
-10.52 minutes. Immediate and averaged full/probe replays both matched exactly
-(maximum error 0). Dictionary construction then stopped on a filename collision:
-fit metadata and the matrix checksum sidecar both used `transport.json`. This is
-fixed by storing fit metadata as `transport-fit.json`; 457 CPU tests pass,
-including actual dictionary build/save/reload coverage. No new behavioral
-condition has executed yet. See [execution status](execution-status.json).
+The H100 run constructed all four full 3,584-by-3,584 context matrices, passed
+the probe replay check, built the full token dictionary, and started the frozen
+290-slot comparison. Independent CPU dictionary verification and behavioral
+reporting are pending; no completed-study or recovery result is claimed yet.
+See [execution status](execution-status.json).
 
-A clean retry repeats the same full fit and gates. All attempts share the original
-four-hour / 16-SU total ceiling and October 23 22:44 UTC resource deadline.
+Producer `80e03972bd57f545c80d81b65965bb0d1d5dc440` passes 457 CPU tests and Linux
+CI. It fixes deterministic replay and a fit-metadata/checksum filename collision.
+The [first](attempt-01.json) and [second](attempt-02.json) unsuccessful attempts
+are preserved with verified archives and independent cleanup. All attempts share
+the original four-hour / 16-SU ceiling, 45-minute cumulative full-fitting allowance,
+and October 23 22:44 UTC resource deadline.
 
 The [protocol](../../docs/experiment-a6-jspace-v1-h100.md) and
 [config](../../configs/experiment-a6-jspace-v1-h100.json) freeze the new run.
