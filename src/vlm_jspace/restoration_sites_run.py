@@ -46,6 +46,7 @@ GPU_PROTOCOLS = {
     "experiment-a4-token-groups-v1-a100": "A100",
     "experiment-a4-token-groups-v1-h100": "H100",
     "experiment-a5-spatial-restoration-v1-h100": "H100",
+    "experiment-a6-compact-jspace-v1-h100": "H100",
 }
 
 
@@ -57,13 +58,21 @@ def gpu_preflight(config: Mapping[str, Any]) -> dict[str, Any]:
     memory = torch.cuda.get_device_properties(0).total_memory
     if expected not in name or not torch.cuda.is_bf16_supported():
         raise ValueError(f"pilot requires the authorized {expected} with native BF16")
-    if config["study"] == "experiment-a5-spatial-restoration-v1-h100" and "MIG" in name:
+    if (
+        config["study"]
+        in ("experiment-a5-spatial-restoration-v1-h100", "experiment-a6-compact-jspace-v1-h100")
+        and "MIG" in name
+    ):
         raise ValueError("A5 requires a full PCI-passthrough GPU, not a MIG partition")
     if expected == "A100" and memory < 75 * 1024**3:
         raise ValueError("A100 protocol requires a full 80 GB GPU")
     if (
         config["study"]
-        in ("experiment-a4-token-groups-v1-h100", "experiment-a5-spatial-restoration-v1-h100")
+        in (
+            "experiment-a4-token-groups-v1-h100",
+            "experiment-a5-spatial-restoration-v1-h100",
+            "experiment-a6-compact-jspace-v1-h100",
+        )
         and memory < 75 * 1024**3
     ):
         raise ValueError("H100 protocol requires a full GPU with at least 80 GB")

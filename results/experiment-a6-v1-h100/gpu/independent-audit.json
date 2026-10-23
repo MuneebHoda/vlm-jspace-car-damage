@@ -1,0 +1,13 @@
+{
+  "generated_coordinate_comparisons": 46765,
+  "greedy_winner_relative_tolerance": 1e-05,
+  "hook_calls_checked": 5103,
+  "independent_audit_passed": true,
+  "maximum_native_or_unselected_error": 0,
+  "patches_reconstructed": 190,
+  "photo_hashes_verified": 8,
+  "processor_maps_reconstructed": 10,
+  "signed_selection_certificates_checked": 40,
+  "source_modules_verified": 57,
+  "test_images_accessed": 0
+}

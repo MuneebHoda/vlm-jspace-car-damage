@@ -1,0 +1,5654 @@
+{
+  "cell_status_counts": {
+    "completed": 210,
+    "unavailable": 80
+  },
+  "eligible_pairs": 10,
+  "independent_audit": {
+    "generated_coordinate_comparisons": 46765,
+    "greedy_winner_relative_tolerance": 1e-05,
+    "hook_calls_checked": 5103,
+    "independent_audit_passed": true,
+    "maximum_native_or_unselected_error": 0,
+    "patches_reconstructed": 190,
+    "photo_hashes_verified": 8,
+    "processor_maps_reconstructed": 10,
+    "signed_selection_certificates_checked": 40,
+    "source_modules_verified": 57,
+    "test_images_accessed": 0
+  },
+  "jspace_status": {
+    "benchmark": [
+      {
+        "peak_vram_bytes": 20896020480,
+        "prefix_length": 957,
+        "rows": 4,
+        "seconds": 0.3085512349999817,
+        "valid_positions": 940
+      },
+      {
+        "peak_vram_bytes": 20866916352,
+        "prefix_length": 950,
+        "rows": 4,
+        "seconds": 0.2666923360000055,
+        "valid_positions": 933
+      },
+      {
+        "peak_vram_bytes": 20896412672,
+        "prefix_length": 957,
+        "rows": 4,
+        "seconds": 0.26154597400000057,
+        "valid_positions": 940
+      },
+      {
+        "peak_vram_bytes": 20896412672,
+        "prefix_length": 957,
+        "rows": 4,
+        "seconds": 0.283859050999979,
+        "valid_positions": 940
+      }
+    ],
+    "forecast_seconds": 1255.1264275199628,
+    "reason": "buffered_full_jacobian_forecast_exceeds_cap",
+    "status": "blocked"
+  },
+  "limitations": [
+    "Oracle clean-reference reconstruction on eligible training pairs; not deployable steering.",
+    "K counts shared dictionary atoms; each selected position has its own signed coefficients.",
+    "Missing controls retain the full cohort; incomplete means are null; invalid JSON is unrecovered with unknown collateral labels.",
+    "Unannotated labels are not automatically false damage.",
+    "Approximate uncentered SVD is not J-Space; late-layer J100 is not reused.",
+    "No A7 or final-test execution; human scientific review pending."
+  ],
+  "paired_vs_native": [
+    {
+      "eligible_pairs": 10,
+      "k": 0,
+      "method": "native",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 0,
+      "method": "full_delta",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 0,
+      "method": "sham",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.875,
+        "median": -1.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 1,
+      "method": "svd",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.8125,
+        "median": -1.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 1,
+      "method": "ordinary",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.875,
+        "median": -1.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 1,
+      "method": "jspace",
+      "observed_pairs": 0,
+      "recovery_difference_vs_native": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 1,
+      "method": "random_svd",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.875,
+        "median": -1.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 1,
+      "method": "random_ordinary",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.875,
+        "median": -1.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 1,
+      "method": "random_jspace",
+      "observed_pairs": 0,
+      "recovery_difference_vs_native": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 5,
+      "method": "svd",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 1.0,
+        "mean": -0.125,
+        "median": 0.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 5,
+      "method": "ordinary",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.875,
+        "median": -1.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 5,
+      "method": "jspace",
+      "observed_pairs": 0,
+      "recovery_difference_vs_native": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 5,
+      "method": "random_svd",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.875,
+        "median": -1.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 5,
+      "method": "random_ordinary",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.875,
+        "median": -1.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 5,
+      "method": "random_jspace",
+      "observed_pairs": 0,
+      "recovery_difference_vs_native": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 10,
+      "method": "svd",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 1.0,
+        "mean": -0.0625,
+        "median": 0.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 10,
+      "method": "ordinary",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.875,
+        "median": -1.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 10,
+      "method": "jspace",
+      "observed_pairs": 0,
+      "recovery_difference_vs_native": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 10,
+      "method": "random_svd",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.875,
+        "median": -1.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 10,
+      "method": "random_ordinary",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.875,
+        "median": -1.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 10,
+      "method": "random_jspace",
+      "observed_pairs": 0,
+      "recovery_difference_vs_native": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 25,
+      "method": "svd",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.1875,
+        "median": 0.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 25,
+      "method": "ordinary",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.875,
+        "median": -1.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 25,
+      "method": "jspace",
+      "observed_pairs": 0,
+      "recovery_difference_vs_native": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 25,
+      "method": "random_svd",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.875,
+        "median": -1.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 25,
+      "method": "random_ordinary",
+      "observed_pairs": 10,
+      "recovery_difference_vs_native": {
+        "maximum": 0.0,
+        "mean": -0.875,
+        "median": -1.0,
+        "minimum": -1.0
+      }
+    },
+    {
+      "eligible_pairs": 10,
+      "k": 25,
+      "method": "random_jspace",
+      "observed_pairs": 0,
+      "recovery_difference_vs_native": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      }
+    }
+  ],
+  "part_b_executed": false,
+  "photographs": 8,
+  "producer": {
+    "dependency_lock_hash": "ceef857fa7051dcab1d63f69b8da95ef41ff23d58c6b6df40750ab45e102c5b4",
+    "git_commit": "379af7280f7631517082d77e6a3555ae036100ee",
+    "git_dirty": false
+  },
+  "profiles": {
+    "full_delta": [
+      1.1376532316207886,
+      1.0559563636779785,
+      1.023032307624817,
+      1.013625979423523,
+      1.0559929609298706,
+      1.2311140298843384,
+      1.0436959266662598,
+      1.1101531982421875,
+      1.0501879453659058,
+      1.0873167514801025,
+      1.0073058605194092,
+      0.9969862699508667,
+      1.058036208152771,
+      0.9955129027366638,
+      1.0865824222564697,
+      1.1294734477996826,
+      1.0142509937286377,
+      1.0093718767166138,
+      1.1283173561096191,
+      1.023141622543335,
+      1.0240496397018433,
+      1.0358407497406006,
+      1.1425365209579468,
+      1.0450159311294556,
+      1.0452390909194946,
+      0.9335622787475586,
+      1.0672051906585693,
+      1.0078481435775757,
+      1.0667279958724976,
+      1.0133196115493774,
+      1.0461763143539429,
+      1.0341542959213257
+    ],
+    "ordinary": [
+      0.19200396537780762,
+      0.20441502332687378,
+      0.18716225028038025,
+      0.19199328124523163,
+      0.1950659304857254,
+      0.19469499588012695,
+      0.19099602103233337,
+      0.19685229659080505,
+      0.1919679492712021,
+      0.20088481903076172,
+      0.2045440524816513,
+      0.19497880339622498,
+      0.18985798954963684,
+      0.19222812354564667,
+      0.18602199852466583,
+      0.19712013006210327,
+      0.18560980260372162,
+      0.18385043740272522,
+      0.20311671495437622,
+      0.18599744141101837,
+      0.19826260209083557,
+      0.1881372332572937,
+      0.1860624998807907,
+      0.20047765970230103,
+      0.1907174289226532,
+      0.1834433674812317,
+      0.20103143155574799,
+      0.1914834976196289,
+      0.18732082843780518,
+      0.19194719195365906,
+      0.19425275921821594,
+      0.18726421892642975
+    ],
+    "random_ordinary": [
+      0.19238415360450745,
+      0.19182243943214417,
+      0.1925218254327774,
+      0.1924024224281311,
+      0.1918945610523224,
+      0.19409556686878204,
+      0.19244997203350067,
+      0.19432596862316132,
+      0.19539567828178406,
+      0.19281047582626343,
+      0.18955174088478088,
+      0.19315223395824432,
+      0.1940065175294876,
+      0.19051191210746765,
+      0.19350537657737732,
+      0.19266904890537262,
+      0.19390100240707397,
+      0.19360433518886566,
+      0.19405744969844818,
+      0.19487334787845612,
+      0.1945478320121765,
+      0.1930598020553589,
+      0.1923699527978897,
+      0.1928834319114685,
+      0.19043777883052826,
+      0.1934816837310791,
+      0.19352826476097107,
+      0.19415712356567383,
+      0.1928417682647705,
+      0.19629526138305664,
+      0.1926387995481491,
+      0.1929289996623993
+    ],
+    "random_svd": [
+      0.8047622442245483,
+      0.8011833429336548,
+      0.8032305240631104,
+      0.8069307804107666,
+      0.8192026615142822,
+      0.8156077861785889,
+      0.801628828048706,
+      0.815770149230957,
+      0.8120466470718384,
+      0.8059989213943481,
+      0.811549186706543,
+      0.8127148747444153,
+      0.805001974105835,
+      0.8231987953186035,
+      0.7975094318389893,
+      0.805637776851654,
+      0.8066979050636292,
+      0.8089296817779541,
+      0.8209325075149536,
+      0.8132220506668091,
+      0.8104263544082642,
+      0.8115387558937073,
+      0.8088322877883911,
+      0.8071461915969849,
+      0.8016314506530762,
+      0.8171204328536987,
+      0.8038381338119507,
+      0.7980395555496216,
+      0.8249552249908447,
+      0.8056257367134094,
+      0.808195948600769,
+      0.7981622219085693
+    ],
+    "svd": [
+      0.9078576564788818,
+      0.8280054330825806,
+      0.793455958366394,
+      0.7461130023002625,
+      0.8395835757255554,
+      1.023120403289795,
+      0.775671660900116,
+      0.8677138090133667,
+      0.7944918274879456,
+      0.8218454718589783,
+      0.7674822807312012,
+      0.7497021555900574,
+      0.7958207130432129,
+      0.7495078444480896,
+      0.8498978614807129,
+      0.8924624919891357,
+      0.7475743293762207,
+      0.763527512550354,
+      0.8525072336196899,
+      0.7838983535766602,
+      0.7645619511604309,
+      0.7807475924491882,
+      0.8815361857414246,
+      0.8026492595672607,
+      0.8062484860420227,
+      0.6821010112762451,
+      0.8104202151298523,
+      0.7548860907554626,
+      0.8527036309242249,
+      0.7607312798500061,
+      0.7888655066490173,
+      0.7732883095741272
+    ]
+  },
+  "run_completed": true,
+  "study": "experiment-a6-compact-jspace-v1-h100",
+  "support_stability": [
+    {
+      "across_photo_support_jaccard": {
+        "maximum": 1.0,
+        "mean": 0.10714285714285714,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "eligible_photographs": 8,
+      "k": 1,
+      "method": "ordinary",
+      "observed_pairs": 10,
+      "observed_photographs": 8
+    },
+    {
+      "across_photo_support_jaccard": {
+        "maximum": 0.25,
+        "mean": 0.06845238095238095,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "eligible_photographs": 8,
+      "k": 5,
+      "method": "ordinary",
+      "observed_pairs": 10,
+      "observed_photographs": 8
+    },
+    {
+      "across_photo_support_jaccard": {
+        "maximum": 0.25,
+        "mean": 0.07461976018477566,
+        "median": 0.05263157894736842,
+        "minimum": 0.0
+      },
+      "eligible_photographs": 8,
+      "k": 10,
+      "method": "ordinary",
+      "observed_pairs": 10,
+      "observed_photographs": 8
+    },
+    {
+      "across_photo_support_jaccard": {
+        "maximum": 0.13636363636363635,
+        "mean": 0.05929160146544371,
+        "median": 0.06382978723404255,
+        "minimum": 0.0
+      },
+      "eligible_photographs": 8,
+      "k": 25,
+      "method": "ordinary",
+      "observed_pairs": 10,
+      "observed_photographs": 8
+    }
+  ],
+  "table": [
+    {
+      "annotated_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_matrix_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "bf16_rounding_l2": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "changed_token_positions": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_max": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_mean": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_fraction": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_slots": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "effective_span_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 0,
+      "margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "measured_pairs": 10,
+      "method": "corrupted",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.25,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "reconstruction_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "recovered_pairs": 0.0,
+      "recovery": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "selected_components": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unannotated_added": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 6.318512916564941,
+        "mean": 2.4802420139312744,
+        "median": 2.284072160720825,
+        "minimum": -0.2862076759338379
+      },
+      "annotation_exact": {
+        "maximum": 1.0,
+        "mean": 0.375,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 1033.6896910824744,
+        "mean": 691.6132036378197,
+        "median": 592.0236005045053,
+        "minimum": 400.2205348203135
+      },
+      "applied_cosine": {
+        "maximum": 1.0000000000000002,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 0.9999999999999997
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_retained_energy": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "bf16_rounding_l2": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 1.0,
+        "mean": 0.8125,
+        "median": 1.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 6.412199020385742,
+        "mean": 3.4571033716201782,
+        "median": 2.803957462310791,
+        "minimum": 0.2830486297607422
+      },
+      "clean_report_margin_gain": {
+        "maximum": 7.718320846557617,
+        "mean": 3.5051968097686768,
+        "median": 2.9865546226501465,
+        "minimum": 1.3093633651733398
+      },
+      "coefficient_abs_max": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_mean": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_fraction": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_slots": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "effective_span_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 0,
+      "margin_gain": {
+        "maximum": 7.718320846557617,
+        "mean": 3.96719229221344,
+        "median": 3.681702136993408,
+        "minimum": 1.3093633651733398
+      },
+      "measured_pairs": 10,
+      "method": "native",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "reconstruction_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "recovered_pairs": 9.0,
+      "recovery": {
+        "maximum": 1.0,
+        "mean": 0.875,
+        "median": 1.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "selected_components": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unannotated_added": {
+        "maximum": 2.0,
+        "mean": 0.75,
+        "median": 0.5,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 6.318512916564941,
+        "mean": 2.4802420139312744,
+        "median": 2.284072160720825,
+        "minimum": -0.2862076759338379
+      },
+      "annotation_exact": {
+        "maximum": 1.0,
+        "mean": 0.375,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 1033.6896910824744,
+        "mean": 691.6132036378197,
+        "median": 592.0236005045053,
+        "minimum": 400.2205348203135
+      },
+      "applied_cosine": {
+        "maximum": 1.0000000000000002,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 0.9999999999999997
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_retained_energy": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "bf16_rounding_l2": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 1.0,
+        "mean": 0.8125,
+        "median": 1.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 6.412199020385742,
+        "mean": 3.4571033716201782,
+        "median": 2.803957462310791,
+        "minimum": 0.2830486297607422
+      },
+      "clean_report_margin_gain": {
+        "maximum": 7.718320846557617,
+        "mean": 3.5051968097686768,
+        "median": 2.9865546226501465,
+        "minimum": 1.3093633651733398
+      },
+      "coefficient_abs_max": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_mean": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_fraction": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_slots": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "effective_span_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 0,
+      "margin_gain": {
+        "maximum": 7.718320846557617,
+        "mean": 3.96719229221344,
+        "median": 3.681702136993408,
+        "minimum": 1.3093633651733398
+      },
+      "measured_pairs": 10,
+      "method": "full_delta",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "reconstruction_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "recovered_pairs": 9.0,
+      "recovery": {
+        "maximum": 1.0,
+        "mean": 0.875,
+        "median": 1.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "selected_components": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unannotated_added": {
+        "maximum": 2.0,
+        "mean": 0.75,
+        "median": 0.5,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_matrix_rank": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_relative_error": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "applied_retained_energy": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "bf16_rounding_l2": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "changed_token_positions": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_margin_gain": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "coefficient_abs_max": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_mean": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_fraction": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_slots": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "effective_span_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 0,
+      "margin_gain": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "measured_pairs": 10,
+      "method": "sham",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.25,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "reconstruction_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "recovered_pairs": 0.0,
+      "recovery": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "selected_components": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unannotated_added": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 5.239833831787109,
+        "mean": 2.0245519876480103,
+        "median": 2.097881317138672,
+        "minimum": -0.23232650756835938
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 483.4448124903827,
+        "mean": 305.32329939592654,
+        "median": 260.73536631029026,
+        "minimum": 177.81212218068515
+      },
+      "applied_cosine": {
+        "maximum": 0.4676690714555181,
+        "mean": 0.43820065215826876,
+        "median": 0.4460123740308803,
+        "minimum": 0.3687501487807233
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 0.929528551493263,
+        "mean": 0.8982984807794143,
+        "median": 0.895024880850031,
+        "minimum": 0.8839036372719494
+      },
+      "applied_retained_energy": {
+        "maximum": 0.21873256144815723,
+        "mean": 0.19287978067939696,
+        "median": 0.1988965023884091,
+        "minimum": 0.1359887226508034
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.598211635643442,
+        "mean": 1.1460612111071165,
+        "median": 0.9885993503019734,
+        "minimum": 0.7768222737159616
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 0.5,
+        "mean": 0.0625,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 5.239833831787109,
+        "mean": 1.931820809841156,
+        "median": 2.040609836578369,
+        "minimum": -0.23232650756835938
+      },
+      "clean_report_margin_gain": {
+        "maximum": 5.760251045227051,
+        "mean": 2.0308609008789062,
+        "median": 1.6610512733459473,
+        "minimum": -0.013657569885253906
+      },
+      "coefficient_abs_max": {
+        "maximum": 84.70821843245155,
+        "mean": 68.49687201718464,
+        "median": 68.93070656726248,
+        "minimum": 53.08910845333797
+      },
+      "coefficient_abs_mean": {
+        "maximum": 25.47537092500484,
+        "mean": 22.77307917125141,
+        "median": 22.785799683458926,
+        "minimum": 18.760486667178835
+      },
+      "coefficient_fraction": {
+        "maximum": 0.00027901785714285713,
+        "mean": 0.00027901785714285713,
+        "median": 0.00027901785714285713,
+        "minimum": 0.00027901785714285713
+      },
+      "coefficient_slots": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "cosine": {
+        "maximum": 0.4676862735367646,
+        "mean": 0.4382043494019585,
+        "median": 0.4459947642324418,
+        "minimum": 0.3687500305124948
+      },
+      "effective_span_rank": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 1,
+      "margin_gain": {
+        "maximum": 5.760251045227051,
+        "mean": 2.5340645909309387,
+        "median": 2.511847734451294,
+        "minimum": -0.013657569885253906
+      },
+      "measured_pairs": 10,
+      "method": "svd",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "reconstruction_rank": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "recovered_pairs": 1.0,
+      "recovery": {
+        "maximum": 0.5,
+        "mean": 0.0625,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.9295285982674419,
+        "mean": 0.8982966170975496,
+        "median": 0.895033628229069,
+        "minimum": 0.8838945353068397
+      },
+      "retained_energy": {
+        "maximum": 0.21873045045470693,
+        "mean": 0.19288139387213554,
+        "median": 0.19891411319614682,
+        "minimum": 0.13597658500296736
+      },
+      "selected_components": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "unannotated_added": {
+        "maximum": 0.5,
+        "mean": 0.0625,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 0.24324607849121094,
+        "mean": 0.025814294815063477,
+        "median": 0.0740504264831543,
+        "minimum": -0.3377666473388672
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 46.14573818137604,
+        "mean": 31.27110162542536,
+        "median": 25.9568053795276,
+        "minimum": 21.65955981486982
+      },
+      "applied_cosine": {
+        "maximum": 0.05380956576706266,
+        "mean": 0.04544549818069743,
+        "median": 0.04517865051400508,
+        "minimum": 0.04116114911683687
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 0.9991525310002364,
+        "mean": 0.9989588137814857,
+        "median": 0.9989788204115291,
+        "minimum": 0.9985512637915435
+      },
+      "applied_retained_energy": {
+        "maximum": 0.0029288728385642258,
+        "mean": 0.002080723593447996,
+        "median": 0.00203709140704242,
+        "minimum": 0.001698751931663849
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.2274922459437658,
+        "mean": 0.9272380822469503,
+        "median": 0.8247055895145396,
+        "minimum": 0.6743231374657156
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 0.24324607849121094,
+        "mean": 0.023010849952697754,
+        "median": 0.07737541198730469,
+        "minimum": -0.3800945281982422
+      },
+      "clean_report_margin_gain": {
+        "maximum": 0.17814016342163086,
+        "mean": 0.02776515483856201,
+        "median": 0.000659942626953125,
+        "minimum": -0.07575035095214844
+      },
+      "coefficient_abs_max": {
+        "maximum": 8.93558576549588,
+        "mean": 7.521347278015115,
+        "median": 7.610420184692077,
+        "minimum": 5.7343263866939544
+      },
+      "coefficient_abs_mean": {
+        "maximum": 2.7730856076335213,
+        "mean": 2.3243882065963857,
+        "median": 2.3012491735282445,
+        "minimum": 1.973945880884526
+      },
+      "coefficient_fraction": {
+        "maximum": 0.00027901785714285713,
+        "mean": 0.00027901785714285713,
+        "median": 0.00027901785714285713,
+        "minimum": 0.00027901785714285713
+      },
+      "coefficient_slots": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "cosine": {
+        "maximum": 0.05409628640185703,
+        "mean": 0.04541239842399303,
+        "median": 0.04511607232267837,
+        "minimum": 0.04119817980372439
+      },
+      "effective_span_rank": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 1,
+      "margin_gain": {
+        "maximum": 0.17814016342163086,
+        "mean": 0.025089263916015625,
+        "median": 0.032724618911743164,
+        "minimum": -0.23383808135986328
+      },
+      "measured_pairs": 10,
+      "method": "ordinary",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.25,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "reconstruction_rank": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "recovered_pairs": 0.0,
+      "recovery": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.9991509945853321,
+        "mean": 0.9989599366558225,
+        "median": 0.9989816322345272,
+        "minimum": 0.9985357238464372
+      },
+      "retained_energy": {
+        "maximum": 0.0029264082024717288,
+        "mean": 0.0020790075828962863,
+        "median": 0.0020356979726360446,
+        "minimum": 0.0016972900191399975
+      },
+      "selected_components": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "unannotated_added": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "annotation_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_matrix_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "bf16_rounding_l2": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "changed_token_positions": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_max": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_mean": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_fraction": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_slots": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "effective_span_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 1,
+      "margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "measured_pairs": 0,
+      "method": "jspace",
+      "missing_annotated_nonlamp": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonlamp_lost": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonzero_coefficients": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "reconstruction_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "recovered_pairs": 0,
+      "recovery": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "selected_components": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unannotated_added": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unavailable_pairs": 10,
+      "unavailable_reasons": {
+        "compatible_jspace_arm_blocked": 10
+      }
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 0.5947341918945312,
+        "mean": 0.1105581521987915,
+        "median": 0.08279705047607422,
+        "minimum": -0.19438743591308594
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 483.44475588003456,
+        "mean": 305.32329971228484,
+        "median": 260.7353784625119,
+        "minimum": 177.81212769731945
+      },
+      "applied_cosine": {
+        "maximum": 0.027537361330794943,
+        "mean": 0.016976003959639212,
+        "median": 0.016072518714842547,
+        "minimum": 0.012407995144012243
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 1.0969660785522741,
+        "mean": 1.0853404084644325,
+        "median": 1.089205549917379,
+        "minimum": 1.0594854555219007
+      },
+      "applied_retained_energy": {
+        "maximum": 0.2187325102219349,
+        "mean": 0.1928797851331303,
+        "median": 0.1988965092035555,
+        "minimum": 0.13598875639927435
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.5130768902602356,
+        "mean": 1.089560415077948,
+        "median": 0.95524125341945,
+        "minimum": 0.7397306509559822
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 0.5947341918945312,
+        "mean": 0.017365753650665283,
+        "median": -0.03040790557861328,
+        "minimum": -0.4959239959716797
+      },
+      "clean_report_margin_gain": {
+        "maximum": 0.6613144874572754,
+        "mean": 0.042699992656707764,
+        "median": -0.037525177001953125,
+        "minimum": -0.19449424743652344
+      },
+      "coefficient_abs_max": {
+        "maximum": 5.847960920936336,
+        "mean": 3.4131943721503823,
+        "median": 3.4728153141282614,
+        "minimum": 2.075428183678543
+      },
+      "coefficient_abs_mean": {
+        "maximum": 1.394409233913245,
+        "mean": 0.8286633387024805,
+        "median": 0.7818716869014553,
+        "minimum": 0.6296759431548075
+      },
+      "coefficient_fraction": {
+        "maximum": 0.00027901785714285713,
+        "mean": 0.00027901785714285713,
+        "median": 0.00027901785714285713,
+        "minimum": 0.00027901785714285713
+      },
+      "coefficient_slots": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "cosine": {
+        "maximum": 0.027534743227606937,
+        "mean": 0.01696640602094853,
+        "median": 0.016058623918468733,
+        "minimum": 0.012418200745020674
+      },
+      "effective_span_rank": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 1,
+      "margin_gain": {
+        "maximum": 0.6613144874572754,
+        "mean": 0.11490654945373535,
+        "median": 0.1272141933441162,
+        "minimum": -0.19449424743652344
+      },
+      "measured_pairs": 10,
+      "method": "random_svd",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.3125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 1.0,
+        "mean": 0.1875,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "reconstruction_rank": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "recovered_pairs": 0.0,
+      "recovery": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.999922891172241,
+        "mean": 0.9998458863096686,
+        "median": 0.99987006125199,
+        "minimum": 0.9996208470792262
+      },
+      "retained_energy": {
+        "maximum": 0.0007581620846102495,
+        "mean": 0.0003081953456258062,
+        "median": 0.00025986013079053454,
+        "minimum": 0.00015421170974363335
+      },
+      "selected_components": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "unannotated_added": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 0.23157310485839844,
+        "mean": 0.004820346832275391,
+        "median": -0.01457977294921875,
+        "minimum": -0.1203460693359375
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 46.14573887733728,
+        "mean": 31.271103911475766,
+        "median": 25.95680559868616,
+        "minimum": 21.65956014301272
+      },
+      "applied_cosine": {
+        "maximum": 0.022193159013189565,
+        "mean": 0.0174880772256355,
+        "median": 0.01762794364919478,
+        "minimum": 0.012268825961100023
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 1.00041673250068,
+        "mean": 1.0002405374095995,
+        "median": 1.0002487318380495,
+        "minimum": 1.0000057019290691
+      },
+      "applied_retained_energy": {
+        "maximum": 0.0029288729273092276,
+        "mean": 0.0020807238915429077,
+        "median": 0.0020370917525801766,
+        "minimum": 0.0016987520567713207
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.2365853209751223,
+        "mean": 0.9359946827621962,
+        "median": 0.8559552821484616,
+        "minimum": 0.6536689915481364
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 0.23157310485839844,
+        "mean": -0.006710171699523926,
+        "median": 0.035809993743896484,
+        "minimum": -0.4593658447265625
+      },
+      "clean_report_margin_gain": {
+        "maximum": 0.1840195655822754,
+        "mean": 0.012577295303344727,
+        "median": 0.0008215904235839844,
+        "minimum": -0.12564468383789062
+      },
+      "coefficient_abs_max": {
+        "maximum": 5.146273434331962,
+        "mean": 3.527865912327732,
+        "median": 3.4339263051395337,
+        "minimum": 2.3945231753390255
+      },
+      "coefficient_abs_mean": {
+        "maximum": 1.0884895379621704,
+        "mean": 0.8335559436852561,
+        "median": 0.8471320483256954,
+        "minimum": 0.5981393801216264
+      },
+      "coefficient_fraction": {
+        "maximum": 0.00027901785714285713,
+        "mean": 0.00027901785714285713,
+        "median": 0.00027901785714285713,
+        "minimum": 0.00027901785714285713
+      },
+      "coefficient_slots": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "cosine": {
+        "maximum": 0.022232168988291445,
+        "mean": 0.01746891023370003,
+        "median": 0.017773929394083184,
+        "minimum": 0.012231799913409464
+      },
+      "effective_span_rank": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 1,
+      "margin_gain": {
+        "maximum": 0.1840195655822754,
+        "mean": -0.0038436055183410645,
+        "median": -0.012262344360351562,
+        "minimum": -0.12564468383789062
+      },
+      "measured_pairs": 10,
+      "method": "random_ordinary",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.3125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 1.0,
+        "mean": 0.1875,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "reconstruction_rank": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "recovered_pairs": 0.0,
+      "recovery": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.9999251887370785,
+        "mean": 0.9998369658503489,
+        "median": 0.9998419906389036,
+        "minimum": 0.9997406260197862
+      },
+      "retained_energy": {
+        "maximum": 0.0005186417467518756,
+        "mean": 0.0003260331238738654,
+        "median": 0.00031599372932553137,
+        "minimum": 0.0001496169291216819
+      },
+      "selected_components": {
+        "maximum": 1.0,
+        "mean": 1.0,
+        "median": 1.0,
+        "minimum": 1.0
+      },
+      "unannotated_added": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "annotation_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_matrix_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "bf16_rounding_l2": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "changed_token_positions": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_max": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_mean": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_fraction": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_slots": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "effective_span_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 1,
+      "margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "measured_pairs": 0,
+      "method": "random_jspace",
+      "missing_annotated_nonlamp": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonlamp_lost": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonzero_coefficients": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "reconstruction_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "recovered_pairs": 0,
+      "recovery": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "selected_components": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unannotated_added": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unavailable_pairs": 10,
+      "unavailable_reasons": {
+        "compatible_jspace_arm_blocked": 10
+      }
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 6.2762346267700195,
+        "mean": 2.3035573959350586,
+        "median": 2.0552725791931152,
+        "minimum": -0.3536653518676758
+      },
+      "annotation_exact": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 652.9147456999897,
+        "mean": 421.4029981794466,
+        "median": 359.0276103652633,
+        "minimum": 248.87660437503087
+      },
+      "applied_cosine": {
+        "maximum": 0.6400229518951314,
+        "mean": 0.609055442098292,
+        "median": 0.6124850905773803,
+        "minimum": 0.5507016935213631
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 0.8347021296589796,
+        "mean": 0.792495062838716,
+        "median": 0.7904820473207139,
+        "minimum": 0.7683557908862123
+      },
+      "applied_retained_energy": {
+        "maximum": 0.4096530145805564,
+        "mean": 0.3716027371426921,
+        "median": 0.3751305755802943,
+        "minimum": 0.303297095281131
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.5945566054011138,
+        "mean": 1.1196586927865528,
+        "median": 0.9468628604301672,
+        "minimum": 0.7564554667932385
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 1.0,
+        "mean": 0.25,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 6.2762346267700195,
+        "mean": 2.990299642086029,
+        "median": 2.4461686611175537,
+        "minimum": 0.06560134887695312
+      },
+      "clean_report_margin_gain": {
+        "maximum": 7.866380214691162,
+        "mean": 3.1386858224868774,
+        "median": 2.1316514015197754,
+        "minimum": 1.5918855667114258
+      },
+      "coefficient_abs_max": {
+        "maximum": 94.41021046781127,
+        "mean": 72.21156105744905,
+        "median": 68.93070656726248,
+        "minimum": 57.55100468996529
+      },
+      "coefficient_abs_mean": {
+        "maximum": 13.337108848387958,
+        "mean": 12.436776320317728,
+        "median": 12.616882698752072,
+        "minimum": 11.370742731952369
+      },
+      "coefficient_fraction": {
+        "maximum": 0.0013950892857142857,
+        "mean": 0.0013950892857142857,
+        "median": 0.0013950892857142857,
+        "minimum": 0.0013950892857142857
+      },
+      "coefficient_slots": {
+        "maximum": 1255.0,
+        "mean": 650.0,
+        "median": 435.0,
+        "minimum": 215.0
+      },
+      "cosine": {
+        "maximum": 0.6400273786114846,
+        "mean": 0.6090570269592617,
+        "median": 0.6124787770844761,
+        "minimum": 0.5507118698944304
+      },
+      "effective_span_rank": {
+        "maximum": 5.0,
+        "mean": 5.0,
+        "median": 5.0,
+        "minimum": 5.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 5,
+      "margin_gain": {
+        "maximum": 7.866380214691162,
+        "mean": 3.7540284395217896,
+        "median": 3.0007994174957275,
+        "minimum": 1.270585060119629
+      },
+      "measured_pairs": 10,
+      "method": "svd",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 1255.0,
+        "mean": 650.0,
+        "median": 435.0,
+        "minimum": 215.0
+      },
+      "reconstruction_rank": {
+        "maximum": 5.0,
+        "mean": 5.0,
+        "median": 5.0,
+        "minimum": 5.0
+      },
+      "recovered_pairs": 7.0,
+      "recovery": {
+        "maximum": 1.0,
+        "mean": 0.75,
+        "median": 1.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.8346954153206918,
+        "mean": 0.7924939858956139,
+        "median": 0.7904869360967637,
+        "minimum": 0.7683521032884036
+      },
+      "retained_energy": {
+        "maximum": 0.40963504537228507,
+        "mean": 0.37159813370065975,
+        "median": 0.375130347035068,
+        "minimum": 0.3032835636426167
+      },
+      "selected_components": {
+        "maximum": 5.0,
+        "mean": 5.0,
+        "median": 5.0,
+        "minimum": 5.0
+      },
+      "unannotated_added": {
+        "maximum": 2.0,
+        "mean": 0.75,
+        "median": 1.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 0.3084430694580078,
+        "mean": -0.013711690902709961,
+        "median": -0.006196022033691406,
+        "minimum": -0.2998046875
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 90.30090748179546,
+        "mean": 62.69373170714827,
+        "median": 52.114539824586686,
+        "minimum": 41.79028641961444
+      },
+      "applied_cosine": {
+        "maximum": 0.10442630278433099,
+        "mean": 0.09145054909807651,
+        "median": 0.0902793232020612,
+        "minimum": 0.08587529907743517
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 0.9963058974995085,
+        "mean": 0.9957948974958883,
+        "median": 0.9959164820058812,
+        "minimum": 0.9945326275961592
+      },
+      "applied_retained_energy": {
+        "maximum": 0.010903149309331867,
+        "mean": 0.008397155684119764,
+        "median": 0.008159196374024,
+        "minimum": 0.00739030152325187
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.3103951849527555,
+        "mean": 0.9749460886503044,
+        "median": 0.8769460841158534,
+        "minimum": 0.679559638395089
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 0.3084430694580078,
+        "mean": 0.027688324451446533,
+        "median": 0.08469390869140625,
+        "minimum": -0.2698631286621094
+      },
+      "clean_report_margin_gain": {
+        "maximum": 0.4887962341308594,
+        "mean": 0.043614864349365234,
+        "median": -0.0024766921997070312,
+        "minimum": -0.12069892883300781
+      },
+      "coefficient_abs_max": {
+        "maximum": 9.307466309993536,
+        "mean": 8.38022044228171,
+        "median": 8.248542895748084,
+        "minimum": 7.6228561681114755
+      },
+      "coefficient_abs_mean": {
+        "maximum": 2.360771927836762,
+        "mean": 2.189632705856974,
+        "median": 2.182321684850308,
+        "minimum": 1.995284580665581
+      },
+      "coefficient_fraction": {
+        "maximum": 0.0013950892857142857,
+        "mean": 0.0013950892857142857,
+        "median": 0.0013950892857142857,
+        "minimum": 0.0013950892857142857
+      },
+      "coefficient_slots": {
+        "maximum": 1255.0,
+        "mean": 650.0,
+        "median": 435.0,
+        "minimum": 215.0
+      },
+      "cosine": {
+        "maximum": 0.10441524662297634,
+        "mean": 0.09146837358858871,
+        "median": 0.09031941697796025,
+        "minimum": 0.08595750252341441
+      },
+      "effective_span_rank": {
+        "maximum": 5.0,
+        "mean": 5.0,
+        "median": 5.0,
+        "minimum": 5.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 5,
+      "margin_gain": {
+        "maximum": 0.4887962341308594,
+        "mean": 0.024811625480651855,
+        "median": -0.0024766921997070312,
+        "minimum": -0.18755340576171875
+      },
+      "measured_pairs": 10,
+      "method": "ordinary",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.3125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 1.0,
+        "mean": 0.1875,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 1255.0,
+        "mean": 650.0,
+        "median": 435.0,
+        "minimum": 215.0
+      },
+      "reconstruction_rank": {
+        "maximum": 5.0,
+        "mean": 5.0,
+        "median": 5.0,
+        "minimum": 5.0
+      },
+      "recovered_pairs": 0.0,
+      "recovery": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.9962988044557404,
+        "mean": 0.9957933512048609,
+        "median": 0.9959128470556354,
+        "minimum": 0.9945337884017126
+      },
+      "retained_energy": {
+        "maximum": 0.010902543727337007,
+        "mean": 0.008395335265700361,
+        "median": 0.00815760103701683,
+        "minimum": 0.007388692240062868
+      },
+      "selected_components": {
+        "maximum": 5.0,
+        "mean": 5.0,
+        "median": 5.0,
+        "minimum": 5.0
+      },
+      "unannotated_added": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "annotation_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_matrix_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "bf16_rounding_l2": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "changed_token_positions": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_max": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_mean": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_fraction": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_slots": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "effective_span_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 5,
+      "margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "measured_pairs": 0,
+      "method": "jspace",
+      "missing_annotated_nonlamp": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonlamp_lost": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonzero_coefficients": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "reconstruction_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "recovered_pairs": 0,
+      "recovery": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "selected_components": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unannotated_added": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unavailable_pairs": 10,
+      "unavailable_reasons": {
+        "compatible_jspace_arm_blocked": 10
+      }
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 0.1743640899658203,
+        "mean": -0.11516153812408447,
+        "median": -0.1968064308166504,
+        "minimum": -0.3257942199707031
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 652.9147380956202,
+        "mean": 421.4029954237675,
+        "median": 359.02760546392585,
+        "minimum": 248.87660513587326
+      },
+      "applied_cosine": {
+        "maximum": 0.039619458653616775,
+        "mean": 0.03703321719188018,
+        "median": 0.03688949704252751,
+        "minimum": 0.03474145024735001
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 1.1666633270460856,
+        "mean": 1.151675161238689,
+        "median": 1.1532310417438307,
+        "minimum": 1.1223450045021075
+      },
+      "applied_retained_energy": {
+        "maximum": 0.409653011094235,
+        "mean": 0.3716027325762922,
+        "median": 0.375130565432891,
+        "minimum": 0.30329709490855955
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.6809288198418673,
+        "mean": 1.1914063204096188,
+        "median": 1.0351215731358714,
+        "minimum": 0.7898366568726259
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 0.11297225952148438,
+        "mean": -0.21523767709732056,
+        "median": -0.2324237823486328,
+        "minimum": -0.8271636962890625
+      },
+      "clean_report_margin_gain": {
+        "maximum": 0.01355743408203125,
+        "mean": -0.09680646657943726,
+        "median": -0.06692743301391602,
+        "minimum": -0.36814260482788086
+      },
+      "coefficient_abs_max": {
+        "maximum": 6.092564855650992,
+        "mean": 4.491546738389583,
+        "median": 4.12501159873077,
+        "minimum": 3.6287303094923207
+      },
+      "coefficient_abs_mean": {
+        "maximum": 0.8538506369491635,
+        "mean": 0.7946813556695239,
+        "median": 0.8162530346514438,
+        "minimum": 0.6977965569374746
+      },
+      "coefficient_fraction": {
+        "maximum": 0.0013950892857142857,
+        "mean": 0.0013950892857142857,
+        "median": 0.0013950892857142857,
+        "minimum": 0.0013950892857142857
+      },
+      "coefficient_slots": {
+        "maximum": 1255.0,
+        "mean": 650.0,
+        "median": 435.0,
+        "minimum": 215.0
+      },
+      "cosine": {
+        "maximum": 0.039614348145687234,
+        "mean": 0.037031554350823774,
+        "median": 0.0368838347776622,
+        "minimum": 0.034754368317009426
+      },
+      "effective_span_rank": {
+        "maximum": 5.0,
+        "mean": 5.0,
+        "median": 5.0,
+        "minimum": 5.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 5,
+      "margin_gain": {
+        "maximum": 0.1849365234375,
+        "mean": -0.07256042957305908,
+        "median": -0.03974485397338867,
+        "minimum": -0.36814260482788086
+      },
+      "measured_pairs": 10,
+      "method": "random_svd",
+      "missing_annotated_nonlamp": {
+        "maximum": 2.0,
+        "mean": 0.375,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 1.0,
+        "mean": 0.25,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 1255.0,
+        "mean": 650.0,
+        "median": 435.0,
+        "minimum": 215.0
+      },
+      "reconstruction_rank": {
+        "maximum": 5.0,
+        "mean": 5.0,
+        "median": 5.0,
+        "minimum": 5.0
+      },
+      "recovered_pairs": 0.0,
+      "recovery": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.9993957225660172,
+        "mean": 0.9993129226553741,
+        "median": 0.999318944754108,
+        "minimum": 0.9992150436322491
+      },
+      "retained_energy": {
+        "maximum": 0.0015692965790077187,
+        "mean": 0.001373679399044146,
+        "median": 0.0013616450405332045,
+        "minimum": 0.0012081893258806564
+      },
+      "selected_components": {
+        "maximum": 5.0,
+        "mean": 5.0,
+        "median": 5.0,
+        "minimum": 5.0
+      },
+      "unannotated_added": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 0.02614593505859375,
+        "mean": -0.05159401893615723,
+        "median": -0.0343775749206543,
+        "minimum": -0.18697547912597656
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 90.3009069682992,
+        "mean": 62.69373593865035,
+        "median": 52.114538809205776,
+        "minimum": 41.79030979413753
+      },
+      "applied_cosine": {
+        "maximum": 0.03825300315284328,
+        "mean": 0.03580270349824548,
+        "median": 0.03729457858116163,
+        "minimum": 0.03164260526448413
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 1.0020003000061537,
+        "mean": 1.0009258935019005,
+        "median": 1.0008165204914996,
+        "minimum": 1.0004065774913318
+      },
+      "applied_retained_energy": {
+        "maximum": 0.01090316150623255,
+        "mean": 0.008397157697112662,
+        "median": 0.008159195898618434,
+        "minimum": 0.007390301744172579
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.306491860984898,
+        "mean": 0.9757304349220273,
+        "median": 0.8771511908535334,
+        "minimum": 0.6770230720611753
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 0.024081707000732422,
+        "mean": -0.06189984083175659,
+        "median": -0.034938812255859375,
+        "minimum": -0.2514839172363281
+      },
+      "clean_report_margin_gain": {
+        "maximum": 0.01404571533203125,
+        "mean": -0.04822283983230591,
+        "median": -0.0023169517517089844,
+        "minimum": -0.19520950317382812
+      },
+      "coefficient_abs_max": {
+        "maximum": 4.159847023367886,
+        "mean": 3.7438741804670617,
+        "median": 3.8882949226127757,
+        "minimum": 3.3231592129213916
+      },
+      "coefficient_abs_mean": {
+        "maximum": 0.864212179370284,
+        "mean": 0.7754531454118895,
+        "median": 0.7645390475500708,
+        "minimum": 0.6485917769502392
+      },
+      "coefficient_fraction": {
+        "maximum": 0.0013950892857142857,
+        "mean": 0.0013950892857142857,
+        "median": 0.0013950892857142857,
+        "minimum": 0.0013950892857142857
+      },
+      "coefficient_slots": {
+        "maximum": 1255.0,
+        "mean": 650.0,
+        "median": 435.0,
+        "minimum": 215.0
+      },
+      "cosine": {
+        "maximum": 0.0382882511003055,
+        "mean": 0.035785852485691036,
+        "median": 0.037253748294720834,
+        "minimum": 0.03159818885883842
+      },
+      "effective_span_rank": {
+        "maximum": 5.0,
+        "mean": 5.0,
+        "median": 5.0,
+        "minimum": 5.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 5,
+      "margin_gain": {
+        "maximum": 0.01404571533203125,
+        "mean": -0.019075453281402588,
+        "median": -4.1484832763671875e-05,
+        "minimum": -0.0689096450805664
+      },
+      "measured_pairs": 10,
+      "method": "random_ordinary",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.25,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 1255.0,
+        "mean": 650.0,
+        "median": 435.0,
+        "minimum": 215.0
+      },
+      "reconstruction_rank": {
+        "maximum": 5.0,
+        "mean": 5.0,
+        "median": 5.0,
+        "minimum": 5.0
+      },
+      "recovered_pairs": 0.0,
+      "recovery": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.9995006525564885,
+        "mean": 0.9993532828901135,
+        "median": 0.9993046187306722,
+        "minimum": 0.9992506702561869
+      },
+      "retained_energy": {
+        "maximum": 0.0014980348531186158,
+        "mean": 0.0012929988915866453,
+        "median": 0.0013902756468512079,
+        "minimum": 0.000998445539158812
+      },
+      "selected_components": {
+        "maximum": 5.0,
+        "mean": 5.0,
+        "median": 5.0,
+        "minimum": 5.0
+      },
+      "unannotated_added": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "annotation_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_matrix_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "bf16_rounding_l2": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "changed_token_positions": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_max": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_mean": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_fraction": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_slots": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "effective_span_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 5,
+      "margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "measured_pairs": 0,
+      "method": "random_jspace",
+      "missing_annotated_nonlamp": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonlamp_lost": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonzero_coefficients": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "reconstruction_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "recovered_pairs": 0,
+      "recovery": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "selected_components": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unannotated_added": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unavailable_pairs": 10,
+      "unavailable_reasons": {
+        "compatible_jspace_arm_blocked": 10
+      }
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 6.173135757446289,
+        "mean": 2.5331836342811584,
+        "median": 2.664761781692505,
+        "minimum": -0.18271827697753906
+      },
+      "annotation_exact": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 733.6422192708307,
+        "mean": 473.6230407092179,
+        "median": 401.0766854992212,
+        "minimum": 286.279657064051
+      },
+      "applied_cosine": {
+        "maximum": 0.7153306044821064,
+        "mean": 0.6846084513052891,
+        "median": 0.6865749285722721,
+        "minimum": 0.6258936943450112
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 0.779908381411834,
+        "mean": 0.7280550600310605,
+        "median": 0.7270439664161632,
+        "minimum": 0.6987861811446726
+      },
+      "applied_retained_energy": {
+        "maximum": 0.5116609120370849,
+        "mean": 0.46937577527489194,
+        "median": 0.4714080717663129,
+        "minimum": 0.39174811921179986
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.6131174464607998,
+        "mean": 1.1296395790302158,
+        "median": 0.9570623725071613,
+        "minimum": 0.762970676795788
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 1.0,
+        "mean": 0.375,
+        "median": 0.25,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 6.173135757446289,
+        "mean": 3.321348249912262,
+        "median": 2.738257646560669,
+        "minimum": 0.2251300811767578
+      },
+      "clean_report_margin_gain": {
+        "maximum": 8.01783037185669,
+        "mean": 3.405607044696808,
+        "median": 2.577575206756592,
+        "minimum": 1.3729944229125977
+      },
+      "coefficient_abs_max": {
+        "maximum": 94.41021046781127,
+        "mean": 72.21156105744905,
+        "median": 68.93070656726248,
+        "minimum": 57.55100468996529
+      },
+      "coefficient_abs_mean": {
+        "maximum": 10.172436060243735,
+        "mean": 9.487780558720305,
+        "median": 9.634569362043987,
+        "minimum": 8.708897501503957
+      },
+      "coefficient_fraction": {
+        "maximum": 0.0027901785714285715,
+        "mean": 0.0027901785714285715,
+        "median": 0.0027901785714285715,
+        "minimum": 0.0027901785714285715
+      },
+      "coefficient_slots": {
+        "maximum": 2510.0,
+        "mean": 1300.0,
+        "median": 870.0,
+        "minimum": 430.0
+      },
+      "cosine": {
+        "maximum": 0.7153165632438262,
+        "mean": 0.6846102882148789,
+        "median": 0.6865801360422905,
+        "minimum": 0.6258912932537992
+      },
+      "effective_span_rank": {
+        "maximum": 10.0,
+        "mean": 10.0,
+        "median": 10.0,
+        "minimum": 10.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 10,
+      "margin_gain": {
+        "maximum": 8.01783037185669,
+        "mean": 4.057951331138611,
+        "median": 3.65586519241333,
+        "minimum": 1.3729944229125977
+      },
+      "measured_pairs": 10,
+      "method": "svd",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 2510.0,
+        "mean": 1300.0,
+        "median": 870.0,
+        "minimum": 430.0
+      },
+      "reconstruction_rank": {
+        "maximum": 10.0,
+        "mean": 10.0,
+        "median": 10.0,
+        "minimum": 10.0
+      },
+      "recovered_pairs": 8.0,
+      "recovery": {
+        "maximum": 1.0,
+        "mean": 0.8125,
+        "median": 1.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.77991030832339,
+        "mean": 0.7280534810524116,
+        "median": 0.7270390554845724,
+        "minimum": 0.698800554056048
+      },
+      "retained_energy": {
+        "maximum": 0.5116777856509603,
+        "mean": 0.4693752287198965,
+        "median": 0.4714038746042519,
+        "minimum": 0.39173991097091415
+      },
+      "selected_components": {
+        "maximum": 10.0,
+        "mean": 10.0,
+        "median": 10.0,
+        "minimum": 10.0
+      },
+      "unannotated_added": {
+        "maximum": 2.0,
+        "mean": 0.8125,
+        "median": 1.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 0.5573806762695312,
+        "mean": 0.12396061420440674,
+        "median": 0.16543245315551758,
+        "minimum": -0.41266822814941406
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 123.20519385035026,
+        "mean": 84.79318362456426,
+        "median": 70.38498269408836,
+        "minimum": 55.63906400293975
+      },
+      "applied_cosine": {
+        "maximum": 0.13898686423754006,
+        "mean": 0.12366616195391011,
+        "median": 0.12015698378486928,
+        "minimum": 0.11875483765615792
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 0.9929236075670294,
+        "mean": 0.9923020568581323,
+        "median": 0.9927547554160343,
+        "minimum": 0.9902942253368562
+      },
+      "applied_retained_energy": {
+        "maximum": 0.019326841936622253,
+        "mean": 0.015335935517794202,
+        "median": 0.014445311219741484,
+        "minimum": 0.014113149414748222
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.3240067098649393,
+        "mean": 0.9823966637426045,
+        "median": 0.8831039746193168,
+        "minimum": 0.6780855748877803
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 0.5573806762695312,
+        "mean": 0.09009557962417603,
+        "median": 0.10599637031555176,
+        "minimum": -0.2809619903564453
+      },
+      "clean_report_margin_gain": {
+        "maximum": 0.6285896301269531,
+        "mean": 0.06706410646438599,
+        "median": 0.008882522583007812,
+        "minimum": -0.26935386657714844
+      },
+      "coefficient_abs_max": {
+        "maximum": 9.486443600077937,
+        "mean": 8.614414338043327,
+        "median": 8.58824039464061,
+        "minimum": 7.686062973998472
+      },
+      "coefficient_abs_mean": {
+        "maximum": 2.35539367482605,
+        "mean": 2.114439356506651,
+        "median": 2.0904916314651376,
+        "minimum": 1.8921507740281338
+      },
+      "coefficient_fraction": {
+        "maximum": 0.0027901785714285715,
+        "mean": 0.0027901785714285715,
+        "median": 0.0027901785714285715,
+        "minimum": 0.0027901785714285715
+      },
+      "coefficient_slots": {
+        "maximum": 2510.0,
+        "mean": 1300.0,
+        "median": 870.0,
+        "minimum": 430.0
+      },
+      "cosine": {
+        "maximum": 0.1390179713179393,
+        "mean": 0.1236593304398072,
+        "median": 0.12017968748998277,
+        "minimum": 0.11878911858833748
+      },
+      "effective_span_rank": {
+        "maximum": 10.0,
+        "mean": 10.0,
+        "median": 10.0,
+        "minimum": 10.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 10,
+      "margin_gain": {
+        "maximum": 0.6285896301269531,
+        "mean": 0.09736788272857666,
+        "median": 0.08844137191772461,
+        "minimum": -0.3097801208496094
+      },
+      "measured_pairs": 10,
+      "method": "ordinary",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.25,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 2510.0,
+        "mean": 1300.0,
+        "median": 870.0,
+        "minimum": 430.0
+      },
+      "reconstruction_rank": {
+        "maximum": 10.0,
+        "mean": 10.0,
+        "median": 10.0,
+        "minimum": 10.0
+      },
+      "recovered_pairs": 0.0,
+      "recovery": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.9929195059545363,
+        "mean": 0.9923027899770226,
+        "median": 0.9927520020438751,
+        "minimum": 0.990289858400383
+      },
+      "retained_energy": {
+        "maximum": 0.019325996349355376,
+        "mean": 0.015334454292727142,
+        "median": 0.014443458030503828,
+        "minimum": 0.014110854694994191
+      },
+      "selected_components": {
+        "maximum": 10.0,
+        "mean": 10.0,
+        "median": 10.0,
+        "minimum": 10.0
+      },
+      "unannotated_added": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "annotation_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_matrix_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "bf16_rounding_l2": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "changed_token_positions": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_max": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_mean": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_fraction": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_slots": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "effective_span_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 10,
+      "margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "measured_pairs": 0,
+      "method": "jspace",
+      "missing_annotated_nonlamp": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonlamp_lost": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonzero_coefficients": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "reconstruction_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "recovered_pairs": 0,
+      "recovery": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "selected_components": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unannotated_added": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unavailable_pairs": 10,
+      "unavailable_reasons": {
+        "compatible_jspace_arm_blocked": 10
+      }
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 1.0961017608642578,
+        "mean": 0.03845655918121338,
+        "median": 0.025226116180419922,
+        "minimum": -0.5782661437988281
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 733.6422177153627,
+        "mean": 473.6230455379547,
+        "median": 401.0766875614896,
+        "minimum": 286.27965591828917
+      },
+      "applied_cosine": {
+        "maximum": 0.058311070514667794,
+        "mean": 0.052394235199092365,
+        "median": 0.051948338795178475,
+        "minimum": 0.04679579986249796
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 1.2009958823356406,
+        "mean": 1.1821195827013942,
+        "median": 1.18361046090399,
+        "minimum": 1.154629551517304
+      },
+      "applied_retained_energy": {
+        "maximum": 0.5116609079414984,
+        "mean": 0.46937578488284165,
+        "median": 0.47140807490295694,
+        "minimum": 0.39174818742625206
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.7766750439303682,
+        "mean": 1.240648285895857,
+        "median": 1.0754103783654636,
+        "minimum": 0.8201343268046818
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 1.0961017608642578,
+        "mean": 0.12490516901016235,
+        "median": 0.10313606262207031,
+        "minimum": -0.39389801025390625
+      },
+      "clean_report_margin_gain": {
+        "maximum": 1.0368070602416992,
+        "mean": 0.09763461351394653,
+        "median": -0.0018994808197021484,
+        "minimum": -0.19778060913085938
+      },
+      "coefficient_abs_max": {
+        "maximum": 7.974375289217883,
+        "mean": 4.782553050922244,
+        "median": 4.520126141907358,
+        "minimum": 3.4919854800463237
+      },
+      "coefficient_abs_mean": {
+        "maximum": 0.942519215033013,
+        "mean": 0.7956872383998466,
+        "median": 0.7863962261233963,
+        "minimum": 0.6874939946102309
+      },
+      "coefficient_fraction": {
+        "maximum": 0.0027901785714285715,
+        "mean": 0.0027901785714285715,
+        "median": 0.0027901785714285715,
+        "minimum": 0.0027901785714285715
+      },
+      "coefficient_slots": {
+        "maximum": 2510.0,
+        "mean": 1300.0,
+        "median": 870.0,
+        "minimum": 430.0
+      },
+      "cosine": {
+        "maximum": 0.058307279042981074,
+        "mean": 0.052387992577027906,
+        "median": 0.051948620523864335,
+        "minimum": 0.0467742633485792
+      },
+      "effective_span_rank": {
+        "maximum": 10.0,
+        "mean": 10.0,
+        "median": 10.0,
+        "minimum": 10.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 10,
+      "margin_gain": {
+        "maximum": 1.0368070602416992,
+        "mean": 0.08108633756637573,
+        "median": 0.0032205581665039062,
+        "minimum": -0.39296531677246094
+      },
+      "measured_pairs": 10,
+      "method": "random_svd",
+      "missing_annotated_nonlamp": {
+        "maximum": 2.0,
+        "mean": 0.4375,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 1.0,
+        "mean": 0.3125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 2510.0,
+        "mean": 1300.0,
+        "median": 870.0,
+        "minimum": 430.0
+      },
+      "reconstruction_rank": {
+        "maximum": 10.0,
+        "mean": 10.0,
+        "median": 10.0,
+        "minimum": 10.0
+      },
+      "recovered_pairs": 0.0,
+      "recovery": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.9989054851627341,
+        "mean": 0.9986180591188166,
+        "median": 0.9986482987801273,
+        "minimum": 0.998298683366156
+      },
+      "retained_energy": {
+        "maximum": 0.0033997387893960358,
+        "mean": 0.0027619227730679174,
+        "median": 0.0027015671975194264,
+        "minimum": 0.0021878317118022308
+      },
+      "selected_components": {
+        "maximum": 10.0,
+        "mean": 10.0,
+        "median": 10.0,
+        "minimum": 10.0
+      },
+      "unannotated_added": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 0.20548629760742188,
+        "mean": -0.034453392028808594,
+        "median": -0.01305389404296875,
+        "minimum": -0.3451814651489258
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 123.20519362456889,
+        "mean": 84.79318404591882,
+        "median": 70.38497919713816,
+        "minimum": 55.63904191836256
+      },
+      "applied_cosine": {
+        "maximum": 0.05639649896823053,
+        "mean": 0.053016329889450035,
+        "median": 0.05268464530218121,
+        "minimum": 0.05061990408721298
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 1.0018254024463986,
+        "mean": 1.0011018360400865,
+        "median": 1.000971524243969,
+        "minimum": 1.000743296733224
+      },
+      "applied_retained_energy": {
+        "maximum": 0.01932682659398285,
+        "mean": 0.015335935269289265,
+        "median": 0.014445310939791168,
+        "minimum": 0.014113149553891749
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.3199937876025247,
+        "mean": 0.9802439475844228,
+        "median": 0.8828497422409506,
+        "minimum": 0.6825883236063017
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 0.20548629760742188,
+        "mean": 0.003763914108276367,
+        "median": 0.10677528381347656,
+        "minimum": -0.4120044708251953
+      },
+      "clean_report_margin_gain": {
+        "maximum": 0.11545753479003906,
+        "mean": 0.0028933286666870117,
+        "median": -0.0007295608520507812,
+        "minimum": -0.1263561248779297
+      },
+      "coefficient_abs_max": {
+        "maximum": 6.039606907120645,
+        "mean": 4.79681674877746,
+        "median": 4.945018626515767,
+        "minimum": 3.101690704075566
+      },
+      "coefficient_abs_mean": {
+        "maximum": 0.9161420327020577,
+        "mean": 0.8088386614197726,
+        "median": 0.8067283899448128,
+        "minimum": 0.7320333279343282
+      },
+      "coefficient_fraction": {
+        "maximum": 0.0027901785714285715,
+        "mean": 0.0027901785714285715,
+        "median": 0.0027901785714285715,
+        "minimum": 0.0027901785714285715
+      },
+      "coefficient_slots": {
+        "maximum": 2510.0,
+        "mean": 1300.0,
+        "median": 870.0,
+        "minimum": 430.0
+      },
+      "cosine": {
+        "maximum": 0.056418339185281524,
+        "mean": 0.05301926022882665,
+        "median": 0.052664991803922145,
+        "minimum": 0.050613008080632155
+      },
+      "effective_span_rank": {
+        "maximum": 10.0,
+        "mean": 10.0,
+        "median": 10.0,
+        "minimum": 10.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 10,
+      "margin_gain": {
+        "maximum": 0.11545753479003906,
+        "mean": -0.026267170906066895,
+        "median": -0.0012598037719726562,
+        "minimum": -0.188629150390625
+      },
+      "measured_pairs": 10,
+      "method": "random_ordinary",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.25,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 2510.0,
+        "mean": 1300.0,
+        "median": 870.0,
+        "minimum": 430.0
+      },
+      "reconstruction_rank": {
+        "maximum": 10.0,
+        "mean": 10.0,
+        "median": 10.0,
+        "minimum": 10.0
+      },
+      "recovered_pairs": 0.0,
+      "recovery": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.9987156204007072,
+        "mean": 0.99859084706006,
+        "median": 0.9986121318488139,
+        "minimum": 0.9984072170229814
+      },
+      "retained_energy": {
+        "maximum": 0.003183028996425472,
+        "mean": 0.0028163052615864867,
+        "median": 0.0027738095508431726,
+        "minimum": 0.002567095650020051
+      },
+      "selected_components": {
+        "maximum": 10.0,
+        "mean": 10.0,
+        "median": 10.0,
+        "minimum": 10.0
+      },
+      "unannotated_added": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "annotation_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_matrix_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "bf16_rounding_l2": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "changed_token_positions": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_max": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_mean": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_fraction": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_slots": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "effective_span_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 10,
+      "margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "measured_pairs": 0,
+      "method": "random_jspace",
+      "missing_annotated_nonlamp": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonlamp_lost": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonzero_coefficients": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "reconstruction_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "recovered_pairs": 0,
+      "recovery": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "selected_components": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unannotated_added": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unavailable_pairs": 10,
+      "unavailable_reasons": {
+        "compatible_jspace_arm_blocked": 10
+      }
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 5.255234718322754,
+        "mean": 2.355967700481415,
+        "median": 2.5747056007385254,
+        "minimum": -0.24362516403198242
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 819.5640205517867,
+        "mean": 531.1265296196282,
+        "median": 448.2365275903786,
+        "minimum": 318.71499978946684
+      },
+      "applied_cosine": {
+        "maximum": 0.796356543741447,
+        "mean": 0.7669554151610914,
+        "median": 0.7750247486362403,
+        "minimum": 0.712482531527759
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 0.7016898476422302,
+        "mean": 0.6405365078558473,
+        "median": 0.6319308591875523,
+        "minimum": 0.6048274591202004
+      },
+      "applied_retained_energy": {
+        "maximum": 0.6341708427826692,
+        "mean": 0.5888644802509202,
+        "median": 0.6006897955356381,
+        "minimum": 0.5076371249302437
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.64773646412188,
+        "mean": 1.1466474416217936,
+        "median": 0.9735278709426338,
+        "minimum": 0.7642557010580053
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 1.0,
+        "mean": 0.25,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 5.829784393310547,
+        "mean": 3.069463312625885,
+        "median": 2.4271187782287598,
+        "minimum": 0.15287017822265625
+      },
+      "clean_report_margin_gain": {
+        "maximum": 6.361510276794434,
+        "mean": 3.1712803840637207,
+        "median": 2.517674207687378,
+        "minimum": 1.0507745742797852
+      },
+      "coefficient_abs_max": {
+        "maximum": 94.41021046781127,
+        "mean": 72.21156105744905,
+        "median": 68.93070656726248,
+        "minimum": 57.55100468996529
+      },
+      "coefficient_abs_mean": {
+        "maximum": 6.711397563450552,
+        "mean": 6.330845196473117,
+        "median": 6.351674229260651,
+        "minimum": 6.0243936659057935
+      },
+      "coefficient_fraction": {
+        "maximum": 0.006975446428571429,
+        "mean": 0.006975446428571429,
+        "median": 0.006975446428571429,
+        "minimum": 0.006975446428571429
+      },
+      "coefficient_slots": {
+        "maximum": 6275.0,
+        "mean": 3250.0,
+        "median": 2175.0,
+        "minimum": 1075.0
+      },
+      "cosine": {
+        "maximum": 0.7963580990287311,
+        "mean": 0.7669580299902794,
+        "median": 0.7750269315506351,
+        "minimum": 0.7124836335496785
+      },
+      "effective_span_rank": {
+        "maximum": 25.0,
+        "mean": 25.0,
+        "median": 25.0,
+        "minimum": 25.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 25,
+      "margin_gain": {
+        "maximum": 7.131403923034668,
+        "mean": 3.7649298310279846,
+        "median": 3.739072322845459,
+        "minimum": 1.0507745742797852
+      },
+      "measured_pairs": 10,
+      "method": "svd",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 6275.0,
+        "mean": 3250.0,
+        "median": 2175.0,
+        "minimum": 1075.0
+      },
+      "reconstruction_rank": {
+        "maximum": 25.0,
+        "mean": 25.0,
+        "median": 25.0,
+        "minimum": 25.0
+      },
+      "recovered_pairs": 7.0,
+      "recovery": {
+        "maximum": 1.0,
+        "mean": 0.6875,
+        "median": 1.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.7016887286566944,
+        "mean": 0.6405334357013768,
+        "median": 0.6319281815726978,
+        "minimum": 0.604825411264561
+      },
+      "retained_energy": {
+        "maximum": 0.6341862218886519,
+        "mean": 0.5888624701946891,
+        "median": 0.6006667560918213,
+        "minimum": 0.5076329280761562
+      },
+      "selected_components": {
+        "maximum": 25.0,
+        "mean": 25.0,
+        "median": 25.0,
+        "minimum": 25.0
+      },
+      "unannotated_added": {
+        "maximum": 2.0,
+        "mean": 0.9375,
+        "median": 1.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 1.3234615325927734,
+        "mean": 0.17815840244293213,
+        "median": 0.0590968132019043,
+        "minimum": -0.409454345703125
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 181.83323290865937,
+        "mean": 125.24456044819223,
+        "median": 105.94849436487942,
+        "minimum": 81.92147972874663
+      },
+      "applied_cosine": {
+        "maximum": 0.20470127323203546,
+        "mean": 0.18312555637968786,
+        "median": 0.18051692448869108,
+        "minimum": 0.1744033914031641
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 0.9846742899610952,
+        "mean": 0.9830449921492643,
+        "median": 0.9835715858734368,
+        "minimum": 0.9788244933827093
+      },
+      "applied_retained_energy": {
+        "maximum": 0.0418983423030197,
+        "mean": 0.033620866875215726,
+        "median": 0.032585195945770244,
+        "minimum": 0.030421984053552127
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.3367555737070713,
+        "mean": 0.9925106108883153,
+        "median": 0.8844215248029648,
+        "minimum": 0.6866189434227287
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 1.3234615325927734,
+        "mean": 0.1838483214378357,
+        "median": 0.08225655555725098,
+        "minimum": -0.340576171875
+      },
+      "clean_report_margin_gain": {
+        "maximum": 1.3861422538757324,
+        "mean": 0.1876698136329651,
+        "median": 0.0393834114074707,
+        "minimum": -0.13587570190429688
+      },
+      "coefficient_abs_max": {
+        "maximum": 11.015258351549079,
+        "mean": 9.19924281750292,
+        "median": 9.157631246575793,
+        "minimum": 7.640498441353871
+      },
+      "coefficient_abs_mean": {
+        "maximum": 2.1717086330680466,
+        "mean": 1.9949394141266843,
+        "median": 1.9934185437723482,
+        "minimum": 1.7632161879091273
+      },
+      "coefficient_fraction": {
+        "maximum": 0.006975446428571429,
+        "mean": 0.006975446428571429,
+        "median": 0.006975446428571429,
+        "minimum": 0.006975446428571429
+      },
+      "coefficient_slots": {
+        "maximum": 6275.0,
+        "mean": 3250.0,
+        "median": 2175.0,
+        "minimum": 1075.0
+      },
+      "cosine": {
+        "maximum": 0.2046828680982389,
+        "mean": 0.18312481731031505,
+        "median": 0.18050720848874524,
+        "minimum": 0.1744158289666319
+      },
+      "effective_span_rank": {
+        "maximum": 25.0,
+        "mean": 25.0,
+        "median": 25.0,
+        "minimum": 25.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 25,
+      "margin_gain": {
+        "maximum": 1.3861422538757324,
+        "mean": 0.20515161752700806,
+        "median": 0.08242177963256836,
+        "minimum": -0.31302356719970703
+      },
+      "measured_pairs": 10,
+      "method": "ordinary",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.25,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 6275.0,
+        "mean": 3250.0,
+        "median": 2175.0,
+        "minimum": 1075.0
+      },
+      "reconstruction_rank": {
+        "maximum": 25.0,
+        "mean": 25.0,
+        "median": 25.0,
+        "minimum": 25.0
+      },
+      "recovered_pairs": 0.0,
+      "recovery": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.9846720868420519,
+        "mean": 0.9830452120768598,
+        "median": 0.9835733562502876,
+        "minimum": 0.9788283422066831
+      },
+      "retained_energy": {
+        "maximum": 0.04189507649292076,
+        "mean": 0.03361895844595249,
+        "median": 0.032583433306629876,
+        "minimum": 0.030420881394117506
+      },
+      "selected_components": {
+        "maximum": 25.0,
+        "mean": 25.0,
+        "median": 25.0,
+        "minimum": 25.0
+      },
+      "unannotated_added": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "annotation_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_matrix_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "bf16_rounding_l2": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "changed_token_positions": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_max": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_mean": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_fraction": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_slots": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "effective_span_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 25,
+      "margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "measured_pairs": 0,
+      "method": "jspace",
+      "missing_annotated_nonlamp": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonlamp_lost": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonzero_coefficients": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "reconstruction_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "recovered_pairs": 0,
+      "recovery": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "selected_components": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unannotated_added": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unavailable_pairs": 10,
+      "unavailable_reasons": {
+        "compatible_jspace_arm_blocked": 10
+      }
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 0.2214031219482422,
+        "mean": 0.050086259841918945,
+        "median": 0.06136322021484375,
+        "minimum": -0.20705413818359375
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 819.5640092504366,
+        "mean": 531.1265238611262,
+        "median": 448.2365181885919,
+        "minimum": 318.71500360169034
+      },
+      "applied_cosine": {
+        "maximum": 0.08855507577362143,
+        "mean": 0.08364063998060377,
+        "median": 0.08364937889218815,
+        "minimum": 0.08031338579294578
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 1.2267813699866865,
+        "mean": 1.20846375059837,
+        "median": 1.211858877136654,
+        "minimum": 1.1771061988357474
+      },
+      "applied_retained_energy": {
+        "maximum": 0.6341708579535962,
+        "mean": 0.5888644673848303,
+        "median": 0.6006897541828411,
+        "minimum": 0.5076371150360044
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.8589702601065616,
+        "mean": 1.2921124400885458,
+        "median": 1.120773254186892,
+        "minimum": 0.8485234607693852
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 0.23271942138671875,
+        "mean": 0.10206776857376099,
+        "median": 0.1325225830078125,
+        "minimum": -0.17479705810546875
+      },
+      "clean_report_margin_gain": {
+        "maximum": 0.5096263885498047,
+        "mean": 0.07271385192871094,
+        "median": 0.008738040924072266,
+        "minimum": -0.12370681762695312
+      },
+      "coefficient_abs_max": {
+        "maximum": 7.071630456024222,
+        "mean": 5.625532058723349,
+        "median": 5.581772170424848,
+        "minimum": 3.9758383337869674
+      },
+      "coefficient_abs_mean": {
+        "maximum": 0.8524834897079875,
+        "mean": 0.8028088275941542,
+        "median": 0.8095246423155977,
+        "minimum": 0.7418053115823058
+      },
+      "coefficient_fraction": {
+        "maximum": 0.006975446428571429,
+        "mean": 0.006975446428571429,
+        "median": 0.006975446428571429,
+        "minimum": 0.006975446428571429
+      },
+      "coefficient_slots": {
+        "maximum": 6275.0,
+        "mean": 3250.0,
+        "median": 2175.0,
+        "minimum": 1075.0
+      },
+      "cosine": {
+        "maximum": 0.0885531210277446,
+        "mean": 0.08363811288946625,
+        "median": 0.08364654613940041,
+        "minimum": 0.0803168320965455
+      },
+      "effective_span_rank": {
+        "maximum": 25.0,
+        "mean": 25.0,
+        "median": 25.0,
+        "minimum": 25.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 25,
+      "margin_gain": {
+        "maximum": 0.5096263885498047,
+        "mean": 0.11899107694625854,
+        "median": 0.049490928649902344,
+        "minimum": -0.06601333618164062
+      },
+      "measured_pairs": 10,
+      "method": "random_svd",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.3125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 1.0,
+        "mean": 0.1875,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 6275.0,
+        "mean": 3250.0,
+        "median": 2175.0,
+        "minimum": 1075.0
+      },
+      "reconstruction_rank": {
+        "maximum": 25.0,
+        "mean": 25.0,
+        "median": 25.0,
+        "minimum": 25.0
+      },
+      "recovered_pairs": 0.0,
+      "recovery": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.9967659926057721,
+        "mean": 0.9964925777559231,
+        "median": 0.9964951592479223,
+        "minimum": 0.9960714556477601
+      },
+      "retained_energy": {
+        "maximum": 0.007841655243754424,
+        "mean": 0.007002492011889678,
+        "median": 0.006997393055231988,
+        "minimum": 0.006457512361059586
+      },
+      "selected_components": {
+        "maximum": 25.0,
+        "mean": 25.0,
+        "median": 25.0,
+        "minimum": 25.0
+      },
+      "unannotated_added": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": 0.3545112609863281,
+        "mean": 0.058403968811035156,
+        "median": 0.08402490615844727,
+        "minimum": -0.23864173889160156
+      },
+      "annotation_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": 181.83323363119734,
+        "mean": 125.24455937662714,
+        "median": 105.94849126937598,
+        "minimum": 81.9214750420545
+      },
+      "applied_cosine": {
+        "maximum": 0.08764532557716301,
+        "mean": 0.08297828780608953,
+        "median": 0.08296399221551475,
+        "minimum": 0.08005676764996082
+      },
+      "applied_matrix_rank": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "applied_relative_error": {
+        "maximum": 1.0043762866677002,
+        "mean": 1.0016173928052372,
+        "median": 1.001262630249553,
+        "minimum": 1.0000542069588039
+      },
+      "applied_retained_energy": {
+        "maximum": 0.04189833750904804,
+        "mean": 0.033620866077112205,
+        "median": 0.03258519505668324,
+        "minimum": 0.03042198359052072
+      },
+      "bf16_rounding_l2": {
+        "maximum": 1.3334554555375293,
+        "mean": 0.9883074257818489,
+        "median": 0.885928803584596,
+        "minimum": 0.688565018942846
+      },
+      "changed_token_positions": {
+        "maximum": 251.0,
+        "mean": 130.0,
+        "median": 87.0,
+        "minimum": 43.0
+      },
+      "clean_exact": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "clean_report_ll_gain": {
+        "maximum": 0.24222469329833984,
+        "mean": 0.004484415054321289,
+        "median": 0.05112314224243164,
+        "minimum": -0.2971954345703125
+      },
+      "clean_report_margin_gain": {
+        "maximum": 0.06811904907226562,
+        "mean": -0.01686716079711914,
+        "median": -0.004899024963378906,
+        "minimum": -0.12096023559570312
+      },
+      "coefficient_abs_max": {
+        "maximum": 8.338518721318591,
+        "mean": 5.737413662743592,
+        "median": 5.513084937475636,
+        "minimum": 4.167417221066491
+      },
+      "coefficient_abs_mean": {
+        "maximum": 0.8742046104099288,
+        "mean": 0.7941229466137294,
+        "median": 0.7957516490861676,
+        "minimum": 0.7287228448319278
+      },
+      "coefficient_fraction": {
+        "maximum": 0.006975446428571429,
+        "mean": 0.006975446428571429,
+        "median": 0.006975446428571429,
+        "minimum": 0.006975446428571429
+      },
+      "coefficient_slots": {
+        "maximum": 6275.0,
+        "mean": 3250.0,
+        "median": 2175.0,
+        "minimum": 1075.0
+      },
+      "cosine": {
+        "maximum": 0.08766041640143203,
+        "mean": 0.08297245557006323,
+        "median": 0.08295034452576001,
+        "minimum": 0.08004600223241447
+      },
+      "effective_span_rank": {
+        "maximum": 25.0,
+        "mean": 25.0,
+        "median": 25.0,
+        "minimum": 25.0
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 25,
+      "margin_gain": {
+        "maximum": 0.19172191619873047,
+        "mean": 0.0013895034790039062,
+        "median": -0.001971006393432617,
+        "minimum": -0.12531757354736328
+      },
+      "measured_pairs": 10,
+      "method": "random_ordinary",
+      "missing_annotated_nonlamp": {
+        "maximum": 1.0,
+        "mean": 0.25,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonlamp_lost": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "nonzero_coefficients": {
+        "maximum": 6275.0,
+        "mean": 3250.0,
+        "median": 2175.0,
+        "minimum": 1075.0
+      },
+      "reconstruction_rank": {
+        "maximum": 25.0,
+        "mean": 25.0,
+        "median": 25.0,
+        "minimum": 25.0
+      },
+      "recovered_pairs": 0.0,
+      "recovery": {
+        "maximum": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "relative_error": {
+        "maximum": 0.9967884930669935,
+        "mean": 0.9965486185318779,
+        "median": 0.9965533720379365,
+        "minimum": 0.9961504160498679
+      },
+      "retained_energy": {
+        "maximum": 0.007684348603672448,
+        "mean": 0.0068908065082379216,
+        "median": 0.006881372416676067,
+        "minimum": 0.006412665889009244
+      },
+      "selected_components": {
+        "maximum": 25.0,
+        "mean": 25.0,
+        "median": 25.0,
+        "minimum": 25.0
+      },
+      "unannotated_added": {
+        "maximum": 1.0,
+        "mean": 0.125,
+        "median": 0.0,
+        "minimum": 0.0
+      },
+      "unavailable_pairs": 0,
+      "unavailable_reasons": {}
+    },
+    {
+      "annotated_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "annotation_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_bf16_edit_norm": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_matrix_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "applied_retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "bf16_rounding_l2": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "changed_token_positions": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_exact": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_ll_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "clean_report_margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_max": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_abs_mean": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_fraction": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "coefficient_slots": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "cosine": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "effective_span_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "eligible_pairs": 10,
+      "failed_pairs": 0,
+      "invalid_json": 0,
+      "k": 25,
+      "margin_gain": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "measured_pairs": 0,
+      "method": "random_jspace",
+      "missing_annotated_nonlamp": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonlamp_lost": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "nonzero_coefficients": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "reconstruction_rank": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "recovered_pairs": 0,
+      "recovery": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "relative_error": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "retained_energy": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "selected_components": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unannotated_added": {
+        "maximum": null,
+        "mean": null,
+        "median": null,
+        "minimum": null
+      },
+      "unavailable_pairs": 10,
+      "unavailable_reasons": {
+        "compatible_jspace_arm_blocked": 10
+      }
+    }
+  ]
+}
