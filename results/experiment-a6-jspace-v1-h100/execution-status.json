@@ -1,39 +1,50 @@
 {
   "a7_executed": false,
+  "all_attempt_archives_verified": true,
+  "cell_status_counts": {
+    "completed": 290
+  },
   "cumulative_full_fit_cap_seconds": 2700,
-  "current_full_fit_cap_seconds": 1513.8202920130002,
-  "draft_pr": "https://github.com/MuneebHoda/vlm-jspace-car-damage/pull/45",
-  "eligible_pairs": 10,
-  "execution_queues": 1,
-  "expected_dictionary_shape": [
+  "cumulative_full_fit_seconds_upper_bound": 1810.338096451,
+  "dictionary_shape": [
     151651,
     3584
   ],
+  "draft_pr": "https://github.com/MuneebHoda/vlm-jspace-car-damage/pull/45",
+  "eligible_pairs": 10,
+  "final_archive_bytes": 4910591060,
+  "final_archive_sha256": "cbaffda87588b144803167ed38a634253017f6e98453c79f753b28e7bbacd497",
+  "final_fit_cap_seconds": 1513.8202920130002,
+  "final_full_fit_seconds": 624.1583884639999,
   "full_context_matrices_saved": 4,
+  "full_fit_forecast_seconds": 1465.8700716799922,
   "full_jspace_constructed": true,
-  "gpu_count": 1,
-  "gpu_reserved": true,
-  "independent_dictionary_audit": "pending",
-  "lease_end_utc": "2026-10-23T22:44:00Z",
-  "lease_start_utc": "2026-10-23T19:36:00Z",
+  "gpu_reserved": false,
+  "independent_audit_passed": true,
+  "invalid_json_outputs": 0,
+  "jspace_recovered_pairs_by_k": {
+    "1": 0,
+    "10": 0,
+    "25": 0,
+    "5": 0
+  },
   "new_blind_confirmation": false,
-  "observed_cell_records": 4,
+  "owned_resources_released_independently_verified": true,
   "parent_outcomes_known": true,
   "photographs": 8,
   "planned_cell_records": 290,
-  "prior_attempt_records": [
-    "attempt-01.json",
-    "attempt-02.json"
-  ],
-  "prior_full_fit_seconds_upper_bound": 1186.179707987,
-  "prior_reserved_seconds_upper_bound": 2282.31473,
   "producer_commit": "80e03972bd57f545c80d81b65965bb0d1d5dc440",
-  "run_completed": false,
-  "science_deadline_utc": "2026-10-23T21:59:00Z",
+  "run_completed": true,
+  "scoped_credentials_deleted_verified": true,
   "shared_max_hours": 4,
   "shared_max_project_service_units": 16,
-  "status": "full_dictionary_constructed_gpu_comparison_running",
+  "status": "completed_independently_audited_archived_and_resources_released",
   "study": "experiment-a6-jspace-followup-v1-h100",
   "test_split_used": false,
-  "updated_at_utc": "2026-10-23T19:55:45Z"
+  "total_reserved_seconds_upper_bound": 5029.231917,
+  "transport_shape": [
+    3584,
+    3584
+  ],
+  "updated_at_utc": "2026-10-23T20:31:00Z"
 }

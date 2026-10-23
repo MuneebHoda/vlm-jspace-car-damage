@@ -139,3 +139,27 @@ allowance. Its fresh approval may only lower the configured cap. The original
 cutoff remain in force. The third reservation is 19:36–22:44 UTC; prior reserved
 time is conservatively bounded by 2,282.314730 seconds, below the shared four-hour
 ceiling when combined with this reservation. No resources overlap.
+
+
+## Completed outcome — October 23, 2026
+
+Producer `80e03972bd57f545c80d81b65965bb0d1d5dc440` completed all 290 slots with
+zero failed/unavailable cells and zero invalid JSON. The full-width 3,584-by-3,584
+transport and 151,651-row dictionary were built. The final fit took 624.158388
+seconds; its 1,465.870072-second buffered forecast fit the remaining
+1,513.820292-second allowance. Immediate/full probe errors were both zero.
+
+J-Space recovered 0/10 missing lamp reports at every K=1,5,10,25; SVD K=10
+reproduced 8/10 and native copying 9/10. At K=25, J-Space applied relative error
+was 0.967834 versus ordinary 0.983045 and SVD 0.640537. All 210 prior completed
+generations reproduced exactly, and the four full context matrices repeated the
+previous completed fit bit for bit. Independent CPU auditing passed for all
+270 applied patches, 80 selection certificates, 7,047 hooks, 62,541 generated
+coordinate comparisons and 96 dictionary samples per method. Six measured figure
+pairs and the full interpretation are in the [completed report](../results/experiment-a6-jspace-v1-h100/README.md).
+
+Cumulative full fitting is bounded by 30.172302 minutes; total reservations by
+83.820532 minutes. Every private archive is verified, and all owned resources and
+scoped credentials were independently confirmed removed. No A7 or final-test
+execution occurred. The known-outcome cohort and oracle clean-reference edits
+retain their original interpretation limits. Human scientific review is pending.

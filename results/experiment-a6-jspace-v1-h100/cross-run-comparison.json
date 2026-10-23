@@ -1,0 +1,20 @@
+{
+  "same_frozen_cell_keys": true,
+  "prior_completed_slots": 210,
+  "prior_completed_generated_token_sequences_exactly_reproduced": 210,
+  "prior_unavailable_slots_now_completed": 80,
+  "new_status_counts": {
+    "completed": 290
+  },
+  "ordinary_dictionary_material_exactly_reproduced": true,
+  "repeated_full_fit_context_max_abs_errors": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "repeated_full_fit_contexts_bitwise_equal": true,
+  "parent_a6_archive_sha256": "792014d8523d4530924cb0335b8a425f2631581b29d297fbf3063b55739bb28f",
+  "previous_full_fit_archive_sha256": "a601868e4428cd8c943fa1c5db160e8d59c69c1afeeef85d7601edba0c03d426",
+  "new_archive_sha256": "cbaffda87588b144803167ed38a634253017f6e98453c79f753b28e7bbacd497"
+}

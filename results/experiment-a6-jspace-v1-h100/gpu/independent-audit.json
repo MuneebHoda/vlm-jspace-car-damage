@@ -1,0 +1,19 @@
+{
+  "dictionary_sample_rows_verified_per_method": 96,
+  "full_context_matrices_verified": 4,
+  "full_probe_replay_max_abs_error": 0.0,
+  "full_transport_equal_context_mean_verified": true,
+  "generated_coordinate_comparisons": 62541,
+  "greedy_winner_relative_tolerance": 1e-05,
+  "hook_calls_checked": 7047,
+  "immediate_probe_replay_max_abs_error": 0.0,
+  "independent_audit_passed": true,
+  "maximum_dictionary_sample_error": 5.364418029785156e-07,
+  "maximum_native_or_unselected_error": 0,
+  "patches_reconstructed": 270,
+  "photo_hashes_verified": 8,
+  "processor_maps_reconstructed": 10,
+  "signed_selection_certificates_checked": 80,
+  "source_modules_verified": 57,
+  "test_images_accessed": 0
+}
