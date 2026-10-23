@@ -2,6 +2,7 @@
   "a7_executed": false,
   "combined_reserved_upper_bound_seconds": 13787.973655,
   "combined_reserved_upper_bound_service_units": 15.319970728,
+  "cpu_tests_passed": 457,
   "draft_pr": "https://github.com/MuneebHoda/vlm-jspace-car-damage/pull/45",
   "engineering": {
     "measured_cells": 70,
@@ -17,6 +18,7 @@
   "first_attempt_credential_revoked_verified": true,
   "first_attempt_failure": "full transport does not reproduce the independent probe rows",
   "fit_cap_seconds": 2700,
+  "fix": "fit metadata renamed transport-fit.json; actual dictionary persistence and reload regression added",
   "full_context_matrices_saved": 4,
   "full_jspace_constructed": false,
   "gpu_count": 1,
@@ -31,12 +33,20 @@
   "parent_outcomes_known": true,
   "producer_commit": "de40b9a626704a6332df8b575e033a9395657778",
   "retry": "deterministic gradients; immediate repeated probes preserved and checked before full fit; same 1e-6 tolerance",
+  "retry_failure": "fit metadata transport.json collided with transport.pt checksum sidecar",
+  "retry_full_context_matrices_saved": 4,
+  "retry_full_fit_forecast_seconds": 1436.2749923200408,
+  "retry_full_fit_seconds": 630.905343987,
+  "retry_full_probe_replay_max_abs_error": 0.0,
+  "retry_full_transport_fitted": true,
+  "retry_immediate_probe_replay_max_abs_error": 0.0,
   "retry_lease_end_utc": "2026-10-23T22:44:00Z",
   "retry_lease_start_utc": "2026-10-23T19:11:00Z",
   "retry_producer_commit": "837a3bbd22c102bd62ff567a28e3db7afae33d8c",
+  "retry_scientific_slots_executed": 0,
   "science_deadline_utc": "2026-10-23T21:59:00Z",
   "scientific_slots_executed": 0,
-  "status": "deterministic_retry_reserved_awaiting_activation",
+  "status": "full_fit_passed_dictionary_sidecar_collision_fixed_retry_preparation",
   "study": "experiment-a6-jspace-followup-v1-h100",
-  "updated_at_utc": "2026-10-23T19:08:00Z"
+  "updated_at_utc": "2026-10-23T19:31:00Z"
 }

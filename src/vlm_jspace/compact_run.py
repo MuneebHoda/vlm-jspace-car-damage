@@ -314,7 +314,7 @@ def build_dictionaries(
         deterministic_backward=config.get("deterministic_gradients", False),
         save_probe=save_probe if config["study"] == FOLLOWUP_STUDY else None,
     )
-    freeze(output / "transport.json", metadata)
+    freeze(output / "transport-fit.json", metadata)
     ordinary = build_token_dictionary(head, gain, ids, jacobian=None, device=runtime.device)
     dictionaries = {"ordinary": ordinary}
     records = {"ordinary": dictionary_provenance(ordinary, head, gain, ids, None)}

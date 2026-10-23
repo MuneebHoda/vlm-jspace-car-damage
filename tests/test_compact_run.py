@@ -600,3 +600,37 @@ def test_orchestration_freezes_fitting_and_confirmation_before_science(
         ["gate", "fit", "science"] if followup else ["gate", "fit", "recruit", "science"]
     )
     assert (args.output / "completed.json").exists()
+
+
+def test_full_dictionary_build_keeps_fit_metadata_and_matrix_sidecar_separate(
+    monkeypatch, tmp_path
+):
+    class Tokens(list):
+        all_special_ids = []
+
+    head = torch.tensor([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
+    runtime = SimpleNamespace(
+        model=SimpleNamespace(get_output_embeddings=lambda: SimpleNamespace(weight=head)),
+        processor=SimpleNamespace(tokenizer=Tokens([0, 1, 2])),
+        architecture=SimpleNamespace(final_norm=SimpleNamespace(weight=torch.ones(2))),
+        device=torch.device("cpu"),
+    )
+    transport = torch.tensor([[1.0, 2.0], [0.0, 1.0]])
+    fit = {"status": "fitted", "complete": True}
+    calls = []
+
+    def fitted(*args, **kwargs):
+        calls.append(True)
+        return transport, fit
+
+    monkeypatch.setattr(runner, "fit_transport", fitted)
+    followup = runner.load_config(ROOT / "configs/experiment-a6-jspace-v1-h100.json")
+    budget = SimpleNamespace(check=lambda: None, remaining=lambda: 10000)
+    dictionaries, metadata = runner.build_dictionaries(runtime, [], tmp_path, budget, followup)
+    assert metadata == fit and set(dictionaries) == {"ordinary", "jspace"}
+    assert json.loads((tmp_path / "transport-fit.json").read_text()) == fit
+    assert torch.equal(report.load_artifact(tmp_path / "transport.pt")["matrix"], transport)
+    assert (tmp_path / "dictionary-audit.pt").exists()
+    restored, replay_metadata = runner.build_dictionaries(runtime, [], tmp_path, budget, followup)
+    assert len(calls) == 1 and replay_metadata == fit
+    assert all(torch.equal(restored[key], value) for key, value in dictionaries.items())

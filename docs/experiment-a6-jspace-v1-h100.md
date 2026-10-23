@@ -114,3 +114,16 @@ immediate replays differ. The independent CPU audit also checks both probe sets.
 The retry ends no later than the original 22:44 UTC resource deadline and retains
 the 21:59 UTC science cutoff; total reserved seconds across attempts remain below
 14,400, at four SUs/hour. No extra budget, cohort or scientific tolerance is added.
+
+
+The deterministic second attempt fitted all four contexts in 630.9053 seconds,
+with a buffered forecast of 1,436.2750 seconds. Immediate and full/averaged probe
+replays both had zero maximum error. It then failed before J-Space dictionary
+construction because fit metadata `transport.json` collided with the checksum
+sidecar for `transport.pt`. Fit metadata now uses `transport-fit.json`; the matrix
+retains its standard numerical-artifact sidecar. A regression test runs actual
+dictionary construction, persistence and reload without mocking those boundaries.
+No scientific conditions executed in this attempt. Its private archive SHA-256 is
+`a601868e4428cd8c943fa1c5db160e8d59c69c1afeeef85d7601edba0c03d426`
+(2,193,524,719 bytes). A clean retry repeats the full fit and original gates; no
+outcome, cohort, numerical tolerance or original deadline is changed.

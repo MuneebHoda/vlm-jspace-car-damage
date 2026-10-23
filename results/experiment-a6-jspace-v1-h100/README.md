@@ -1,15 +1,15 @@
-# A6 J-Space follow-up — deterministic retry preparation
+# A6 J-Space follow-up — full fit passed; persistence fix ready
 
-The first H100 attempt passed the 70-cell / 44-identity numerical gate and saved
-all four full 3,584-by-3,584 context matrices, but failed the independent probe
-replay check. It did not construct validated dictionaries or execute behavioral
-conditions. Its complete private archive is verified and compute/credential
-cleanup was independently confirmed. See [execution status](execution-status.json).
+The deterministic H100 attempt completed all four full context matrices in
+10.52 minutes. Immediate and averaged full/probe replays both matched exactly
+(maximum error 0). Dictionary construction then stopped on a filename collision:
+fit metadata and the matrix checksum sidecar both used `transport.json`. This is
+fixed by storing fit metadata as `transport-fit.json`; 457 CPU tests pass,
+including actual dictionary build/save/reload coverage. No new behavioral
+condition has executed yet. See [execution status](execution-status.json).
 
-A retry enables deterministic gradient algorithms and saves immediate repeated
-probes before the full fit. The absolute 1e-6 verification tolerance is unchanged.
-Both attempts share the original four-hour / 16-SU ceiling and October 23
-22:44 UTC resource deadline; this is not a fresh four-hour allocation.
+A clean retry repeats the same full fit and gates. All attempts share the original
+four-hour / 16-SU total ceiling and October 23 22:44 UTC resource deadline.
 
 The [protocol](../../docs/experiment-a6-jspace-v1-h100.md) and
 [config](../../configs/experiment-a6-jspace-v1-h100.json) freeze the new run.
