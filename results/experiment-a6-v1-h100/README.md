@@ -3,7 +3,9 @@
 **A fresh single-H100 run is authorized and reserved for October 23, 2026,
 17:15–21:15 UTC (12:15–4:15 PM Central).** Science stops by 20:30 UTC; the final
 45 minutes are reserved for private preservation and cleanup. The immutable
-producer is `1a31a0dfe1069b07c4d613fb670894cb0ae8f671`. See
+corrected producer is `379af7280f7631517082d77e6a3555ae036100ee`. Its
+70-cell GPU engineering gate passed at 2.74 seconds/cell and 15.7 GiB peak
+VRAM. Corrected attempt 02 runs from 17:29 UTC with the original end/cutoff. See
 [execution status](execution-status.json). No audited A6 GPU result or compatible
 fitted block-0 Jacobian is available yet. This directory contains implementation/readiness evidence and genuine CPU
 reconstruction measurements from previously saved A5 GPU states. It contains no

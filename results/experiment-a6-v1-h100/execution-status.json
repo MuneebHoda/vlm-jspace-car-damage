@@ -1,13 +1,13 @@
 {
   "study": "experiment-a6-compact-jspace-v1-h100",
-  "status": "attempt_01_preserved_released_corrected_retry_preparing",
-  "updated_at_utc": "2026-10-23T17:24:52.408682+00:00",
-  "producer_commit": "1a31a0dfe1069b07c4d613fb670894cb0ae8f671",
+  "status": "attempt_02_gpu_engineering_passed_fit_and_study_in_progress",
+  "updated_at_utc": "2026-10-23T17:35:48.958304+00:00",
+  "producer_commit": "379af7280f7631517082d77e6a3555ae036100ee",
   "authorization": "User: Run it on GPU and commit all",
   "gpu_count": 1,
   "execution_queues": 1,
   "gpu_flavor": "g1.h100.pci.1",
-  "lease_start_utc": "2026-10-23T17:15:00Z",
+  "lease_start_utc": "2026-10-23T17:29:00Z",
   "lease_end_utc": "2026-10-23T21:15:00Z",
   "science_deadline_utc": "2026-10-23T20:30:00Z",
   "max_hours": 4,
@@ -19,5 +19,12 @@
   "a7_executed": false,
   "a6_gpu_execution_observed": true,
   "attempt_01_failed_before_screening": true,
-  "attempt_01_resources_released": true
+  "attempt_01_resources_released": true,
+  "attempt": 2,
+  "engineering": {
+    "passed": true,
+    "measured_cells": 70,
+    "seconds_per_cell": 2.740605331242857,
+    "peak_vram_bytes": 16819704832
+  }
 }

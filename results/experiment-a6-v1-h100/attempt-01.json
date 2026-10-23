@@ -28,5 +28,15 @@
   },
   "correction": "Pass zero=False explicitly through the existing scope adapter; add real-adapter/BF16-hook regression coverage.",
   "no_scientific_tolerances_changed": true,
-  "no_confirmatory_outcomes_available": true
+  "no_confirmatory_outcomes_available": true,
+  "independent_saved_record_check": {
+    "completed_rows_checked": 64,
+    "patched_rows_checked": 60,
+    "trace_calls_checked": 1424,
+    "generation_and_teacher_forcing_identity_comparisons": 40,
+    "max_answer_ll_error": 0.0,
+    "protected_native_unselected_generated_checks_passed": true,
+    "full_70_cell_gate_passed": false,
+    "limitation": "No engineering summary was written before adapter error; this saved-record check does not replace the missing six-cell gate or claim confirmatory results."
+  }
 }
