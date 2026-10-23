@@ -1,0 +1,18 @@
+{
+  "independent_cpu_audit_passed": true,
+  "implementation": "NumPy projection/norm/cosine and separate photo aggregation; saved native BF16 casts",
+  "development_photographs": 8,
+  "projection_cells_recomputed": 120,
+  "full_delta_reference_pairs_checked": 40,
+  "svd_bf16_casts_checked": 60,
+  "maximum_projection_metric_absolute_difference": 2.120525977034049e-14,
+  "maximum_selected_native_error": 0,
+  "maximum_unselected_error": 0,
+  "maximum_observed_bf16_rounding_l2": 2.3351072648645963,
+  "source_file_sha256": "dc5ca2bb09ba1522397a7a9d0bc7bbe0da8b408c394020603d04530453b5bd73",
+  "svd_artifact_sha256": "25e5039cf32174be318f9a78fcf82d491807043b5cd1e18c6660b7819c921dcb",
+  "audit_script_sha256": "068cd537b61545e7504554cec54a7d63508ac9e2f8a59c65d8d80caad846dbc3",
+  "new_model_inference": false,
+  "gpu_execution": false,
+  "test_images_accessed": 0
+}

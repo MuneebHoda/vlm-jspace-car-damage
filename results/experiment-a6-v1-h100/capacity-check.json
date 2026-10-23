@@ -1,0 +1,11 @@
+{
+  "checked_at_utc": "2026-10-23T16:10:47.011221+00:00",
+  "a5_instance_absent": true,
+  "active_a5_leases": 0,
+  "active_a6_leases": 0,
+  "flavor_vcpus": 48,
+  "flavor_ram_mb": 250000,
+  "available_volume_quota_gib": 19100,
+  "new_resources_created": false,
+  "capacity_recheck_required_before_authorized_booking": true
+}

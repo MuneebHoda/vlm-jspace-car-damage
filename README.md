@@ -82,7 +82,14 @@ copying recovered **34/40**, **38/40** and **39/40** lamp reports. The lamp regi
 uses a photo-averaged **20.00%** of visual tokens; unavailable controls and collateral
 changes are explicit. The saved-state audit passed, private backups are verified,
 and owned compute was released. Human scientific cross-review remains pending;
-A5 depends on unmerged A4 / PR #41.
+A5 remains open as PR #42; A4 / PR #41 is now merged into main.
+
+[Experiment A6](results/experiment-a6-v1-h100/README.md) implements signed compact
+restoration at A5's verified block-0 lamp region. An image-disjoint CPU replay
+retains 58.74% of delta energy with K=25 training SVD components; generated recovery
+and compatible block-0 J-Space fitting await separately authorized GPU execution.
+The protocol preserves ordinary/random comparators, unavailable arms and a
+donor-independent future interface. A6 depends on unmerged A5 / PR #42.
 
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not

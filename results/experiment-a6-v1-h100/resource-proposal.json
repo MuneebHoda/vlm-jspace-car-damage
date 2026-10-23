@@ -1,0 +1,123 @@
+{
+  "study": "experiment-a6-compact-jspace-v1-h100",
+  "status": "cpu_prepared_new_explicit_gpu_authorization_required",
+  "hardware": {
+    "site": "KVM@TACC",
+    "flavor": "g1.h100.pci.1",
+    "reserved_gpus": 1,
+    "visible_gpus": 1,
+    "execution_queues": 1,
+    "minimum_vram_gib": 75,
+    "mig_allowed": false,
+    "api_vcpus": 48,
+    "api_ram_mb": 250000,
+    "owned_boot_volume_gib": 150,
+    "floating_ip": false
+  },
+  "maximum_lease_hours": 4,
+  "maximum_project_service_units": 16,
+  "rate_su_per_hour": 4,
+  "rate_source": "https://www.chameleoncloud.org/learn/frequently-asked-questions/",
+  "training": {
+    "fit_photographs": 16,
+    "fit_prompt_pairs": 25,
+    "cpu_development_photographs": 8,
+    "cpu_development_pairs": 15,
+    "excluded_a1_a5_photographs": 367,
+    "remaining_lamp_training_photographs_metadata_only": 122,
+    "final_test_images_used": 0
+  },
+  "workload": {
+    "confirmatory_target_photographs": 8,
+    "maximum_confirmatory_prompt_pairs": 16,
+    "maximum_screened_photographs": 60,
+    "maximum_screen_generation_calls": 240,
+    "conditions_per_pair_including_baselines": 29,
+    "maximum_scientific_result_slots": 464,
+    "engineering_cells": 70,
+    "identity_comparisons": 44,
+    "maximum_engineering_plus_scientific_slots": 534,
+    "postgate_generation_capture_scoring_equivalents": 832,
+    "jspace_probe_contexts": 4,
+    "jspace_probe_vjps": 16,
+    "jspace_probe_cap_seconds": 300,
+    "jspace_full_fit_cap_seconds": 1200,
+    "methods": [
+      "native",
+      "full_delta",
+      "sham",
+      "svd",
+      "ordinary",
+      "jspace",
+      "random_svd",
+      "random_ordinary",
+      "random_jspace"
+    ],
+    "component_budgets": [
+      1,
+      5,
+      10,
+      25
+    ],
+    "blocked_jspace_slots_per_pair": 8,
+    "part_b_steering_executed": false,
+    "full_fit_vjp_rows_if_admitted": 14336
+  },
+  "measurements": {
+    "a5_h100_seconds_per_engineering_cell": 2.6173272739687503,
+    "a5_h100_inference_peak_vram_bytes": 16819704832,
+    "a6_cpu_fit_and_reconstruction_seconds": 4.525318583007902,
+    "a6_gpu_vjp_timing_measured": false,
+    "a6_gpu_dictionary_and_signed_pursuit_timing_measured": false,
+    "no_full_fit_forecast_claim_before_authorized_probes": true
+  },
+  "admission": {
+    "rate_policy": "max(new_A6_70_cell_gate_rate,5.0)",
+    "minimum_time_buffer": 1.25,
+    "buffered_832_equivalent_floor_seconds": 5200,
+    "jacobian_and_dictionary_decomposition_planning_seconds": 3000,
+    "buffered_all_stage_floor_seconds": 8950,
+    "setup_allowance_seconds": 1200,
+    "engineering_allowance_seconds": 350,
+    "preservation_window_seconds": 2700,
+    "total_planning_seconds": 13200,
+    "total_planning_hours": 3.6666666666666665,
+    "inference_stops_seconds_before_lease_end": 2700,
+    "post_dictionary_measured_decomposition_gate_required": true,
+    "full_fit_or_science_can_be_refused_by_measured_admission": true,
+    "no_outcome_adaptive_method_or_cohort_reduction": true
+  },
+  "memory_storage": {
+    "dictionary_rows": 151651,
+    "hidden_width": 3584,
+    "each_float32_vocabulary_dictionary_bytes": 2174068736,
+    "maximum_two_dictionary_bytes": 4348137472,
+    "float32_full_jacobian_bytes": 51380224,
+    "maximum_native_state_bytes_16_pairs_1400_prefix": 321126400,
+    "initial_working_free_gib": 100,
+    "durable_free_reserve_gib": 2,
+    "archive_headroom_gib": 8,
+    "full_training_model_not_fitted": true,
+    "gradient_graph_peak_unknown_until_new_probe": true,
+    "host_ram_sufficient_for_dictionary_cpu_audit": true
+  },
+  "execution_safeguards": [
+    "fresh A6 approval; no A4/A5 approval reuse",
+    "live prior-resource release and capacity/quota recheck before booking",
+    "pinned source/checkpoint/processor/config and no final-test data",
+    "one visible GPU and one queue with cumulative budget and hard lease shutdown",
+    "durable private dictionary base and small scientific checkpoints; complete final raw archive",
+    "verified cloud/local hashes before early owned VM/lease/boot-volume/security-group cleanup and credential revocation",
+    "independent CPU audit after compute release; no A7 execution"
+  ],
+  "authorization": {
+    "a6_approval_received": false,
+    "a6_reservation_created": false
+  },
+  "prepared_pipeline_sha256": {
+    "h100.py": "c8e8c779fe943c781e581db01958d8138d27cae8372914eaa78a563da15bd1ba",
+    "job-template-h100.sh": "5221d21efb59599208b4f634c1080db31393bc3c1df9a03972bc472587fb7e5e",
+    "guest-worker-h100.py": "7ca39da04d2d9188bddbe8a6550b1c7b1c4a1c75f9db6fbfbd85ba86080c4cea"
+  },
+  "prepared_training_bundle_sha256": "19fbef61393d7e6d83cf95314b267fcfe04b8486de85e764c74ff0678a5fcbf5"
+}
