@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import inspect
+import json
 import math
 import random
 from collections.abc import Sequence
@@ -48,7 +49,7 @@ def processor_contract(processor: Any) -> dict[str, Any]:
         raise SpatialMappingError("unsupported processor; spatial correspondence requires re-audit")
     return {
         "transformers": transformers.__version__,
-        "image_processor": ip.to_dict(),
+        "image_processor": json.loads(json.dumps(ip.to_dict())),
         "implementation_sha256": {
             Path(inspect.getfile(module)).name: hashlib.sha256(
                 Path(inspect.getfile(module)).read_bytes()

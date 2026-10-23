@@ -1,5 +1,6 @@
 """Spatial origins, controls, exact boundary area and protected hook coordinates."""
 
+import json
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -145,6 +146,7 @@ def test_official_processor_colored_regions_resize_and_patch_order(size):
     grid = tuple(actual["image_grid_thw"][0].tolist())
     p = prepared(grid, actual["pixel_values"])
     a = map_regions(processor, p, image, mask, mask, identity="synthetic")
+    assert a == json.loads(json.dumps(a))
     assert a["verified"] and a["positions"]["lamp_region"]
     rows, cols = a["merged_grid_rc"]
     expected = []
