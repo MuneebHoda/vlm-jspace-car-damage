@@ -76,6 +76,12 @@ leave-one-out scopes, paired cases, collateral labels and magnitude diagnostics
 are reported separately. Independent audit and private backups passed; all owned
 compute was released. Human scientific cross-review remains pending.
 
+
+[Experiment A5](docs/experiment-a5-v1-h100.md) implements spatial-origin lamp-token
+restoration with frozen random/spatial controls and a fresh cohort excluding all
+291 prior exposed photographs. The pinned processor map is CPU-verified; A5 GPU
+execution requires separate authorization. A5 depends on unmerged A4 / PR #41.
+
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
 establish sparse decomposition or semantic steering. Final primary contrasts,

@@ -1,0 +1,15 @@
+# Experiment A5 — CPU-validated spatial restoration protocol
+
+**A5 has not run on a GPU. No A5 approval, lease or instance exists.**
+
+The [protocol](../../docs/experiment-a5-v1-h100.md) and [config](../../configs/experiment-a5-v1-h100.json) freeze six native patch conditions plus masked baseline, three separately labeled norm diagnostics, block 0, native BF16, the pinned 7B checkpoint, both prompts and a fresh 24-photo target under a 200-photo screening cap. All 291 previously exposed A1–A4 photographs are excluded. A5 depends on unmerged A4 / PR #41 at audited commit `b2aff26`, in its own worktree.
+
+[CPU validation](cpu-validation.json): **401 tests pass**, including 41 A5 cases; Ruff and strict mypy pass. [Actual processor correspondence checks](cpu-mapping-validation.json) cover six synthetic image sizes, including dynamic downsampling, exact known-color cells, non-square images, rational pixel boundaries, the official patch ordering and the vision window/merger inverse. Eight actual historical A4 prepared-input hashes also reproduce bit-for-bit on the local CPU.
+
+Four already-exposed development photographs / eight prompt pairs were mapped without model weights or new generation. Original photo/polygon/mapped-token panels for two examples were privately rendered and visually reviewed; licensed images remain outside Git. Region selection in those development examples spans **19.14–26.97%** of visual positions (median **23.03%**), so compactness must be measured, not assumed. These checks are not generated-recovery evidence.
+
+The reusable runner saves exact selected image indices, native clean/masked state keys, edit direction/magnitude, generated labels, both numerical score families, collateral labels and provenance. Missing geometry controls remain explicit on the same eligible pairs. The post-run reporter independently reconstructs original-pixel maps, actual processor inputs, source/state lineage, native/scaled norms and answer metrics. Figure 1 stays private; figures 2–5 derive from the actual recorded map/measurements after execution. No empirical A5 recovery figure is fabricated here.
+
+[Resource proposal](resource-proposal.json): one full H100 VM and one queue, up to **four hours / 16 project SUs**, with a 100 GiB owned boot volume and verified private backups/cleanup. A new 64-cell / 40-identity GPU benchmark must pass before science, and measured admission uses at least 25% time buffer plus a conservative five-second/cell floor. Up to 528 scientific cells can follow. The [capacity check](capacity-check.json) is read-only and does not book resources.
+
+No localized success, all-image comparison or collateral improvement can be concluded until the separately authorized GPU run and independent audit complete. A6 remains a prospective, conditional recommendation in the protocol; A6/A7 do not execute automatically. Slides, demo, prior results and the final test split are preserved. Human scientific cross-review is pending; do not merge automatically.

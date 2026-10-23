@@ -1,0 +1,73 @@
+{
+  "study": "experiment-a5-spatial-restoration-v1-h100",
+  "status": "cpu_validated_fresh_user_authorization_required",
+  "hardware": {
+    "site": "KVM@TACC",
+    "flavor": "g1.h100.pci.1",
+    "reserved_gpus": 1,
+    "visible_gpus": 1,
+    "execution_queues": 1,
+    "minimum_nominal_vram_gb": 80,
+    "mig_allowed": false,
+    "vcpus_api": 48,
+    "ram_mb_api": 250000,
+    "owned_boot_volume_gib": 100,
+    "floating_ip": false
+  },
+  "maximum_lease_hours": 4,
+  "maximum_reserved_gpu_hours": 4,
+  "service_units_per_hour": 4,
+  "maximum_project_service_units": 16,
+  "published_rate_source": "https://www.chameleoncloud.org/learn/frequently-asked-questions/",
+  "cohort": {
+    "fresh_target_photographs": 24,
+    "maximum_prompt_pairs": 48,
+    "maximum_screened_photographs": 200,
+    "prior_photographs_excluded": 291,
+    "remaining_annotated_lamp_photographs_from_metadata_only": 198,
+    "no_failed_geometry_replacement": true,
+    "test_split_used": false
+  },
+  "workload": {
+    "engineering_assessments": 64,
+    "identity_checks": 40,
+    "scientific_assessments_per_pair": 11,
+    "maximum_scientific_assessments": 528,
+    "maximum_engineering_plus_scientific_assessments": 592,
+    "maximum_screen_generation_calls": 800,
+    "postgate_cell_equivalents_including_capture_allowance": 1616
+  },
+  "timing": {
+    "measured_a4_h100_seconds_per_engineering_cell": 2.874475083186046,
+    "a5_gpu_benchmark_performed": false,
+    "a5_first_authorized_action": "complete 64-cell representative numerical gate",
+    "forecast_rate_policy": "max(new_measured_gate_seconds_per_cell,5.0)",
+    "forecast_floor_seconds_per_cell": 5.0,
+    "minimum_forecast_buffer": 1.25,
+    "buffered_postgate_forecast_seconds_at_floor": 10100,
+    "engineering_planning_seconds": 320,
+    "setup_allowance_seconds": 1200,
+    "execution_stops_seconds_before_lease_end": 900,
+    "early_release_after_verified_backups": true
+  },
+  "disk_memory": {
+    "initial_working_free_bytes": 64424509440,
+    "durable_free_reserve_bytes": 2147483648,
+    "archive_and_checkpoint_headroom_bytes": 6442450944,
+    "remaining_metadata_maximum_visual_tokens": 1296,
+    "maximum_scientific_native_state_bytes_with_100_text_token_allowance": 960626688,
+    "vram_planning_bytes": 25769803776,
+    "actual_gate_and_runtime_peaks_required": true
+  },
+  "authorization": {
+    "a4_approval_reusable": false,
+    "a5_approval_received": false,
+    "a5_reservation_created": false
+  },
+  "teardown": "Private cloud+local archive hashes verified before deleting only owned VM/lease/boot volume/security group; revoke fresh scoped credentials.",
+  "source_dependency": {
+    "unmerged_pr": 41,
+    "base_commit": "b2aff262985acbf6a2b4ca5da68faac4b2a5a750"
+  },
+  "capacity_is_read_only_and_must_be_rechecked": true
+}

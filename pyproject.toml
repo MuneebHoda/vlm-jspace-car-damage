@@ -98,6 +98,13 @@ target-version = "py311"
 select = ["B", "E", "F", "I", "UP", "W"]
 
 [tool.mypy]
-files = ["src", "scripts/run_research_queue.py", "scripts/run_followup.py", "scripts/check_followup_causal.py"]
+files = [
+    "src",
+    "scripts/run_research_queue.py",
+    "scripts/run_followup.py",
+    "scripts/check_followup_causal.py",
+    "scripts/prepare_a5_exposure.py",
+    "scripts/validate_a5_mapping.py",
+]
 python_version = "3.11"
 strict = true
