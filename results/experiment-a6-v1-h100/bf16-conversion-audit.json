@@ -1,0 +1,14 @@
+{
+  "artifacts": 160,
+  "coordinates": 78446592,
+  "outside_direct_bf16_intervals": 599,
+  "float32_then_bf16_disagreements": 0,
+  "all_saved_compact_rows_exactly_reproduced_by_float32_then_bf16": true,
+  "explanation": "The x86 saved conversion agrees exactly with float64 -> float32 -> BF16. At midpoint ties, a direct float64 -> BF16 interval alone can reject those valid casts.",
+  "reporter_correction": "Require either the existing direct-BF16 interval check or whole-tensor exact equality to the explicit float32-then-BF16 conversion. No widening of interval, source-hash, native-state, protected-coordinate, norm or numerical metric tolerances.",
+  "synthetic_regression": "Both signs of 1.00390625 + 2^-30 round through float32 to the BF16 midpoint; accept the exact saved conversion and reject a BF16 value two steps away.",
+  "gpu_producer_unchanged": "379af7280f7631517082d77e6a3555ae036100ee",
+  "raw_archive_unchanged": true,
+  "new_gpu_inference_for_reporter_correction": false,
+  "independent_full_audit_status": "pending rerun after reporter correction"
+}

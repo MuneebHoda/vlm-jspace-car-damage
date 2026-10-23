@@ -163,6 +163,20 @@ def test_applied_bf16_replay_uses_saved_scale_and_rejects_unfaithful_values():
         replay_bf16(masked, [1, 2, 3], edit, source[[1, 2, 3]], 0.5, None)
 
 
+@pytest.mark.parametrize("sign", [1.0, -1.0])
+def test_saved_bf16_replay_verifies_exact_float32_midpoint_conversion(sign):
+    masked = torch.zeros(2, 1, dtype=torch.bfloat16)
+    edit = torch.tensor([[sign * (1.00390625 + 2**-30)]], dtype=torch.float64)
+    saved = edit.float().to(torch.bfloat16)
+    assert saved.item() == sign
+    source, _ = replay_bf16(masked, [1], edit, saved, 1.0, None)
+    assert torch.equal(source[1:], saved) and source[0].item() == 0
+    direct_nearest = torch.full_like(saved, sign * 1.0078125)
+    replay_bf16(masked, [1], edit, direct_nearest, 1.0, None)
+    with pytest.raises(ValueError, match="do not round"):
+        replay_bf16(masked, [1], edit, torch.full_like(saved, sign * 1.015625), 1.0, None)
+
+
 def test_reusable_interface_has_no_evaluation_clean_or_label_input_and_selects_all_images():
     p = prepared()
     a, b = torch.zeros(1, 3584), torch.zeros(1, 3584)

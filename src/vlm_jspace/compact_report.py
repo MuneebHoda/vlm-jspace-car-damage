@@ -292,7 +292,9 @@ def replay_bf16(
     if not bool(torch.isfinite(unrounded).all()):
         raise ValueError("nonfinite recorded reconstruction")
     tolerance = 1e-12 * unrounded.abs().clamp_min(1)
-    if bool(((unrounded < lower - tolerance) | (unrounded > upper + tolerance)).any()):
+    outside = (unrounded < lower - tolerance) | (unrounded > upper + tolerance)
+    # CPU casts may round through float32; require its exact BF16 result at midpoint ties.
+    if bool(outside.any()) and not torch.equal(values, unrounded.float().to(torch.bfloat16)):
         raise ValueError("saved BF16 values do not round the recorded components")
     source = masked.clone()
     source[list(positions)] = values
