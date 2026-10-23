@@ -22,7 +22,20 @@ PatchScope = Literal[
     "user_text",
     "assistant_prefix",
     "image_assistant_prefix",
+    "image_question",
+    "image_template",
+    "prefix_without_question",
+    "prefix_without_assistant",
+    "prefix_without_template",
 ]
+
+GROUP_COMPONENTS = {
+    "image_question": ("image", "user_text"),
+    "image_template": ("image", "template_remainder"),
+    "prefix_without_question": ("image", "assistant_prefix", "template_remainder"),
+    "prefix_without_assistant": ("image", "user_text", "template_remainder"),
+    "prefix_without_template": ("image", "user_text", "assistant_prefix"),
+}
 
 
 def prefix_token_groups(prepared: PreparedQwenInput) -> dict[str, tuple[int, ...]]:
@@ -135,6 +148,7 @@ class RestorationSite:
             "user_text",
             "assistant_prefix",
             "image_assistant_prefix",
+            *GROUP_COMPONENTS,
         ):
             raise ValueError("invalid restoration layer or scope")
         if not self.positions or tuple(sorted(set(self.positions))) != self.positions:
@@ -165,6 +179,9 @@ class RestorationSite:
                 raise ValueError("selected image positions include a non-image token")
         elif scope in ("non_image", "user_text", "assistant_prefix", "image_assistant_prefix"):
             indices = list(prefix_token_groups(prepared)[scope])
+        elif scope in GROUP_COMPONENTS:
+            groups = prefix_token_groups(prepared)
+            indices = sorted({p for group in GROUP_COMPONENTS[scope] for p in groups[group]})
         else:
             raise ValueError("unknown restoration scope")
         if scope != "image" and image_positions is not None:

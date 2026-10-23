@@ -69,6 +69,11 @@ The report keeps collateral labels, scores and conditional exploration separate.
 Independent audit passed; compute was released. Results remain exploratory and
 privileged; human cross-review is pending.
 
+[Experiment A4](docs/experiment-a4-v1-a100.md) adds a fixed block-0 add-one/leave-one-out
+token-group protocol, fresh training-cohort exclusion and magnitude diagnostics.
+Its CPU implementation is ready for review; GPU evaluation awaits a separately
+authorized [Chameleon reservation](results/experiment-a4-v1-a100/resource-proposal.json).
+
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
 establish sparse decomposition or semantic steering. Final primary contrasts,

@@ -27,7 +27,11 @@ LABELS = {
 
 
 def aggregate(
-    rows: Sequence[Mapping[str, Any]], cohort: Mapping[str, Any], decision: Mapping[str, Any]
+    rows: Sequence[Mapping[str, Any]],
+    cohort: Mapping[str, Any],
+    decision: Mapping[str, Any],
+    *,
+    plans: Sequence[tuple[str, str]] | None = None,
 ) -> list[dict[str, Any]]:
     pairs = cohort.get("pairs", [])
     if not pairs:
@@ -35,9 +39,10 @@ def aggregate(
     expected = {(r["base_image_id"], r["prompt_id"]) for r in pairs}
     if len(expected) != len(pairs):
         raise ValueError("duplicate eligible cohort pair")
-    plans = [("P", scope) for scope in ("masked", *PRIMARY)]
-    if decision.get("run_secondary"):
-        plans.extend(("S", scope) for scope in SECONDARY)
+    if plans is None:
+        plans = [("P", scope) for scope in ("masked", *PRIMARY)]
+        if decision.get("run_secondary"):
+            plans.extend(("S", scope) for scope in SECONDARY)
     table = []
     for stage, scope in plans:
         condition = "corrupted" if scope == "masked" else f"{stage}:0:{scope}"
