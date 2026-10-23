@@ -18,7 +18,7 @@ import torch
 from .artifacts import atomic_write_json, redact_sensitive, sha256_file, stable_hash
 from .experiments import parse_prediction
 from .restoration_early_report import image_values, statistics
-from .restoration_groups_run import BASES, MATCHED, SCOPES, STUDY, matched_state
+from .restoration_groups_run import BASES, MATCHED, SCOPES, STUDIES, matched_state
 from .restoration_scope_report import aggregate as scope_aggregate
 from .restoration_scope_report import numerical_audit, save
 from .restoration_scope_run import label_metrics
@@ -427,7 +427,7 @@ def build_report(run: Path, output: Path) -> dict[str, Any]:
         return json.loads(path.read_text()) if path.exists() else {}
 
     protocol, cohort = read("protocol.json"), read("selected.json")
-    if protocol["config"]["study"] != STUDY:
+    if protocol["config"]["study"] not in STUDIES:
         raise ValueError("not an A4 run")
     rows = [json.loads(p.read_text()) for p in sorted((run / "cells").glob("*.json"))]
     screens = [json.loads(p.read_text()) for p in sorted((run / "screen").glob("*.json"))]
@@ -446,7 +446,7 @@ def build_report(run: Path, output: Path) -> dict[str, Any]:
     files = sorted(p for p in run.rglob("*") if p.is_file())
     result = {
         "schema_version": 1,
-        "study": STUDY,
+        "study": protocol["config"]["study"],
         "run_completed": bool(
             (run / "completed.json").exists()
             and all(not r["incomplete_pairs"] for r in table)

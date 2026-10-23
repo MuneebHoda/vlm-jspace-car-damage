@@ -59,6 +59,26 @@ def approval():
     }
 
 
+def test_h100_amendment_changes_only_hardware_identity_and_requires_matching_approval(tmp_path):
+    h100 = runner.load_config(ROOT / "configs/experiment-a4-v1-h100.json")
+    assert {**h100, "study": runner.STUDY} == config()
+    path = tmp_path / "approval.json"
+    path.write_text(json.dumps(approval()))
+    with pytest.raises(ValueError):
+        runner.resource_approval(path, runner.H100_STUDY)
+    approved = {
+        **approval(),
+        "study": runner.H100_STUDY,
+        "reserved_gpu_count": 1,
+        "allow_full_four_gpu_host": False,
+    }
+    path.write_text(json.dumps(approved))
+    assert runner.resource_approval(path, runner.H100_STUDY) == approved
+    path.write_text(json.dumps({**approved, "reserved_gpu_count": 4}))
+    with pytest.raises(ValueError):
+        runner.resource_approval(path, runner.H100_STUDY)
+
+
 def selected(image="train:a", prompt="closed_v1"):
     return {
         "base_image_id": image,

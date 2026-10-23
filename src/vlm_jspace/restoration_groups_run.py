@@ -51,6 +51,8 @@ from .restoration_sites_run import (
 )
 
 STUDY = "experiment-a4-token-groups-v1-a100"
+H100_STUDY = "experiment-a4-token-groups-v1-h100"
+STUDIES = (STUDY, H100_STUDY)
 SCOPES = (
     "image",
     "non_image",
@@ -72,7 +74,6 @@ def load_config(path: Path) -> dict[str, Any]:
     config: dict[str, Any] = json.loads(path.read_text())
     fixed = {
         "schema_version": 1,
-        "study": STUDY,
         "revision": REVISION,
         "seed": 17,
         "prompts": list(PROMPTS),
@@ -90,7 +91,7 @@ def load_config(path: Path) -> dict[str, Any]:
         "mask_fill": 128,
         "test_split_used": False,
     }
-    if any(config.get(k) != v for k, v in fixed.items()):
+    if config.get("study") not in STUDIES or any(config.get(k) != v for k, v in fixed.items()):
         raise ValueError(
             "A4 groups, comparisons, cohorts, magnitude controls and tolerances are frozen"
         )
@@ -125,10 +126,11 @@ def load_exposure(path: Path, config: Mapping[str, Any]) -> dict[str, Any]:
     return source
 
 
-def resource_approval(path: Path) -> dict[str, Any]:
+def resource_approval(path: Path, study: str = STUDY) -> dict[str, Any]:
     approval: dict[str, Any] = json.loads(path.read_text())
     if (
-        approval.get("study") != STUDY
+        study not in STUDIES
+        or approval.get("study") != study
         or approval.get("approved") is not True
         or not 0 < approval.get("max_hours", 0) <= 4
         or approval.get("visible_gpu_count") != 1
@@ -136,7 +138,15 @@ def resource_approval(path: Path) -> dict[str, Any]:
         or approval.get("physical_host_gpu_count") not in (1, 4)
         or (
             approval["physical_host_gpu_count"] == 4
+            and study == STUDY
             and approval.get("allow_full_four_gpu_host") is not True
+        )
+        or (
+            study == H100_STUDY
+            and (
+                approval.get("reserved_gpu_count") != 1
+                or approval.get("allow_full_four_gpu_host") is not False
+            )
         )
     ):
         raise ValueError(
@@ -379,7 +389,7 @@ def run(args: argparse.Namespace) -> None:
     os.umask(0o077)
     config = load_config(args.config)
     source = load_exposure(args.exposure_source, config)
-    approval = resource_approval(args.resource_approval)
+    approval = resource_approval(args.resource_approval, config["study"])
     deadline = datetime.fromisoformat(args.reservation_ends_at.replace("Z", "+00:00"))
     if deadline.tzinfo is None or deadline <= datetime.now(UTC):
         raise ValueError("a future timezone-aware lease deadline is required")

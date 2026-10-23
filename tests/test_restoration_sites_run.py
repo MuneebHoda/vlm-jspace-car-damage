@@ -46,6 +46,9 @@ def test_versioned_config_rejects_unbounded_or_changed_protocol(tmp_path, field,
         ("experiment-a-restoration-sites-v1-a100", "NVIDIA A100", 40, 1, True, False),
         ("experiment-a-restoration-sites-v1-a100", "NVIDIA A100", 80, 4, True, False),
         ("experiment-a-restoration-sites-v1-a100", "NVIDIA A100", 80, 1, False, False),
+        ("experiment-a4-token-groups-v1-h100", "NVIDIA H100 PCIe", 80, 1, True, True),
+        ("experiment-a4-token-groups-v1-h100", "NVIDIA H100 MIG 1g.12gb", 12, 1, True, False),
+        ("experiment-a4-token-groups-v1-h100", "NVIDIA A100", 80, 1, True, False),
     ],
 )
 def test_hardware_protocol_rejects_wrong_gpu_precision_or_memory(
@@ -55,6 +58,7 @@ def test_hardware_protocol_rejects_wrong_gpu_precision_or_memory(
 
     config_name = "experiment-a-v1-a100.json" if study.endswith("-a100") else "experiment-a-v1.json"
     config = runner.load_config(Path(__file__).resolve().parents[1] / "configs" / config_name)
+    config["study"] = study
     monkeypatch.setattr(runner.torch.cuda, "is_available", lambda: True)
     monkeypatch.setattr(runner.torch.cuda, "device_count", lambda: count)
     monkeypatch.setattr(runner.torch.cuda, "get_device_name", lambda index: name)

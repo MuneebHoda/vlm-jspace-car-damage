@@ -44,6 +44,7 @@ GPU_PROTOCOLS = {
     "experiment-a2-earlier-prefix-v1-a100": "A100",
     "experiment-a3-token-scope-v1-a100": "A100",
     "experiment-a4-token-groups-v1-a100": "A100",
+    "experiment-a4-token-groups-v1-h100": "H100",
 }
 
 
@@ -57,6 +58,8 @@ def gpu_preflight(config: Mapping[str, Any]) -> dict[str, Any]:
         raise ValueError(f"pilot requires the authorized {expected} with native BF16")
     if expected == "A100" and memory < 75 * 1024**3:
         raise ValueError("A100 protocol requires a full 80 GB GPU")
+    if config["study"] == "experiment-a4-token-groups-v1-h100" and memory < 75 * 1024**3:
+        raise ValueError("A4 H100 protocol requires a full GPU with at least 80 GB")
     return {
         "torch": torch.__version__,
         "cuda": torch.version.cuda,
