@@ -453,6 +453,8 @@ def test_safe_report_reconstructs_magnitude_and_native_edits_and_renders_all_vie
     for name in ["lamp-recovery", "other-labels", "answer-scores", "token-groups"]:
         assert (tmp_path / f"report/{name}.png").is_file()
         assert (tmp_path / f"report/{name}.svg").is_file()
+    rows[-1]["magnitude_matching"]["scale"] += 1e-13
+    assert audit_records(run, rows, cohort)["native_prefill_edits_recomputed"] == 11
     rows[-1]["magnitude_matching"]["scale"] += 0.1
     with pytest.raises(ValueError, match="magnitude metadata"):
         audit_records(run, rows, cohort)

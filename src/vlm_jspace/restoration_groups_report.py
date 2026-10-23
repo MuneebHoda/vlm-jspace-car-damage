@@ -254,8 +254,22 @@ def audit_records(
                 source, diagnostic = matched_state(
                     clean, masked, p["token_groups"], r["site"]["scope"]
                 )
-                if r["magnitude_matching"] != diagnostic:
+                saved = r["magnitude_matching"]
+                if saved.keys() != diagnostic.keys():
                     raise ValueError("magnitude metadata differs from native-state reconstruction")
+                for key, expected in diagnostic.items():
+                    recorded = saved[key]
+                    # Float64 CPU reductions vary slightly across architectures.
+                    equal = (
+                        isinstance(recorded, float)
+                        and math.isclose(recorded, expected, rel_tol=1e-12, abs_tol=1e-12)
+                        if isinstance(expected, float)
+                        else recorded == expected
+                    )
+                    if not equal:
+                        raise ValueError(
+                            "magnitude metadata differs from native-state reconstruction"
+                        )
             indices = list(r["site"]["positions"])
             delta = source[indices].double() - masked[indices].double()
             norm, changed = float(delta.norm()), int(delta.ne(0).any(-1).sum())
