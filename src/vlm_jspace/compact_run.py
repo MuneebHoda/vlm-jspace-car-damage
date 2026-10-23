@@ -180,7 +180,9 @@ def engineering(
                 store,
                 ["qa", prompt, method],
                 budget,
-                partial(assess_scope, runtime, pair, prompt, candidates, logits, site, source),
+                partial(
+                    assess_scope, runtime, pair, prompt, candidates, logits, site, source, False
+                ),
             )
         native_logits, _, _ = prefill(runtime, pair["corrupt_prepared"], site=site, states=clean)
         delta_logits, _, _ = prefill(runtime, pair["corrupt_prepared"], site=site, states={0: full})

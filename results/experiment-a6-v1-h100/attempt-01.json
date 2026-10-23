@@ -1,0 +1,32 @@
+{
+  "attempt": 1,
+  "study": "experiment-a6-compact-jspace-v1-h100",
+  "producer_commit": "1a31a0dfe1069b07c4d613fb670894cb0ae8f671",
+  "status": "engineering_adapter_failed_preserved_released",
+  "error": "TypeError: assess_scope() missing 1 required positional argument: 'zero'",
+  "gpu_name": "NVIDIA H100",
+  "gpu_count": 1,
+  "native_bf16_supported": true,
+  "total_vram_bytes": 99981918208,
+  "completed_base_engineering_records": 26,
+  "completed_spatial_engineering_records": 38,
+  "failed_compact_engineering_records": 1,
+  "screening_records": 0,
+  "scientific_records": 0,
+  "jacobian_attempted": false,
+  "archive_bytes": 75882318,
+  "archive_sha256": "9ed242a513067d003594fed3b994719b6d8f9f0533cd866c650b4830b6cbf6fd",
+  "private_cloud_and_local_archive_verified": true,
+  "independent_teardown": {
+    "checked_at_utc": "2026-10-23T17:23:46.391115+00:00",
+    "instance_absent": true,
+    "security_group_absent": true,
+    "active_a5_a6_leases": 0,
+    "named_a6_volumes": 0,
+    "credential_absent": true,
+    "independent_oidc_check": true
+  },
+  "correction": "Pass zero=False explicitly through the existing scope adapter; add real-adapter/BF16-hook regression coverage.",
+  "no_scientific_tolerances_changed": true,
+  "no_confirmatory_outcomes_available": true
+}

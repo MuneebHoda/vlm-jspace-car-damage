@@ -11,6 +11,16 @@ new behavioral restoration result. A5's actual lamp-region success selects A6's
 post-block-0 lamp-region site prospectively; A6 does not select a site using its
 own intervention outcomes.
 
+The [first GPU attempt](attempt-01.json) stopped before screening: the A6
+engineering adapter omitted the existing required `zero` argument. It saved 64
+completed base/spatial records and one failed compact cell, with no confirmatory
+results or Jacobian fit. The private archive was hash-verified locally and in
+cloud storage; independent cloud inspection confirmed the VM, disk, lease,
+security group and scoped credential were released. The correction supplies
+`zero=False` and has a real-adapter/BF16-hook regression test; no tolerances,
+cohort rules or study methods change. A corrected immutable attempt will use
+the original 21:15 UTC end and the same total four-hour / 16-SU cap.
+
 The dedicated branch `research/experiment-a6-compact-jspace` starts from verified
 A5 commit `7b4535a` / draft PR #42, which remains the explicit PR dependency. A4
 has already merged into main (`5eb6eb1`). Earlier source trees, results, slides,

@@ -146,6 +146,64 @@ def fake_result(p, condition, recovered=False, valid=True):
     return r
 
 
+def test_compact_engineering_uses_real_scope_adapter_and_native_bf16_hooks(monkeypatch, tmp_path):
+    import vlm_jspace.restoration_scope_run as scope
+
+    clean_input, masked_input = prepared(), prepared()
+    pair = {"clean_prepared": clean_input, "corrupt_prepared": masked_input}
+    clean = torch.arange(24).reshape(8, 3).to(torch.bfloat16)
+    masked = torch.zeros_like(clean)
+    reference = {"generation": {"generated_token_ids": [1]}, "scores": {}}
+
+    def spatial(*args):
+        store = CellStore(tmp_path / "engineering")
+        for prompt in config()["prompts"]:
+            store.put(["qa", prompt, "masked"], {**reference, "status": "completed"})
+        return {"passed": True, "measured_cells": 64, "peak_vram_bytes": 0}
+
+    monkeypatch.setattr(runner, "spatial_engineering", spatial)
+    monkeypatch.setattr(runner, "_pair", lambda *a: pair)
+    monkeypatch.setattr(runner, "pair_mapping", lambda *a: selected_pair()["mapping"])
+    monkeypatch.setattr(runner, "answer_candidates", lambda *a: {})
+
+    def prefill(runtime, value, *, layers=(), **kwargs):
+        return torch.zeros(5), {i: clean if value is clean_input else masked for i in layers}, {}
+
+    monkeypatch.setattr(runner, "prefill", prefill)
+    calls = []
+
+    def assess(runtime, pair, prompt, candidates, logits, site, states, *, zero):
+        assert zero is False
+        calls.append(states)
+
+        def trace(length):
+            blocks = nn.ModuleList([nn.Identity()])
+            with restoration_hooks(blocks, [site], clean_states=states) as t:
+                actual = blocks[0](torch.zeros(1, length, 3, dtype=torch.bfloat16))
+                expected = torch.zeros_like(actual)
+                if states is not None:
+                    expected[0, list(site.positions)] = states[0][list(site.positions)]
+                assert torch.equal(actual, expected)
+            return _trace_summary(t)
+
+        return {
+            **reference,
+            "prefill_trace": trace(8),
+            "generation": {**reference["generation"], "trace": trace(11)},
+            "peak_vram_bytes": 0,
+        }
+
+    monkeypatch.setattr(scope, "_assess", assess)
+    budget = ExecutionBudget(tmp_path, config(), datetime.now(UTC) + timedelta(hours=1))
+    qa = runner.engineering(
+        None, tmp_path, SimpleNamespace(labels=["lamp broken"]), config(), tmp_path, budget
+    )
+    assert qa["passed"] and qa["measured_cells"] == 70
+    assert len(qa["compact_identity"]) == 4 and len(calls) == 6
+    assert sum(value is None for value in calls) == 2
+    assert len(CellStore(tmp_path / "compact-engineering").rows()) == 6
+
+
 def test_actual_hooked_compact_search_retains_blocked_jspace_and_resumes(monkeypatch, tmp_path):
     p = selected_pair()
     p["mapping"]["positions"]["lamp_region"] = [1, 2]
