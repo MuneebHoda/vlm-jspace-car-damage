@@ -127,3 +127,15 @@ No scientific conditions executed in this attempt. Its private archive SHA-256 i
 `a601868e4428cd8c943fa1c5db160e8d59c69c1afeeef85d7601edba0c03d426`
 (2,193,524,719 bytes). A clean retry repeats the full fit and original gates; no
 outcome, cohort, numerical tolerance or original deadline is changed.
+
+
+The clean retry also carries forward cumulative fitting time. The first attempt's
+full fitting is conservatively bounded by 555.274364 seconds (engineering-complete
+mtime through job exit, including its probes/failure overhead); the second fit
+measured 630.905344 seconds. The third attempt therefore receives at most
+1,513.820292 seconds, keeping all full fitting within the original 2,700-second
+allowance. Its fresh approval may only lower the configured cap. The original
+25%-buffered probe admission, 21:59 UTC science cutoff and 22:44 UTC resource
+cutoff remain in force. The third reservation is 19:36–22:44 UTC; prior reserved
+time is conservatively bounded by 2,282.314730 seconds, below the shared four-hour
+ceiling when combined with this reservation. No resources overlap.

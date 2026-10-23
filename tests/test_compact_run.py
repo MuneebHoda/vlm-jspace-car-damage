@@ -97,6 +97,11 @@ def test_followup_cannot_reuse_original_approval_or_silently_raise_frozen_fit_ca
         )
     )
     assert runner.approval(p, runner.FOLLOWUP_STUDY)["max_fit_seconds"] == 2700
+    approved = json.loads(p.read_text())
+    for remaining in (0, 2701, float("nan")):
+        p.write_text(json.dumps({**approved, "remaining_fit_seconds": remaining}))
+        with pytest.raises(ValueError, match="fresh explicit"):
+            runner.approval(p, runner.FOLLOWUP_STUDY)
     p.write_text(json.dumps({**config(), "fit_cap_seconds": 2700}))
     with pytest.raises(ValueError, match="frozen"):
         runner.load_config(p)
@@ -501,6 +506,7 @@ def test_orchestration_freezes_fitting_and_confirmation_before_science(
                     **authorized(),
                     "study": runner.FOLLOWUP_STUDY,
                     "max_fit_seconds": 2700,
+                    "remaining_fit_seconds": 1300,
                     "a6_resources_released_verified": True,
                 }
             )
@@ -551,6 +557,8 @@ def test_orchestration_freezes_fitting_and_confirmation_before_science(
     def dictionaries(*a):
         events.append("fit")
         if followup:
+            assert a[4]["fit_cap_seconds"] == 1300
+            assert followup_config["fit_cap_seconds"] == 2700
             assert (a[2] / "selected.json").exists()
             return {"ordinary": torch.eye(3), "jspace": torch.eye(3)}, {"status": "fitted"}
         return {"ordinary": torch.eye(3)}, {"status": "blocked"}

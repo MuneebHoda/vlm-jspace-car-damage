@@ -130,6 +130,7 @@ def approval(path: Path, study: str = STUDY) -> dict[str, Any]:
         and (
             value.get("a6_resources_released_verified") is not True
             or value.get("max_fit_seconds") != 2700
+            or not 0 < value.get("remaining_fit_seconds", 2700) <= 2700
         )
     ):
         raise ValueError("fresh explicit A6 single-H100 authorization required")
@@ -693,7 +694,14 @@ def run(args: argparse.Namespace) -> None:
                 ):
                     raise ValueError("Jacobian training photograph/input differs from A5")
                 contexts.append(context["clean_prepared"])
-            dictionaries, fit = build_dictionaries(runtime, contexts, output, budget, config)
+            fit_config = {
+                **config,
+                "fit_cap_seconds": min(
+                    config["fit_cap_seconds"],
+                    authorized.get("remaining_fit_seconds", config["fit_cap_seconds"]),
+                ),
+            }
+            dictionaries, fit = build_dictionaries(runtime, contexts, output, budget, fit_config)
             if followup and "jspace" not in dictionaries:
                 raise RuntimeError(f"full J-Space construction blocked: {fit['reason']}")
             qa_pair = _pair(

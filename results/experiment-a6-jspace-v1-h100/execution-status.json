@@ -31,8 +31,12 @@
   "new_gpu_inference_performed": true,
   "original_authorized_end_utc": "2026-10-23T22:44:00Z",
   "parent_outcomes_known": true,
+  "prior_full_fit_seconds_upper_bound": 1186.179707987,
+  "prior_reserved_seconds_upper_bound": 2282.31473,
   "producer_commit": "de40b9a626704a6332df8b575e033a9395657778",
+  "remaining_full_fit_seconds": 1513.8202920130002,
   "retry": "deterministic gradients; immediate repeated probes preserved and checked before full fit; same 1e-6 tolerance",
+  "retry2_independent_cleanup_verified": true,
   "retry_failure": "fit metadata transport.json collided with transport.pt checksum sidecar",
   "retry_full_context_matrices_saved": 4,
   "retry_full_fit_forecast_seconds": 1436.2749923200408,
@@ -41,12 +45,12 @@
   "retry_full_transport_fitted": true,
   "retry_immediate_probe_replay_max_abs_error": 0.0,
   "retry_lease_end_utc": "2026-10-23T22:44:00Z",
-  "retry_lease_start_utc": "2026-10-23T19:11:00Z",
+  "retry_lease_start_utc": "2026-10-23T19:36:00Z",
   "retry_producer_commit": "837a3bbd22c102bd62ff567a28e3db7afae33d8c",
   "retry_scientific_slots_executed": 0,
   "science_deadline_utc": "2026-10-23T21:59:00Z",
   "scientific_slots_executed": 0,
-  "status": "full_fit_passed_dictionary_sidecar_collision_fixed_retry_preparation",
+  "status": "clean_retry_reserved_with_cumulative_fit_budget",
   "study": "experiment-a6-jspace-followup-v1-h100",
-  "updated_at_utc": "2026-10-23T19:31:00Z"
+  "updated_at_utc": "2026-10-23T19:35:00Z"
 }
