@@ -1,7 +1,9 @@
 # Experiment A5 v1 — spatially localized visual-token restoration
 
-Status: CPU implementation and correspondence validation only. No A5 GPU reservation,
-inference, recovery result or scientific conclusion is claimed before fresh authorization.
+Status: protocol frozen before the separately authorized H100 run. A5 completed
+October 23, 2026; the saved-state audit passed and compute was released. See the
+[measured results and post-run reporting fix](../results/experiment-a5-v1-h100/README.md).
+Human scientific cross-review remains pending.
 
 ## Basis and dependency
 
