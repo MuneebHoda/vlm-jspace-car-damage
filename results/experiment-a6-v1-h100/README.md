@@ -84,7 +84,7 @@ failures, invalid JSON, ineligible cases and unavailable arms are retained. Ther
 is no favorable-site or unlimited-K search.
 
 The offline reporter independently reconstructs geometry, tensor lineage,
-coefficients, exhaustive greedy-selection certificates, BF16 edits, generated
+coefficients, exhaustive greedy-selection certificates, exact saved BF16 edits, generated
 labels, collateral metrics and paired outcomes. Six real-measurement figures are
 implemented and CPU-tested using synthetic fixtures. No unrun behavioral panels
 are exported here. Ordinary and J-Space dictionary construction, actual generation,

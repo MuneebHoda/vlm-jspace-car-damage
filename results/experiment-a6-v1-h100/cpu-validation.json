@@ -1,8 +1,8 @@
 {
   "study": "experiment-a6-cpu-validation-v1",
-  "checked_at_utc": "2026-10-23T16:36:50.248601+00:00",
-  "cpu_tests_passed": 441,
-  "new_a6_cases_including_hardware_guards": 40,
+  "checked_at_utc": "2026-10-23T16:45:47.527039+00:00",
+  "cpu_tests_passed": 442,
+  "new_a6_cases_including_hardware_guards": 41,
   "ruff_lint": "passed",
   "ruff_format": "passed_143_files",
   "strict_mypy": "passed_62_source_files",
@@ -14,9 +14,9 @@
   "implementation_sha256": {
     "compact_transport.py": "8b02d740d5d9819a447338189e5a2b3b1f33762d9af067ceeab6bb3259cdb9c0",
     "compact.py": "56a8ab99da1854d4fdcefbf697e8c6f2ef5d3623d3e8c64921fc33fae919f620",
-    "compact_report.py": "c430ae14da63e96be002420bee830d7fb54ca00fc137f32c13e20e2b90be4d0f",
+    "compact_report.py": "99dc543104e7a4455a1044a88157fe00cb160ee55463bcec3386f0762c178164",
     "compact_data.py": "2a6534b6598bcf98f3eff94242ef5fd969ca6e311f8044ac784e4a3c88d1a4bd",
-    "compact_run.py": "2e2e3df14e0dc5c2c98f8b7264d0d51333fcc4d5155e11fd8a90e01a9e042d6a",
+    "compact_run.py": "4625d41bb22ecc43d943b8a80e8aea2b728c03374621f80375c15c3607acac62",
     "compact_cpu.py": "2f05a289e4f4304779895bcc20d39ff23cd12031aa772e3d7a5beffea2de6e30"
   },
   "independent_numpy_replay": "passed_120_projection_cells_40_full_delta_references_60_BF16_casts",
@@ -29,5 +29,6 @@
   "gpu_compatible_fit_measured": false,
   "behavioral_success_claim": false,
   "source_data_scope": "A1\u2013A5 exposure ledger; legacy 600-photo readout exposure not claimed globally unseen",
-  "full_cpu_suite_seconds": 26.58
+  "full_cpu_suite_seconds": 26.54,
+  "exact_applied_bf16_payload_replay": "passed_without_rerunning_norm_search"
 }

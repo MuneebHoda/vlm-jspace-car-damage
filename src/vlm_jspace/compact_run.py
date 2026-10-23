@@ -426,6 +426,7 @@ def search(
                 reconstruction = metrics(
                     delta, edit, component["vectors"], component["coefficients"]
                 )
+                component["applied_bf16_values"] = source[positions].clone()
                 artifact = output / "components" / (stable_hash(key) + ".pt")
                 applied["component_artifact_sha256"] = save_numerical(artifact, component)
                 if method.startswith("random_") and not applied["norm_match_valid"]:

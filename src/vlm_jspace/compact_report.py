@@ -254,6 +254,62 @@ def close(saved: Mapping[str, Any], actual: Mapping[str, Any]) -> bool:
     )
 
 
+def replay_bf16(
+    masked: torch.Tensor,
+    positions: Sequence[int],
+    edit: torch.Tensor,
+    values: torch.Tensor,
+    scale: float,
+    norm_target: float | None,
+) -> tuple[torch.Tensor, dict[str, Any]]:
+    """Replay actual saved rows; verify rounding intervals without rerunning norm search."""
+    original = masked[list(positions)].double()
+    if (
+        values.dtype != torch.bfloat16
+        or values.shape != original.shape
+        or not bool(torch.isfinite(values).all())
+        or not math.isfinite(scale)
+    ):
+        raise ValueError("invalid saved applied BF16 rows")
+    if norm_target is None and scale != 1:
+        raise ValueError("primary projection was rescaled")
+    if norm_target is not None:
+        if not math.isfinite(norm_target) or norm_target < 0:
+            raise ValueError("invalid recorded norm target")
+        bound = 2 * norm_target / float(edit.norm()) if float(edit.norm()) else 0
+        if not 0 <= scale <= bound + 1e-12:
+            raise ValueError("random scaling is outside the frozen search interval")
+    real = values.double()
+    previous = torch.nextafter(values, torch.full_like(values, -torch.inf)).double()
+    following = torch.nextafter(values, torch.full_like(values, torch.inf)).double()
+    lower = torch.where(
+        torch.isfinite(previous), (previous + real) / 2, real - (following - real) / 2
+    )
+    upper = torch.where(
+        torch.isfinite(following), (following + real) / 2, real + (real - previous) / 2
+    )
+    unrounded = original + scale * edit
+    if not bool(torch.isfinite(unrounded).all()):
+        raise ValueError("nonfinite recorded reconstruction")
+    tolerance = 1e-12 * unrounded.abs().clamp_min(1)
+    if bool(((unrounded < lower - tolerance) | (unrounded > upper + tolerance)).any()):
+        raise ValueError("saved BF16 values do not round the recorded components")
+    source = masked.clone()
+    source[list(positions)] = values
+    actual = float((real - original).norm())
+    mismatch = abs(actual - norm_target) / norm_target if norm_target else 0.0
+    return source, {
+        "applied_bf16_edit_norm": actual,
+        "changed_token_positions": int(values.ne(masked[list(positions)]).any(dim=1).sum()),
+        "bf16_rounding_l2": float((real - original - scale * edit).norm()),
+        "scale": scale,
+        "norm_target": norm_target,
+        "norm_relative_error": mismatch,
+        "norm_match_valid": mismatch <= 0.001,
+        "source_sha256": tensor_material_sha256(source),
+    }
+
+
 def audit_records(
     run: Path, dataset_root: Path
 ) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
@@ -554,7 +610,17 @@ def audit_records(
                     metrics(delta, edit, payload["vectors"], payload["coefficients"]),
                 ):
                     raise ValueError("reconstruction/rank metrics differ")
-            replacement, actual = bf16_source(masked, positions, edit, norm_target=norm_target)
+            if method in ("native", "full_delta", "sham"):
+                replacement, actual = bf16_source(masked, positions, edit)
+            else:
+                replacement, actual = replay_bf16(
+                    masked,
+                    positions,
+                    edit,
+                    payload["applied_bf16_values"],
+                    row["application"]["scale"],
+                    norm_target,
+                )
             actual.update(applied_quality(delta, replacement, masked, positions))
             recorded = {
                 a: b for a, b in row["application"].items() if a != "component_artifact_sha256"

@@ -19,7 +19,7 @@ from vlm_jspace.compact import (
     reusable_source,
     signed_pursuit,
 )
-from vlm_jspace.compact_report import audit_greedy
+from vlm_jspace.compact_report import audit_greedy, replay_bf16
 from vlm_jspace.compact_transport import compatible, fit_transport, transport_rows
 from vlm_jspace.experiments import REVISION
 from vlm_jspace.jspace import build_token_dictionary
@@ -144,6 +144,23 @@ def test_bf16_full_difference_matches_native_and_hooks_preserve_generated_positi
     assert not unmatched["norm_match_valid"]
     with pytest.raises(ValueError):
         bf16_source(masked.float(), positions, torch.ones(2, 3))
+
+
+def test_applied_bf16_replay_uses_saved_scale_and_rejects_unfaithful_values():
+    masked = torch.ones(6, 32, dtype=torch.bfloat16)
+    edit = torch.randn(3, 32, generator=torch.Generator().manual_seed(17)).double()
+    source, recorded = bf16_source(masked, [1, 2, 3], edit, norm_target=5.0)
+    reconstructed, actual = replay_bf16(
+        masked, [1, 2, 3], edit, source[[1, 2, 3]], recorded["scale"], 5.0
+    )
+    assert torch.equal(source, reconstructed)
+    assert actual == recorded
+    corrupt = source[[1, 2, 3]].clone()
+    corrupt[0, 0] += 1
+    with pytest.raises(ValueError, match="do not round"):
+        replay_bf16(masked, [1, 2, 3], edit, corrupt, recorded["scale"], 5.0)
+    with pytest.raises(ValueError, match="rescaled"):
+        replay_bf16(masked, [1, 2, 3], edit, source[[1, 2, 3]], 0.5, None)
 
 
 def test_reusable_interface_has_no_evaluation_clean_or_label_input_and_selects_all_images():

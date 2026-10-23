@@ -96,10 +96,12 @@
     "maximum_native_state_bytes_16_pairs_1400_prefix": 321126400,
     "initial_working_free_gib": 100,
     "durable_free_reserve_gib": 2,
-    "archive_headroom_gib": 8,
+    "archive_headroom_gib": 20,
     "full_training_model_not_fitted": true,
     "gradient_graph_peak_unknown_until_new_probe": true,
-    "host_ram_sufficient_for_dictionary_cpu_audit": true
+    "host_ram_sufficient_for_dictionary_cpu_audit": true,
+    "exact_applied_bf16_audit_rows_saved": true,
+    "maximum_applied_audit_rows_bytes_384_patches_1296_positions": 3567255552
   },
   "execution_safeguards": [
     "fresh A6 approval; no A4/A5 approval reuse",

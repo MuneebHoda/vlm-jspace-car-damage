@@ -161,7 +161,7 @@ solutions, seeded random controls, post-cast norms/ranks, raw generated-label an
 collateral metrics, and secondary score differences. It exhaustively checks each
 signed-pursuit support step's winner against all dictionary rows; a preregistered
 `1e-5` relative score allowance handles CPU/GPU reduction ties, while all existing
-native-copy and unselected-coordinate tolerances remain unchanged. Audit data stay
+native-copy and unselected-coordinate tolerances remain unchanged. Exact applied BF16 rows and the chosen scale are also retained privately. The audit checks their rounding intervals at float64 tolerance `1e-12`, rather than repeating the scalar norm search on another CPU. These audit rows are not counted as compact representation size. Audit data stay
 private; exports contain aggregate statistics and measurement-derived figures only.
 
 Immutable completed stages/cells can resume under the same source and deadline.
