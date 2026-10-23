@@ -1,5 +1,7 @@
 # Private research demo and offline briefing
 
+Use the [finalized consolidated presentation demo](<../../Chicago Capstone Deliverables/2026-10-02-unified/START-HERE.md>). Its site contains all saved research views, earlier replays, figures and the live image-assessment view. The commands below describe the underlying assessment service and artifact exporters.
+
 Install the locked GPU profile and demo dependency group on the GPU host:
 
 ```bash
