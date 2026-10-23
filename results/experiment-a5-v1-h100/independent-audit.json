@@ -1,0 +1,15 @@
+{
+  "audit_source_sha256": "f66d7eb7648797c2c0ea589593f78dee0c301daf456882da57d299f9432ce3f8",
+  "generated_coordinate_comparisons": 69976,
+  "geometry_and_actual_processor_inputs_reconstructed": 40,
+  "hook_call_records_checked": 7954,
+  "independent_audit_passed": true,
+  "maximum_native_or_unselected_error": 0,
+  "native_norms_and_changed_counts_recomputed": 320,
+  "native_state_hashes_verified": 42,
+  "original_photo_hashes_verified": 24,
+  "patch_cells_audited": 320,
+  "source_modules_verified": 51,
+  "test_images_accessed": 0,
+  "unmeasured_pairs_without_native_states": 0
+}

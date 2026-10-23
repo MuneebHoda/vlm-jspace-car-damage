@@ -76,6 +76,14 @@ leave-one-out scopes, paired cases, collateral labels and magnitude diagnostics
 are reported separately. Independent audit and private backups passed; all owned
 compute was released. Human scientific cross-review remains pending.
 
+[Experiment A5 completed on H100](results/experiment-a5-v1-h100/README.md): on 24
+fresh training photographs (40 eligible pairs), lamp-region/all-image/full-prefix
+copying recovered **34/40**, **38/40** and **39/40** lamp reports. The lamp region
+uses a photo-averaged **20.00%** of visual tokens; unavailable controls and collateral
+changes are explicit. The saved-state audit passed, private backups are verified,
+and owned compute was released. Human scientific cross-review remains pending;
+A5 depends on unmerged A4 / PR #41.
+
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
 establish sparse decomposition or semantic steering. Final primary contrasts,
