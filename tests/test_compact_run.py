@@ -126,6 +126,7 @@ def test_full_transport_auditor_rejects_transpose_and_context_mean_errors(monkey
     files.update(
         {tmp_path / f"transport-contexts/{i}.pt": {"matrix": transport.clone()} for i in range(4)}
     )
+    files[tmp_path / "transport-probes.pt"] = {"rows": transport.repeat(2, 4, 1, 1)}
     files[tmp_path / "dictionary-audit.pt"] = {
         "indices": indices,
         "unembedding_rows": head[indices],
@@ -139,6 +140,10 @@ def test_full_transport_auditor_rejects_transpose_and_context_mean_errors(monkey
         report.audit_full_transport(
             tmp_path, {**dictionaries, "jspace": wrong / wrong.norm(dim=1, keepdim=True)}
         )
+    files[tmp_path / "transport-probes.pt"]["rows"][1, 0, 0, 0] += 0.1
+    with pytest.raises(ValueError, match="probe replay"):
+        report.audit_full_transport(tmp_path, dictionaries)
+    files[tmp_path / "transport-probes.pt"]["rows"] = transport.repeat(2, 4, 1, 1)
     files[tmp_path / "transport-contexts/3.pt"]["matrix"] += 0.1
     with pytest.raises(ValueError, match="context mean"):
         report.audit_full_transport(tmp_path, dictionaries)

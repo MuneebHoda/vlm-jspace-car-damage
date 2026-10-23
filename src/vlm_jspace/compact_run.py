@@ -105,6 +105,7 @@ def load_config(path: Path) -> dict[str, Any]:
         raise ValueError("A6 sites, partition sizes, methods, budgets and tolerances are frozen")
     if study == FOLLOWUP_STUDY and (
         config.get("parent_archive_sha256") != PARENT_ARCHIVE
+        or config.get("deterministic_gradients") is not True
         or config.get("cohort_policy") != "reuse_verified_A6_cohort_with_known_parent_outcomes"
         or not re.fullmatch(r"[0-9a-f]{64}", config.get("parent_manifest_sha256", ""))
     ):
@@ -299,6 +300,9 @@ def build_dictionaries(
     def save_context(index: int, rows: torch.Tensor) -> None:
         save_numerical(output / f"transport-contexts/{index}.pt", {"matrix": rows})
 
+    def save_probe(rows: torch.Tensor) -> None:
+        save_numerical(output / "transport-probes.pt", {"rows": rows})
+
     transport, metadata = fit_transport(
         runtime,
         fit_contexts,
@@ -307,6 +311,8 @@ def build_dictionaries(
         remaining=budget.remaining,
         approved_cap_seconds=2700 if config["study"] == FOLLOWUP_STUDY else 1200,
         save_context=save_context if config["study"] == FOLLOWUP_STUDY else None,
+        deterministic_backward=config.get("deterministic_gradients", False),
+        save_probe=save_probe if config["study"] == FOLLOWUP_STUDY else None,
     )
     freeze(output / "transport.json", metadata)
     ordinary = build_token_dictionary(head, gain, ids, jacobian=None, device=runtime.device)

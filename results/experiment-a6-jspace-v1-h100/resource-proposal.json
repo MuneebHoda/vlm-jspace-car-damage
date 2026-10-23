@@ -8,6 +8,21 @@
     "passed": 453,
     "seconds": 52.33
   },
+  "deterministic_retry": {
+    "cpu_tests_passed": 456,
+    "cublas_workspace_config": ":4096:8",
+    "first_attempt_archive_sha256": "9ee6931df44f2fb4df996300671c592c3bd7bc83d5cecaef12f010234e247935",
+    "first_attempt_full_contexts_saved_unvalidated": 4,
+    "first_attempt_independent_cleanup_verified": true,
+    "first_attempt_reserved_seconds": 1007.973655,
+    "first_attempt_scientific_slots": 0,
+    "fixed_original_end_utc": "2026-10-23T22:44:00Z",
+    "full_fit_cap_seconds": 2700,
+    "mypy_source_files_passed": 62,
+    "ruff_passed": true,
+    "same_absolute_probe_tolerance": 1e-06,
+    "targeted_tests_passed": 51
+  },
   "dictionary_shape": [
     151651,
     3584

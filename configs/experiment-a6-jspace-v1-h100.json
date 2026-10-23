@@ -9,6 +9,7 @@
   "candidate_batch_size": 1,
   "cohort_images": 8,
   "cohort_policy": "reuse_verified_A6_cohort_with_known_parent_outcomes",
+  "deterministic_gradients": true,
   "development_photographs": 8,
   "execution_budget_seconds": 14400,
   "final_logit_atol": 1e-05,

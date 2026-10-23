@@ -322,6 +322,19 @@ def audit_full_transport(run: Path, dictionaries: Mapping[str, torch.Tensor]) ->
         context_mean += context / 4
     if not torch.equal(context_mean, transport):
         raise ValueError("transport does not equal its four full-context mean")
+    probes = load_artifact(run / "transport-probes.pt")["rows"]
+    expected_shape = (2, 4, min(4, transport.shape[0]), transport.shape[1])
+    if tuple(probes.shape) != expected_shape or not bool(torch.isfinite(probes).all()):
+        raise ValueError("incomplete independent transport probes")
+    probe_mean = torch.zeros_like(transport[:4])
+    for probe in probes[0]:
+        probe_mean += probe / 4
+    immediate_error = float((probes[0] - probes[1]).abs().max())
+    full_error = float((transport[:4] - probe_mean).abs().max())
+    if not torch.allclose(probes[0], probes[1], rtol=0, atol=1e-6) or not torch.allclose(
+        transport[:4], probe_mean, rtol=0, atol=1e-6
+    ):
+        raise ValueError("independent transport probe replay differs")
     saved_audit = load_artifact(run / "dictionary-audit.pt")
     indices = torch.randperm(
         len(dictionaries["jspace"]), generator=torch.Generator().manual_seed(17)
@@ -336,6 +349,8 @@ def audit_full_transport(run: Path, dictionaries: Mapping[str, torch.Tensor]) ->
             raise ValueError("independent dictionary orientation/normalization differs")
         maximum = max(maximum, float((dictionaries[method][indices] - expected_rows).abs().max()))
     return {
+        "immediate_probe_replay_max_abs_error": immediate_error,
+        "full_probe_replay_max_abs_error": full_error,
         "full_context_matrices_verified": 4,
         "full_transport_equal_context_mean_verified": True,
         "dictionary_sample_rows_verified_per_method": len(indices),

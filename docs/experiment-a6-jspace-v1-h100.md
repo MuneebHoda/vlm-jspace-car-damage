@@ -35,7 +35,10 @@ No low-rank replacement or old blocks-19/22/26 J100 is relabeled block-0 J-Space
 1. Recheck prior resource cleanup, clean producer source, data/checkpoint/processor
    hashes, one full native-BF16 H100, available disk and the 70-cell / 44-identity
    numerical gate. Existing exact protected-coordinate checks remain unchanged.
-2. Repeat the 16-row four-context probe. The earlier 25%-buffered forecast was
+2. Repeat the 16-row four-context probe with deterministic gradient algorithms
+   and `CUBLAS_WORKSPACE_CONFIG=:4096:8`. Save all probes and their immediate
+   repeats before fitting; require absolute 1e-6 agreement. Restore the prior
+   gradient setting after each call, preserving generation settings. The earlier 25%-buffered forecast was
    1,255.13 seconds, above the old 1,200-second cap but below the new 2,700-second
    cap. Recompute on this hardware; admit only within the new cap and remaining
    budget. The full matrix must reproduce independently repeated probe rows to
@@ -91,3 +94,23 @@ validate the meaning of a direction. Compare all methods on the same cohort;
 a result may support or fail to support J-Space beyond ordinary/SVD/random controls.
 No individual data, raw tensors, credentials or model weights enter Git.
 A7 remains a separate donor-independent study; computing J does not validate it.
+
+
+## First full-fit verification failure and bounded retry
+
+Producer `de40b9a` saved all four full-context matrices on October 23, but its
+full/probe comparison failed before dictionaries or scientific conditions ran.
+The private raw archive SHA-256 is
+`9ee6931df44f2fb4df996300671c592c3bd7bc83d5cecaef12f010234e247935`
+(268,551,709 bytes). These matrices are unvalidated. Compute, lease, security group
+and credential were independently confirmed removed. The first reserved interval
+was 18:44:00–19:00:47.973655 UTC (1,007.973655 seconds).
+
+CUDA gradient nondeterminism is a suspected cause, not established from the
+first attempt because those probe tensors were not saved. The retry explicitly
+requests deterministic gradients, preserves immediate probes, and retains the
+same full/probe absolute 1e-6 check. It must stop before expensive fitting if the
+immediate replays differ. The independent CPU audit also checks both probe sets.
+The retry ends no later than the original 22:44 UTC resource deadline and retains
+the 21:59 UTC science cutoff; total reserved seconds across attempts remain below
+14,400, at four SUs/hour. No extra budget, cohort or scientific tolerance is added.
