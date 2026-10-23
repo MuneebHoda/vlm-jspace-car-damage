@@ -1,8 +1,16 @@
 {
   "a7_executed": false,
   "draft_pr": "https://github.com/MuneebHoda/vlm-jspace-car-damage/pull/45",
+  "engineering": {
+    "measured_cells": 70,
+    "passed": true,
+    "peak_vram_bytes": 16819704832,
+    "seconds_per_cell": 2.687504589042857
+  },
+  "engineering_identity_comparisons": 44,
   "execution_queues": 1,
   "fit_cap_seconds": 2700,
+  "full_context_matrices_saved": 0,
   "full_jspace_constructed": false,
   "gpu_count": 1,
   "gpu_reserved": true,
@@ -11,11 +19,11 @@
   "max_hours": 4,
   "max_project_service_units": 16,
   "new_blind_confirmation": false,
-  "new_gpu_inference_performed": false,
+  "new_gpu_inference_performed": true,
   "parent_outcomes_known": true,
   "producer_commit": "de40b9a626704a6332df8b575e033a9395657778",
   "science_deadline_utc": "2026-10-23T21:59:00Z",
-  "status": "authorized_reserved_awaiting_activation",
+  "status": "gpu_engineering_passed_full_fit_in_progress",
   "study": "experiment-a6-jspace-followup-v1-h100",
-  "updated_at_utc": "2026-10-23T18:40:51.910879+00:00"
+  "updated_at_utc": "2026-10-23T18:51:58.789514+00:00"
 }

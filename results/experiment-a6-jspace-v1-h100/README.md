@@ -1,8 +1,11 @@
-# A6 J-Space follow-up — authorized, GPU execution pending
+# A6 J-Space follow-up — full fit running on H100
 
 This separate follow-up constructs the full-width block-0-to27 transport and its
 vocabulary dictionary under a **45-minute fitting cap**, then repeats the fixed
-A6 comparison. No completed fit or new generated outcome is claimed yet.
+A6 comparison. The corrected producer `de40b9a` passed all 70 numerical engineering cells
+(44 identity comparisons), at 2.6875 seconds/cell. Full fitting is in progress;
+no completed fit or new scientific outcome is claimed yet. See
+[execution status](execution-status.json).
 
 The [protocol](../../docs/experiment-a6-jspace-v1-h100.md) and
 [config](../../configs/experiment-a6-jspace-v1-h100.json) freeze the new run.
