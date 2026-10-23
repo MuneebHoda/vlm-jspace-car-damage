@@ -1,0 +1,28 @@
+{
+  "study": "experiment-a4-token-groups-v1-a100",
+  "validated_on_chicago_date": "2026-10-22",
+  "status": "cpu_validated_gpu_not_run",
+  "cpu_tests_passed": 356,
+  "cpu_test_seconds": 19.07,
+  "new_a4_tests": 37,
+  "formatting_passed": true,
+  "lint_passed": true,
+  "strict_mypy_passed": true,
+  "tracked_file_policy_passed": true,
+  "offline_cli_smoke_passed": true,
+  "native_engineering_gate_synthetic_cells": 86,
+  "native_identity_comparisons_synthetic": 58,
+  "new_dependency_or_lock_changes": false,
+  "test_split_accessed": false,
+  "a4_gpu_resources_created": 0,
+  "previous_a1_a2_a3_exclusion_images": 240,
+  "private_exposure_source_sha256": "3dffbd4b34dcc7bcffd29b44f89733eb82a0f9d84df606b33fef205beb695f86",
+  "a3_independent_reaudit_passed": true,
+  "a3_reaudit_scientific_cells": 272,
+  "a3_reaudit_native_state_files": 36,
+  "figures_visually_checked_on_synthetic_fixtures": true,
+  "limitations": [
+    "CPU checks do not establish real pinned 7B GPU parity or A4 scientific outcomes.",
+    "Current Chameleon quota/capacity not verified; fresh scoped access and explicit lease authorization are pending."
+  ]
+}

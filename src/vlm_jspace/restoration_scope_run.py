@@ -228,6 +228,8 @@ def engineering(
     config: Mapping[str, Any],
     output: Path,
     budget: ExecutionBudget,
+    *,
+    scopes: Sequence[str] = (*PRIMARY, *SECONDARY),
 ) -> dict[str, Any]:
     started = time.perf_counter()
     store, checks, examples, sanity_checks = CellStore(output / "engineering"), [], {}, []
@@ -261,7 +263,7 @@ def engineering(
         )
         sites = [
             RestorationSite.from_prepared(pair["corrupt_prepared"], 0, cast(PatchScope, scope))
-            for scope in (*PRIMARY, *SECONDARY)
+            for scope in scopes
         ]
         sites.append(RestorationSite.from_prepared(pair["corrupt_prepared"], 27, "pre_generation"))
         for site in sites:
@@ -323,7 +325,11 @@ def engineering(
                         raise ValueError("final-block clean-next-logit sanity failed")
                     sanity_checks.append(result["next_token"])
     rows = store.rows()
-    if len(rows) != config["benchmark_cells"] or len(checks) != 40 or len(sanity_checks) != 2:
+    if (
+        len(rows) != config["benchmark_cells"]
+        or len(checks) != 2 * (3 * len(scopes) + 2)
+        or len(sanity_checks) != 2
+    ):
         raise ValueError("incomplete A3 two-prompt engineering gate")
     return {
         "passed": True,
