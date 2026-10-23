@@ -1,0 +1,51 @@
+{
+  "benchmark_cells": 70,
+  "budgets": [
+    1,
+    5,
+    10,
+    25
+  ],
+  "candidate_batch_size": 1,
+  "cohort_images": 8,
+  "cohort_policy": "reuse_verified_A6_cohort_with_known_parent_outcomes",
+  "development_photographs": 8,
+  "execution_budget_seconds": 14400,
+  "final_logit_atol": 1e-05,
+  "fit_cap_seconds": 2700,
+  "fit_contexts": 4,
+  "fit_photographs": 16,
+  "forecast_buffer": 1.25,
+  "forecast_floor_seconds_per_cell": 5.0,
+  "layer": 0,
+  "mask_fill": 128,
+  "max_screen_images": 60,
+  "methods": [
+    "svd",
+    "ordinary",
+    "jspace"
+  ],
+  "parent_archive_sha256": "792014d8523d4530924cb0335b8a425f2631581b29d297fbf3063b55739bb28f",
+  "parent_manifest_sha256": "737ce7a26e498aa342d98f1af99ac4cae7b860ee7e8d25a252b6ca1439814e0f",
+  "parity_atol": 1e-05,
+  "processor_source_sha256": {
+    "image_processing_backends.py": "5f3176903638125ee01af36e8c74741a7bab19581f3c13349a775b093cb1bbb0",
+    "image_processing_qwen2_vl.py": "4e1da45f9e7e157ca08aa88243fcc1495ea6a333e40e0c5035ef17ef2747a97d",
+    "modeling_qwen2_5_vl.py": "507cb2c383ead0e0e22b16ec9c8af2eb82703843cd5849112715751d990ff15e",
+    "vision_utils.py": "bcecd5a92b3266b9926272a549d2b1a0f1fe7646c698c0fa19bd96f976085356"
+  },
+  "prompts": [
+    "closed_v1",
+    "closed_v2"
+  ],
+  "reserve_disk_bytes": 2147483648,
+  "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+  "schema_version": 1,
+  "seed": 17,
+  "site": "lamp_region",
+  "source_sha256": "dc5ca2bb09ba1522397a7a9d0bc7bbe0da8b408c394020603d04530453b5bd73",
+  "study": "experiment-a6-jspace-followup-v1-h100",
+  "svd_sha256": "25e5039cf32174be318f9a78fcf82d491807043b5cd1e18c6660b7819c921dcb",
+  "test_split_used": false,
+  "train_annotation_sha256": "175052757f0c85a5fe7bf3d0f3d3b27fcfd5e2d7ed0246309f5ea1864ee9637a"
+}

@@ -1,0 +1,8 @@
+{
+  "a7_executed": false,
+  "full_jspace_constructed": false,
+  "gpu_reserved": false,
+  "new_gpu_inference_performed": false,
+  "status": "authorized_cpu_validated_committing_before_private_staging",
+  "study": "experiment-a6-jspace-followup-v1-h100"
+}

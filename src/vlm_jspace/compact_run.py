@@ -6,6 +6,7 @@ import argparse
 import fcntl
 import json
 import os
+import re
 import time
 from collections.abc import Mapping
 from dataclasses import asdict
@@ -53,6 +54,8 @@ from .restoration_spatial_run import engineering as spatial_engineering
 from .restoration_spatial_run import pair_mapping, recruit
 
 STUDY = "experiment-a6-compact-jspace-v1-h100"
+FOLLOWUP_STUDY = "experiment-a6-jspace-followup-v1-h100"
+PARENT_ARCHIVE = "792014d8523d4530924cb0335b8a425f2631581b29d297fbf3063b55739bb28f"
 
 
 def conditions() -> list[tuple[str, int]]:
@@ -67,8 +70,11 @@ def name(method: str, k: int) -> str:
 
 def load_config(path: Path) -> dict[str, Any]:
     config: dict[str, Any] = json.loads(path.read_text())
+    study = config.get("study")
+    if study not in (STUDY, FOLLOWUP_STUDY):
+        raise ValueError("unknown frozen A6 study")
     fixed = {
-        "study": STUDY,
+        "study": study,
         "revision": REVISION,
         "seed": 17,
         "layer": 0,
@@ -81,7 +87,7 @@ def load_config(path: Path) -> dict[str, Any]:
         "fit_photographs": 16,
         "development_photographs": 8,
         "fit_contexts": 4,
-        "fit_cap_seconds": 1200,
+        "fit_cap_seconds": 2700 if study == FOLLOWUP_STUDY else 1200,
         "benchmark_cells": 70,
         "parity_atol": 1e-5,
         "final_logit_atol": 1e-5,
@@ -97,13 +103,20 @@ def load_config(path: Path) -> dict[str, Any]:
         or config["reserve_disk_bytes"] < 2 * 1024**3
     ):
         raise ValueError("A6 sites, partition sizes, methods, budgets and tolerances are frozen")
+    if study == FOLLOWUP_STUDY and (
+        config.get("parent_archive_sha256") != PARENT_ARCHIVE
+        or config.get("cohort_policy") != "reuse_verified_A6_cohort_with_known_parent_outcomes"
+        or not re.fullmatch(r"[0-9a-f]{64}", config.get("parent_manifest_sha256", ""))
+    ):
+        raise ValueError("follow-up requires the verified existing A6 cohort")
     return config
 
 
-def approval(path: Path) -> dict[str, Any]:
+def approval(path: Path, study: str = STUDY) -> dict[str, Any]:
     value: dict[str, Any] = json.loads(path.read_text())
     if (
-        value.get("study") != STUDY
+        study not in (STUDY, FOLLOWUP_STUDY)
+        or value.get("study") != study
         or value.get("approved") is not True
         or not 0 < value.get("max_hours", 0) <= 4
         or not 0 < value.get("max_project_service_units", 0) <= 16
@@ -112,9 +125,45 @@ def approval(path: Path) -> dict[str, Any]:
             for k in ("reserved_gpu_count", "visible_gpu_count", "execution_queues")
         )
         or value.get("a5_resources_released_verified") is not True
+        or study == FOLLOWUP_STUDY
+        and (
+            value.get("a6_resources_released_verified") is not True
+            or value.get("max_fit_seconds") != 2700
+        )
     ):
         raise ValueError("fresh explicit A6 single-H100 authorization required")
     return value
+
+
+def parent_material(
+    directory: Path, config: Mapping[str, Any]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    if sha256_file(directory / "manifest.json") != config["parent_manifest_sha256"]:
+        raise ValueError("parent manifest changed")
+    manifest = json.loads((directory / "manifest.json").read_text())
+    files = manifest["files"]
+    expected = {
+        "selected.json",
+        *(p.relative_to(directory).as_posix() for p in (directory / "screen").glob("*.json")),
+    }
+    if (
+        manifest["parent_archive_sha256"] != PARENT_ARCHIVE
+        or manifest["parent_gpu_producer"] != "379af7280f7631517082d77e6a3555ae036100ee"
+        or manifest["parent_outcomes_known"] is not True
+        or manifest["new_blind_confirmation"] is not False
+        or set(files) != expected
+        or len(files) != 25
+    ):
+        raise ValueError("parent cohort lineage/inventory differs")
+    for name, digest in files.items():
+        if name != "selected.json" and not re.fullmatch(r"screen/[0-9a-f]{64}\.json", name):
+            raise ValueError("unsafe parent artifact path")
+        if sha256_file(directory / name) != digest:
+            raise ValueError("parent cohort/screen record changed")
+    cohort = json.loads((directory / "selected.json").read_text())
+    if cohort["original_images"] != 8 or len(cohort["pairs"]) != 10:
+        raise ValueError("follow-up must retain all eight photos and ten pairs")
+    return cohort, manifest
 
 
 def training_material(
@@ -246,12 +295,18 @@ def build_dictionaries(
     )
     head = runtime.model.get_output_embeddings().weight
     gain = runtime.architecture.final_norm.weight
+
+    def save_context(index: int, rows: torch.Tensor) -> None:
+        save_numerical(output / f"transport-contexts/{index}.pt", {"matrix": rows})
+
     transport, metadata = fit_transport(
         runtime,
         fit_contexts,
         cap_seconds=config["fit_cap_seconds"],
         check=budget.check,
         remaining=budget.remaining,
+        approved_cap_seconds=2700 if config["study"] == FOLLOWUP_STUDY else 1200,
+        save_context=save_context if config["study"] == FOLLOWUP_STUDY else None,
     )
     freeze(output / "transport.json", metadata)
     ordinary = build_token_dictionary(head, gain, ids, jacobian=None, device=runtime.device)
@@ -283,6 +338,18 @@ def build_dictionaries(
                 output / "dictionaries/jspace.pt",
                 {"dictionary": dictionaries["jspace"].cpu(), "eligible_ids": ids},
             )
+            if config["study"] == FOLLOWUP_STUDY:
+                audit_indices = torch.randperm(
+                    len(ids), generator=torch.Generator().manual_seed(17)
+                )[:96]
+                save_numerical(
+                    output / "dictionary-audit.pt",
+                    {
+                        "indices": audit_indices,
+                        "unembedding_rows": head.detach()[ids[audit_indices].to(head.device)].cpu(),
+                        "final_norm_gain": gain.detach().cpu(),
+                    },
+                )
     freeze(
         output / "dictionaries.json",
         {
@@ -488,7 +555,15 @@ def search(
 
 def run(args: argparse.Namespace) -> None:
     os.umask(0o077)
-    config, authorized = load_config(args.config), approval(args.resource_approval)
+    config = load_config(args.config)
+    authorized = approval(args.resource_approval, config["study"])
+    parent_dir = getattr(args, "a6_parent", None)
+    followup = config["study"] == FOLLOWUP_STUDY
+    if followup != (parent_dir is not None):
+        raise ValueError("only the authorized J-Space follow-up requires --a6-parent")
+    parent_cohort, parent_manifest = (
+        parent_material(parent_dir, config) if parent_dir is not None else (None, None)
+    )
     deadline = datetime.fromisoformat(args.reservation_ends_at.replace("Z", "+00:00"))
     if (
         deadline.tzinfo is None
@@ -501,6 +576,7 @@ def run(args: argparse.Namespace) -> None:
         args.a5_run,
         args.dataset_root,
         args.resource_approval,
+        *([parent_dir] if parent_dir is not None else []),
     ):
         if _inside_git_worktree(path.resolve()):
             raise ValueError(
@@ -531,6 +607,11 @@ def run(args: argparse.Namespace) -> None:
         },
     )
     freeze(output / "training-source.json", source)
+    if parent_manifest is not None:
+        assert parent_dir is not None
+        freeze(output / "followup-parent.json", parent_manifest)
+        for name in parent_manifest["files"]:
+            freeze(output / name, json.loads((parent_dir / name).read_text()))
     save_numerical(
         output / "basis.pt", {"vectors": basis, "fit_images": source["partition"]["fit"]}
     )
@@ -579,6 +660,8 @@ def run(args: argparse.Namespace) -> None:
             equivalents = 2 * config["max_screen_images"] * len(PROMPTS) + 2 * config[
                 "cohort_images"
             ] * (len(conditions()) + 10)
+            if parent_cohort is not None:
+                equivalents = len(parent_cohort["pairs"]) * (len(conditions()) + 10)
             budget.admit(
                 "all-stages", equivalents + int((config["fit_cap_seconds"] + 1800) / rate) + 1, rate
             )
@@ -605,6 +688,8 @@ def run(args: argparse.Namespace) -> None:
                     raise ValueError("Jacobian training photograph/input differs from A5")
                 contexts.append(context["clean_prepared"])
             dictionaries, fit = build_dictionaries(runtime, contexts, output, budget, config)
+            if followup and "jspace" not in dictionaries:
+                raise RuntimeError(f"full J-Space construction blocked: {fit['reason']}")
             qa_pair = _pair(
                 runtime, args.dataset_root, annotations[source["engineering_image"]], "closed_v1"
             )
@@ -711,6 +796,7 @@ def main() -> int:
     ):
         parser.add_argument("--" + argument, type=Path, required=True)
     parser.add_argument("--reservation-ends-at", required=True)
+    parser.add_argument("--a6-parent", type=Path)
     run(parser.parse_args())
     return 0
 

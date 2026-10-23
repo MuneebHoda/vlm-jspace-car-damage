@@ -96,6 +96,11 @@ figures are preserved; raw backups verified and owned compute released. A7's
 training-only interface is prepared but unvalidated. A6 / draft PR #43 depends
 on unmerged A5 / PR #42.
 
+A separately authorized [A6 J-Space follow-up](results/experiment-a6-jspace-v1-h100/README.md)
+raises the full-fit cap to 45 minutes and repeats the original frozen cohort
+comparison. Its parent outcomes are known; this is not a new blind confirmation.
+Full J-Space construction and new GPU outcomes remain pending.
+
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
 establish sparse decomposition or semantic steering. Final primary contrasts,

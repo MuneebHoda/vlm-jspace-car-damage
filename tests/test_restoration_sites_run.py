@@ -53,6 +53,8 @@ def test_versioned_config_rejects_unbounded_or_changed_protocol(tmp_path, field,
         ("experiment-a5-spatial-restoration-v1-h100", "NVIDIA H100 MIG", 80, 1, True, False),
         ("experiment-a6-compact-jspace-v1-h100", "NVIDIA H100", 94, 1, True, True),
         ("experiment-a6-compact-jspace-v1-h100", "NVIDIA H100 MIG", 80, 1, True, False),
+        ("experiment-a6-jspace-followup-v1-h100", "NVIDIA H100", 94, 1, True, True),
+        ("experiment-a6-jspace-followup-v1-h100", "NVIDIA H100 MIG", 80, 1, True, False),
     ],
 )
 def test_hardware_protocol_rejects_wrong_gpu_precision_or_memory(
