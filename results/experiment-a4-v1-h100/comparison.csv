@@ -1,0 +1,13 @@
+stage,scope,restored_pairs,eligible_pairs,restored_images,original_images,parse_failures,incomplete_pairs,clean_answer_exact_pairs,annotated_answer_exact_pairs,collateral_valid_pairs
+P,masked,0,34,0,24,0,0,0,0,34
+P,image,32,34,23,24,0,0,31,6,34
+P,non_image,0,34,0,24,0,0,0,0,34
+P,prefix,33,34,23,24,0,0,33,6,34
+P,image_question,33,34,23,24,0,0,33,6,34
+P,image_assistant_prefix,33,34,24,24,0,0,32,6,34
+P,image_template,33,34,24,24,0,0,31,6,34
+P,prefix_without_question,33,34,24,24,0,0,32,6,34
+P,prefix_without_assistant,33,34,23,24,0,0,33,6,34
+P,prefix_without_template,33,34,23,24,0,0,32,6,34
+M,prefix,34,34,24,24,0,0,34,6,34
+M,image_assistant_prefix,32,34,23,24,0,0,30,6,34

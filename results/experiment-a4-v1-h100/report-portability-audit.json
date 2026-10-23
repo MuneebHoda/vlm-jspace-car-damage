@@ -1,0 +1,12 @@
+{
+  "metadata_comparison_relative_and_absolute_tolerance": 1e-12,
+  "floating_fields_differing_across_cpus": 278,
+  "maximum_absolute_difference": 9.322320693172514e-12,
+  "nonfloating_metadata_differences": 0,
+  "scientific_norm_diagnostic_relative_and_absolute_tolerance": 1e-05,
+  "identity_ll_and_logit_tolerance": 1e-05,
+  "native_and_unselected_copy_error_required": 0,
+  "magnitude_target_relative_tolerance": 0.001,
+  "raw_gpu_values_modified": false,
+  "local_and_remote_aggregate_json_equal": true
+}

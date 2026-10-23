@@ -69,10 +69,12 @@ The report keeps collateral labels, scores and conditional exploration separate.
 Independent audit passed; compute was released. Results remain exploratory and
 privileged; human cross-review is pending.
 
-[Experiment A4](docs/experiment-a4-v1-a100.md) adds a fixed block-0 add-one/leave-one-out
-token-group protocol, fresh training-cohort exclusion and magnitude diagnostics.
-Its CPU implementation is ready for review; GPU evaluation awaits a separately
-authorized [Chameleon reservation](results/experiment-a4-v1-a100/resource-proposal.json).
+[Experiment A4 completed on H100](results/experiment-a4-v1-h100/README.md): on 24 fresh
+training photographs (34 eligible pairs), image-only/non-image/full-prefix copying
+recovered **32/34**, **0/34** and **33/34** lamp reports. Fixed component and
+leave-one-out scopes, paired cases, collateral labels and magnitude diagnostics
+are reported separately. Independent audit and private backups passed; all owned
+compute was released. Human scientific cross-review remains pending.
 
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not

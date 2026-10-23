@@ -1,6 +1,8 @@
 # Experiment A4 — implementation and resource proposal
 
-**Not run on a GPU. No A4 lease or instance has been created.**
+**This A100 configuration was not run. A4 completed on the separately authorized H100 amendment.**
+
+See the [audited H100 results](../experiment-a4-v1-h100/README.md). The dated CPU validation and A100 resource proposal below are retained as pre-execution planning evidence.
 
 The prospective [protocol](../../docs/experiment-a4-v1-a100.md) and
 [config](../../configs/experiment-a4-v1-a100.json) fix block 0, nine native scopes,

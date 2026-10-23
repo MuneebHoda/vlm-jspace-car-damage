@@ -1,0 +1,234 @@
+{
+  "comparisons": [
+    {
+      "collateral_valid_pairs": 34,
+      "eligible_pairs": 34,
+      "nonlamp_disagreement_difference": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "observed_pairs": 34,
+      "outcomes": {
+        "both_recovered": 32,
+        "neither": 1,
+        "scope_only": 1
+      },
+      "recovery_difference": {
+        "mean": 0.020833333333333332,
+        "median": 0.0
+      },
+      "reference": "image",
+      "scope": "image_question"
+    },
+    {
+      "collateral_valid_pairs": 34,
+      "eligible_pairs": 34,
+      "nonlamp_disagreement_difference": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "observed_pairs": 34,
+      "outcomes": {
+        "both_recovered": 32,
+        "neither": 1,
+        "scope_only": 1
+      },
+      "recovery_difference": {
+        "mean": 0.041666666666666664,
+        "median": 0.0
+      },
+      "reference": "image",
+      "scope": "image_assistant_prefix"
+    },
+    {
+      "collateral_valid_pairs": 34,
+      "eligible_pairs": 34,
+      "nonlamp_disagreement_difference": {
+        "mean": 0.041666666666666664,
+        "median": 0.0
+      },
+      "observed_pairs": 34,
+      "outcomes": {
+        "both_recovered": 32,
+        "neither": 1,
+        "scope_only": 1
+      },
+      "recovery_difference": {
+        "mean": 0.041666666666666664,
+        "median": 0.0
+      },
+      "reference": "image",
+      "scope": "image_template"
+    },
+    {
+      "collateral_valid_pairs": 34,
+      "eligible_pairs": 34,
+      "nonlamp_disagreement_difference": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "observed_pairs": 34,
+      "outcomes": {
+        "both_recovered": 32,
+        "reference_only": 1,
+        "scope_only": 1
+      },
+      "recovery_difference": {
+        "mean": 0.020833333333333332,
+        "median": 0.0
+      },
+      "reference": "prefix",
+      "scope": "prefix_without_question"
+    },
+    {
+      "collateral_valid_pairs": 34,
+      "eligible_pairs": 34,
+      "nonlamp_disagreement_difference": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "observed_pairs": 34,
+      "outcomes": {
+        "both_recovered": 33,
+        "neither": 1
+      },
+      "recovery_difference": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "reference": "prefix",
+      "scope": "prefix_without_assistant"
+    },
+    {
+      "collateral_valid_pairs": 34,
+      "eligible_pairs": 34,
+      "nonlamp_disagreement_difference": {
+        "mean": 0.041666666666666664,
+        "median": 0.0
+      },
+      "observed_pairs": 34,
+      "outcomes": {
+        "both_recovered": 33,
+        "neither": 1
+      },
+      "recovery_difference": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "reference": "prefix",
+      "scope": "prefix_without_template"
+    },
+    {
+      "collateral_valid_pairs": 34,
+      "eligible_pairs": 34,
+      "nonlamp_disagreement_difference": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "observed_pairs": 34,
+      "outcomes": {
+        "both_recovered": 32,
+        "neither": 1,
+        "reference_only": 1
+      },
+      "recovery_difference": {
+        "mean": -0.020833333333333332,
+        "median": 0.0
+      },
+      "reference": "prefix",
+      "scope": "image"
+    },
+    {
+      "collateral_valid_pairs": 34,
+      "eligible_pairs": 34,
+      "nonlamp_disagreement_difference": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "observed_pairs": 34,
+      "outcomes": {
+        "both_recovered": 32,
+        "reference_only": 1,
+        "scope_only": 1
+      },
+      "recovery_difference": {
+        "mean": 0.020833333333333332,
+        "median": 0.0
+      },
+      "reference": "prefix",
+      "scope": "image_assistant_prefix"
+    }
+  ],
+  "image_fails_prefix_succeeds": {
+    "eligible_pairs": 1,
+    "fresh_image_replication": true,
+    "image_prefix_comparison_complete": true,
+    "original_images": 1,
+    "prior_a3_pairs_for_context_only": 4,
+    "scope_results": [
+      {
+        "eligible_rescue_pairs": 1,
+        "observed_pairs": 1,
+        "recovered_pairs": 0,
+        "recovered_photographs": 0,
+        "scope": "image"
+      },
+      {
+        "eligible_rescue_pairs": 1,
+        "observed_pairs": 1,
+        "recovered_pairs": 0,
+        "recovered_photographs": 0,
+        "scope": "non_image"
+      },
+      {
+        "eligible_rescue_pairs": 1,
+        "observed_pairs": 1,
+        "recovered_pairs": 1,
+        "recovered_photographs": 1,
+        "scope": "prefix"
+      },
+      {
+        "eligible_rescue_pairs": 1,
+        "observed_pairs": 1,
+        "recovered_pairs": 1,
+        "recovered_photographs": 1,
+        "scope": "image_question"
+      },
+      {
+        "eligible_rescue_pairs": 1,
+        "observed_pairs": 1,
+        "recovered_pairs": 0,
+        "recovered_photographs": 0,
+        "scope": "image_assistant_prefix"
+      },
+      {
+        "eligible_rescue_pairs": 1,
+        "observed_pairs": 1,
+        "recovered_pairs": 0,
+        "recovered_photographs": 0,
+        "scope": "image_template"
+      },
+      {
+        "eligible_rescue_pairs": 1,
+        "observed_pairs": 1,
+        "recovered_pairs": 0,
+        "recovered_photographs": 0,
+        "scope": "prefix_without_question"
+      },
+      {
+        "eligible_rescue_pairs": 1,
+        "observed_pairs": 1,
+        "recovered_pairs": 1,
+        "recovered_photographs": 1,
+        "scope": "prefix_without_assistant"
+      },
+      {
+        "eligible_rescue_pairs": 1,
+        "observed_pairs": 1,
+        "recovered_pairs": 1,
+        "recovered_photographs": 1,
+        "scope": "prefix_without_template"
+      }
+    ]
+  }
+}
