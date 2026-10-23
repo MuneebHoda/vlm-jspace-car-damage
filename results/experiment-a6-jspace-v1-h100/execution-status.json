@@ -1,5 +1,7 @@
 {
   "a7_executed": false,
+  "combined_reserved_upper_bound_seconds": 13787.973655,
+  "combined_reserved_upper_bound_service_units": 15.319970728,
   "draft_pr": "https://github.com/MuneebHoda/vlm-jspace-car-damage/pull/45",
   "engineering": {
     "measured_cells": 70,
@@ -18,7 +20,7 @@
   "full_context_matrices_saved": 4,
   "full_jspace_constructed": false,
   "gpu_count": 1,
-  "gpu_reserved": false,
+  "gpu_reserved": true,
   "lease_end_utc": "2026-10-23T22:44:00Z",
   "lease_start_utc": "2026-10-23T18:44:00Z",
   "max_hours": 4,
@@ -29,9 +31,12 @@
   "parent_outcomes_known": true,
   "producer_commit": "de40b9a626704a6332df8b575e033a9395657778",
   "retry": "deterministic gradients; immediate repeated probes preserved and checked before full fit; same 1e-6 tolerance",
+  "retry_lease_end_utc": "2026-10-23T22:44:00Z",
+  "retry_lease_start_utc": "2026-10-23T19:11:00Z",
+  "retry_producer_commit": "837a3bbd22c102bd62ff567a28e3db7afae33d8c",
   "science_deadline_utc": "2026-10-23T21:59:00Z",
   "scientific_slots_executed": 0,
-  "status": "first_fit_probe_verification_failed_preserved_released_retry_preparation",
+  "status": "deterministic_retry_reserved_awaiting_activation",
   "study": "experiment-a6-jspace-followup-v1-h100",
-  "updated_at_utc": "2026-10-23T19:07:00Z"
+  "updated_at_utc": "2026-10-23T19:08:00Z"
 }
