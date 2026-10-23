@@ -10,5 +10,6 @@
   "gpu_producer_unchanged": "379af7280f7631517082d77e6a3555ae036100ee",
   "raw_archive_unchanged": true,
   "new_gpu_inference_for_reporter_correction": false,
-  "independent_full_audit_status": "pending rerun after reporter correction"
+  "independent_full_audit_status": "passed",
+  "independent_full_audit": "gpu/independent-audit.json"
 }

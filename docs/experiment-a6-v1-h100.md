@@ -1,11 +1,15 @@
 # Experiment A6 — compact block-0 restoration
 
-Status: CPU validation is complete. Fresh A6 GPU authorization was received on
-October 23, 2026; one H100 is reserved for 17:15–21:15 UTC. No audited GPU result
-or compatible fitted Jacobian is available yet. See the
+Status: the separately authorized H100 study completed on October 23, 2026,
+and its independent saved-data audit passed. Eight new training photographs /
+ten eligible pairs produced 210 completed and 80 explicitly unavailable scientific
+slots, with no failed cells. SVD K=10 recovered 8/10 lamp reports; native copying
+recovered 9/10. Collateral additions did not improve. The compatible block-0
+J-Space fit was blocked by the unchanged buffered 20-minute feasibility gate.
+See the [results](../results/experiment-a6-v1-h100/README.md) and
 [execution status](../results/experiment-a6-v1-h100/execution-status.json).
-The [config](../configs/experiment-a6-v1-h100.json) freezes the study before new
-confirmatory outcomes. A7 does not start automatically.
+The [config](../configs/experiment-a6-v1-h100.json) and protocol settings below
+were frozen before confirmation outcomes. A7 remains unexecuted.
 
 ## Evidence and dependency
 
@@ -196,6 +200,31 @@ photos; individual activation vectors and licensed figures remain private.
 CPU reconstruction plots are explicitly labeled as such; no unrun behavior panel
 is fabricated. Human scientific review remains pending; do not merge automatically.
 
+## Execution record — October 23, 2026
+
+GPU producer `379af7280f7631517082d77e6a3555ae036100ee` passed the complete
+70-cell / 44-identity engineering gate on one native-BF16 H100. The four-context
+16-VJP probe forecast 1,255.13 seconds with the required 25% buffer, above the
+unchanged 1,200-second full-fit cap. No full transport or transported dictionary
+was fit; ordinary/SVD/random methods continued as prespecified. The successful
+runner took 1,018.87 seconds. All 290 cohort slots, including 80 unavailable
+J-Space/control slots, and 24 screening records were preserved privately.
+
+An earlier adapter error stopped before screening and was corrected in a new
+immutable producer with real-adapter/BF16-hook regression coverage. An independent
+reporter correction handles exact float32-mediated BF16 midpoint casts; no GPU
+outcomes, scientific tolerances or frozen methods changed. The complete audit
+verified 190 patched cells, 40 signed-selection certificates, 5,103 hook calls
+and 46,765 generated-coordinate comparisons, with zero native/unselected error.
+The six exported figures are derived from those audited measurements.
+
+Both attempts' owned VM/disk/lease/security-group resources were independently
+confirmed absent, credentials revoked, and private cloud/local archives verified.
+Their aggregate lease-start-to-teardown upper bound is 31.01 minutes (about
+2.07 SUs at four SUs/hour, an estimate rather than a billing statement), within
+the original four-hour / 16-SU authorization. The A1–A6/source-fit exclusion
+ledger now covers 379 photographs, including all 12 newly screened photos.
+
 ## Donor-independent A7 handoff
 
 `fit_reusable` creates a training-only mean-delta prototype projected into the
@@ -209,7 +238,7 @@ broadcast prototype is rank 1, even when represented inside a 25-dimensional bas
 
 Conditional A7 design: after A6 review, freeze this rank-1 training prototype and
 training-median magnitude; evaluate eight new lamp-positive and eight new
-annotation-lamp-negative training photos with both prompts. Exclude all A1–A6
+annotation-lamp-negative untouched training photos with both prompts. Exclude all A1–A6
 fit, development, screening and engineering exposures. Use unchanged baseline,
 sham and three rank-1/norm-matched seeded random directions. Do not select K,
 sign, magnitude, site or eligibility using an evaluation clean donor or label.
@@ -217,4 +246,7 @@ Report target changes and collateral/annotation-relative additions on both strat
 including initial omissions and already-reported cases. Annotation-negative is
 not guaranteed damage-free. Any oracle reference is a separate diagnostic, never
 an input to reusable inference. Selection is prospective, not an A6-validated
-deployment recommendation; A7 needs its own evidence and authorization.
+deployment recommendation; A7 needs its own evidence and authorization. The
+[handoff](../results/experiment-a6-v1-h100/a7-handoff.json) freezes six future
+conditions per prompt (unchanged, sham, prototype, three seeded rank/norm-matched
+random controls), for 192 scientific slots before engineering checks.

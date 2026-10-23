@@ -760,9 +760,11 @@ def render(table: Sequence[Mapping[str, Any]], profiles: Mapping[str, Any], outp
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    methods = (*METHODS, *("random_" + m for m in METHODS), "native", "full_delta", "sham")
+    colors = dict(zip(methods, plt.rcParams["axes.prop_cycle"].by_key()["color"], strict=False))
     fig, ax = plt.subplots(figsize=(9, 4), layout="constrained")
     for method, values in profiles.items():
-        ax.plot(values, label=method)
+        ax.plot(values, label=method, color=colors[method])
     ax.set(
         xlabel="Hidden-coordinate bin (112 coordinates each)",
         ylabel="Photo-averaged RMS delta",
@@ -771,10 +773,15 @@ def render(table: Sequence[Mapping[str, Any]], profiles: Mapping[str, Any], outp
     if profiles:
         ax.legend(fontsize=7)
     save(fig, output / "figure-1-reconstruction")
-    for number, field, title in [
-        (2, "applied_relative_error", "Applied BF16 reconstruction error"),
-        (3, "recovery", "Actual generated lamp recovery"),
-        (4, "unannotated_added", "Unannotated non-lamp labels newly introduced"),
+    for number, field, title, ylabel in [
+        (2, "applied_relative_error", "Applied BF16 reconstruction error", "Relative L2 error"),
+        (3, "recovery", "Actual generated lamp recovery", "Lamp recovery (photo mean)"),
+        (
+            4,
+            "unannotated_added",
+            "Unannotated non-lamp labels newly introduced",
+            "New labels / photo",
+        ),
     ]:
         fig, ax = plt.subplots(figsize=(9, 4.5), layout="constrained")
         for method in (*METHODS, *("random_" + m for m in METHODS)):
@@ -785,15 +792,18 @@ def render(table: Sequence[Mapping[str, Any]], profiles: Mapping[str, Any], outp
                     [r[field]["mean"] for r in values],
                     marker="o",
                     label=method,
+                    color=colors[method],
                 )
         if number == 3:
             for method in ("native", "sham"):
                 row = next(r for r in table if r["method"] == method)
                 if row[field]["mean"] is not None:
-                    ax.axhline(row[field]["mean"], linestyle="--", label=method)
+                    ax.axhline(
+                        row[field]["mean"], linestyle="--", label=method, color=colors[method]
+                    )
         ax.set(
             xlabel="Component budget K (rank is reported separately)",
-            ylabel="Photo-averaged " + title.lower(),
+            ylabel=ylabel,
             title=f"{number} · {title}; unavailable arms omitted",
         )
         ax.set_xticks(BUDGETS)
@@ -801,16 +811,38 @@ def render(table: Sequence[Mapping[str, Any]], profiles: Mapping[str, Any], outp
             ax.legend(fontsize=8)
         save(fig, output / f"figure-{number}-comparison")
     fig, ax = plt.subplots(figsize=(8, 4.5), layout="constrained")
-    for row in table:
-        x, y = row["applied_bf16_edit_norm"]["mean"], row["recovery"]["mean"]
-        if x is not None and y is not None:
-            ax.scatter(x, y)
-            ax.annotate(name(row["method"], row["k"]), (x, y), fontsize=6)
+    for method in methods:
+        points = [
+            row
+            for row in table
+            if row["method"] == method
+            and row["applied_bf16_edit_norm"]["mean"] is not None
+            and row["recovery"]["mean"] is not None
+        ]
+        if points:
+            ax.scatter(
+                [r["applied_bf16_edit_norm"]["mean"] for r in points],
+                [r["recovery"]["mean"] for r in points],
+                label=method,
+                color=colors[method],
+                marker="x" if method == "full_delta" else "o",
+            )
+        if method == "svd":
+            for row in points:
+                ax.annotate(
+                    f"K={row['k']}",
+                    (row["applied_bf16_edit_norm"]["mean"], row["recovery"]["mean"]),
+                    xytext=(5, 5),
+                    textcoords="offset points",
+                    fontsize=8,
+                )
     ax.set(
         xlabel="Mean actual BF16 edit norm",
-        ylabel="Photo-averaged generated recovery",
+        ylabel="Lamp recovery (photo mean)",
         title="5 · Edit magnitude versus behavioral restoration",
     )
+    if ax.collections:
+        ax.legend(fontsize=8, ncol=2, loc="upper left")
     save(fig, output / "figure-5-norm")
     subset = [r for r in table if r["k"] == 25 or r["method"] == "native"]
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), layout="constrained")
@@ -820,9 +852,9 @@ def render(table: Sequence[Mapping[str, Any]], profiles: Mapping[str, Any], outp
             if value is None:
                 ax.text(i, 0.03, "NA", transform=ax.get_xaxis_transform(), ha="center")
             else:
-                ax.bar(i, value)
+                ax.bar(i, value, color=colors[row["method"]])
         ax.set_xticks(range(len(subset)), [r["method"] for r in subset], rotation=35, ha="right")
-        ax.set_ylabel("Photo-averaged " + field)
+        ax.set_ylabel("Lamp recovery (photo mean)" if field == "recovery" else "Relative L2 error")
     fig.suptitle("6 · Matched method comparison at K=25; NA is unavailable")
     save(fig, output / "figure-6-methods")
 

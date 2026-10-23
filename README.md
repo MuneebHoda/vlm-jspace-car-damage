@@ -84,12 +84,17 @@ changes are explicit. The saved-state audit passed, private backups are verified
 and owned compute was released. Human scientific cross-review remains pending;
 A5 remains open as PR #42; A4 / PR #41 is now merged into main.
 
-[Experiment A6](results/experiment-a6-v1-h100/README.md) implements signed compact
-restoration at A5's verified block-0 lamp region. An image-disjoint CPU replay
-retains 58.74% of delta energy with K=25 training SVD components; generated recovery
-and compatible block-0 J-Space fitting await the authorized H100 run and audit.
-The protocol preserves ordinary/random comparators, unavailable arms and a
-donor-independent future interface. A6 depends on unmerged A5 / PR #42.
+[Experiment A6](results/experiment-a6-v1-h100/README.md) completed an independently
+audited H100 study at A5's verified block-0 lamp region: on eight new training
+photos / ten eligible pairs, SVD K=10 recovered **8/10** lamp reports (81.25%
+photo-averaged), versus **9/10** (87.50%) for native copying. Ordinary vocabulary
+and available rank/norm-matched random controls recovered **0/10** at every K.
+Collateral-label additions did not improve. A compatible J-Space fit was blocked
+because its buffered 20.92-minute forecast exceeded the frozen 20-minute cap;
+no J-Space behavioral advantage was measured. All 290 slots and six real-data
+figures are preserved; raw backups verified and owned compute released. A7's
+training-only interface is prepared but unvalidated. A6 / draft PR #43 depends
+on unmerged A5 / PR #42.
 
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
