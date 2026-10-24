@@ -30,7 +30,7 @@ from .compact import (
     random_basis,
     reconstruct,
 )
-from .compact_run import conditions, name
+from .compact_run import FOLLOWUP_STUDY, conditions, name
 from .compact_transport import compatible
 from .data.cardd import load_cardd_split
 from .experiments import DECODING, PROMPTS, parse_prediction, prepared_input_hash
@@ -312,6 +312,52 @@ def replay_bf16(
     }
 
 
+def audit_full_transport(run: Path, dictionaries: Mapping[str, torch.Tensor]) -> dict[str, Any]:
+    transport = load_artifact(run / "transport.pt")["matrix"]
+    context_mean = torch.zeros_like(transport)
+    for index in range(4):
+        context = load_artifact(run / f"transport-contexts/{index}.pt")["matrix"]
+        if context.shape != transport.shape or not bool(torch.isfinite(context).all()):
+            raise ValueError("incomplete full-context transport")
+        context_mean += context / 4
+    if not torch.equal(context_mean, transport):
+        raise ValueError("transport does not equal its four full-context mean")
+    probes = load_artifact(run / "transport-probes.pt")["rows"]
+    expected_shape = (2, 4, min(4, transport.shape[0]), transport.shape[1])
+    if tuple(probes.shape) != expected_shape or not bool(torch.isfinite(probes).all()):
+        raise ValueError("incomplete independent transport probes")
+    probe_mean = torch.zeros_like(transport[:4])
+    for probe in probes[0]:
+        probe_mean += probe / 4
+    immediate_error = float((probes[0] - probes[1]).abs().max())
+    full_error = float((transport[:4] - probe_mean).abs().max())
+    if not torch.allclose(probes[0], probes[1], rtol=0, atol=1e-6) or not torch.allclose(
+        transport[:4], probe_mean, rtol=0, atol=1e-6
+    ):
+        raise ValueError("independent transport probe replay differs")
+    saved_audit = load_artifact(run / "dictionary-audit.pt")
+    indices = torch.randperm(
+        len(dictionaries["jspace"]), generator=torch.Generator().manual_seed(17)
+    )[:96]
+    if not torch.equal(indices, saved_audit["indices"]):
+        raise ValueError("dictionary verification sample changed")
+    ordinary = saved_audit["unembedding_rows"].float() * saved_audit["final_norm_gain"].float()
+    maximum = 0.0
+    for method, rows in (("ordinary", ordinary), ("jspace", ordinary @ transport)):
+        expected_rows = rows / rows.norm(dim=1, keepdim=True)
+        if not torch.allclose(dictionaries[method][indices], expected_rows, rtol=1e-5, atol=1e-6):
+            raise ValueError("independent dictionary orientation/normalization differs")
+        maximum = max(maximum, float((dictionaries[method][indices] - expected_rows).abs().max()))
+    return {
+        "immediate_probe_replay_max_abs_error": immediate_error,
+        "full_probe_replay_max_abs_error": full_error,
+        "full_context_matrices_verified": 4,
+        "full_transport_equal_context_mean_verified": True,
+        "dictionary_sample_rows_verified_per_method": len(indices),
+        "maximum_dictionary_sample_error": maximum,
+    }
+
+
 def audit_records(
     run: Path, dataset_root: Path
 ) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
@@ -341,8 +387,13 @@ def audit_records(
             != expected
         ):
             raise ValueError("producer source differs")
+    config_name = (
+        "experiment-a6-jspace-v1-h100.json"
+        if config["study"] == FOLLOWUP_STUDY
+        else "experiment-a6-v1-h100.json"
+    )
     frozen_config = subprocess.check_output(
-        ["git", "-C", str(repo), "show", f"{producer}:configs/experiment-a6-v1-h100.json"]
+        ["git", "-C", str(repo), "show", f"{producer}:configs/{config_name}"]
     )
     if (
         hashlib.sha256(frozen_config).hexdigest() != protocol["config_sha256"]
@@ -354,6 +405,21 @@ def audit_records(
     ):
         raise ValueError("frozen configuration/lock differs")
     cohort = json.loads((run / "selected.json").read_text())
+    if config["study"] == FOLLOWUP_STUDY:
+        parent = json.loads((run / "followup-parent.json").read_text())
+        if (
+            sha256_file(run / "followup-parent.json") != config["parent_manifest_sha256"]
+            or parent["parent_archive_sha256"] != config["parent_archive_sha256"]
+            or parent["parent_outcomes_known"] is not True
+            or parent["new_blind_confirmation"] is not False
+            or len(parent["files"]) != 25
+        ):
+            raise ValueError("follow-up parent lineage differs")
+        for file, expected_hash in parent["files"].items():
+            if Path(file).is_absolute() or ".." in Path(file).parts:
+                raise ValueError("invalid follow-up parent path")
+            if sha256_file(run / file) != expected_hash:
+                raise ValueError("follow-up replaced its frozen parent cohort/screen")
     rows = [json.loads(p.read_text()) for p in (run / "cells").glob("*.json")]
     lookup = {tuple(r["cell_key"]): r for r in rows}
     expected = {
@@ -444,13 +510,17 @@ def audit_records(
         if tensor_material_sha256(dictionary) != meta["dictionary_material_sha256"]:
             raise ValueError("dictionary material differs")
         dictionaries[method] = dictionary
+    transport_audit = {}
     if "jspace" in dictionaries:
         compatible(dictionary_meta["jspace_status"], 3584)
+        transport = load_artifact(run / "transport.pt")["matrix"]
         if (
-            tensor_material_sha256(load_artifact(run / "transport.pt")["matrix"])
+            tensor_material_sha256(transport)
             != dictionary_meta["dictionaries"]["jspace"]["jacobian_material_sha256"]
         ):
             raise ValueError("transport material differs")
+        if config["study"] == FOLLOWUP_STUDY:
+            transport_audit = audit_full_transport(run, dictionaries)
     basis = load_artifact(run / "basis.pt")
     if (
         basis["fit_images"] != fit
@@ -747,6 +817,7 @@ def audit_records(
             "maximum_native_or_unselected_error": 0,
             "test_images_accessed": 0,
             "greedy_winner_relative_tolerance": 1e-5,
+            **transport_audit,
         },
         rows,
         cohort,
@@ -879,6 +950,14 @@ def build_report(run: Path, dataset_root: Path, output: Path) -> dict[str, Any]:
         **extra,
         "part_b_executed": False,
         "limitations": [
+            *(
+                [
+                    "Follow-up reuses A6 after its parent outcomes were known; "
+                    "not a new blind confirmation."
+                ]
+                if protocol["config"]["study"] == FOLLOWUP_STUDY
+                else []
+            ),
             "Oracle clean-reference reconstruction on eligible training pairs; "
             "not deployable steering.",
             "K counts shared dictionary atoms; each selected position has its own "

@@ -1,0 +1,42 @@
+{
+  "archive": {
+    "bytes": 2193524719,
+    "cloud_local_hashes_verified": true,
+    "sha256": "a601868e4428cd8c943fa1c5db160e8d59c69c1afeeef85d7601edba0c03d426"
+  },
+  "attempt": 2,
+  "independent_cleanup": {
+    "at_utc": "2026-10-23T19:32:24.074129+00:00",
+    "attached_volumes": [],
+    "credential_status": 404,
+    "independent_oidc": true,
+    "lease_inactive": true,
+    "security_group_absent": true,
+    "server_absent": true
+  },
+  "producer_commit": "837a3bbd22c102bd62ff567a28e3db7afae33d8c",
+  "scientific_conditions_executed": 0,
+  "status": "full_transport_passed_dictionary_sidecar_collision",
+  "teardown": {
+    "at_utc": "2026-10-23T19:32:14.341075+00:00",
+    "backup_verified_before_delete": true,
+    "boot_volumes_pending_auto_delete": [],
+    "instance_deleted": true,
+    "lease_inactive_verified": true
+  },
+  "transport_audit": {
+    "archive_sha256": "a601868e4428cd8c943fa1c5db160e8d59c69c1afeeef85d7601edba0c03d426",
+    "equal_context_mean_exact": true,
+    "fit_seconds": 630.905343987,
+    "full_context_matrices_verified": 4,
+    "immediate_replays_equal": true,
+    "individual_context_probe_max_abs_errors": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scientific_conditions_executed": 0,
+    "sidecar_collision_acknowledged": true
+  }
+}

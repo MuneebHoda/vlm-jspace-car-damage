@@ -1,0 +1,82 @@
+{
+  "a7_executed": false,
+  "audit_launcher_sha256": "b14ac1b3a254da81e15a71a81fe82dad34a3b78d32ef8d681e9d7ca3891522ce",
+  "audit_log_sha256": "335d999cbd7ef7cfdff295443348ebd3aa476c4f906fff1f0985d67cdd5cd732",
+  "auditor_source_commit": "80e03972bd57f545c80d81b65965bb0d1d5dc440",
+  "cpu_tests_passed": 457,
+  "dictionary_shape": [
+    151651,
+    3584
+  ],
+  "failed_slots": 0,
+  "gpu_gate": {
+    "measured_cells": 70,
+    "passed": true,
+    "peak_vram_bytes": 16819704832,
+    "seconds_per_cell": 2.6842216361285716
+  },
+  "gpu_producer_commit": "80e03972bd57f545c80d81b65965bb0d1d5dc440",
+  "human_scientific_review": "pending",
+  "identity_comparisons": 44,
+  "independent_audit": {
+    "dictionary_sample_rows_verified_per_method": 96,
+    "full_context_matrices_verified": 4,
+    "full_probe_replay_max_abs_error": 0.0,
+    "full_transport_equal_context_mean_verified": true,
+    "generated_coordinate_comparisons": 62541,
+    "greedy_winner_relative_tolerance": 1e-05,
+    "hook_calls_checked": 7047,
+    "immediate_probe_replay_max_abs_error": 0.0,
+    "independent_audit_passed": true,
+    "maximum_dictionary_sample_error": 5.364418029785156e-07,
+    "maximum_native_or_unselected_error": 0,
+    "patches_reconstructed": 270,
+    "photo_hashes_verified": 8,
+    "processor_maps_reconstructed": 10,
+    "signed_selection_certificates_checked": 80,
+    "source_modules_verified": 57,
+    "test_images_accessed": 0
+  },
+  "independent_audit_seconds": 259.5495592079824,
+  "invalid_json_outputs": 0,
+  "local_report_links_checked": true,
+  "matrix_shape": [
+    3584,
+    3584
+  ],
+  "public_artifact_sha256": {
+    "gpu/README.md": "51f91caf3ea8089f29bec6c65b59d8c917685c4cbbc1c0ebc5d23262be226016",
+    "gpu/aggregate.json": "b7dc6e65f2af8c2b383e397e1db6e9d84122f9a6dfc0cb78d690e6c901fcbd42",
+    "gpu/figure-1-reconstruction.png": "c4c2d8117c90945874ec35176ae4769fa896c334fa492b8f9651ebe4cf23d2bf",
+    "gpu/figure-1-reconstruction.svg": "f6af24e06ddac1ba78ad14ec627c760021dd5b2dfd0efb9de0c633ca66104344",
+    "gpu/figure-2-comparison.png": "f296c08fc022710b1c9a450a90fbf77caccb4728856a32a1d562c849fa72c0ad",
+    "gpu/figure-2-comparison.svg": "5898333f43fea0f4a2fa300053abc76a6d3cfe752011d282d1841ce93b4094cb",
+    "gpu/figure-3-comparison.png": "30b9bdf4923cff348996d6324d6082d75537643194ec8045d5b2afa805cbf5a3",
+    "gpu/figure-3-comparison.svg": "7b8d104e86bf53f25553c0d89782557ab00d5f7012068908dba043b1df5f3d1d",
+    "gpu/figure-4-comparison.png": "bf8ab91b4ddcf7581faed84295b3d72d8ac032daac6ad1fd5896677ea0d677ae",
+    "gpu/figure-4-comparison.svg": "2c1d7cc16979d8c73b3998d0ceab227d5aee15595dc8a6b155b164bfb94b272e",
+    "gpu/figure-5-norm.png": "7697b1ff64a8173403e7af8872f3eb1684a2553ac8f6aff9321bb7ad78942f13",
+    "gpu/figure-5-norm.svg": "1bc964014afc224a7016357d2d1ce0c599c5759dcb743ac85537346cf8ee4239",
+    "gpu/figure-6-methods.png": "8927600356e4a2b9835cb10a3424db0029f4561c10ae3f6fe689bfe2a69c0fae",
+    "gpu/figure-6-methods.svg": "d04f4adde38443594cd59b2da47cee8f9c23fe209f62bf4984f1f21b3b7b603c",
+    "gpu/independent-audit.json": "87d207ac19c4e136de637feca2cd79bda8a079ef7542f76950cfcdb7580c2992"
+  },
+  "public_report_privacy_check_passed": true,
+  "raw_archive_sha256": "cbaffda87588b144803167ed38a634253017f6e98453c79f753b28e7bbacd497",
+  "rendered_figure_pairs_reviewed": 6,
+  "ruff_format_files_checked": 147,
+  "ruff_lint_passed": true,
+  "scientific_and_baseline_slots_completed": 290,
+  "source_and_existing_a5_a6_worktrees_unchanged_verified": true,
+  "source_linux_ci": {
+    "conclusion": "success",
+    "run_id": 40012623609,
+    "url": "https://github.com/MuneebHoda/vlm-jspace-car-damage/actions/runs/40012623609"
+  },
+  "status": "passed",
+  "strict_mypy_files_passed": 62,
+  "study": "experiment-a6-jspace-followup-v1-h100",
+  "test_images_accessed": 0,
+  "tracked_file_policy_files_checked": 508,
+  "unavailable_slots": 0
+}

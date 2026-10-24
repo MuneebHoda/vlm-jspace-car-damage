@@ -15,7 +15,12 @@ from torch import nn
 
 import vlm_jspace.compact_report as report
 import vlm_jspace.compact_run as runner
-from vlm_jspace.artifacts import collect_code_provenance, sha256_file, stable_hash
+from vlm_jspace.artifacts import (
+    atomic_write_json,
+    collect_code_provenance,
+    sha256_file,
+    stable_hash,
+)
 from vlm_jspace.compact_data import A5_ARCHIVE, A5_PRODUCER, partitions, save_numerical
 from vlm_jspace.models.restoration import restoration_hooks
 from vlm_jspace.restoration_sites import _trace_summary
@@ -39,6 +44,114 @@ def authorized():
         "execution_queues": 1,
         "a5_resources_released_verified": True,
     }
+
+
+def followup_parent(tmp_path):
+    directory = tmp_path / "parent"
+    pairs = []
+    for i in range(12):
+        for prompt in runner.PROMPTS:
+            p = selected_pair(f"train:new{i}", prompt)
+            eligible = i < 8 and (prompt == "closed_v1" or i < 2)
+            if eligible:
+                pairs.append(p)
+            atomic_write_json(
+                directory / "screen" / (stable_hash([i, prompt]) + ".json"),
+                {**p, "eligible": eligible, "status": "completed"},
+            )
+    atomic_write_json(
+        directory / "selected.json",
+        {"pairs": pairs, "original_images": 8, "frozen_before_compact_outcomes": True},
+    )
+    manifest = {
+        "parent_archive_sha256": runner.PARENT_ARCHIVE,
+        "parent_gpu_producer": "379af7280f7631517082d77e6a3555ae036100ee",
+        "parent_outcomes_known": True,
+        "new_blind_confirmation": False,
+        "files": {
+            p.relative_to(directory).as_posix(): sha256_file(p)
+            for p in [directory / "selected.json", *sorted((directory / "screen").glob("*.json"))]
+        },
+    }
+    atomic_write_json(directory / "manifest.json", manifest)
+    followup = runner.load_config(ROOT / "configs/experiment-a6-jspace-v1-h100.json")
+    followup["parent_manifest_sha256"] = sha256_file(directory / "manifest.json")
+    return directory, followup
+
+
+def test_followup_cannot_reuse_original_approval_or_silently_raise_frozen_fit_cap(tmp_path):
+    followup = runner.load_config(ROOT / "configs/experiment-a6-jspace-v1-h100.json")
+    assert followup["fit_cap_seconds"] == 2700 and config()["fit_cap_seconds"] == 1200
+    p = tmp_path / "approval.json"
+    p.write_text(json.dumps(authorized()))
+    with pytest.raises(ValueError, match="fresh explicit"):
+        runner.approval(p, runner.FOLLOWUP_STUDY)
+    p.write_text(
+        json.dumps(
+            {
+                **authorized(),
+                "study": runner.FOLLOWUP_STUDY,
+                "max_fit_seconds": 2700,
+                "a6_resources_released_verified": True,
+            }
+        )
+    )
+    assert runner.approval(p, runner.FOLLOWUP_STUDY)["max_fit_seconds"] == 2700
+    approved = json.loads(p.read_text())
+    for remaining in (0, 2701, float("nan")):
+        p.write_text(json.dumps({**approved, "remaining_fit_seconds": remaining}))
+        with pytest.raises(ValueError, match="fresh explicit"):
+            runner.approval(p, runner.FOLLOWUP_STUDY)
+    p.write_text(json.dumps({**config(), "fit_cap_seconds": 2700}))
+    with pytest.raises(ValueError, match="frozen"):
+        runner.load_config(p)
+
+
+def test_parent_cohort_inventory_hashes_and_known_outcomes_are_enforced(tmp_path):
+    directory, followup = followup_parent(tmp_path)
+    cohort, manifest = runner.parent_material(directory, followup)
+    assert len(cohort["pairs"]) == 10 and manifest["new_blind_confirmation"] is False
+    changed = directory / "selected.json"
+    changed.write_text("{}")
+    with pytest.raises(ValueError, match="record changed"):
+        runner.parent_material(directory, followup)
+
+
+def test_full_transport_auditor_rejects_transpose_and_context_mean_errors(monkeypatch, tmp_path):
+    transport = torch.tensor([[1.0, 2.0], [0.0, 1.0]])
+    head = torch.tensor([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
+    gain = torch.tensor([2.0, 3.0])
+    indices = torch.randperm(3, generator=torch.Generator().manual_seed(17))
+    rows = head * gain
+    dictionaries = {
+        method: value / value.norm(dim=1, keepdim=True)
+        for method, value in (("ordinary", rows), ("jspace", rows @ transport))
+    }
+    files = {tmp_path / "transport.pt": {"matrix": transport}}
+    files.update(
+        {tmp_path / f"transport-contexts/{i}.pt": {"matrix": transport.clone()} for i in range(4)}
+    )
+    files[tmp_path / "transport-probes.pt"] = {"rows": transport.repeat(2, 4, 1, 1)}
+    files[tmp_path / "dictionary-audit.pt"] = {
+        "indices": indices,
+        "unembedding_rows": head[indices],
+        "final_norm_gain": gain,
+    }
+    monkeypatch.setattr(report, "load_artifact", lambda p: files[p])
+    result = report.audit_full_transport(tmp_path, dictionaries)
+    assert result["maximum_dictionary_sample_error"] == 0
+    wrong = rows @ transport.T
+    with pytest.raises(ValueError, match="orientation"):
+        report.audit_full_transport(
+            tmp_path, {**dictionaries, "jspace": wrong / wrong.norm(dim=1, keepdim=True)}
+        )
+    files[tmp_path / "transport-probes.pt"]["rows"][1, 0, 0, 0] += 0.1
+    with pytest.raises(ValueError, match="probe replay"):
+        report.audit_full_transport(tmp_path, dictionaries)
+    files[tmp_path / "transport-probes.pt"]["rows"] = transport.repeat(2, 4, 1, 1)
+    files[tmp_path / "transport-contexts/3.pt"]["matrix"] += 0.1
+    with pytest.raises(ValueError, match="context mean"):
+        report.audit_full_transport(tmp_path, dictionaries)
 
 
 @pytest.mark.parametrize(
@@ -363,7 +476,10 @@ def test_fresh_approval_is_checked_before_gpu_or_private_output(monkeypatch, tmp
     assert not args.output.exists()
 
 
-def test_orchestration_freezes_fitting_and_confirmation_before_science(monkeypatch, tmp_path):
+@pytest.mark.parametrize("followup", [False, True])
+def test_orchestration_freezes_fitting_and_confirmation_before_science(
+    monkeypatch, tmp_path, followup
+):
     events = []
     p = selected_pair("train:new")
     fit = [f"train:fit{i}" for i in range(16)]
@@ -380,6 +496,21 @@ def test_orchestration_freezes_fitting_and_confirmation_before_science(monkeypat
     source["a5_cohort_sha256"] = sha256_file(a5 / "selected.json")
     approved = tmp_path / "approval.json"
     approved.write_text(json.dumps(authorized()))
+    parent = None
+    if followup:
+        parent, followup_config = followup_parent(tmp_path)
+        monkeypatch.setattr(runner, "load_config", lambda *a: followup_config)
+        approved.write_text(
+            json.dumps(
+                {
+                    **authorized(),
+                    "study": runner.FOLLOWUP_STUDY,
+                    "max_fit_seconds": 2700,
+                    "remaining_fit_seconds": 1300,
+                    "a6_resources_released_verified": True,
+                }
+            )
+        )
     ann = [
         SimpleNamespace(identity=i, eligible=True, labels=["lamp broken"])
         for i in [source["engineering_image"], *fit, p["base_image_id"]]
@@ -425,6 +556,11 @@ def test_orchestration_freezes_fitting_and_confirmation_before_science(monkeypat
 
     def dictionaries(*a):
         events.append("fit")
+        if followup:
+            assert a[4]["fit_cap_seconds"] == 1300
+            assert followup_config["fit_cap_seconds"] == 2700
+            assert (a[2] / "selected.json").exists()
+            return {"ordinary": torch.eye(3), "jspace": torch.eye(3)}, {"status": "fitted"}
         return {"ordinary": torch.eye(3)}, {"status": "blocked"}
 
     monkeypatch.setattr(runner, "build_dictionaries", dictionaries)
@@ -446,6 +582,7 @@ def test_orchestration_freezes_fitting_and_confirmation_before_science(monkeypat
     monkeypatch.setattr(runner, "component_payloads", lambda *a: {})
 
     def recruit(*a):
+        assert not followup
         events.append("recruit")
         return [p]
 
@@ -464,7 +601,44 @@ def test_orchestration_freezes_fitting_and_confirmation_before_science(monkeypat
         a5_run=a5,
         dataset_root=tmp_path / "data",
         reservation_ends_at=(datetime.now(UTC) + timedelta(hours=3, minutes=55)).isoformat(),
+        a6_parent=parent,
     )
     runner.run(args)
-    assert events == ["gate", "fit", "recruit", "science"]
+    assert events == (
+        ["gate", "fit", "science"] if followup else ["gate", "fit", "recruit", "science"]
+    )
     assert (args.output / "completed.json").exists()
+
+
+def test_full_dictionary_build_keeps_fit_metadata_and_matrix_sidecar_separate(
+    monkeypatch, tmp_path
+):
+    class Tokens(list):
+        all_special_ids = []
+
+    head = torch.tensor([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
+    runtime = SimpleNamespace(
+        model=SimpleNamespace(get_output_embeddings=lambda: SimpleNamespace(weight=head)),
+        processor=SimpleNamespace(tokenizer=Tokens([0, 1, 2])),
+        architecture=SimpleNamespace(final_norm=SimpleNamespace(weight=torch.ones(2))),
+        device=torch.device("cpu"),
+    )
+    transport = torch.tensor([[1.0, 2.0], [0.0, 1.0]])
+    fit = {"status": "fitted", "complete": True}
+    calls = []
+
+    def fitted(*args, **kwargs):
+        calls.append(True)
+        return transport, fit
+
+    monkeypatch.setattr(runner, "fit_transport", fitted)
+    followup = runner.load_config(ROOT / "configs/experiment-a6-jspace-v1-h100.json")
+    budget = SimpleNamespace(check=lambda: None, remaining=lambda: 10000)
+    dictionaries, metadata = runner.build_dictionaries(runtime, [], tmp_path, budget, followup)
+    assert metadata == fit and set(dictionaries) == {"ordinary", "jspace"}
+    assert json.loads((tmp_path / "transport-fit.json").read_text()) == fit
+    assert torch.equal(report.load_artifact(tmp_path / "transport.pt")["matrix"], transport)
+    assert (tmp_path / "dictionary-audit.pt").exists()
+    restored, replay_metadata = runner.build_dictionaries(runtime, [], tmp_path, budget, followup)
+    assert len(calls) == 1 and replay_metadata == fit
+    assert all(torch.equal(restored[key], value) for key, value in dictionaries.items())

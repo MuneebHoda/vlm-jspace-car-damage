@@ -1,5 +1,6 @@
 """Signed reconstruction, rank accounting, BF16 application and donor independence."""
 
+from contextlib import nullcontext
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -295,25 +296,49 @@ def test_full_fit_is_blocked_by_measured_forecast_before_expensive_dimensions(mo
     assert all(len(c) == 4 for c in calls)
 
 
-def test_feasible_complete_fit_averages_contexts_with_the_correct_metadata(monkeypatch):
+@pytest.mark.parametrize("cap,approved,probe_seconds", [(1200, 1200, 0.00001), (2700, 2700, 0.28)])
+def test_feasible_complete_fit_averages_contexts_with_the_correct_metadata(
+    monkeypatch, cap, approved, probe_seconds
+):
     import vlm_jspace.compact_transport as module
 
     calls = []
+    saved_contexts = []
+    saved_probes = []
 
     def rows(runtime, context, dimensions, **kwargs):
+        assert kwargs["deterministic_backward"] is (approved == 2700)
         calls.append(len(dimensions))
         return torch.full((len(dimensions), 3584), float(context)), {
-            "seconds": 0.00001,
+            "seconds": probe_seconds,
             "rows": len(dimensions),
         }
 
     monkeypatch.setattr(module, "transport_rows", rows)
     matrix, record = fit_transport(
-        None, [1, 2, 3, 4], cap_seconds=1200, check=lambda: None, remaining=lambda: 10000
+        None,
+        [1, 2, 3, 4],
+        cap_seconds=cap,
+        check=lambda: None,
+        remaining=lambda: 10000,
+        approved_cap_seconds=approved,
+        save_context=lambda index, rows: saved_contexts.append((index, float(rows[0, 0]))),
+        deterministic_backward=approved == 2700,
+        save_probe=saved_probes.append,
     )
     assert matrix.shape == (3584, 3584) and matrix[0, 0] == 2.5
-    assert calls == [4] * 4 + [3584] * 4
+    assert calls == [4] * (8 if approved == 2700 else 4) + [3584] * 4
+    assert len(saved_probes) == 1 and saved_probes[0].shape == (2, 4, 4, 3584)
     compatible(record, 3584)
+    assert record["probe_replay_max_abs_error"] == 0
+    assert saved_contexts == [(0, 1.0), (1, 2.0), (2, 3.0), (3, 4.0)]
+
+
+def test_original_transport_cap_cannot_silently_be_extended():
+    with pytest.raises(ValueError, match="separately authorized"):
+        fit_transport(
+            None, [None] * 4, cap_seconds=2700, check=lambda: None, remaining=lambda: 10000
+        )
 
 
 def test_oom_blocks_jspace_without_fabricating_an_approximation(monkeypatch):
@@ -327,3 +352,48 @@ def test_oom_blocks_jspace_without_fabricating_an_approximation(monkeypatch):
         None, [None] * 4, cap_seconds=1200, check=lambda: None, remaining=lambda: 10000
     )
     assert matrix is None and record["reason"] == "block0_gradient_graph_oom"
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_deterministic_gradient_scope_restores_prior_settings(fail):
+    from vlm_jspace.compact_transport import _deterministic_gradients
+
+    previous = torch.are_deterministic_algorithms_enabled()
+    warn_only = torch.is_deterministic_algorithms_warn_only_enabled()
+    try:
+        torch.use_deterministic_algorithms(False, warn_only=True)
+        with pytest.raises(RuntimeError) if fail else nullcontext():
+            with _deterministic_gradients(True):
+                assert torch.are_deterministic_algorithms_enabled()
+                assert not torch.is_deterministic_algorithms_warn_only_enabled()
+                if fail:
+                    raise RuntimeError("synthetic")
+        assert not torch.are_deterministic_algorithms_enabled()
+        assert torch.is_deterministic_algorithms_warn_only_enabled()
+    finally:
+        torch.use_deterministic_algorithms(previous, warn_only=warn_only)
+
+
+def test_nondeterministic_probes_are_saved_and_reject_full_fit(monkeypatch):
+    import vlm_jspace.compact_transport as module
+
+    calls = []
+    saved = []
+
+    def rows(runtime, context, dimensions, **kwargs):
+        assert len(dimensions) == 4 and kwargs["deterministic_backward"] is True
+        calls.append(context)
+        return torch.full((4, 3584), float(len(calls) % 2)), {"seconds": 0.01, "rows": 4}
+
+    monkeypatch.setattr(module, "transport_rows", rows)
+    with pytest.raises(ValueError, match="before full fitting"):
+        fit_transport(
+            None,
+            [None] * 4,
+            cap_seconds=1200,
+            check=lambda: None,
+            remaining=lambda: 10000,
+            deterministic_backward=True,
+            save_probe=saved.append,
+        )
+    assert len(calls) == 8 and len(saved) == 1 and saved[0].shape == (2, 4, 4, 3584)

@@ -96,6 +96,13 @@ figures are preserved; raw backups verified and owned compute released. A7's
 training-only interface is prepared but unvalidated. A6 / draft PR #43 depends
 on unmerged A5 / PR #42.
 
+The completed [A6 J-Space follow-up](results/experiment-a6-jspace-v1-h100/README.md)
+built and independently verified the full 3,584-by-3,584 transport and 151,651-token
+dictionary. J-Space restored **0/10** missing lamp reports at K=1,5,10,25; SVD K=10
+reproduced **8/10**, and native copying **9/10**. All 290 slots completed. The fixed
+cohort has known parent outcomes, so this is not new blind confirmation. The H100
+and owned resources are released; original A6 results and its cap remain unchanged.
+
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
 establish sparse decomposition or semantic steering. Final primary contrasts,

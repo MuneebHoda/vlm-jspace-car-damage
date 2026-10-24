@@ -1,0 +1,47 @@
+{
+  "archive": {
+    "all_attempted_files_preserved": true,
+    "bytes": 268551709,
+    "local_sha256_verified": true,
+    "remote_sha512_verified": true,
+    "sha256": "9ee6931df44f2fb4df996300671c592c3bd7bc83d5cecaef12f010234e247935"
+  },
+  "attempt": 1,
+  "engineering": {
+    "measured_cells": 70,
+    "passed": true,
+    "peak_vram_bytes": 16819704832,
+    "seconds_per_cell": 2.687504589042857
+  },
+  "failure": "full transport does not reproduce the independent probe rows",
+  "failure_diagnosis": "CUDA gradient nondeterminism suspected; original probe tensors unavailable, so cause not proven",
+  "full_context_matrices_saved": 4,
+  "full_jspace_constructed": false,
+  "independent_cleanup": {
+    "at_utc": "2026-10-23T19:05:48.037567+00:00",
+    "attached_volumes": [],
+    "credential_status": 404,
+    "independent_oidc": true,
+    "lease_inactive": true,
+    "security_group_absent": true,
+    "server_absent": true
+  },
+  "job_status": {
+    "ended_at": "2026-10-23T18:59:31.482423+00:00",
+    "job_id": "c9ccd8f9-ff5b-4f44-85da-6b998575b384",
+    "returncode": 1
+  },
+  "producer_commit": "de40b9a626704a6332df8b575e033a9395657778",
+  "reserved_seconds_upper_bound": 1007.973655,
+  "reserved_start_utc": "2026-10-23T18:44:00Z",
+  "scientific_slots_executed": 0,
+  "status": "full_contexts_saved_but_probe_verification_failed",
+  "study": "experiment-a6-jspace-followup-v1-h100",
+  "teardown": {
+    "at_utc": "2026-10-23T19:00:47.973655+00:00",
+    "backup_verified_before_delete": true,
+    "boot_volumes_pending_auto_delete": [],
+    "instance_deleted": true,
+    "lease_inactive_verified": true
+  }
+}
