@@ -3,8 +3,13 @@
 The CPU implementation and retrospective analysis are complete. The authorized
 H100 job has launched; see [execution.json](execution.json) for its timestamped
 state. Completed A8 scientific results are still pending.
-The user approved a total cap of **four H100 hours / 16 SUs**. The pilot must pass
-independent replay and a measured forecast before the 200-photo evaluation starts.
+The initial cap was **four H100 hours / 16 SUs**. The user subsequently approved
+**four additional hours**, for a cumulative **eight H100 hours / 32 SUs**.
+The [backup reservation](budget-extension.json) is October 31, **1:26–5:26 AM
+Central**; earlier continuation attempts were rejected for capacity. The current
+job still ends October 30 at 4:53 PM. The backup is canceled if the initial run
+completes; otherwise it can resume verified saved work after a budget stop.
+The pilot must pass independent replay and a measured forecast before evaluation.
 
 ## What changed from A6
 

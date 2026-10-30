@@ -1,5 +1,34 @@
 # A8 v2 execution and cleanup
 
+## Approved additional four hours
+
+On October 30 the user instructed: **"Add additional 4 hours."** The cumulative
+authorization is now **eight H100 hours / 32 SUs**, with one GPU at a time.
+Chameleon rejected both extension of the current host and an immediately adjacent
+four-hour reservation with `Not enough hosts available`. An API-confirmed backup
+reservation is **October 31, 1:26–5:26 AM Central** (06:26–10:26 UTC). The current
+job's October 30, 4:53 PM deadline remains in force; there is a gap between leases.
+
+The private continuation monitor cancels the backup before it starts if the initial
+evaluation completes. Only a resource-budget stop permits automatic continuation;
+failed scientific cells are preserved and are not retried automatically. Once the
+initial archive has been verified locally and in private cloud storage and the
+first GPU has been released, the next phase can reuse completed cells/captures and
+finish missing conditions. It uses the exact original producer `4c9a380`, prepared
+manifest, 200-photo cohort and methods. No fitting or outcome-based selection is
+introduced. Native-state replay, numerical checks and independent auditing remain
+required. Parent protocol/archive hashes are recorded with the continuation.
+
+Each lease and approval retains the frozen four-hour/16-SU phase profile. The
+additional authorization records the cumulative eight-hour/32-SU ceiling. Final
+analysis uses one record per photo/prompt/condition, including records carried
+forward from the first phase. Copying saved cells does not create new independent
+observations. Continuation completion/failure/budget guard cases and job shell/
+embedded-Python syntax were checked before enabling the monitor. See the
+[budget amendment](../results/experiment-a8-v2/budget-extension.json) for timing and status.
+
+## Initial execution profile
+
 User authorization: **up to four H100 hours / 16 SUs total**, one GPU and one queue.
 Freeze source/config/preparation and record the exact user authorization in a
 private approval JSON before creating the lease. Preserve all historical runs.

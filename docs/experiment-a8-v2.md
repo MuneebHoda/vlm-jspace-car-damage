@@ -3,9 +3,14 @@
 Status: frozen exploratory protocol before new inference, October 30, 2026.
 Branch: `research/experiment-a8-v2-jspace`. Configuration:
 [`experiment-a8-v2.json`](../configs/experiment-a8-v2.json).
-The user authorized **one H100, at most four reserved hours / 16 SUs total**,
-including setup, pilot, evaluation, preservation and cleanup. The measured pilot
-must admit the entire study; this authorization does not permit silently shrinking it.
+The initial authorization was **one H100, four reserved hours / 16 SUs**,
+including setup, pilot, evaluation, preservation and cleanup. The user subsequently
+approved **four additional H100 hours**, making the cumulative ceiling **eight
+H100 hours / 32 SUs**. See the [resource amendment](../results/experiment-a8-v2/budget-extension.json).
+The scientific configuration remains frozen. Each execution phase retains its
+four-hour limit; the continuation uses a separate, non-overlapping reservation.
+The measured pilot must admit the study; the amendment does not permit silently
+shrinking the cohort or changing the methods.
 
 ## Motivation and compatibility
 
