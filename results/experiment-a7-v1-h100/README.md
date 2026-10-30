@@ -1,5 +1,11 @@
 # A7 implementation and preparation — no scientific run yet
 
+Execution update (2026-10-30): the user authorized the unchanged 192-cell GPU
+design as exploratory with possible prior criteria exposure. The
+[exposure amendment](exposure-amendment.json) supersedes the unused-photo
+requirement for that unresolved team study. Readiness counts below describe the
+original preparation; actual execution and outcomes must be reported separately.
+
 Branch: `research/experiment-a7-donor-independent`, based on main `9d4fe33`.
 A6 and its full J-Space follow-up are complete and merged. Their measured
 [saved-data diagnosis](../experiment-a6-diagnostics-v1/README.md) is separate from

@@ -1,9 +1,29 @@
 # Experiment A7 v1: donor-independent steering
 
-Status: implemented and CPU validated; scientific execution not authorized or started.
+Status: implemented and CPU validated; exploratory execution authorized on 2026-10-30.
 Study: `experiment-a7-donor-independent-v1-h100`. The machine-readable design is
 [`configs/experiment-a7-v1-h100.json`](../configs/experiment-a7-v1-h100.json).
 Execution and preservation commands are in [the resource plan](experiment-a7-execution.md).
+
+## Approved exposure amendment — 2026-10-30
+
+Before any new A7 inference, the user explicitly approved: "Run as exploratory:
+keep the 192-cell design and document possible prior criteria exposure."
+The criteria-run photograph IDs could not be located in the available repository,
+local files or connected Drive. Its reported 489 lamp-positive photographs equal
+the entire TRAIN lamp-positive count, but actual membership remains unverified.
+Therefore the unused-photo requirement for that team criteria exposure is waived
+for this attempt. Do not label the cohort untouched, globally unseen, or independent
+of all team work. It remains disjoint from the documented A1–A6/source-fit union
+and the conservative single-class exclusion. Three available swap CSV ledgers
+were checked: all their photos were single-class TRAIN images and none overlaps
+the prepared A7 cohort.
+
+The prepared cohort, prototype, magnitude, site, prompts, six conditions, 192-cell
+inventory, numerical tolerances and endpoints remain unchanged. This is an
+exploratory feasibility run with possible prior criteria exposure. Record this
+limitation in every scientific summary and preserve the explicit approval with
+the raw run. Publication and final-test access remain outside the authorization.
 
 ## Question and frozen intervention
 
