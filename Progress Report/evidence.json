@@ -1,0 +1,270 @@
+{
+  "source_snapshot": "43ddb6021b64306072b32f99a7fe0b0419e46d00",
+  "source_snapshot_url": "https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/43ddb6021b64306072b32f99a7fe0b0419e46d00",
+  "pr45_status": "merged",
+  "sources": [
+    {
+      "path": "results/h100-followup-2026-10-02/probes-refined-omitted-lamp-comparators.json",
+      "sha256": "78598f0f387d71483d3f21f98bff6df4c459aa65d63f9fe22332261011527270"
+    },
+    {
+      "path": "results/experiment-a2-v1-a100/aggregate.json",
+      "sha256": "c75c5ae0019665e91bf8be0cb4c9a3aabb9e648e04ef0200054d8daba8288e04"
+    },
+    {
+      "path": "results/experiment-a3-v1-a100/aggregate.json",
+      "sha256": "189fbd81781b6fef9dea5cbdc98d45205f46d86080bd8dd77d83c3bd0b939a85"
+    },
+    {
+      "path": "results/experiment-a4-v1-h100/aggregate.json",
+      "sha256": "34cb2f75ed458bbcf2c0c8b69b945993a3324ba1a715adc5b868164bad6bc671"
+    },
+    {
+      "path": "results/experiment-a5-v1-h100/aggregate.json",
+      "sha256": "4d872c456a8a25b734a7de10f1c2dc1833f584435525416d9dc730b301bb6997"
+    },
+    {
+      "path": "results/experiment-a6-jspace-v1-h100/gpu/aggregate.json",
+      "sha256": "b7dc6e65f2af8c2b383e397e1db6e9d84122f9a6dfc0cb78d690e6c901fcbd42"
+    },
+    {
+      "path": "results/experiment-a6-jspace-v1-h100/execution-status.json",
+      "sha256": "f7ecaab2f1cc2ab7c2143b1f15440546e2556a47066d1438f9a66ac6adb9417b"
+    },
+    {
+      "path": "results/experiment-a6-jspace-v1-h100/gpu/independent-audit.json",
+      "sha256": "87d207ac19c4e136de637feca2cd79bda8a079ef7542f76950cfcdb7580c2992"
+    },
+    {
+      "path": "results/h100-2026-10-02/README.md",
+      "sha256": "ae81f9361a399a5539ea79714e0545e00b69f939f46bb8219c2568074c6740c5"
+    },
+    {
+      "path": "proposal/main.tex",
+      "sha256": "104de22b5461c160e1f88b4f6667b53d5e7c69738666bcdc57903f3de49bcd8f"
+    },
+    {
+      "path": "docs/methods/jlens-contract.md",
+      "sha256": "aa404f3cdc5bfd89fff5cc2acbdf5784d03183559c4816c8d4d9a789821ad8b7"
+    },
+    {
+      "path": "docs/methods/qwen-hook-contract.md",
+      "sha256": "e1717e45d1aa34aeb00db92f63142fa305d1f201e588fef1787cf96cc0b1a842"
+    },
+    {
+      "path": "src/vlm_jspace/compact.py",
+      "sha256": "56a8ab99da1854d4fdcefbf697e8c6f2ef5d3623d3e8c64921fc33fae919f620"
+    },
+    {
+      "path": "src/vlm_jspace/compact_transport.py",
+      "sha256": "33e8f7701ddbf4438b9a6688cd8d7345343faed941824cf9ddf2cb063ee64d2f"
+    },
+    {
+      "path": "src/vlm_jspace/jspace.py",
+      "sha256": "ac40eb18e429a7fbac85780c56dc32b5d7c9b62e5cbe6e9eb13fe75cf993c61a"
+    },
+    {
+      "path": "results/experiment-a6-jspace-v1-h100/README.md",
+      "sha256": "870c1c1f9334d71093f037f162eba4e16b28f2bc87977277925ae7aaf2794357"
+    }
+  ],
+  "verified_claims": {
+    "omission_readability": {
+      "source": "results/h100-followup-2026-10-02/probes-refined-omitted-lamp-comparators.json",
+      "selector": "methods.{probe,ordinary,jacobian}.auroc",
+      "n": 783,
+      "omitted_positive": 112,
+      "negative": 671,
+      "layer": 22,
+      "position": "pre_generation",
+      "prompt": "closed_v1",
+      "auroc": {
+        "probe": 0.9688098786459441,
+        "ordinary": 0.40274377262082184,
+        "jacobian": 0.6034303810943156
+      },
+      "interpretation": "Same validation subset; AUROC is discrimination, not answer accuracy"
+    },
+    "a2_early_vs_late": {
+      "source": "results/experiment-a2-v1-a100/aggregate.json",
+      "selector": "table[condition=R:0:prefix or R:19:prefix]",
+      "photos": 24,
+      "eligible_pairs": 36,
+      "recovered": {
+        "block0": 35,
+        "block19": 0
+      }
+    },
+    "a3_a4_token_groups": [
+      {
+        "source": "results/experiment-a3-v1-a100/aggregate.json",
+        "image_recovered": 29,
+        "non_image_recovered": 0,
+        "eligible_pairs": 34,
+        "photos": 24
+      },
+      {
+        "source": "results/experiment-a4-v1-h100/aggregate.json",
+        "image_recovered": 32,
+        "non_image_recovered": 0,
+        "eligible_pairs": 34,
+        "photos": 24
+      }
+    ],
+    "a5_visual_fraction": {
+      "source": "results/experiment-a5-v1-h100/aggregate.json",
+      "selector": "table[condition=P:0:lamp_region].copied_visual_token_fraction.mean",
+      "photo_mean": 0.2000053583676269
+    },
+    "full_jspace_construction": {
+      "sources": [
+        "results/experiment-a6-jspace-v1-h100/gpu/aggregate.json",
+        "results/experiment-a6-jspace-v1-h100/execution-status.json"
+      ],
+      "transport_shape": [
+        3584,
+        3584
+      ],
+      "dictionary_shape": [
+        151651,
+        3584
+      ],
+      "fit_contexts": 4,
+      "full_fit_vjps": 14336,
+      "layers": [
+        0,
+        27
+      ],
+      "target": "post block27 before final normalization"
+    },
+    "full_jspace_behavior": {
+      "source": "results/experiment-a6-jspace-v1-h100/gpu/aggregate.json",
+      "eligible_pairs": 10,
+      "photos": 8,
+      "completed_slots": 290,
+      "component_budgets": [
+        1,
+        5,
+        10,
+        25
+      ],
+      "jspace_recovery": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordinary_and_all_three_random_families_recovery": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "sham_recovery": 0,
+      "audit": "results/experiment-a6-jspace-v1-h100/gpu/independent-audit.json"
+    },
+    "collateral_selectivity": {
+      "source": "results/experiment-a6-jspace-v1-h100/gpu/aggregate.json",
+      "selector": "table[method=native or (method=svd,k=10)].unannotated_added.mean",
+      "native": 0.75,
+      "svd10": 0.8125,
+      "caveat": "Unannotated additions are not automatically false labels"
+    },
+    "limitations": {
+      "source": "results/experiment-a6-jspace-v1-h100/execution-status.json",
+      "a7_executed": false,
+      "test_split_used": false,
+      "frozen_test_images": 374,
+      "parent_outcomes_known": true,
+      "new_blind_confirmation": false,
+      "clean_reference_required": true,
+      "cross_contributor_scientific_review": "pending"
+    }
+  },
+  "figure": {
+    "snapshot": "43ddb6021b64306072b32f99a7fe0b0419e46d00",
+    "sources": [
+      {
+        "path": "results/experiment-a5-v1-h100/aggregate.json",
+        "sha256": "4d872c456a8a25b734a7de10f1c2dc1833f584435525416d9dc730b301bb6997"
+      },
+      {
+        "path": "results/experiment-a6-jspace-v1-h100/gpu/aggregate.json",
+        "sha256": "b7dc6e65f2af8c2b383e397e1db6e9d84122f9a6dfc0cb78d690e6c901fcbd42"
+      }
+    ],
+    "metric": "100 times mean of within-photo eligible-prompt recovery fractions",
+    "counts": "Recovered/eligible prompt pairs; repeated prompts are not independent photos",
+    "selection": "Four complete arms per cohort; no unavailable controls plotted as zero",
+    "smoothing": false,
+    "pooling_across_studies": false,
+    "plotted_values": [
+      {
+        "panel": "(a) A5: spatial restoration",
+        "label": "Full prefix",
+        "photo_mean_percent": 97.91666666666666,
+        "recovered_pairs": 39,
+        "eligible_pairs": 40
+      },
+      {
+        "panel": "(a) A5: spatial restoration",
+        "label": "All image",
+        "photo_mean_percent": 95.83333333333334,
+        "recovered_pairs": 38,
+        "eligible_pairs": 40
+      },
+      {
+        "panel": "(a) A5: spatial restoration",
+        "label": "Lamp region",
+        "photo_mean_percent": 85.41666666666666,
+        "recovered_pairs": 34,
+        "eligible_pairs": 40
+      },
+      {
+        "panel": "(a) A5: spatial restoration",
+        "label": "Other region",
+        "photo_mean_percent": 6.25,
+        "recovered_pairs": 3,
+        "eligible_pairs": 40
+      },
+      {
+        "panel": "(b) A6: compact restoration",
+        "label": "Native copy",
+        "photo_mean_percent": 87.5,
+        "recovered_pairs": 9,
+        "eligible_pairs": 10
+      },
+      {
+        "panel": "(b) A6: compact restoration",
+        "label": "SVD K=10",
+        "photo_mean_percent": 81.25,
+        "recovered_pairs": 8,
+        "eligible_pairs": 10
+      },
+      {
+        "panel": "(b) A6: compact restoration",
+        "label": "J-Space K=10",
+        "photo_mean_percent": 0.0,
+        "recovered_pairs": 0,
+        "eligible_pairs": 10
+      },
+      {
+        "panel": "(b) A6: compact restoration",
+        "label": "Ordinary K=10",
+        "photo_mean_percent": 0.0,
+        "recovered_pairs": 0,
+        "eligible_pairs": 10
+      }
+    ],
+    "layout": "Two vertical panels at 3.125-inch paper-column width",
+    "label_font_points": 8.5
+  },
+  "literature_primary_sources": [
+    "https://transformer-circuits.pub/2026/workspace/index.html",
+    "https://arxiv.org/abs/2303.08112",
+    "https://arxiv.org/abs/2309.16042",
+    "https://arxiv.org/abs/2502.13923",
+    "https://cardd-ustc.github.io/"
+  ],
+  "literature_checked": "2026-10-23 America/Chicago"
+}

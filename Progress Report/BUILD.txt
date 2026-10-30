@@ -1,0 +1,27 @@
+Run from the repository root:
+
+  cd "Progress Report"
+  python3 figures/make_results_figure.py
+  latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex
+  cp build/main.pdf main.pdf
+
+The figure script requires Matplotlib; LaTeX requires latexmk, pdfLaTeX and BibTeX.
+No model execution or licensed data is needed. The graph reads only committed
+aggregate JSON at the pinned source snapshot. evidence.json records numerical
+claims, exact source hashes and figure provenance.
+
+Muneeb's section and Chenxin's distinct studies are integrated through separate
+inputs in main.tex. Shang-Ming can add his own section at the marked location.
+Keep the complete team report within 3--4 pages; the current combined PDF is
+three pages, with six literature references.
+
+Layout: two columns, full-width title, 11pt Times body and one-inch margins.
+The two graph panels are stacked at column width; three tables summarize
+Chenxin's supplied data. No independent audit of his raw runs is claimed.
+See INTEGRATION_NOTES.txt and chenxin-evidence.json for unresolved provenance,
+attempt accounting and arithmetic checks. His original attachment is preserved
+unchanged in sources/chenxin-draft.tex.
+
+overleaf-project.zip contains the five required LaTeX/figure files plus the
+evidence JSON records and integration notes. Upload it as a project, or replace
+the corresponding files in an existing project; compile main.tex with pdfLaTeX.
