@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "study": "experiment-a7-donor-independent-v1-h100",
+  "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+  "seed": 17,
+  "layer": 0,
+  "site": "all_prepared_image_tokens",
+  "prototype_k": 25,
+  "intended_broadcast_rank": 1,
+  "control_seeds": [
+    1,
+    2,
+    3
+  ],
+  "prompts": [
+    "closed_v1",
+    "closed_v2"
+  ],
+  "positive_photographs": 8,
+  "negative_photographs": 8,
+  "conditions": [
+    "baseline",
+    "sham",
+    "prototype",
+    "random_1",
+    "random_2",
+    "random_3"
+  ],
+  "scientific_cells": 192,
+  "engineering_cells": 18,
+  "parity_atol": 1e-05,
+  "norm_relative_tolerance": 0.001,
+  "candidate_batch_size": 1,
+  "test_split_used": false,
+  "forecast_floor_seconds_per_cell": 5.0,
+  "forecast_buffer": 1.25,
+  "execution_budget_seconds": 14400,
+  "reserve_disk_bytes": 2147483648,
+  "bootstrap_resamples": 2000,
+  "prototype_sha256": "ac0edb6fae97f40ed82a5862971b802c1c1f4101374fcc50dce16ae2fd6cb625",
+  "prototype_direction_sha256": "fb42401c1e09672f9942fce5a028947c7ffe36161c71377a42bae14d99121c80",
+  "training_norm_per_token": 64.28855495523112,
+  "exposure_content_sha256": "7f41fd03a689eeafe70b3e3832d10c063b1a7a624e61f0dfa0fbdec4890edeb5",
+  "train_annotation_sha256": "175052757f0c85a5fe7bf3d0f3d3b27fcfd5e2d7ed0246309f5ea1864ee9637a",
+  "primary": "lamp_positive_photo_mean_prototype_minus_mean_of_three_random_controls"
+}

@@ -1,0 +1,17 @@
+{
+  "a6_resources_released_verified": false,
+  "additional_exposure_reviewed": false,
+  "approved": false,
+  "config_sha256": "65e0163c9ece2df060b6261c570ac030724d2a2eb12efdea496151d49b09925d",
+  "execution_queues": 1,
+  "final_test_untouched": true,
+  "max_hours": 1,
+  "max_model_fit_seconds": 0,
+  "max_project_service_units": 4,
+  "prepared_manifest_sha256": "a5fb84d92e19fc12241a8f0d16921745bc4e59638c15bf428db0f4126b1be3b8",
+  "producer_commit": "REPLACE_WITH_REVIEWED_A7_COMMIT",
+  "reserved_gpu_count": 1,
+  "scientific_reviewer": "",
+  "study": "experiment-a7-donor-independent-v1-h100",
+  "visible_gpu_count": 1
+}
