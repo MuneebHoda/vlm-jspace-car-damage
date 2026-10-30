@@ -1,5 +1,11 @@
 # A7 execution proposal and preservation procedure
 
+Execution record: the user separately approved the exploratory exposure amendment
+and one-hour H100 run on 2026-10-30. All 192 scientific cells and independent
+replay completed; owned compute resources were released by 11:47:39 AM Central.
+See the [audited results](../results/experiment-a7-v1-h100/README.md). The proposal
+below remains a record of the plan, not standing authorization for another run.
+
 **No reservation, instance, GPU inference, paid work, or publication is authorized
 by this document.** The current deliverable is preparation. Execute the GPU
 section only after a separate approval of the concrete plan, exposure review,

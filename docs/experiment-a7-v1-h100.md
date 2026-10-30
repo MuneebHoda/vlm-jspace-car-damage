@@ -1,6 +1,7 @@
 # Experiment A7 v1: donor-independent steering
 
-Status: implemented and CPU validated; exploratory execution authorized on 2026-10-30.
+Status: exploratory H100 execution and independent CPU replay completed on 2026-10-30.
+All 192 scientific cells completed; see the [audited results](../results/experiment-a7-v1-h100/README.md).
 Study: `experiment-a7-donor-independent-v1-h100`. The machine-readable design is
 [`configs/experiment-a7-v1-h100.json`](../configs/experiment-a7-v1-h100.json).
 Execution and preservation commands are in [the resource plan](experiment-a7-execution.md).
