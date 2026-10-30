@@ -29,6 +29,8 @@ Do not pool these denominators. Prompt-pair counts differ from independent-photo
 counts. A6 SVD25 applied error 0.640537 and J25 0.967834 are photo-weighted;
 historical recovery fractions such as 8/10 are prompt-pair fractions. BF16 changes
 these errors by roughly a few millionths, which does not explain the large gap.
+A8 continues the actual pinned 7B experiments; the original proposal's 3B model
+was a planning reference and is not substituted into this comparison.
 
 ## Questions and falsifiable expectations
 
@@ -103,6 +105,9 @@ The endpoint is broad paired reconstruction, not a claim of 200 conditional
 restoration opportunities. The independent unit is a photo/exact-byte duplicate
 group; prompts are averaged within photo. Stable hash selection (seed17, study,
 stage, focal class, identity) freezes 224 distinct byte identities before inference.
+All 2,816 TRAIN files have distinct exact-byte hashes. There is no certification of
+perceptual duplicates or independent vehicles/scenes; original-photo identity is
+the available grouping unit, and broader scene correlations remain a limitation.
 Maximum evaluation screening is 200 photos; no top-up after observing omissions.
 Report initially recognized/omitted counts, clean-recognized/masked-omitted prompt
 pairs and distinct photos separately. No difficult example is removed.

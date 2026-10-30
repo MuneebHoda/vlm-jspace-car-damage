@@ -1,0 +1,81 @@
+{
+  "as_of_utc": "2026-10-30T18:01:22.265671+00:00",
+  "authorization": {
+    "gpu_count": 1,
+    "max_h100_hours": 4,
+    "max_service_units": 16,
+    "source": "Up to 4 H100 hours / 16 SUs total"
+  },
+  "branch": "research/experiment-a8-v2-jspace",
+  "cohort_annotation_class_counts": {
+    "evaluation": {
+      "crack": 64,
+      "dent": 175,
+      "glass shatter": 8,
+      "lamp broken": 80,
+      "scratch": 151,
+      "tire flat": 1
+    },
+    "pilot": {
+      "crack": 4,
+      "dent": 20,
+      "glass shatter": 2,
+      "lamp broken": 8,
+      "scratch": 21,
+      "tire flat": 1
+    }
+  },
+  "cohort_multilabel_counts": {
+    "evaluation": {
+      "2": 131,
+      "3": 59,
+      "4": 10
+    },
+    "pilot": {
+      "2": 17,
+      "3": 6,
+      "4": 1
+    }
+  },
+  "completion_audit_and_cleanup": "pending; no completion claim",
+  "final_test_accessed": false,
+  "first_photo_checks": "Both prompts completed identity/parity and final-block numerical checks; full independent pilot replay is pending",
+  "historical_exposure": {
+    "criteria_membership_verified": false,
+    "evaluation": 200,
+    "pilot": 24
+  },
+  "independent_unit_scope": "original TRAIN photo IDs; all2816 byte hashes distinct; perceptual/vehicle/scene independence not certified",
+  "monitor": "private local process monitors archive preservation and owned-resource teardown",
+  "new_model_inference_started": true,
+  "previous_A7_commit_pushed": "c887e6ff65f62bc8a6c2834261928040926bdcac",
+  "private_ownership_ledger": "~/.local/share/vlm-jspace/experiment-a8-h100-20261030-attempt01",
+  "producer_commit": "4c9a380afa8cb437e4d928044880bfaf854d12de",
+  "reservation": {
+    "boot_volume_gib": 200,
+    "central_window": "October 30, 2026, 12:53\u201316:53 CDT",
+    "end_utc": "2026-10-30T21:53:00+00:00",
+    "extra_reserved_network_resources": false,
+    "kvm_storage_service_units": 0,
+    "rate_source": "https://chameleoncloud.org/learn/frequently-asked-questions/",
+    "rate_su_per_hour": 4,
+    "start_utc": "2026-10-30T17:53:00+00:00"
+  },
+  "server_status": "ACTIVE",
+  "stages": {
+    "evaluation_logical_cells": 4400,
+    "evaluation_photographs": 200,
+    "evaluation_physical_assessments": 4000,
+    "evaluation_records_observed": 0,
+    "large_study_admitted": false,
+    "large_study_decision": "pending complete pilot/audit/forecast",
+    "pilot_complete_assessments_planned": 624,
+    "pilot_complete_photos": 2,
+    "pilot_complete_prompt_pairs": 4,
+    "pilot_extra_prefill_forwards": 96,
+    "pilot_extra_prefill_sanity_comparisons": 48,
+    "pilot_photographs": 24,
+    "pilot_records_observed": 63
+  },
+  "state": "GPU engineering pilot running; larger study pending complete pilot/audit/forecast"
+}

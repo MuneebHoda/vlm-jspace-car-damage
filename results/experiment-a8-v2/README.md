@@ -1,7 +1,8 @@
 # A8 v2 — Larger J-Space study
 
-The CPU implementation and retrospective analysis are complete. This directory
-initially records preparation; GPU execution is reported separately when launched.
+The CPU implementation and retrospective analysis are complete. The authorized
+H100 job has launched; see [execution.json](execution.json) for its timestamped
+state. Completed A8 scientific results are still pending.
 The user approved a total cap of **four H100 hours / 16 SUs**. The pilot must pass
 independent replay and a measured forecast before the 200-photo evaluation starts.
 
