@@ -10,6 +10,7 @@ locally.
 
 from __future__ import annotations
 
+import gc
 import json
 import os
 import time
@@ -192,6 +193,18 @@ def main() -> int:
     full_param_count = sum(p.numel() for p in model.parameters())
 
     full_predictions: dict[str, str] = {}
+    # Holds every condition's progress seen so far, written to RESULTS_PATH
+    # on every partial save -- so a crash during "pruned" does not wipe out
+    # "full"'s already-completed results (a fresh review caught that the
+    # earlier version overwrote the whole file with only the CURRENT
+    # condition's progress).
+    partial_results: dict[str, object] = {}
+
+    def write_partial(condition_name: str, per_image_so_far: list[dict]) -> None:
+        partial_results[condition_name] = {"per_image": per_image_so_far}
+        RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with RESULTS_PATH.open("w") as f:
+            json.dump({"_partial": True, "conditions": partial_results}, f, indent=2)
 
     def run_condition(condition_name: str) -> dict:
         per_image: list[dict] = []
@@ -243,9 +256,7 @@ def main() -> int:
                     f"  {condition_name}: {index + 1}/{total_images} images done, "
                     f"{elapsed_total:.1f}s elapsed, ~{eta:.0f}s remaining"
                 )
-                RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
-                with RESULTS_PATH.open("w") as f:
-                    json.dump({"_partial": condition_name, "images_so_far": per_image}, f, indent=2)
+                write_partial(condition_name, per_image)
 
         times = [r["elapsed_seconds"] for r in per_image]
         mean_time = sum(times) / len(times)
@@ -274,10 +285,20 @@ def main() -> int:
 
     print("##### running condition: full #####")
     full_results = run_condition("full")
+    write_partial("full", full_results["per_image"])
 
-    original_mlp = architecture.decoder_blocks[LAYER].mlp
-    architecture.decoder_blocks[LAYER].mlp = build_pruned_mlp(original_mlp, selected_union)
+    # No separate `original_mlp` variable kept alive here: that kept the
+    # full-size gate/up/down weights (roughly 135MB) referenced for the
+    # rest of main(), so empty_cache() could never release them and the
+    # "pruned" GPU-memory reading came out no smaller than "full"'s -- a
+    # fresh review caught this. Assigning straight through means the old
+    # module becomes unreferenced (its mlp attribute is overwritten in the
+    # same expression) and gc.collect() can actually free it.
+    architecture.decoder_blocks[LAYER].mlp = build_pruned_mlp(
+        architecture.decoder_blocks[LAYER].mlp, selected_union
+    )
     if cuda_available:
+        gc.collect()
         torch.cuda.empty_cache()
     pruned_param_count = sum(p.numel() for p in model.parameters())
 

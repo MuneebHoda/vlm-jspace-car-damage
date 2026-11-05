@@ -22,19 +22,6 @@ from torch import Tensor, nn
 from members.alex_wu.experiments.stage0_cardd_baseline import resolve_device
 from members.alex_wu.experiments.stage1_jlens_pilot import CLASS_PROXY_WORDS
 from members.alex_wu.experiments.stage2_lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
-from members.alex_wu.private.scratch_shared_scale_heatmap_test1 import (
-    CELL_VALUES as TEST1_CELL_VALUES,
-)
-from members.alex_wu.private.scratch_shared_scale_heatmap_test1 import (
-    REAL_BBOX as TEST1_REAL_BBOX,
-)
-from members.alex_wu.private.scratch_shared_scale_heatmap_test2 import (
-    CELL_VALUES as TEST2_CELL_VALUES,
-)
-from members.alex_wu.private.scratch_shared_scale_heatmap_test2 import (
-    DENT_BBOX,
-    SCRATCH_BBOXES,
-)
 from vlm_jspace.config import load_config
 from vlm_jspace.data.cardd import load_cardd_split
 from vlm_jspace.models.qwen_vl import (
@@ -145,6 +132,56 @@ _TORCH_DTYPES: dict[str, torch.dtype] = {
 LAYER = 34
 VISION_PATCH_SIZE = 14
 OUTPUT_DIR = Path(__file__).parent.parent / "private" / "demo-output"
+
+# The real-bbox and neuron-heatmap values Test 1/Test 2 already established,
+# transcribed verbatim from members/alex_wu/private/scratch_shared_scale_
+# heatmap_test1.py/test2.py's own CELL_VALUES/REAL_BBOX/DENT_BBOX/
+# SCRATCH_BBOXES -- duplicated here rather than imported, since
+# members/alex_wu/private/ is excluded in .git/info/exclude and Colab only
+# ever gets this project's code via `git pull`, so a stage script can never
+# depend on anything under private/ at import time (a real bug a fresh
+# review caught: importing those files directly made this stage crash on
+# a clean clone).
+TEST1_REAL_BBOX = (471.1, 357.1, 426.52, 221.76)
+TEST1_CELL_VALUES: list[tuple[float, float]] = [
+    (0.1237, 0.0063), (0.2066, 0.0084), (0.1411, 0.0057), (0.1949, 0.0089), (0.1372, 0.0063),
+    (0.1016, 0.0064), (0.1541, 0.0093), (0.1931, 0.0073), (0.1467, 0.0053), (0.1571, 0.0040),
+    (0.1745, 0.0047), (0.1719, 0.0050), (0.1398, 0.0069), (0.1272, 0.0048), (0.1580, 0.0069),
+    (0.2491, 0.0105), (0.1558, 0.0075), (0.2339, 0.0071), (0.1315, 0.0069), (0.1402, 0.0052),
+    (0.2148, 0.0075), (0.1749, 0.0060), (0.1597, 0.0064), (0.2322, 0.0045), (0.1984, 0.0090),
+    (0.1914, 0.0087), (0.2209, 0.0089), (0.2964, 0.0074), (0.3147, 0.0094), (0.2357, 0.0067),
+    (0.1367, 0.0064), (0.1832, 0.0058), (0.2387, 0.0091), (0.2027, 0.0094), (0.4171, 0.0103),
+    (0.2535, 0.0101), (0.2912, 0.0075), (0.1871, 0.0076), (0.1549, 0.0052), (0.2982, 0.0091),
+    (0.1328, 0.0054), (0.2218, 0.0078), (0.1810, 0.0092), (0.2400, 0.0100), (0.1706, 0.0064),
+    (0.2687, 0.0077), (0.1324, 0.0067), (0.1758, 0.0062), (0.2209, 0.0057), (0.1693, 0.0080),
+    (0.2118, 0.0073), (0.1671, 0.0051), (0.1806, 0.0104), (0.2322, 0.0060), (0.2122, 0.0074),
+    (0.1680, 0.0085), (0.1810, 0.0068), (0.3576, 0.0110), (0.1597, 0.0061), (0.2661, 0.0061),
+    (0.0924, 0.0048), (0.1393, 0.0056), (0.1667, 0.0051), (0.1636, 0.0056), (0.1250, 0.0084),
+    (0.2227, 0.0056), (0.2509, 0.0079), (0.2005, 0.0047), (0.1541, 0.0050), (0.1328, 0.0030),
+]
+DENT_BBOX = (63.87, 184.11, 202.48, 203.05)
+SCRATCH_BBOXES: list[tuple[float, float, float, float]] = [
+    (253.87, 192.66, 69.64, 98.94),
+    (298.98, 561.16, 34.63, 95.63),
+    (234.71, 266.06, 192.28, 153.99),
+]
+TEST2_CELL_VALUES: list[tuple[float, float]] = [
+    (0.1469, 0.1172), (0.1375, 0.1094), (0.2245, 0.1508), (0.3196, 0.1953), (0.3428, 0.2023),
+    (0.3118, 0.2031), (0.3378, 0.2195), (0.3394, 0.2062), (0.3299, 0.2477), (0.1788, 0.1578),
+    (0.2023, 0.1266), (0.3163, 0.2437), (0.4372, 0.2844), (0.3740, 0.2891), (0.3612, 0.2805),
+    (0.3381, 0.2031), (0.2778, 0.2266), (0.3665, 0.2367), (0.3721, 0.2234), (0.3198, 0.2453),
+    (0.2952, 0.2602), (0.2951, 0.2859), (0.4550, 0.4375), (0.3357, 0.5141), (0.3292, 0.4180),
+    (0.3096, 0.2203), (0.3447, 0.2852), (0.3643, 0.2914), (0.2984, 0.1867), (0.2515, 0.1867),
+    (0.2789, 0.2242), (0.3814, 0.3461), (0.2892, 0.2297), (0.4645, 0.4883), (0.4699, 0.5398),
+    (0.4222, 0.2562), (0.3636, 0.2531), (0.3460, 0.2594), (0.3228, 0.2750), (0.2309, 0.1945),
+    (0.3290, 0.2508), (0.2000, 0.1430), (0.3222, 0.2141), (0.5357, 0.5711), (0.2293, 0.2109),
+    (0.3102, 0.2031), (0.3107, 0.2742), (0.3545, 0.3047), (0.3823, 0.3141), (0.3290, 0.2602),
+    (0.2720, 0.2008), (0.1928, 0.1602), (0.2116, 0.2570), (0.2766, 0.2164), (0.1898, 0.1586),
+    (0.2061, 0.1664), (0.2263, 0.1695), (0.3662, 0.2375), (0.2874, 0.1820), (0.2229, 0.1820),
+    (0.3551, 0.2547), (0.2219, 0.2047), (0.3942, 0.3781), (0.1692, 0.1383), (0.1159, 0.1414),
+    (0.2267, 0.2094), (0.2639, 0.1516), (0.2775, 0.2281), (0.2204, 0.2109), (0.2714, 0.1555),
+]
+
 # (identity, class, real_bboxes, neuron_heatmap_values) -- the same 3 test
 # points as the deck's existing Test 1 (dent@validation:423) and Test 2
 # (dent@validation:16, scratch@validation:16), so this comparison is on
@@ -329,6 +366,18 @@ def main() -> int:
             image_height=image_info.height,
             probe_cells=probe_cells,
         )
+        # Plan Task 3 Step 4 asks for an empirical spot-check of the token
+        # ordering (first/last token should land top-left/bottom-right) --
+        # printed here so Alex can check it directly from the Colab output
+        # without editing code, since this model family's window-attention
+        # reordering is the single biggest silent-failure risk this stage
+        # has.
+        print(
+            f"  {identity} ({cls}): image_grid_thw={image_grid_thw}, "
+            f"{len(attn_per_token)} image tokens, "
+            f"first token -> cell {token_to_cell[0]} {probe_cells[token_to_cell[0]][:2]}, "
+            f"last token -> cell {token_to_cell[-1]} {probe_cells[token_to_cell[-1]][:2]}"
+        )
 
         cell_sums: dict[int, float] = {}
         cell_counts: dict[int, int] = {}
@@ -352,8 +401,12 @@ def main() -> int:
         summary[key] = {
             "identity": identity,
             "class": cls,
-            "attention_map": {"out_path": str(out_path), **attention_comparison},
-            "neuron_heatmap": neuron_comparison,
+            "attention_map": {
+                "out_path": str(out_path),
+                "cell_values": attention_values,
+                **attention_comparison,
+            },
+            "neuron_heatmap": {"cell_values": neuron_values, **neuron_comparison},
         }
         print(
             f"{key}: attention in_box={attention_comparison['in_box_mean']} "

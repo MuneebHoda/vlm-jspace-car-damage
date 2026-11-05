@@ -27,11 +27,12 @@ from members.alex_wu.experiments.stage3f_corrected_neuron_attribution import (
 )
 from members.alex_wu.experiments.stage4a_damage_localization import mask_region
 from members.alex_wu.experiments.stage6a_attention_map_comparison import (
+    DENT_BBOX,
+    SCRATCH_BBOXES,
+    TEST1_REAL_BBOX,
     build_probe_grid,
     cell_overlap_fraction,
 )
-from members.alex_wu.private.scratch_shared_scale_heatmap_test1 import REAL_BBOX as TEST1_REAL_BBOX
-from members.alex_wu.private.scratch_shared_scale_heatmap_test2 import DENT_BBOX, SCRATCH_BBOXES
 from vlm_jspace.config import load_config
 from vlm_jspace.data.cardd import load_cardd_split
 from vlm_jspace.models.qwen_vl import (
