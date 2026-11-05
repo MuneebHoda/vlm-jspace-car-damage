@@ -2,6 +2,7 @@ import pytest
 import torch
 
 from members.alex_wu.experiments.stage5b_cost_breakdown import (
+    assign_pair_order,
     compute_weight_memory_bytes,
     estimate_cost_usd,
     paired_timing_deltas,
@@ -52,3 +53,21 @@ def test_paired_timing_deltas_raises_on_length_mismatch():
 def test_paired_timing_deltas_raises_on_empty():
     with pytest.raises(ValueError):
         paired_timing_deltas([], [])
+
+
+def test_assign_pair_order_length_matches_n():
+    assert len(assign_pair_order(90, seed=0)) == 90
+
+
+def test_assign_pair_order_empty_for_zero_images():
+    assert assign_pair_order(0, seed=0) == []
+
+
+def test_assign_pair_order_deterministic_for_same_seed():
+    assert assign_pair_order(90, seed=0) == assign_pair_order(90, seed=0)
+
+
+def test_assign_pair_order_not_all_one_value():
+    order = assign_pair_order(90, seed=0)
+    assert True in order
+    assert False in order

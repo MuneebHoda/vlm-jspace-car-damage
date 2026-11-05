@@ -11,6 +11,7 @@ from __future__ import annotations
 import gc
 import json
 import os
+import random
 import time
 from collections.abc import Sequence
 from pathlib import Path
@@ -110,13 +111,25 @@ def paired_timing_deltas(
     }
 
 
+def assign_pair_order(n: int, seed: int) -> list[bool]:
+    """A seeded-random True/False per image for the paired-timing pass:
+    True means "run the full condition first for this image", False means
+    pruned first. A fixed A-then-B order would let any systematic
+    first-vs-second-run bias (warmer host-side state, allocator reuse,
+    thermal drift) masquerade as the pruning effect; randomizing per image
+    cancels that out across the 90-image set instead of assuming it averages
+    away on its own."""
+    rng = random.Random(seed)
+    return [rng.random() < 0.5 for _ in range(n)]
+
+
 _TORCH_DTYPES: dict[str, torch.dtype] = {
     "bfloat16": torch.bfloat16,
     "float16": torch.float16,
     "float32": torch.float32,
 }
 
-RANDOM_SEED = 0  # unused directly here (no random sampling), kept for parity with stage5's _meta
+RANDOM_SEED = 0  # seeds assign_pair_order's full-vs-pruned-first coin flip per image
 REPEATED_TRIALS = 1  # per image, per condition, in the paired-timing pass; raise if Colab budget allows
 WARMUP_TRIALS = 1  # throwaway full+pruned pair run before the paired-timing pass is recorded
 
@@ -215,6 +228,28 @@ def main() -> int:
         score_all_classes(prepared)
         return (time.perf_counter() - t0) * 1000.0
 
+    def write_partial(stage: str, payload: dict[str, object]) -> None:
+        """Accumulates progress across stages into one partial JSON, the
+        same way stage5's write_partial does -- a Colab disconnect (a real
+        risk given Alex's current GPU-quota situation) during a later
+        stage must not erase an earlier stage's completed results."""
+        partial_results[stage] = payload
+        RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with RESULTS_PATH.open("w") as f:
+            json.dump({"_partial": True, "stages": partial_results}, f, indent=2, sort_keys=True)
+
+    partial_results: dict[str, object] = {}
+
+    # A single warmup forward pass before EITHER memory baseline is read,
+    # so both weight_baseline_full and weight_baseline_pruned are read
+    # after the same one-time allocator/cuBLAS-workspace initialization
+    # has already happened -- otherwise weight_baseline_pruned (read after
+    # hundreds of forward passes) would include that workspace while
+    # weight_baseline_full (read before any forward pass) would not, biasing
+    # measured_weight_bytes_saved low.
+    warmup_prepared = prepare_image(pairs[0][1])
+    score_all_classes(warmup_prepared)
+
     # Full-memory pass: weight_baseline_full is read before pruned_mlp
     # exists anywhere, so it reflects only the unpruned model's weights.
     if cuda_available:
@@ -224,6 +259,7 @@ def main() -> int:
     print(f"weight_baseline_full = {weight_baseline_full} bytes (read before pruned_mlp exists)")
     print("##### running pass: full-memory #####")
     activation_bytes_full = run_memory_pass(weight_baseline_full, "full")
+    write_partial("full_memory", {"weight_bytes": weight_baseline_full, "n_images": len(activation_bytes_full)})
 
     # Both MLP variants now coexist deliberately, for the paired-timing
     # pass below -- the full-memory pass above already finished using a
@@ -234,21 +270,31 @@ def main() -> int:
     print("##### running pass: paired-timing #####")
     full_times_ms: list[float] = []
     pruned_times_ms: list[float] = []
+    pair_order = assign_pair_order(total_images, RANDOM_SEED)
 
-    warmup_prepared = prepare_image(pairs[0][1])
     for _ in range(WARMUP_TRIALS):
         timed_block(original_mlp, warmup_prepared)
         timed_block(pruned_mlp, warmup_prepared)
 
     for index, (_true_cls, identity) in enumerate(pairs):
         prepared = prepare_image(identity)
+        full_first = pair_order[index]
         for _trial in range(REPEATED_TRIALS):
-            full_times_ms.append(timed_block(original_mlp, prepared))
-            pruned_times_ms.append(timed_block(pruned_mlp, prepared))
+            if full_first:
+                full_times_ms.append(timed_block(original_mlp, prepared))
+                pruned_times_ms.append(timed_block(pruned_mlp, prepared))
+            else:
+                pruned_times_ms.append(timed_block(pruned_mlp, prepared))
+                full_times_ms.append(timed_block(original_mlp, prepared))
         if (index + 1) % 10 == 0:
             print(f"  paired-timing pass: {index + 1}/{total_images} images done")
+            write_partial(
+                "paired_timing_in_progress",
+                {"images_so_far": index + 1, "full_times_ms": full_times_ms, "pruned_times_ms": pruned_times_ms},
+            )
 
     paired_timing = paired_timing_deltas(full_times_ms, pruned_times_ms)
+    write_partial("paired_timing", paired_timing)
 
     # Free original_mlp entirely before measuring the pruned condition's
     # memory baseline -- a stray live reference here would inflate
@@ -265,6 +311,9 @@ def main() -> int:
     print(f"weight_baseline_pruned = {weight_baseline_pruned} bytes (read after original_mlp freed)")
     print("##### running pass: pruned-memory #####")
     activation_bytes_pruned = run_memory_pass(weight_baseline_pruned, "pruned")
+    write_partial(
+        "pruned_memory", {"weight_bytes": weight_baseline_pruned, "n_images": len(activation_bytes_pruned)}
+    )
 
     measured_weight_bytes_saved = weight_baseline_full - weight_baseline_pruned
     theoretical_weight_bytes_saved = compute_weight_memory_bytes(
@@ -290,6 +339,7 @@ def main() -> int:
             "theoretical": theoretical_weight_bytes_saved,
         },
         "paired_timing_ms": paired_timing,
+        "pair_order_full_first": pair_order,
     }
 
     if GPU_HOURLY_RATE_USD > 0:
