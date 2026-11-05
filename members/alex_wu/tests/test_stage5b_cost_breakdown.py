@@ -1,8 +1,11 @@
+import pytest
 import torch
 
 from members.alex_wu.experiments.stage5b_cost_breakdown import (
     compute_weight_memory_bytes,
     estimate_cost_usd,
+    paired_timing_deltas,
+    split_weight_and_activation_memory,
 )
 
 
@@ -20,3 +23,32 @@ def test_estimate_cost_usd_basic():
 
 def test_estimate_cost_usd_zero_latency():
     assert estimate_cost_usd(0.0, 1.5) == 0.0
+
+
+def test_split_weight_and_activation_memory_basic():
+    result = split_weight_and_activation_memory(1000, 1500)
+    assert result == {"weight_bytes": 1000, "activation_bytes": 500}
+
+
+def test_split_weight_and_activation_memory_raises_when_peak_below_baseline():
+    with pytest.raises(ValueError):
+        split_weight_and_activation_memory(1500, 1000)
+
+
+def test_paired_timing_deltas_basic():
+    result = paired_timing_deltas([0.0, 0.0], [2.0, 4.0])
+    assert result["n"] == 2
+    assert result["mean_delta_ms"] == pytest.approx(3.0)
+    assert result["std_delta_ms"] == pytest.approx(1.0)
+    assert result["se_delta_ms"] == pytest.approx(1.0 / (2**0.5))
+    assert result["delta_over_se"] == pytest.approx(3.0 / (1.0 / (2**0.5)))
+
+
+def test_paired_timing_deltas_raises_on_length_mismatch():
+    with pytest.raises(ValueError):
+        paired_timing_deltas([1.0, 2.0], [1.0])
+
+
+def test_paired_timing_deltas_raises_on_empty():
+    with pytest.raises(ValueError):
+        paired_timing_deltas([], [])
