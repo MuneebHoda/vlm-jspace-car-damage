@@ -75,6 +75,28 @@ def metadata(cfg: dict[str, Any], token: str) -> dict[str, Any]:
 
 
 def reservation_token(cfg: dict[str, Any], token: str, details: dict[str, Any]) -> str:
+    credential_path = Path("/root/a9-reservation-credential.json")
+    if credential_path.is_file():
+        credential = json.loads(credential_path.read_text())
+        if (
+            cfg.get("reservation_credential_id") != credential["id"]
+            or time.time() > cfg.get("reservation_credential_expiry", 0) - 300
+        ):
+            bearer, expires = authenticate(
+                {
+                    **cfg,
+                    "credential_id": credential["id"],
+                    "credential_secret": credential["secret"],
+                }
+            )
+            cfg.update(
+                {
+                    "reservation_credential_id": credential["id"],
+                    "reservation_credential_token": bearer,
+                    "reservation_credential_expiry": expires,
+                }
+            )
+        return str(cfg["reservation_credential_token"])
     identity = details.get("a9_reservation_auth_image_id")
     if identity and cfg.get("reservation_auth_image_id") != identity:
         with request(

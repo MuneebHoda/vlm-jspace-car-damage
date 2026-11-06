@@ -7,13 +7,14 @@
     "preparation": true,
     "tests": true
   },
-  "controller_tests": "16 passed in the separate Chameleon SDK environment",
+  "controller_tests": "17 passed in the separate Chameleon SDK environment",
   "location": "Chameleon CPU worker",
   "prepared_manifest_sha256": "12ebbe01fdea0cc2dc5e25ae872ed2e53481359586e6f4f450a8f5b249365376",
   "raw_artifacts_retrieved_to_mac": false,
+  "scientific_producer_commit": "56f0e30e9fdbb046fe8e286626423977ad8c68ab",
   "scientific_tests": "532 passed, 1 SDK-only module skipped",
-  "scientific_workload_status": "ready for GPU launch",
-  "source_overlay_sha256": "1135da81c6856559fc0b752cd5754732bc26b0ae6af99693ed6eda71f1caec5e",
+  "scientific_workload_status": "H100 reserved; awaiting provider start",
+  "source_overlay_sha256": "72dc1df5892b667c7da9a9c9307467d162290fb238ef84bb2cd6142f7e307aee",
   "strict_typing": "80 source files passed",
   "study": "experiment-a9-position-coverage-v1"
 }

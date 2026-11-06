@@ -123,16 +123,24 @@ def cleanup() -> None:
             conn.network.delete_security_group(attempt["security_group_id"], ignore_missing=True)
     if (ROOT / "reservation-auth-image.json").exists():
         conn.image.delete_image(read("reservation-auth-image.json")["id"], ignore_missing=True)
-    credential = read("credential.json")
-    response = conn.session.delete(
-        "https://kvm.tacc.chameleoncloud.org:5000/v3/users/"
-        + credential["user_id"]
-        + "/application_credentials/"
-        + credential["id"],
-        timeout=120,
-        raise_exc=False,
-    )
-    assert response.status_code in (204, 404)
+    for name in ("reservation-auth-image.json", "credential-delivery-image.json"):
+        if (ROOT / name).exists():
+            conn.image.delete_image(read(name)["id"], ignore_missing=True)
+    credentials = [read("credential.json")]
+    if (ROOT / "reservation-credential.json").exists():
+        credentials.append(read("reservation-credential.json"))
+    if (ROOT / "credential-history.json").exists():
+        credentials.extend(read("credential-history.json"))
+    for credential in credentials:
+        response = conn.session.delete(
+            "https://kvm.tacc.chameleoncloud.org:5000/v3/users/"
+            + credential["user_id"]
+            + "/application_credentials/"
+            + credential["id"],
+            timeout=120,
+            raise_exc=False,
+        )
+        assert response.status_code in (204, 404)
     # Fresh control-plane reads, independent of the worker's own cleanup claims.
     remaining = []
     for attempt in owned:

@@ -34,6 +34,9 @@ A6 = BASE / "a6/private-results/run-01"
 A8 = BASE / "a8/private-results/run-01"
 SCIENCE = BASE / "env/bin/python"
 BRANCH = "research/experiment-a9-position-coverage"
+RESERVATION_CREDENTIAL = Path("/root/a9-reservation-credential.json")
+_reservation_connection: Any = None
+_reservation_credential_id: str | None = None
 
 
 def save(name: str, value: Any) -> Any:
@@ -75,16 +78,31 @@ def connection() -> Any:
 
 def reservation(method: str, suffix: str, body: dict[str, Any] | None = None) -> Any:
     cfg = configuration()
-    auth = json.loads(Path("/root/a9-reservation-auth.json").read_text())
-    if datetime.fromisoformat(auth["expires_at"].replace("Z", "+00:00")) <= datetime.now(UTC):
-        raise RuntimeError(
-            "reservation authentication refresh required; completed work remains preserved"
-        )
+    global _reservation_connection, _reservation_credential_id
+    if RESERVATION_CREDENTIAL.is_file():
+        credential = json.loads(RESERVATION_CREDENTIAL.read_text())
+        if _reservation_credential_id != credential["id"]:
+            _reservation_connection = Connection(
+                auth_type="v3applicationcredential",
+                auth_url=cfg["identity_endpoint"],
+                application_credential_id=credential["id"],
+                application_credential_secret=credential["secret"],
+                region_name="KVM@TACC",
+            )
+            _reservation_credential_id = credential["id"]
+        bearer = _reservation_connection.session.get_token()
+    else:
+        auth = json.loads(Path("/root/a9-reservation-auth.json").read_text())
+        if datetime.fromisoformat(auth["expires_at"].replace("Z", "+00:00")) <= datetime.now(UTC):
+            raise RuntimeError(
+                "reservation authentication refresh required; work remains preserved"
+            )
+        bearer = auth["token"]
     response = requests.request(
         method,
         cfg["reservation_endpoint"] + suffix,
         json=body,
-        headers={"X-Auth-Token": auth["token"], "Accept": "application/json"},
+        headers={"X-Auth-Token": bearer, "Accept": "application/json"},
         timeout=120,
     )
     response.raise_for_status()
@@ -590,6 +608,9 @@ def finish(record: dict[str, Any]) -> None:
     execution = {
         "study": STUDY,
         "completion_driven": True,
+        "controller_commit": subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=REPO, text=True
+        ).strip(),
         "max_service_units": None,
         "max_h100_hours": None,
         "scientific_workload_complete": True,

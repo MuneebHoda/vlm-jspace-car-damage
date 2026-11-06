@@ -112,3 +112,12 @@ retrieves the six approved files after both private archives have been verified;
 its `cleanup` action checks owned resources independently through provider APIs.
 Interrupted tensor/checksum transactions are preserved in remote quarantine and
 recomputed; completed artifacts remain immutable.
+
+The first booked H100 window is 2026-11-07 17:05–21:05 UTC (11:05 AM–3:05 PM
+Central). It is an infrastructure window, not an experiment cutoff. The frozen
+scientific producer is `56f0e30`; a subsequent controller-only update refreshes
+project-scoped credentials automatically and records its own Git revision.
+A restricted member/reader credential handles worker operations. A separate
+member/reader credential with the reservation capability required by Blazar is
+kept only on the CPU worker. Both are temporary and excluded from result archives.
+The provider accepted a real one-hour CPU lease extension using this setup.

@@ -412,3 +412,34 @@ def test_existing_gpu_server_is_adopted_after_lost_create_response(controller, m
     controller.launch_gpu(attempt)
     assert values["attempts.json"][0]["server_id"] == "existing"
     assert values["attempts.json"][0]["job_image_id"] == "job"
+
+
+def test_reservation_credential_refresh_does_not_depend_on_federated_deadline(
+    controller, tmp_path, monkeypatch
+):
+    import json
+
+    credential = tmp_path / "reservation-credential.json"
+    credential.write_text(json.dumps({"id": "temporary-project-credential", "secret": "synthetic"}))
+    monkeypatch.setattr(controller, "RESERVATION_CREDENTIAL", credential)
+    monkeypatch.setattr(
+        controller,
+        "configuration",
+        lambda: {
+            "identity_endpoint": "https://identity",
+            "reservation_endpoint": "https://reservation",
+        },
+    )
+    monkeypatch.setattr(
+        controller,
+        "Connection",
+        lambda **kwargs: SimpleNamespace(
+            session=SimpleNamespace(get_token=lambda: "refreshed-test-token")
+        ),
+    )
+    calls = []
+    response = controller.requests.Response()
+    response.status_code = 204
+    monkeypatch.setattr(controller.requests, "request", lambda *a, **k: calls.append(k) or response)
+    assert controller.reservation("DELETE", "/leases/test") is None
+    assert calls[0]["headers"]["X-Auth-Token"] == "refreshed-test-token"
