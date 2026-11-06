@@ -1,5 +1,7 @@
 {
   "completion_driven": true,
+  "controller_commit": "79e7943789fe192127342205f85b45ba3aa7606a",
+  "cpu_lease_end_utc": "2026-11-06T13:28:00.000000",
   "cpu_waiting_rate_su_per_hour": 0.3,
   "estimated_cpu_wait_until_gpu_su": 10.0,
   "gpu_scientific_results_available": false,
@@ -14,7 +16,11 @@
   "real_cpu_extension_verified": true,
   "scientific_producer_commit": "56f0e30e9fdbb046fe8e286626423977ad8c68ab",
   "scientific_time_cap_seconds": null,
+  "secret_delivery_images_removed": 2,
   "status": "queued_h100",
   "study": "experiment-a9-position-coverage-v1",
+  "superseded_worker_credentials_revoked": 1,
+  "unattended_controller_verified": true,
+  "verified_at_utc": "2026-11-06T08:13:19.213025+00:00",
   "worker_credentials_refresh_automatically": true
 }
