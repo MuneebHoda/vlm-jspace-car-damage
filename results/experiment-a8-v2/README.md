@@ -1,15 +1,132 @@
 # A8 v2 — Larger J-Space study
 
-The CPU implementation and retrospective analysis are complete. The authorized
-H100 job has launched; see [execution.json](execution.json) for its timestamped
-state. Completed A8 scientific results are still pending.
-The initial cap was **four H100 hours / 16 SUs**. The user subsequently approved
-**four additional hours**, for a cumulative **eight H100 hours / 32 SUs**.
-The [backup reservation](budget-extension.json) is October 31, **1:26–5:26 AM
-Central**; earlier continuation attempts were rejected for capacity. The current
-job still ends October 30 at 4:53 PM. The backup is canceled if the initial run
-completes; otherwise it can resume verified saved work after a budget stop.
-The pilot must pass independent replay and a measured forecast before evaluation.
+The H100 run completed the **24-photo engineering pilot and all 200 evaluation
+photos** on October 30. The evaluation contains **400 prompt pairs, 4,000 physical
+generation/scoring assessments and 4,400 logical records**, including 400 explicit
+sham aliases. Every record completed with valid parsed output. The pilot has 624
+physical assessments and remains separate from the evaluation.
+
+The complete 16.6 GB private archive passed local SHA256/SHA512 verification
+against the active, private, hidden cloud copy. Execution, audit and cleanup
+details are recorded in [execution.json](execution.json); artifact hashes and
+reproduction details are in [provenance.json](provenance.json). Human scientific
+cross-review remains pending.
+
+The independent CPU artifact audit passed **400 prompt pairs, 3,200 component
+payloads, 3,200 actual edits, 52,976 protected hook calls and six exhaustive greedy
+selection sequences**, with no missing cells. It replays saved inputs, states,
+coefficients and output accounting; it does not run a new CPU model forward pass.
+The cross-platform polygon-rasterization issue and exact reproduction build are
+documented in the [execution notes](../../docs/experiment-a8-execution.md).
+
+## Primary reconstruction result
+
+Across all **200 evaluation photos**, mean unscaled relative error is
+**0.967701 for J-OMP25 and 0.961385 for J-OLS25**, versus **0.708687 for SVD25**
+and 0.982971 for ordinary vocabulary25. Lower error is better. The frozen primary
+paired contrast, J-OMP25 minus J-OLS25, is **0.006317** with a descriptive
+photo-bootstrap 95% interval **[0.006014, 0.006628]**, with no missing photos.
+
+OLS improves the geometry slightly, while a large gap to the frozen lamp-fitted
+SVD reference remains. Changing the sparse selector alone does not close that
+gap or establish more useful causal directions. Across all 200 photos, the
+secondary J-OLS25 minus J-OMP25 focal-report difference is **−0.75 percentage
+points [−3.00, +1.50]** after averaging the two prompts within each photo.
+
+Mean retained activation-change energy at K25 is **6.35% for J-OMP, 7.57% for
+J-OLS and 49.53% for SVD**. This measures the localized hidden-state change, not
+a percentage of visual understanding. Chosen token-index support overlap between
+different photos is low (mean Jaccard .0291 for J-OMP25 and .0059 for J-OLS25).
+Within-photo support overlap across the two prompts is 1.0; this alone does not
+establish reusable directions across photos or independent semantic concepts.
+
+## Generated restoration results
+
+Of 400 evaluation prompt pairs, **53 pairs from 42 photos** qualify for conditional
+restoration: the clean response reports the focal damage and the masked response
+omits it. Counts below describe repeated prompt assessments. Uncertainty uses
+photos, averaging eligible prompts within each photo.
+
+| Condition | Restored / 53 eligible pairs | Eligible-photo mean | Assessments losing a previously correct non-target label / 400 |
+|---|---:|---:|---:|
+| Masked / sham | 0 | 0.0% | 71 |
+| Native localized copy | 41 | 72.6% | 15 |
+| SVD25 | 33 | 63.1% | 19 |
+| Ordinary vocabulary25 | 1 | 2.4% | 63 |
+| J-OMP10 | 11 | 22.6% | 53 |
+| J-OMP25 | 14 | 28.6% | 48 |
+| J-OLS10 | 11 | 22.6% | 50 |
+| J-OLS25 | 14 | 29.8% | 36 |
+| Random25 | 1 | 2.4% | 72 |
+
+J-OLS25 minus J-OMP25 conditional recovery is **+1.19 percentage points** in the
+eligible-photo mean, with a descriptive paired photo-bootstrap 95% interval of
+**−11.90 to +14.29 points**. Both restore 14 prompt assessments; the different photo
+means arise from averaging one or two eligible prompts per photo. These results
+do not establish a recovery advantage from changing the sparse selector.
+SVD25 minus J-OMP25 is +34.52 points [15.48, 53.57] in the same descriptive analysis.
+These secondary contrasts are exploratory, not additional primary tests.
+
+Loss of another previously correct label is measured against the clean response
+intersected with the annotations. Unannotated non-target labels are reported in
+**88/400 J-OMP25, 93/400 J-OLS25 and 110/400 SVD25** assessments, compared with
+108/400 clean and 64/400 masked assessments. These are disagreements with the
+annotations, not independently verified false objects, and include labels already
+reported in the clean response. The restoration table alone does not establish
+selective control.
+
+The native copy uses the full localized clean state as an oracle reference.
+Compact behavioral edits are matched to the actual SVD25 BF16 edit norm; geometry
+is measured before this scaling. A8 therefore does not directly replicate A6's
+unscaled interventions or demonstrate donor-independent steering.
+
+## Categories and effective sample size
+
+| Dedicated focal cohort | Photos | Clean focal reports / prompt assessments | Eligible photos / pairs | Native restored | SVD25 restored | J-OMP25 restored | J-OLS25 restored |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Lamp broken | 80 | 29/160 | 21/28 | 20/28 | 19/28 | 2/28 | 4/28 |
+| Dent | 60 | 99/120 | 0/0 | — | — | — | — |
+| Scratch | 60 | 57/120 | 21/25 | 21/25 | 14/25 | 12/25 | 10/25 |
+
+The full 200-photo geometry sample is available. The **lamp conditional sample is
+21 photos**, below the frozen minimum of 25. Dent has no eligible omission pair:
+masking reports dent in 105/120 assessments, versus 99/120 clean. Zero dent
+eligibility is not a failed-restoration rate; this study cannot estimate dent
+conditional recovery. Clean lamp reporting is also low. These limits remain
+visible despite completing every planned record.
+
+All six damage labels are tracked in responses. **Crack, glass shatter and tire
+flat have no dedicated restoration cohort in A8**; their presence as collateral
+labels is not six-category causal coverage. All 224 selected photos have prior
+baseline-behavior exposure, criteria exposure is unresolved, and exact-byte
+uniqueness does not certify vehicle/scene independence. The 374-photo final test
+remains untouched.
+
+The [200-photo aggregate](evaluation.json), [engineering-pilot aggregate](pilot.json)
+and [class/conditional behavior details](behavior-details.json) retain the separate
+denominators. The measured eight-panel figure is below; private points, identities,
+responses and tensors are excluded from Git.
+
+![A8 200-photo exploratory study](evaluation.png)
+
+## Next experiment and resource outcome
+
+The [follow-up plan](../../docs/experiment-a8-next-plan.md) first diagnoses coverage
+using saved artifacts, validates the corruption task on development data, then
+freezes reusable direction sets and tests transfer plus collateral behavior on
+different photos. A claim covering all categories requires dedicated crack,
+glass and tire cohorts as well. The documented eligible TRAIN lamp pool is
+exhausted; independent lamp evaluation needs additional data or a separately
+reviewed access decision. No new GPU run or fitting is initiated by this plan.
+
+Both four-hour leases terminated. The original study finished in the first window;
+there is no recorded continuation launch. The local monitor did not finish
+preservation or cancel the unused overnight backup, so that reservation elapsed.
+Eight reserved H100 hours imply **32 SUs at the recorded 4-SU/hour rate**; the actual
+billing ledger was not checked. The archive was recovered later, and fresh API
+checks verified the A8 server/boot-volume absence and deletion of the approved
+leftover credential/security group. Unrelated volumes and all private backups were
+preserved. See the resolved [budget record](budget-extension.json).
 
 ## What changed from A6
 

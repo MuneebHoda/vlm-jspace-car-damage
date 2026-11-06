@@ -1,0 +1,904 @@
+{
+  "conditional_paired_ols_minus_omp25": {
+    "ci95": [
+      -0.11904761904761904,
+      0.14285714285714285
+    ],
+    "full_cohort_estimate": true,
+    "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+    "mean": 0.011904761904761904,
+    "missing_photos": 0,
+    "photos": 42,
+    "planned_photos": 42
+  },
+  "conditional_paired_svd_minus_omp25": {
+    "ci95": [
+      0.15476190476190477,
+      0.5357142857142857
+    ],
+    "full_cohort_estimate": true,
+    "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+    "mean": 0.34523809523809523,
+    "missing_photos": 0,
+    "photos": 42,
+    "planned_photos": 42
+  },
+  "conditions": [
+    {
+      "by_class": {
+        "dent": {
+          "annotation_exact": 27,
+          "clean_label_set_agreement": 120,
+          "conditional_eligible_pairs": 0,
+          "conditional_eligible_photos": 0,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": null,
+            "mean": null,
+            "photos": 0
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 99,
+          "non_target_labels_lost": 0,
+          "non_target_loss_assessments": 0,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 7,
+          "unannotated_non_target_labels_introduced": 7
+        },
+        "lamp broken": {
+          "annotation_exact": 6,
+          "clean_label_set_agreement": 160,
+          "conditional_eligible_pairs": 28,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 1,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 28,
+          "focal_reports": 29,
+          "non_target_labels_lost": 0,
+          "non_target_loss_assessments": 0,
+          "planned_photos": 80,
+          "prompt_assessments": 160,
+          "unannotated_non_target_introduction_assessments": 83,
+          "unannotated_non_target_labels_introduced": 112
+        },
+        "scratch": {
+          "annotation_exact": 29,
+          "clean_label_set_agreement": 120,
+          "conditional_eligible_pairs": 25,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 1,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 25,
+          "focal_reports": 57,
+          "non_target_labels_lost": 0,
+          "non_target_loss_assessments": 0,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 18,
+          "unannotated_non_target_labels_introduced": 20
+        }
+      },
+      "condition": "clean",
+      "conditional_restoration_photo_mean_ci95": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 1,
+        "photos": 42
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "annotation_exact": 20,
+          "clean_label_set_agreement": 89,
+          "conditional_eligible_pairs": 0,
+          "conditional_eligible_photos": 0,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": null,
+            "mean": null,
+            "photos": 0
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 105,
+          "non_target_labels_lost": 21,
+          "non_target_loss_assessments": 21,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 6,
+          "unannotated_non_target_labels_introduced": 7
+        },
+        "lamp broken": {
+          "annotation_exact": 0,
+          "clean_label_set_agreement": 63,
+          "conditional_eligible_pairs": 28,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 1,
+          "non_target_labels_lost": 45,
+          "non_target_loss_assessments": 44,
+          "planned_photos": 80,
+          "prompt_assessments": 160,
+          "unannotated_non_target_introduction_assessments": 44,
+          "unannotated_non_target_labels_introduced": 51
+        },
+        "scratch": {
+          "annotation_exact": 18,
+          "clean_label_set_agreement": 84,
+          "conditional_eligible_pairs": 25,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 33,
+          "non_target_labels_lost": 6,
+          "non_target_loss_assessments": 6,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 14,
+          "unannotated_non_target_labels_introduced": 14
+        }
+      },
+      "condition": "masked",
+      "conditional_restoration_photo_mean_ci95": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0,
+        "photos": 42
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "annotation_exact": 20,
+          "clean_label_set_agreement": 89,
+          "conditional_eligible_pairs": 0,
+          "conditional_eligible_photos": 0,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": null,
+            "mean": null,
+            "photos": 0
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 105,
+          "non_target_labels_lost": 21,
+          "non_target_loss_assessments": 21,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 6,
+          "unannotated_non_target_labels_introduced": 7
+        },
+        "lamp broken": {
+          "annotation_exact": 0,
+          "clean_label_set_agreement": 63,
+          "conditional_eligible_pairs": 28,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 1,
+          "non_target_labels_lost": 45,
+          "non_target_loss_assessments": 44,
+          "planned_photos": 80,
+          "prompt_assessments": 160,
+          "unannotated_non_target_introduction_assessments": 44,
+          "unannotated_non_target_labels_introduced": 51
+        },
+        "scratch": {
+          "annotation_exact": 18,
+          "clean_label_set_agreement": 84,
+          "conditional_eligible_pairs": 25,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 33,
+          "non_target_labels_lost": 6,
+          "non_target_loss_assessments": 6,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 14,
+          "unannotated_non_target_labels_introduced": 14
+        }
+      },
+      "condition": "sham",
+      "conditional_restoration_photo_mean_ci95": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0,
+        "photos": 42
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "annotation_exact": 31,
+          "clean_label_set_agreement": 103,
+          "conditional_eligible_pairs": 0,
+          "conditional_eligible_photos": 0,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": null,
+            "mean": null,
+            "photos": 0
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 100,
+          "non_target_labels_lost": 5,
+          "non_target_loss_assessments": 5,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 7,
+          "unannotated_non_target_labels_introduced": 7
+        },
+        "lamp broken": {
+          "annotation_exact": 6,
+          "clean_label_set_agreement": 109,
+          "conditional_eligible_pairs": 28,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.42857142857142855,
+              0.8333333333333334
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0.6428571428571429,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 20,
+          "focal_reports": 24,
+          "non_target_labels_lost": 8,
+          "non_target_loss_assessments": 8,
+          "planned_photos": 80,
+          "prompt_assessments": 160,
+          "unannotated_non_target_introduction_assessments": 70,
+          "unannotated_non_target_labels_introduced": 98
+        },
+        "scratch": {
+          "annotation_exact": 34,
+          "clean_label_set_agreement": 104,
+          "conditional_eligible_pairs": 25,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.6190476190476191,
+              0.9523809523809523
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0.8095238095238095,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 21,
+          "focal_reports": 60,
+          "non_target_labels_lost": 2,
+          "non_target_loss_assessments": 2,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 16,
+          "unannotated_non_target_labels_introduced": 16
+        }
+      },
+      "condition": "native",
+      "conditional_restoration_photo_mean_ci95": {
+        "ci95": [
+          0.5833333333333334,
+          0.8571428571428571
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.7261904761904762,
+        "photos": 42
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "annotation_exact": 32,
+          "clean_label_set_agreement": 96,
+          "conditional_eligible_pairs": 0,
+          "conditional_eligible_photos": 0,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": null,
+            "mean": null,
+            "photos": 0
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 105,
+          "non_target_labels_lost": 11,
+          "non_target_loss_assessments": 11,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 8,
+          "unannotated_non_target_labels_introduced": 9
+        },
+        "lamp broken": {
+          "annotation_exact": 7,
+          "clean_label_set_agreement": 102,
+          "conditional_eligible_pairs": 28,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.47619047619047616,
+              0.8333333333333334
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0.6666666666666666,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 19,
+          "focal_reports": 29,
+          "non_target_labels_lost": 6,
+          "non_target_loss_assessments": 6,
+          "planned_photos": 80,
+          "prompt_assessments": 160,
+          "unannotated_non_target_introduction_assessments": 84,
+          "unannotated_non_target_labels_introduced": 116
+        },
+        "scratch": {
+          "annotation_exact": 30,
+          "clean_label_set_agreement": 90,
+          "conditional_eligible_pairs": 25,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.40476190476190477,
+              0.7857142857142857
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0.5952380952380952,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 14,
+          "focal_reports": 52,
+          "non_target_labels_lost": 2,
+          "non_target_loss_assessments": 2,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 18,
+          "unannotated_non_target_labels_introduced": 19
+        }
+      },
+      "condition": "svd_k25",
+      "conditional_restoration_photo_mean_ci95": {
+        "ci95": [
+          0.5,
+          0.7619047619047619
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.6309523809523809,
+        "photos": 42
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "annotation_exact": 21,
+          "clean_label_set_agreement": 92,
+          "conditional_eligible_pairs": 0,
+          "conditional_eligible_photos": 0,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": null,
+            "mean": null,
+            "photos": 0
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 105,
+          "non_target_labels_lost": 19,
+          "non_target_loss_assessments": 19,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 6,
+          "unannotated_non_target_labels_introduced": 7
+        },
+        "lamp broken": {
+          "annotation_exact": 0,
+          "clean_label_set_agreement": 72,
+          "conditional_eligible_pairs": 28,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 2,
+          "non_target_labels_lost": 39,
+          "non_target_loss_assessments": 38,
+          "planned_photos": 80,
+          "prompt_assessments": 160,
+          "unannotated_non_target_introduction_assessments": 49,
+          "unannotated_non_target_labels_introduced": 58
+        },
+        "scratch": {
+          "annotation_exact": 18,
+          "clean_label_set_agreement": 86,
+          "conditional_eligible_pairs": 25,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.0,
+              0.14285714285714285
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0.047619047619047616,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 1,
+          "focal_reports": 34,
+          "non_target_labels_lost": 6,
+          "non_target_loss_assessments": 6,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 14,
+          "unannotated_non_target_labels_introduced": 14
+        }
+      },
+      "condition": "ordinary_k25",
+      "conditional_restoration_photo_mean_ci95": {
+        "ci95": [
+          0.0,
+          0.07142857142857142
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.023809523809523808,
+        "photos": 42
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "annotation_exact": 26,
+          "clean_label_set_agreement": 93,
+          "conditional_eligible_pairs": 0,
+          "conditional_eligible_photos": 0,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": null,
+            "mean": null,
+            "photos": 0
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 107,
+          "non_target_labels_lost": 17,
+          "non_target_loss_assessments": 17,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 5,
+          "unannotated_non_target_labels_introduced": 5
+        },
+        "lamp broken": {
+          "annotation_exact": 0,
+          "clean_label_set_agreement": 71,
+          "conditional_eligible_pairs": 28,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 2,
+          "non_target_labels_lost": 31,
+          "non_target_loss_assessments": 30,
+          "planned_photos": 80,
+          "prompt_assessments": 160,
+          "unannotated_non_target_introduction_assessments": 60,
+          "unannotated_non_target_labels_introduced": 73
+        },
+        "scratch": {
+          "annotation_exact": 30,
+          "clean_label_set_agreement": 86,
+          "conditional_eligible_pairs": 25,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.2619047619047619,
+              0.6428571428571429
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0.4523809523809524,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 11,
+          "focal_reports": 49,
+          "non_target_labels_lost": 6,
+          "non_target_loss_assessments": 6,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 14,
+          "unannotated_non_target_labels_introduced": 14
+        }
+      },
+      "condition": "jspace_omp_k10",
+      "conditional_restoration_photo_mean_ci95": {
+        "ci95": [
+          0.11904761904761904,
+          0.35714285714285715
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.2261904761904762,
+        "photos": 42
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "annotation_exact": 27,
+          "clean_label_set_agreement": 85,
+          "conditional_eligible_pairs": 0,
+          "conditional_eligible_photos": 0,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": null,
+            "mean": null,
+            "photos": 0
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 108,
+          "non_target_labels_lost": 20,
+          "non_target_loss_assessments": 20,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 7,
+          "unannotated_non_target_labels_introduced": 7
+        },
+        "lamp broken": {
+          "annotation_exact": 0,
+          "clean_label_set_agreement": 79,
+          "conditional_eligible_pairs": 28,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.0,
+              0.23809523809523808
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0.09523809523809523,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 2,
+          "focal_reports": 6,
+          "non_target_labels_lost": 21,
+          "non_target_loss_assessments": 21,
+          "planned_photos": 80,
+          "prompt_assessments": 160,
+          "unannotated_non_target_introduction_assessments": 66,
+          "unannotated_non_target_labels_introduced": 81
+        },
+        "scratch": {
+          "annotation_exact": 34,
+          "clean_label_set_agreement": 81,
+          "conditional_eligible_pairs": 25,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.2857142857142857,
+              0.6666666666666666
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0.47619047619047616,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 12,
+          "focal_reports": 54,
+          "non_target_labels_lost": 7,
+          "non_target_loss_assessments": 7,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 15,
+          "unannotated_non_target_labels_introduced": 15
+        }
+      },
+      "condition": "jspace_omp_k25",
+      "conditional_restoration_photo_mean_ci95": {
+        "ci95": [
+          0.14285714285714285,
+          0.42857142857142855
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.2857142857142857,
+        "photos": 42
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "annotation_exact": 25,
+          "clean_label_set_agreement": 93,
+          "conditional_eligible_pairs": 0,
+          "conditional_eligible_photos": 0,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": null,
+            "mean": null,
+            "photos": 0
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 106,
+          "non_target_labels_lost": 17,
+          "non_target_loss_assessments": 17,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 7,
+          "unannotated_non_target_labels_introduced": 7
+        },
+        "lamp broken": {
+          "annotation_exact": 0,
+          "clean_label_set_agreement": 72,
+          "conditional_eligible_pairs": 28,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.0,
+              0.19047619047619047
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0.07142857142857142,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 2,
+          "focal_reports": 8,
+          "non_target_labels_lost": 27,
+          "non_target_loss_assessments": 27,
+          "planned_photos": 80,
+          "prompt_assessments": 160,
+          "unannotated_non_target_introduction_assessments": 65,
+          "unannotated_non_target_labels_introduced": 77
+        },
+        "scratch": {
+          "annotation_exact": 31,
+          "clean_label_set_agreement": 80,
+          "conditional_eligible_pairs": 25,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.19047619047619047,
+              0.5714285714285714
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0.38095238095238093,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 9,
+          "focal_reports": 50,
+          "non_target_labels_lost": 6,
+          "non_target_loss_assessments": 6,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 16,
+          "unannotated_non_target_labels_introduced": 16
+        }
+      },
+      "condition": "jspace_ols_k10",
+      "conditional_restoration_photo_mean_ci95": {
+        "ci95": [
+          0.11904761904761904,
+          0.34553571428571267
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.2261904761904762,
+        "photos": 42
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "annotation_exact": 28,
+          "clean_label_set_agreement": 94,
+          "conditional_eligible_pairs": 0,
+          "conditional_eligible_photos": 0,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": null,
+            "mean": null,
+            "photos": 0
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 106,
+          "non_target_labels_lost": 15,
+          "non_target_loss_assessments": 15,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 6,
+          "unannotated_non_target_labels_introduced": 6
+        },
+        "lamp broken": {
+          "annotation_exact": 1,
+          "clean_label_set_agreement": 80,
+          "conditional_eligible_pairs": 28,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.04702380952380956,
+              0.3333333333333333
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0.16666666666666666,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 4,
+          "focal_reports": 9,
+          "non_target_labels_lost": 14,
+          "non_target_loss_assessments": 14,
+          "planned_photos": 80,
+          "prompt_assessments": 160,
+          "unannotated_non_target_introduction_assessments": 72,
+          "unannotated_non_target_labels_introduced": 87
+        },
+        "scratch": {
+          "annotation_exact": 30,
+          "clean_label_set_agreement": 83,
+          "conditional_eligible_pairs": 25,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.23809523809523808,
+              0.6190476190476191
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0.42857142857142855,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 10,
+          "focal_reports": 50,
+          "non_target_labels_lost": 7,
+          "non_target_loss_assessments": 7,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 15,
+          "unannotated_non_target_labels_introduced": 15
+        }
+      },
+      "condition": "jspace_ols_k25",
+      "conditional_restoration_photo_mean_ci95": {
+        "ci95": [
+          0.17857142857142858,
+          0.42857142857142855
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.2976190476190476,
+        "photos": 42
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "annotation_exact": 19,
+          "clean_label_set_agreement": 91,
+          "conditional_eligible_pairs": 0,
+          "conditional_eligible_photos": 0,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": null,
+            "mean": null,
+            "photos": 0
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 105,
+          "non_target_labels_lost": 20,
+          "non_target_loss_assessments": 20,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 6,
+          "unannotated_non_target_labels_introduced": 7
+        },
+        "lamp broken": {
+          "annotation_exact": 0,
+          "clean_label_set_agreement": 63,
+          "conditional_eligible_pairs": 28,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 0,
+          "focal_reports": 1,
+          "non_target_labels_lost": 47,
+          "non_target_loss_assessments": 46,
+          "planned_photos": 80,
+          "prompt_assessments": 160,
+          "unannotated_non_target_introduction_assessments": 46,
+          "unannotated_non_target_labels_introduced": 53
+        },
+        "scratch": {
+          "annotation_exact": 17,
+          "clean_label_set_agreement": 83,
+          "conditional_eligible_pairs": 25,
+          "conditional_eligible_photos": 21,
+          "conditional_restoration_photo_mean_ci95": {
+            "ci95": [
+              0.0,
+              0.14285714285714285
+            ],
+            "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+            "mean": 0.047619047619047616,
+            "photos": 21
+          },
+          "conditional_restored_pairs": 1,
+          "focal_reports": 32,
+          "non_target_labels_lost": 6,
+          "non_target_loss_assessments": 6,
+          "planned_photos": 60,
+          "prompt_assessments": 120,
+          "unannotated_non_target_introduction_assessments": 14,
+          "unannotated_non_target_labels_introduced": 14
+        }
+      },
+      "condition": "random_k25",
+      "conditional_restoration_photo_mean_ci95": {
+        "ci95": [
+          0.0,
+          0.07142857142857142
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.023809523809523808,
+        "photos": 42
+      }
+    }
+  ],
+  "eligible_pairs": 53,
+  "eligible_photos": 42,
+  "interpretation": "Exploratory descriptive supplement; prompt-pair counts are repeated observations, not independent sample sizes. Eligibility requires clean reporting and masked omission. Zero dent eligibility is not evidence of failed restoration.",
+  "planned_photos": 200,
+  "planned_prompt_pairs": 400,
+  "stage": "evaluation",
+  "uncertainty_unit": "photo; eligible prompts averaged within photo; seeded 2000-photo bootstrap"
+}

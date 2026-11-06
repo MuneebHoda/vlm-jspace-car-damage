@@ -1,6 +1,9 @@
 # A8 v2 — Diagnosing and improving J-Space representations
 
-Status: frozen exploratory protocol before new inference, October 30, 2026.
+Protocol frozen before new inference on October 30, 2026. The 24-photo pilot and
+200-photo evaluation subsequently completed; see the
+[results and audit record](../results/experiment-a8-v2/README.md) and
+[next-experiment plan](experiment-a8-next-plan.md). The design below is unchanged.
 Branch: `research/experiment-a8-v2-jspace`. Configuration:
 [`experiment-a8-v2.json`](../configs/experiment-a8-v2.json).
 The initial authorization was **one H100, four reserved hours / 16 SUs**,

@@ -1,0 +1,36 @@
+{
+  "behavior_supplement": "Counts derived from the same audited cells; clean-reported/masked-omitted eligibility; repeated prompts averaged within each eligible photo; interval and paired_interval from the frozen report modules.",
+  "cpu_replay_portability": {
+    "audit_checks_changed": false,
+    "host": "macOS ARM64, Python 3.11.15",
+    "initial_default_wheel_replay": "Failed at evaluation photo ordinal 13 (zero based): clean input hash matched; target mask, overlap fractions and masked input hash differed. Failed audit log preserved privately.",
+    "interpretation": "An environment reproduction fix, not a new GPU run or a relaxed comparison. The effect of compiler contraction was not isolated from every other build difference.",
+    "isolated_build_cflags": "-ffp-contract=off",
+    "isolated_imaging_binary_sha256": "0b0627b2e6384a5f1a0d0ebc41bf06974d4cfaab7729bea0d1cc1041d45c5ea8",
+    "pillow_sdist_sha256_from_lock": "3b8182a766685eaa002637e28b4ec8d6b18819a0c71f579bf0dbaa5830297cce",
+    "pillow_version": "12.3.0",
+    "producer_and_saved_artifacts_changed": false,
+    "separate_preprocessing_probe": "All 400 prompt-pair token maps and all 800 clean/masked input hashes match exactly with the isolated build."
+  },
+  "evaluation_report_command": "python -m vlm_jspace.scaled_report --run RUN --dataset-root DATA --materials A6 --stage evaluation --output REPORT",
+  "files": {
+    "behavior-details.json": "e7db3fe5fb8987904ef186ac9ee8f6c1d8de90e3f2abf120ebbda513ebce86c7",
+    "evaluation.json": "b7a152cba52274dcf998edcc4bda9019cd28b6fbafe1adcef98feceda8bfd530",
+    "evaluation.png": "26532b1271b2ccae6ffd11c69046f56211b7589a100dc146c13d77fad28ffbd7",
+    "evaluation.svg": "28fade6e62d4c6fe634e246c4bc4c9199eb25d726f11f7e6e9cd36b650265b82",
+    "pilot.json": "06d2bf2723c1a70cfa60626ebd813e1bca8844531979fd2becbe6a908c53bc4a"
+  },
+  "human_scientific_review": "pending",
+  "new_fitting": false,
+  "pilot_audit": "Saved original guest independent replay, verified through complete archive hashes; evaluation independently replayed again locally.",
+  "prepared_manifest_sha256": "799c9c159fafe9d688662da6f083a0a2e3c60687784735512f10a36199f95b83",
+  "private_archive_bytes": 16608407958,
+  "private_archive_sha256": "8da047c9dab10664364994a964e729e7c5a1ab9a76fca7def7e0ed1b4e77e48d",
+  "private_data_policy": "No photographs, identities, raw generations, coefficients, native states, component tensors or private points committed.",
+  "protocol_sha256": "2bc6b2d657c79d6f8d0056e885bdebbc04780bc90616d57a4ee6fe71a09585d4",
+  "published_at_utc": "2026-11-06T05:49:20.561346+00:00",
+  "report_source_sha256": "2e48eb08ca0c7406bc81d4b9c591746778db980dc6f365523f03b0e522ecf459",
+  "scientific_producer_commit": "4c9a380afa8cb437e4d928044880bfaf854d12de",
+  "scientific_settings_changed": false,
+  "test_split_used": false
+}

@@ -103,6 +103,17 @@ reproduced **8/10**, and native copying **9/10**. All 290 slots completed. The f
 cohort has known parent outcomes, so this is not new blind confirmation. The H100
 and owned resources are released; original A6 results and its cap remain unchanged.
 
+[Experiment A8](results/experiment-a8-v2/README.md) completed a 24-photo pilot and
+all 200 exploratory evaluation photos (80 lamp, 60 dent, 60 scratch). J-OLS25
+reduces unscaled reconstruction error from **0.967701 to 0.961385**, versus
+**0.708687 for SVD25**. J-OMP25 and J-OLS25 each restore **14/53** eligible prompt
+cases, versus **33/53** for SVD25 and **41/53** for native copying; these cases come
+from only 42 photos. Lamp conditional coverage is below the planned minimum and
+dent has no eligible omissions. Other labels and unannotated-label reports are
+explicit; all six categories are tracked, but only three have dedicated causal
+cohorts. The [next plan](docs/experiment-a8-next-plan.md) addresses representation
+coverage, reusable selective edits, independent data and the remaining categories.
+
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
 establish sparse decomposition or semantic steering. Final primary contrasts,

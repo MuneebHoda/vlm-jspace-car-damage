@@ -1,5 +1,66 @@
 # A8 v2 execution and cleanup
 
+## Completed run and later preservation
+
+The original H100 run completed all 24 pilot and 200 evaluation photos on
+October 30. The scientific runner ended at **3:31 PM Central**; the guest observed
+job exit code zero and subsequently published the complete private archive.
+Evaluation has 4,400 completed logical records, including 400 sham aliases of
+4,000 physical assessments. The full pilot independently passed before admission.
+Current results and audit records are in the
+[result report](../results/experiment-a8-v2/README.md) and
+[execution record](../results/experiment-a8-v2/execution.json).
+
+The local monitor did not complete preservation or the backup cancellation.
+The unused October 31 reservation elapsed without a recorded continuation launch.
+Both leases are terminated. At the recorded 4-SU/hour rate, the eight reserved
+hours imply 32 SUs; actual billing was not independently checked. The additional
+slot must not be described as canceled or as another four hours of inference.
+
+On November 5 Central, the final 16,608,407,958-byte archive was recovered from
+private hidden cloud storage, checked against SHA256 and service SHA512, and
+safely extracted locally. Fresh API reads verified the original server absent
+and all remaining project volumes older than the A8 launch. After the user's
+explicit approval, the expired A8 worker credential and unused A8 security group
+were deleted and their absence independently verified. No unrelated volume or
+historical backup was deleted.
+
+### CPU replay environment
+
+The first local macOS ARM64 replay stopped at evaluation photo ordinal 13
+(zero based): the clean input hash matched, while the polygon mask, overlap
+fractions and masked input hash differed. The original failed audit log is retained
+privately. The pinned Pillow version alone did not give identical polygon
+rasterization across the two builds.
+
+An isolated build of **Pillow 12.3.0** with `CFLAGS=-ffp-contract=off` reproduced
+**all 400 prompt-pair token maps and all 800 clean/masked input hashes exactly**.
+The complete artifact audit uses this build with the original report code,
+tolerances, scientific producer and saved artifacts. No GPU cell was rerun.
+This is an observed reproduction fix; compiler contraction was not isolated from
+every other build difference. Pillow's scanline implementation uses float edge
+slopes and multiply/add expressions; see the
+[pinned upstream source](https://github.com/python-pillow/Pillow/blob/12.3.0/src/libImaging/Draw.c).
+
+To reproduce this host environment without replacing the project environment:
+
+```sh
+CFLAGS=-ffp-contract=off uv pip install --python venv/bin/python \
+  --target "$A8_PILLOW" --no-deps --no-binary pillow pillow==12.3.0
+PYTHONPATH="$A8_PILLOW:$PWD/src" HF_HUB_OFFLINE=1 \
+  OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
+  venv/bin/python -m vlm_jspace.scaled_report \
+  --run "$RUN" --dataset-root "$DATA" --materials "$A6" \
+  --stage evaluation --output "$EVALUATION_REPORT"
+```
+
+Set `A8_PILLOW` to a new private or temporary directory and `HF_HOME` to the cached
+pinned processor/config. The source archive hash and tested binary hash are in
+[provenance.json](../results/experiment-a8-v2/provenance.json). The auditor still
+requires exact input hashes and maps; the build change does not waive a mismatch.
+
+The sections below retain the original execution plan and authorization history.
+
 ## Approved additional four hours
 
 On October 30 the user instructed: **"Add additional 4 hours."** The cumulative
