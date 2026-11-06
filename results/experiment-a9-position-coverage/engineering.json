@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "controller_tests": true,
+    "format": true,
+    "lint": true,
+    "mypy": true,
+    "preparation": true,
+    "tests": true
+  },
+  "controller_tests": "16 passed in the separate Chameleon SDK environment",
+  "location": "Chameleon CPU worker",
+  "prepared_manifest_sha256": "12ebbe01fdea0cc2dc5e25ae872ed2e53481359586e6f4f450a8f5b249365376",
+  "raw_artifacts_retrieved_to_mac": false,
+  "scientific_tests": "532 passed, 1 SDK-only module skipped",
+  "scientific_workload_status": "ready for GPU launch",
+  "source_overlay_sha256": "1135da81c6856559fc0b752cd5754732bc26b0ae6af99693ed6eda71f1caec5e",
+  "strict_typing": "80 source files passed",
+  "study": "experiment-a9-position-coverage-v1"
+}
