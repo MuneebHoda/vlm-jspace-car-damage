@@ -191,8 +191,22 @@ def acquire_lease() -> dict[str, Any]:
             current["lease"] = live
             save("attempts.json", attempts)
             return current
+        if current.get("server_id") and connection().compute.find_server(
+            current["server_id"], ignore_missing=True
+        ):
+            # Lease updates can fail while the worker still preserves its results.
+            current["lease"] = live
+            save("attempts.json", attempts)
+            event("provider_lease_error_worker_active", status=live["status"])
+            return current
         current["lease_ended"] = True
         save("attempts.json", attempts)
+
+    for previous in attempts:
+        if previous.get("server_id") and connection().compute.find_server(
+            previous["server_id"], ignore_missing=True
+        ):
+            raise RuntimeError("an A9 GPU still exists; replacement reservation blocked")
 
     def remember(lease: dict[str, Any]) -> dict[str, Any]:
         record = {"number": len(attempts) + 1, "lease": lease, "initial_hours": 4, "extensions": []}
@@ -508,6 +522,9 @@ def monitor(attempt: dict[str, Any]) -> dict[str, Any] | None:
         save("gpu-progress.json", progress[-1])
         event("gpu_progress", **{k: v for k, v in progress[-1].items() if k not in ["kind", "utc"]})
     lease = reservation("GET", "/leases/" + attempt["lease"]["id"])["lease"]
+    if lease.get("status") in ["TERMINATED", "DELETED", "ERROR"]:
+        event("provider_lease_error_worker_active", status=lease["status"])
+        return None
     start = datetime.fromisoformat(lease["start_date"]).replace(tzinfo=UTC)
     end = datetime.fromisoformat(lease["end_date"]).replace(tzinfo=UTC)
     if needs_extension(start, end, datetime.now(UTC), False):

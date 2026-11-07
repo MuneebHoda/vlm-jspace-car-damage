@@ -126,6 +126,70 @@ def test_provider_loss_retains_volume_and_advances_to_sequential_resume(controll
     assert calls == [("DELETE", "/leases/lease")]
 
 
+@pytest.mark.parametrize("status", ["ERROR", "TERMINATED"])
+def test_terminal_lease_with_live_worker_never_reserves_replacement(
+    controller, monkeypatch, status
+):
+    lease = {"id": "lease", "status": status}
+    attempt = {"server_id": "gpu", "volume_id": "retained", "lease": lease, "number": 1}
+    values = state(controller, [attempt], monkeypatch)
+    monkeypatch.setattr(
+        controller,
+        "connection",
+        lambda: SimpleNamespace(compute=SimpleNamespace(find_server=lambda *a, **k: object())),
+    )
+    calls = []
+
+    def api(method, path, body=None):
+        calls.append((method, path))
+        assert method == "GET" and path == "/leases/lease"
+        return {"lease": lease}
+
+    monkeypatch.setattr(controller, "reservation", api)
+    assert controller.acquire_lease()["server_id"] == "gpu"
+    assert len(values["attempts.json"]) == 1
+    assert not values["attempts.json"][0].get("lease_ended")
+    assert calls == [("GET", "/leases/lease")]
+
+
+def test_ended_lease_with_live_worker_blocks_new_reservation(controller, monkeypatch):
+    attempt = {"server_id": "gpu", "lease": {"id": "lease"}, "lease_ended": True}
+    state(controller, [attempt], monkeypatch)
+    monkeypatch.setattr(
+        controller,
+        "connection",
+        lambda: SimpleNamespace(compute=SimpleNamespace(find_server=lambda *a, **k: object())),
+    )
+    monkeypatch.setattr(
+        controller, "reservation", lambda *a, **k: pytest.fail("must not reserve another GPU")
+    )
+    with pytest.raises(RuntimeError, match="replacement reservation blocked"):
+        controller.acquire_lease()
+
+
+def test_error_lease_is_monitored_without_another_extension(controller, monkeypatch):
+    lease = {"id": "lease", "status": "ERROR"}
+    attempt = {"server_id": "gpu", "volume_id": "retained", "lease": lease, "job_image_id": "job"}
+    state(controller, [attempt], monkeypatch)
+    monkeypatch.setattr(
+        controller,
+        "connection",
+        lambda: SimpleNamespace(
+            compute=SimpleNamespace(
+                find_server=lambda *a, **k: object(),
+                get_server_console_output=lambda *a, **k: {"output": ""},
+            )
+        ),
+    )
+
+    def api(method, path, body=None):
+        assert method == "GET" and path == "/leases/lease"
+        return {"lease": lease}
+
+    monkeypatch.setattr(controller, "reservation", api)
+    assert controller.monitor(attempt) is None
+
+
 def test_cleanup_is_idempotent_and_only_uses_owned_ids(controller, monkeypatch):
     attempt = {
         "server_id": "owned-server",
