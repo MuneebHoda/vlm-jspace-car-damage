@@ -121,3 +121,53 @@ A restricted member/reader credential handles worker operations. A separate
 member/reader credential with the reservation capability required by Blazar is
 kept only on the CPU worker. Both are temporary and excluded from result archives.
 The provider accepted a real one-hour CPU lease extension using this setup.
+
+
+## November 7 completion and audited result
+
+The fixed workload completed without changing its scientific producer
+`56f0e30`, fitting contexts, K25, cohorts, numerical tolerances or stopping rules.
+All 200 primary photos are present. The independent Chameleon CPU artifact audit
+passed 568 prompt pairs, 3,976 component payloads, 1,560 applied edits, 25,693
+protected hook calls and 30 exhaustive selection sequences. It verified all 24
+context matrices, 1,344 row chunks and four complete new dictionaries.
+
+The primary pooled-minus-image/prediction error difference is
+-0.009155706, with 95% paired photo-bootstrap interval
+[-0.009768360, -0.008586475]. Image→prediction retained
+5.91% mean activation-change energy, balanced pooled→pooled
+7.67%, and the frozen SVD25 reference 49.53%.
+No new position variant reached the 20% threshold. The predeclared substantial
+coverage-progress criterion was not met. All methods are reported in the
+[audited result package](../results/experiment-a9-position-coverage/README.md).
+Behavioral recovery has only nine eligible prompt pairs from eight photos
+(two lamp, six scratch); zero eligible dent photos make dent recovery not
+estimable. Matching counts on this small cohort do not establish equivalence.
+
+During preservation, a provider lease update failed and left its original GPU
+server active while the lease was marked ERROR. The original controller booked
+an unused future recovery reservation. The operator canceled that reservation
+before start, stopped replacement scheduling, and used a preservation-only
+service to finish the original archive handoff and original CPU auditor. No
+second GPU was launched and no scientific cell was rerun. Exact recovery source,
+before/after ledger records and cancellation verification are preserved privately.
+Controller fix `8a400bc` prevents another reservation while any previous GPU still
+exists. All 21 controller tests passed on Chameleon, including four new regression
+cases first reproduced against the original controller; formatting and lint passed.
+
+The original GPU archive and the complete CPU archive with raw results and audit
+outputs were verified in private cloud storage before working-volume deletion.
+Fresh provider checks verified scoped cleanup and temporary credential revocation.
+Only six allow-listed small reports/figures, totaling
+478,700 bytes, were retrieved. Source code
+was also transferred separately; no raw archive, native state, coefficient,
+generation, dataset or model weight was downloaded to the Mac. The original
+engineering and queue JSON snapshots remain historical records.
+
+`execution.json` distinguishes two created GPU reservations from one actual GPU
+compute attempt: the unused four-hour future reservation was canceled before
+start. Recorded reservation durations/rates are not independently reconciled
+billing. A resource-reporting correction with before/after hashes is preserved
+in the private CPU archive; no scientific metric changed. Human scientific
+cross-review and actual billing reconciliation remain pending. All 374 final-test
+photos remain untouched.

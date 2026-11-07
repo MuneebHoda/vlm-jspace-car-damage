@@ -1,0 +1,18 @@
+{
+  "audited_archive_sha256": "95d8ad2a7c00779af3cd3be7f2e94ab6c44e5575113a3b94c1dc542c8f667bb7",
+  "both_private_archives_verified": true,
+  "files": {
+    "aggregate.json": "abc2509ce97d0fa03e6d9b95a00238acbd8b2e1abf27fcdf72325d42e0536a82",
+    "execution.json": "83746fcd251e91c7bb8cb45702086643dd86b7ba194f4a1f56ba6075e23abb7c",
+    "study.png": "52fdafeff0901f54346fdd4ea6b2f14f2203b4de073125df2fcf183453564e4f",
+    "study.svg": "8863a5b4f2e7bccb4af2a1d684c0f07c9f86eaafad99fe8163488c3f25863064",
+    "summary.md": "230d6189abc727558506685b89bbbd34902d1664019f2b3b84e67cd43538c814"
+  },
+  "human_scientific_review": "pending",
+  "local_raw_downloads": false,
+  "prepared_manifest_sha256": "12ebbe01fdea0cc2dc5e25ae872ed2e53481359586e6f4f450a8f5b249365376",
+  "producer_commit": "56f0e30e9fdbb046fe8e286626423977ad8c68ab",
+  "raw_archive_sha256": "82e381edbd75c4b6c77edd514f5a1b3306d89cf65999bb18190e3bdc67be9534",
+  "scientific_computation_location": "Chameleon CPU and GPU workers",
+  "study": "experiment-a9-position-coverage-v1"
+}

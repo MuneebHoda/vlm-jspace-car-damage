@@ -114,6 +114,20 @@ explicit; all six categories are tracked, but only three have dedicated causal
 cohorts. The [next plan](docs/experiment-a8-next-plan.md) addresses representation
 coverage, reusable selective edits, independent data and the remaining categories.
 
+[Experiment A9](results/experiment-a9-position-coverage/README.md) completed its
+24-photo pilot, all 200 geometry photos and the 60-photo behavioral subset on
+Chameleon. The predeclared coverage criterion was **not met**: image→prediction
+retained **5.91%** of activation-change energy, versus
+**7.67%** for balanced pooled→pooled and the 20% requirement.
+Its relative reconstruction error was higher; the pooled-minus-image/prediction
+mean was **-0.009156**, with 95% photo-bootstrap interval
+**[-0.009768, -0.008586]**. Behavioral recovery had only
+nine eligible prompt pairs from eight photos; dent recovery was not estimable.
+Independent remote replay passed. Both complete private archives remain on
+Chameleon; compute, working volumes and temporary access were released after
+verification. Only the approved small reports/figures reached the Mac. Results
+remain exploratory, with human scientific review pending.
+
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
 establish sparse decomposition or semantic steering. Final primary contrasts,
