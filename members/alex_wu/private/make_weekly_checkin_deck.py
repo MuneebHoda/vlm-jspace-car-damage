@@ -1,13 +1,19 @@
-"""Deck for the 2026-11-13 weekly check-in: not a findings report, a plan
-to share with the room. Six slides, deliberately plain (eyebrow + title +
-a short bullet list each, no card grids or tables) per Alex's explicit
-request to keep this one simple, unlike make_confusion_matrix_report_deck.py.
+"""Deck for the 2026-11-13 weekly check-in with the professor and the
+capstone team: not a findings report, a plan to share with the room, plus
+the speaker notes to deliver it from. Six slides, kept deliberately plain
+(short lines, one accent color, whitespace for hierarchy) per Alex's
+explicit request -- unlike make_confusion_matrix_report_deck.py, slides
+here carry only what the audience needs to see in the moment; the
+explaining happens out loud, and that script lives in each slide's
+speaker notes (python-pptx notes_slide), not as on-slide bullets.
 
-Covers: what the 2026-10-16 live demo already showed, two candidate
-directions to discuss with the partner org (confusion-neuron targeting,
-already backed by real numbers; reflection/background-noise targeting,
-still an open idea with an honestly-flagged methodological gap), and a
-short list of other directions for open discussion.
+Slide 2 and slide 4 are each a single research question with one
+supporting line, no title+body split -- the question IS the slide.
+Slide 3 keeps the two experiments (the untouched-model baseline, and the
+neuron probe) visually separate, with an explicit caveat that the probe
+only pushes already-correct images toward dent and does not yet show it
+can fix a wrong one, and that neuron 7140 wasn't tested alone outside of
+one case.
 
 Visual constants (NAVY/ORANGE/BG/WHITE/BORDER/MUTED/TEXT, FONT) are
 redefined here rather than imported, per this project's convention of
@@ -62,6 +68,21 @@ def add_textbox(slide, left, top, width, height, text, *, size, color, bold=Fals
     return box
 
 
+def add_lines(slide, left, top, width, height, lines, *, size, color, space_after=Pt(10)) -> None:
+    """Plain stacked lines, no bullet glyph -- for short facts, not prose."""
+    box = slide.shapes.add_textbox(left, top, width, height)
+    tf = box.text_frame
+    tf.word_wrap = True
+    for i, line in enumerate(lines):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = space_after
+        run = p.add_run()
+        run.text = line
+        run.font.size = size
+        run.font.color.rgb = color
+        run.font.name = FONT
+
+
 def add_footer(slide, prs, text: str) -> None:
     add_textbox(
         slide, MARGIN, prs.slide_height - Inches(0.55), prs.slide_width - 2 * MARGIN, Inches(0.35),
@@ -69,18 +90,8 @@ def add_footer(slide, prs, text: str) -> None:
     )
 
 
-def add_bullets(slide, left, top, width, height, lines, *, size, color) -> None:
-    box = slide.shapes.add_textbox(left, top, width, height)
-    tf = box.text_frame
-    tf.word_wrap = True
-    for i, line in enumerate(lines):
-        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        p.space_after = Pt(16)
-        run = p.add_run()
-        run.text = f"•  {line}"
-        run.font.size = size
-        run.font.color.rgb = color
-        run.font.name = FONT
+def set_notes(slide, text: str) -> None:
+    slide.notes_slide.notes_text_frame.text = text
 
 
 def new_slide(prs: Presentation, eyebrow: str, title: str):
@@ -97,103 +108,211 @@ def new_slide(prs: Presentation, eyebrow: str, title: str):
     return slide
 
 
+def new_question_slide(prs: Presentation, eyebrow: str, question: str, support: str):
+    """A single research question, centered, no title/body split -- the
+    question is the whole slide."""
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_background(slide, BG)
+    add_textbox(
+        slide, MARGIN, Inches(2.6), prs.slide_width - 2 * MARGIN, Inches(0.4),
+        eyebrow, size=Pt(14), color=ORANGE, bold=True, align=PP_ALIGN.CENTER,
+    )
+    add_textbox(
+        slide, MARGIN, Inches(3.1), prs.slide_width - 2 * MARGIN, Inches(1.3),
+        question, size=Pt(34), color=NAVY, bold=True, align=PP_ALIGN.CENTER,
+    )
+    add_textbox(
+        slide, MARGIN, Inches(4.5), prs.slide_width - 2 * MARGIN, Inches(0.6),
+        support, size=Pt(16), color=MUTED, align=PP_ALIGN.CENTER,
+    )
+    add_footer(slide, prs, FOOTER)
+    return slide
+
+
 def build_demo_origin_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "DEMO ORIGIN", "A Tool for Diagnosing and Testing a Model's Decisions")
-    add_bullets(
-        slide, MARGIN, Inches(2.3), prs.slide_width - 2 * MARGIN, Inches(4.0),
+    slide = new_slide(prs, "WHERE THIS STARTED", "Closing Two Neurons Changed the Answer")
+    add_lines(
+        slide, MARGIN, Inches(2.5), prs.slide_width - 2 * MARGIN, Inches(3.2),
         [
-            "On 2026-10-16, a single-photo demo did three things: ranked which neurons most drove a "
-            "classification, closed those neurons to test the effect on the answer and its confidence, "
-            "and compared the model's own stated reasoning against the neurons actually driving it.",
-            "In one sweep test, closing neurons on a crack photo flipped the classification from crack "
-            "to dent, and the model's own explanation changed along with it.",
-            "Goal for this report: grow this single-photo demo into a reusable internal diagnostic tool.",
+            "Photo validation:146, labeled crack",
+            "Before:  predicted crack",
+            "After closing neurons 7140 and 6366:  predicted dent",
         ],
-        size=Pt(16), color=TEXT,
+        size=Pt(20), color=TEXT, space_after=Pt(14),
+    )
+    add_textbox(
+        slide, MARGIN, Inches(5.5), prs.slide_width - 2 * MARGIN, Inches(0.6),
+        "The model's own stated explanation changed along with the answer.",
+        size=Pt(14), color=MUTED,
+    )
+    set_notes(
+        slide,
+        "This is one of our crack photos, validation:146. It's actually the same photo I used "
+        "back on October 16th, since it's the only crack image we'd cleared for live demos. "
+        "The model's original answer was crack, which is correct. I turned off a small group "
+        "of neurons, just two of them, to see whether the prediction would change, and it did: "
+        "the top answer flipped to dent. What I also noticed at the time was that the model's "
+        "own explanation changed along with the answer. It stopped describing a crack and "
+        "started describing something that sounded like a dent. That one observation is what "
+        "got me asking whether this was just one lucky photo, or something more systematic. "
+        "That's the question I spent this week on.",
     )
 
 
 def build_idea_one_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "IDEA 1, FOR DISCUSSION", "Can We Target a Specific Confusion?")
-    add_bullets(
-        slide, MARGIN, Inches(2.3), prs.slide_width - 2 * MARGIN, Inches(4.0),
-        [
-            "Is there a specific class that gets systematically mistaken for another specific class?",
-            "If so, can closing or suppressing a small set of neurons raise accuracy on that pair, "
-            "without costing accuracy on the other classes?",
-        ],
-        size=Pt(18), color=TEXT,
+    slide = new_question_slide(
+        prs, "RESEARCH QUESTION",
+        "Can we reduce crack-to-dent errors?",
+        "Without hurting accuracy on the other five classes.",
+    )
+    set_notes(
+        slide,
+        "So the core question I wanted to check this week is simple: can we reduce how often "
+        "crack gets mistaken for dent? And just as important, can we do that without hurting "
+        "accuracy on the other five classes. That second part matters, because it would be "
+        "easy to fix this one confusion by breaking something else.",
     )
 
 
 def build_evidence_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "WHAT WE FOUND", "crack Is Mistaken for dent, and It's Not Random")
-    add_bullets(
-        slide, MARGIN, Inches(2.3), prs.slide_width - 2 * MARGIN, Inches(4.2),
+    slide = new_slide(prs, "WHAT I TESTED", "The Model Often Labels Cracks as Dents")
+    add_textbox(
+        slide, MARGIN, Inches(2.2), prs.slide_width - 2 * MARGIN, Inches(0.35),
+        "BASELINE, NO NEURONS TOUCHED -- 390 IMAGES", size=Pt(13), color=ORANGE, bold=True,
+    )
+    add_lines(
+        slide, MARGIN, Inches(2.65), prs.slide_width - 2 * MARGIN, Inches(0.6),
+        ["35.4% of crack images were labeled dent"],
+        size=Pt(22), color=TEXT,
+    )
+    add_textbox(
+        slide, MARGIN, Inches(3.6), prs.slide_width - 2 * MARGIN, Inches(0.35),
+        "NEURON PROBE -- 35 CRACK IMAGES, 13 ALREADY CORRECT", size=Pt(13), color=ORANGE, bold=True,
+    )
+    add_lines(
+        slide, MARGIN, Inches(4.05), prs.slide_width - 2 * MARGIN, Inches(1.3),
         [
-            "Confusion matrix on 390 images, no neurons touched: crack is mistaken for dent 35.4% of "
-            "the time, the sharpest one-directional confusion of the six classes.",
-            "Neuron probe on 35 crack images (13 baseline-correct): closing specific neurons put dent "
-            "ahead of crack in 46% of cases (6/13). A same-size random neuron set did this 0/30 times.",
-            "The same neuron, 7140, is part of the closed set in all 6 flipped images, not a different "
-            "neuron each time.",
+            "6 / 13 flipped to dent after closing selected neurons",
+            "0 / 30 random-neuron attempts flipped (5 draws × 6 images)",
         ],
-        size=Pt(16), color=TEXT,
+        size=Pt(22), color=TEXT, space_after=Pt(8),
+    )
+    add_textbox(
+        slide, MARGIN, Inches(5.75), prs.slide_width - 2 * MARGIN, Inches(1.1),
+        "Neuron 7140 was in the closed group for all 6 flips, alone enough in only one. "
+        "This pushes already-correct images toward dent -- it doesn't yet show the swap "
+        "can fix a wrong answer.",
+        size=Pt(13), color=MUTED,
+    )
+    set_notes(
+        slide,
+        "I checked this in two steps. First, I ran the untouched model, no neurons touched at "
+        "all, on 390 images across all six classes, just to see if this confusion was real or "
+        "something I happened to notice once. It is real: 35.4% of crack images get labeled "
+        "dent, the clearest one-directional confusion out of all six classes.\n\n"
+        "Then I tested whether specific neurons are driving it. I picked 35 crack images. Of "
+        "those, only 13 were images the model already got right as crack to begin with, the "
+        "other 22 were already wrong before I touched anything, so there was nothing to test "
+        "on them. For each of those 13, I ranked the neurons most tied to crack and turned off "
+        "the ones helping crack the most, one at a time, until dent's score passed crack's. "
+        "That happened on 6 of the 13 images. As a comparison, I also tried turning off the "
+        "same number of randomly picked neurons instead, 30 attempts total across those 6 "
+        "images, and none of them caused the same flip, zero out of 30.\n\n"
+        "One more thing I noticed: one particular neuron, 7140, was part of the group I turned "
+        "off in every single one of those 6 flips. In one case it was enough by itself. In the "
+        "other five, I also had to close other neurons alongside it, so I can't say yet that "
+        "7140 alone is doing this in general.\n\n"
+        "I want to be careful about what this does and doesn't show. All 13 of these images "
+        "were already correct. So what I've shown is that closing these neurons can push a "
+        "correct crack answer toward dent. I haven't shown that this can fix a wrong answer, "
+        "and that's a different question I still need to test. One small aside: in one of the "
+        "6 flips the model actually landed on scratch rather than dent once I checked all six "
+        "classes, so I'm counting that one carefully too.",
     )
 
 
 def build_idea_two_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "IDEA 2, FOR DISCUSSION", "Can We Target Reflection or Background Noise?")
-    add_bullets(
-        slide, MARGIN, Inches(2.3), prs.slide_width - 2 * MARGIN, Inches(4.0),
-        [
-            "Could the model be swayed by cues unrelated to the damage itself, like reflections or a "
-            "busy background?",
-            "If neurons sensitive to those cues exist, closing them might reduce that distraction and "
-            "keep the model focused on the real damage signal.",
-        ],
-        size=Pt(18), color=TEXT,
+    slide = new_question_slide(
+        prs, "RESEARCH QUESTION, STILL OPEN",
+        "Does glare affect how the model classifies damage?",
+        "Not tested yet.",
+    )
+    set_notes(
+        slide,
+        "The second idea I want to raise is more speculative. I've noticed, just from looking "
+        "at images by eye, that some of them have a lot of glare, or a cluttered background, "
+        "and I wonder if that's throwing the model off in ways that have nothing to do with the "
+        "actual damage. I haven't tested this yet, so I want to be upfront that this is a "
+        "question, not a finding.",
     )
 
 
 def build_approach_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "HOW WE MIGHT APPROACH IT", "Candidate Methods, Still Early")
-    add_bullets(
-        slide, MARGIN, Inches(2.3), prs.slide_width - 2 * MARGIN, Inches(3.6),
-        [
-            "Add a synthetic reflection or noise patch to the background at a known location and "
-            "strength, and watch which neurons react.",
-            "Group images by overall glare or clutter instead of guessing what one pixel region means, "
-            "and compare accuracy and neuron activity between groups.",
-            "Check whether CarDD has the same damage photographed under different lighting or angles, "
-            "and compare directly if it does.",
-            "Read the vision encoder's attention weights directly. No existing tool extracts this; it "
-            "would be new infrastructure, not a reuse of what exists.",
-        ],
-        size=Pt(15), color=TEXT,
-    )
-    add_textbox(
-        slide, MARGIN, Inches(6.3), prs.slide_width - 2 * MARGIN, Inches(0.8),
-        "Masking everything outside the damage box and calling it “background noise” assumes "
-        "too much -- that box can hold car body, sky, or pavement just as easily.",
-        size=Pt(12), color=MUTED,
+    slide = new_slide(prs, "HOW I MIGHT APPROACH IT", "What I'd Try, and What It Would Show")
+    rows = [
+        ("Add a synthetic glare or noise patch to the background", "See which neurons react to it"),
+        ("Group images by how much glare or clutter they have", "Compare accuracy and neuron activity between groups"),
+        ("Same damage under different lighting or angles (need to confirm CarDD has this)", "See if the same neurons stay active"),
+        ("Read the vision encoder's attention weights (not built yet)", "See where the model is actually looking, more directly"),
+    ]
+    col_left = MARGIN
+    col_right = MARGIN + Inches(6.1)
+    top = Inches(2.3)
+    add_textbox(slide, col_left, top, Inches(5.8), Inches(0.3), "WHAT I'D TRY", size=Pt(12), color=ORANGE, bold=True)
+    add_textbox(slide, col_right, top, Inches(5.8), Inches(0.3), "WHAT IT WOULD SHOW", size=Pt(12), color=ORANGE, bold=True)
+    row_top = top + Inches(0.5)
+    row_height = Inches(1.1)
+    for left_text, right_text in rows:
+        add_textbox(slide, col_left, row_top, Inches(5.8), row_height, left_text, size=Pt(14), color=TEXT)
+        add_textbox(slide, col_right, row_top, Inches(5.8), row_height, right_text, size=Pt(14), color=TEXT)
+        row_top += row_height
+    set_notes(
+        slide,
+        "Here are a few ways I could approach that. I could add a synthetic glare or noise "
+        "patch myself, at a known spot and strength, and see which neurons react. I could group "
+        "images by how much glare or clutter they already have, and compare accuracy and "
+        "neuron behavior between those groups. If CarDD has the same damage shot under "
+        "different lighting or angles, I could compare those directly, though I still need to "
+        "confirm that data exists. And eventually, reading the vision encoder's attention "
+        "weights would show where the model is actually looking, more directly than any of "
+        "this, but nothing in our toolkit extracts that yet, so that one is new infrastructure, "
+        "not a quick addition.\n\n"
+        "One thing I want to flag: it's tempting to just mask out the damaged region and call "
+        "whatever's left over background noise, and see which neurons respond to it. But "
+        "that's not a safe assumption. Whatever is outside the damage box could be the rest of "
+        "the car body, the sky, the road, almost anything, not necessarily noise or glare "
+        "specifically. That's why I'd rather start with methods where I know what I'm testing, "
+        "like adding a synthetic patch myself, instead of guessing what an untagged region "
+        "represents.",
     )
 
 
 def build_open_directions_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "OTHER DIRECTIONS", "Open to the Room")
-    add_bullets(
-        slide, MARGIN, Inches(2.3), prs.slide_width - 2 * MARGIN, Inches(4.2),
+    slide = new_slide(prs, "OTHER DIRECTIONS", "Open for Discussion")
+    add_lines(
+        slide, MARGIN, Inches(2.4), prs.slide_width - 2 * MARGIN, Inches(2.6),
         [
-            "A continuous suppression dial, trading accuracy between classes, instead of today's "
-            "on/off switch.",
-            "Self-explanation audit: comparing what the model says drove its answer against what "
-            "actually did. A first demo already exists.",
-            "Mislabeled-data detection: if closing stable neurons flips an image to a more plausible "
-            "label than its original one, that may flag a labeling error.",
-            "Model compression and version-to-version regression checks, for deployment-facing use.",
+            "Continuous suppression dial  ·  concept only",
+            "Self-explanation audit  ·  early demo already exists",
+            "Mislabeled-data detection  ·  not tested",
+            "Model compression / version comparison  ·  not tested",
         ],
-        size=Pt(15.5), color=TEXT,
+        size=Pt(18), color=TEXT, space_after=Pt(14),
+    )
+    add_textbox(
+        slide, MARGIN, Inches(5.5), prs.slide_width - 2 * MARGIN, Inches(1.0),
+        "Which of these would be most useful to test next?",
+        size=Pt(24), color=NAVY, bold=True,
+    )
+    set_notes(
+        slide,
+        "Beyond these two, there are a few other directions I want to put on the table, just "
+        "for discussion, not commitments. A continuous suppression dial is still just a "
+        "concept, we only have an on/off switch right now. The self-explanation audit actually "
+        "has an early demo already built, comparing what the model says caused its answer "
+        "against what we measure. Mislabeled-data detection and the model-compression and "
+        "version-comparison ideas haven't been tested at all yet. So my real question for the "
+        "group is: which of these would be most useful to test next?",
     )
 
 
