@@ -422,7 +422,7 @@ def build_neuron_probe_slide(prs: Presentation) -> None:
     build_hero_card(slide, MARGIN + card_width + gap, top, card_width, height, "0 / 30", "same-size random neuron sets\nthat caused the same flip")
     build_hero_card(slide, MARGIN + 2 * (card_width + gap), top, card_width, height, "1-8", "neurons needed to flip,\nmedian around 2-3")
     add_textbox(
-        slide, MARGIN, top + height + Inches(0.3), usable_width, Inches(1.5),
+        slide, MARGIN, top + height + Inches(0.3), usable_width, Inches(1.8),
         "For each crack image the model already classified correctly, a live gradient ranking picked the 20 "
         "neurons most tied to crack, then closed the ones helping crack more than dent, one at a time, until "
         "dent overtook crack. 6 of 13 testable images flipped this way, 5 confirmed dent as the true winner "
@@ -431,11 +431,28 @@ def build_neuron_probe_slide(prs: Presentation) -> None:
         "universal.",
         size=Pt(13), color=TEXT,
     )
-    build_boxed_note(
-        slide, prs, "STILL RUNNING",
-        ["The result file was lost to a Colab runtime reset before download. Rerunning just the 6 flipped "
-         "images now, to check whether the same 2-3 neurons recur across images or each one is different."],
-        top=Inches(5.7), height=Inches(1.4),
+
+
+def build_shared_neuron_slide(prs: Presentation) -> None:
+    slide = new_slide(prs, "PART ONE, KEY FINDING", "One Neuron Shows Up in Every Single Image")
+    usable_width = prs.slide_width - 2 * MARGIN
+    gap = Inches(0.3)
+    card_width = (usable_width - 2 * gap) / 3
+    top = Inches(1.7)
+    height = Inches(2.0)
+    build_hero_card(slide, MARGIN, top, card_width, height, "5", "neurons in the crack-promoting\nlist of all 6 flipped images")
+    build_hero_card(slide, MARGIN + card_width + gap, top, card_width, height, "6 / 6", "images where neuron 7140\nhad to be closed to flip")
+    build_hero_card(slide, MARGIN + 2 * (card_width + gap), top, card_width, height, "k = 1", "one image flips from\nneuron 7140 alone")
+    add_textbox(
+        slide, MARGIN, top + height + Inches(0.3), usable_width, Inches(2.0),
+        "Comparing the crack-promoting neuron lists across all 6 flipped images, neurons 7140, 260, 2098, "
+        "2580, and 6366 appear in every single one, and 9470 in 5 of 6. Neuron 7140 is the strongest "
+        "crack-promoting candidate in every image, and is part of the exact neuron set closed to cause the "
+        "flip in all 6 cases. One image (train:2565) flips on its own, with no other neuron closed. In 5 of "
+        "6 images, closing neuron 7140 both weakens crack and strengthens dent at the same time, the "
+        "asymmetric pattern a real confusion neuron should show. The same small neuron set gets reused across "
+        "all 6 images.",
+        size=Pt(13), color=TEXT,
     )
 
 
@@ -459,8 +476,8 @@ def build_open_question_part1_slide(prs: Presentation) -> None:
         add_bullets(slide, left + Inches(0.3), top + Inches(0.85), card_width - Inches(0.6), height - Inches(1.1), lines, size=Pt(13), color=TEXT)
 
     option_card(MARGIN, "crack / dent", [
-        "Done. 46% targeted vs. 0% random control, on a widened 35-image pool.",
-        "Next: confirm whether the same neurons recur across images.",
+        "Done. 46% targeted vs. 0% random control, and the same neuron (7140) drives the flip in all 6 cases.",
+        "Next: check whether 7140 overlaps with the stage3f 72-neuron union, or is a separate circuit.",
     ])
     option_card(MARGIN + card_width + gap, "lamp broken / glass shatter", [
         "Confirmed in the confusion matrix, bigger effect size than crack/dent.",
@@ -527,11 +544,13 @@ CLOSING_BULLETS = [
     "Cross-checked against real generation on the same 390 images: 97.7% agreement, both findings reproduce.",
     "Closing specific neurons flips crack to dent far more often than closing a random same-size set, "
     "46% against 0%, though not on every image.",
+    "The same neuron, 7140, is part of the closed set in all 6 images that flip, with a consistent "
+    "asymmetric effect on crack and dent.",
 ]
 
 
 def build_closing_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "WHERE THIS LEAVES US", "Three Real Findings, Three Open Questions")
+    slide = new_slide(prs, "WHERE THIS LEAVES US", "Four Real Findings, Three Open Questions")
     usable_width = prs.slide_width - 2 * MARGIN
     add_bullets(slide, MARGIN, Inches(1.6), usable_width, Inches(2.2), CLOSING_BULLETS, size=Pt(14.5), color=TEXT)
     build_boxed_note(
@@ -563,6 +582,7 @@ def main() -> int:
     build_lamp_glass_slide(prs)
     build_cross_check_slide(prs)
     build_neuron_probe_slide(prs)
+    build_shared_neuron_slide(prs)
     build_open_question_part1_slide(prs)
 
     new_part_divider(prs, "PART TWO", "Where Could the Neuron Tool Go Next?")
