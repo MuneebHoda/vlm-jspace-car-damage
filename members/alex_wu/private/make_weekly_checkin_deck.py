@@ -82,8 +82,9 @@ def add_textbox(slide, left, top, width, height, text, *, size, color, bold=Fals
     return box
 
 
-def add_lines(slide, left, top, width, height, lines, *, size, color, space_after=Pt(10)) -> None:
-    """Plain stacked lines, no bullet glyph -- for short facts, not prose."""
+def add_lines(slide, left, top, width, height, lines, *, size, color, space_after=Pt(10), bullet=False) -> None:
+    """Stacked lines for short facts. bullet=True prefixes each with a
+    bullet glyph, for an actual list of items rather than a single fact."""
     box = slide.shapes.add_textbox(left, top, width, height)
     tf = box.text_frame
     tf.word_wrap = True
@@ -91,7 +92,7 @@ def add_lines(slide, left, top, width, height, lines, *, size, color, space_afte
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.space_after = space_after
         run = p.add_run()
-        run.text = line
+        run.text = f"•  {line}" if bullet else line
         run.font.size = size
         run.font.color.rgb = color
         run.font.name = FONT
@@ -218,7 +219,7 @@ def build_evidence_slide(prs: Presentation) -> None:
             "6 / 13 flipped to dent after closing selected neurons",
             "0 / 30 random-neuron attempts flipped (5 draws × 6 images)",
         ],
-        size=Pt(22), color=TEXT, space_after=Pt(8),
+        size=Pt(22), color=TEXT, space_after=Pt(8), bullet=True,
     )
     add_textbox(
         slide, MARGIN, Inches(5.75), prs.slide_width - 2 * MARGIN, Inches(1.1),
@@ -320,7 +321,7 @@ def build_open_directions_slide(prs: Presentation) -> None:
             "Mislabeled-data detection  ·  not tested",
             "Model compression / version comparison  ·  not tested",
         ],
-        size=Pt(18), color=TEXT, space_after=Pt(14),
+        size=Pt(18), color=TEXT, space_after=Pt(14), bullet=True,
     )
     add_textbox(
         slide, MARGIN, Inches(5.5), prs.slide_width - 2 * MARGIN, Inches(1.0),
