@@ -1,6 +1,6 @@
 """Deck for the 2026-11-13 weekly check-in with the professor and the
 capstone team: not a findings report, a plan to share with the room, plus
-the speaker notes to deliver it from. Six slides, kept deliberately plain
+the speaker notes to deliver it from. Seven slides, kept deliberately plain
 (short lines, one accent color, whitespace for hierarchy) per Alex's
 explicit request -- unlike make_confusion_matrix_report_deck.py, slides
 here carry only what the audience needs to see in the moment; the
@@ -205,23 +205,62 @@ def build_idea_one_slide(prs: Presentation) -> None:
     )
 
 
-def build_evidence_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "WHAT I TESTED", "The Model Often Labels Cracks as Dents")
+def build_baseline_results_slide(prs: Presentation) -> None:
+    slide = new_slide(prs, "EXPERIMENT 1 RESULTS", "The Model Often Labels Cracks as Dents")
     add_textbox(
-        slide, MARGIN, Inches(2.2), prs.slide_width - 2 * MARGIN, Inches(0.35),
-        "BASELINE, NO NEURONS TOUCHED -- 390 IMAGES", size=Pt(13), color=ORANGE, bold=True,
+        slide, MARGIN, Inches(2.2), prs.slide_width - 2 * MARGIN, Inches(0.4),
+        "UNTOUCHED MODEL, NO NEURONS TOUCHED -- 390 IMAGES, 65 PER CLASS", size=Pt(13), color=ORANGE, bold=True,
     )
     add_lines(
-        slide, MARGIN, Inches(2.65), prs.slide_width - 2 * MARGIN, Inches(0.6),
-        ["35.4% of crack images were labeled dent"],
-        size=Pt(22), color=TEXT,
+        slide, MARGIN, Inches(2.7), prs.slide_width - 2 * MARGIN, Inches(1.7),
+        [
+            "crack labeled dent 35.4% of the time, the sharpest one-directional confusion",
+            "lamp broken labeled glass shatter 44.6% of the time, an even bigger gap",
+            "68.5% accuracy overall, across all six classes",
+        ],
+        size=Pt(18), color=TEXT, space_after=Pt(10), bullet=True,
     )
     add_textbox(
-        slide, MARGIN, Inches(3.6), prs.slide_width - 2 * MARGIN, Inches(0.35),
+        slide, MARGIN, Inches(4.65), prs.slide_width - 2 * MARGIN, Inches(0.4),
+        "lamp broken / glass shatter is the bigger effect, but crack / dent is the pair I'm chasing this week.",
+        size=Pt(13), color=MUTED,
+    )
+    add_textbox(
+        slide, MARGIN, Inches(5.4), prs.slide_width - 2 * MARGIN, Inches(1.3),
+        "I also checked this against the model's real generated text, not just its "
+        "probabilities: 97.7% of outputs matched. Both methods read the same final output "
+        "layer, after the full forward pass; generating just samples from it one token at a "
+        "time, instead of reading the number off directly.",
+        size=Pt(14), color=NAVY, bold=True,
+    )
+    set_notes(
+        slide,
+        "So here's what the 390-image run actually showed. I ran the untouched model, no "
+        "neurons touched at all, across all six classes, 65 images each. Two things stood out. "
+        "crack gets labeled dent 35.4% of the time, the sharpest one-directional confusion of "
+        "the six classes. lamp broken gets labeled glass shatter even more often, 44.6% of the "
+        "time, which is actually the bigger effect, though it's not the pair I'm chasing this "
+        "week. Overall accuracy across all six classes was 68.5%.\n\n"
+        "One more thing I checked, and I want to flag this because I had to think it through "
+        "myself: almost all of the model's real generated answers matched what this "
+        "probability method predicted, 97.7% agreement. That's not two independent checks "
+        "happening to agree. Both methods read off the same place, the model's final output "
+        "layer, the very end of the network after all 36 layers, not the internal layer 34 we "
+        "ablate neurons in for the other experiment. Generating text just samples from that "
+        "same final distribution one token at a time; the probability method reads the number "
+        "directly instead of sampling. So it makes sense that they agree almost every time, "
+        "they're two readouts of the same underlying signal.",
+    )
+
+
+def build_evidence_slide(prs: Presentation) -> None:
+    slide = new_slide(prs, "EXPERIMENT 2 RESULTS", "Closing Specific Neurons Causes the Same Flip")
+    add_textbox(
+        slide, MARGIN, Inches(2.2), prs.slide_width - 2 * MARGIN, Inches(0.35),
         "NEURON PROBE -- 35 CRACK IMAGES, 13 ALREADY CORRECT", size=Pt(13), color=ORANGE, bold=True,
     )
     add_lines(
-        slide, MARGIN, Inches(4.05), prs.slide_width - 2 * MARGIN, Inches(1.3),
+        slide, MARGIN, Inches(2.65), prs.slide_width - 2 * MARGIN, Inches(1.3),
         [
             "6 / 13 flipped to dent after closing selected neurons",
             "0 / 30 random-neuron attempts flipped (5 draws × 6 images)",
@@ -229,7 +268,7 @@ def build_evidence_slide(prs: Presentation) -> None:
         size=Pt(22), color=TEXT, space_after=Pt(8), bullet=True,
     )
     add_textbox(
-        slide, MARGIN, Inches(5.75), prs.slide_width - 2 * MARGIN, Inches(1.1),
+        slide, MARGIN, Inches(4.35), prs.slide_width - 2 * MARGIN, Inches(1.1),
         "Neuron 7140 was in the closed group for all 6 flips, alone enough in only one. "
         "This pushes already-correct images toward dent -- it doesn't yet show the swap "
         "can fix a wrong answer.",
@@ -237,11 +276,8 @@ def build_evidence_slide(prs: Presentation) -> None:
     )
     set_notes(
         slide,
-        "I checked this in two steps. First, I ran the untouched model, no neurons touched at "
-        "all, on 390 images across all six classes, just to see if this confusion was real or "
-        "something I happened to notice once. It is real: 35.4% of crack images get labeled "
-        "dent, the clearest one-directional confusion out of all six classes.\n\n"
-        "Then I tested whether specific neurons are driving it. I picked 35 crack images. Of "
+        "Now, the baseline tells us the confusion is real, but not why. So I tested whether "
+        "specific neurons are driving it. I picked 35 crack images. Of "
         "those, only 13 were images the model already got right as crack to begin with, the "
         "other 22 were already wrong before I touched anything, so there was nothing to test "
         "on them. For each of those 13, I ranked the neurons most tied to crack and turned off "
@@ -354,6 +390,7 @@ def main() -> int:
 
     build_demo_origin_slide(prs)
     build_idea_one_slide(prs)
+    build_baseline_results_slide(prs)
     build_evidence_slide(prs)
     build_idea_two_slide(prs)
     build_approach_slide(prs)
