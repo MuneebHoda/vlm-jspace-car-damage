@@ -34,6 +34,8 @@ from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
 
+from vlm_jspace.config import load_config
+
 NAVY = RGBColor(0x0F, 0x2A, 0x55)
 ORANGE = RGBColor(0xF2, 0x67, 0x22)
 BG = RGBColor(0xEE, 0xF1, 0xF6)
@@ -46,6 +48,18 @@ FONT = "IBM Plex Sans"
 OUTPUT_PATH = Path(__file__).parent / "demo-output" / "weekly-checkin.pptx"
 MARGIN = Inches(0.7)
 FOOTER = "Alex Wu · Weekly Check-in · Nov 13"
+
+# validation:146 is the only crack photo in SAFE_DEMO_PHOTOS
+# (scratch_photo_prescreen.py), so this is effectively the same photo
+# used in the 2026-10-16 live demo, not a substitute.
+DEMO_PHOTO_RELATIVE_PATH = "CarDD_COCO/val2017/000146.jpg"
+
+
+def resolve_demo_photo_path() -> Path:
+    config = load_config(Path(__file__).parent.parent / "experiments" / "dev-alex.toml")
+    if config.paths.cardd_root is None:
+        raise SystemExit("set CARDD_ROOT before running this script -- slide 1 needs the real photo")
+    return Path(config.paths.cardd_root) / DEMO_PHOTO_RELATIVE_PATH
 
 
 def set_background(slide, color: RGBColor) -> None:
@@ -131,17 +145,26 @@ def new_question_slide(prs: Presentation, eyebrow: str, question: str, support: 
 
 def build_demo_origin_slide(prs: Presentation) -> None:
     slide = new_slide(prs, "WHERE THIS STARTED", "Closing Two Neurons Changed the Answer")
-    add_lines(
-        slide, MARGIN, Inches(2.5), prs.slide_width - 2 * MARGIN, Inches(3.2),
-        [
-            "Photo validation:146, labeled crack",
-            "Before:  predicted crack",
-            "After closing neurons 7140 and 6366:  predicted dent",
-        ],
-        size=Pt(20), color=TEXT, space_after=Pt(14),
-    )
+
+    photo_left = MARGIN
+    photo_top = Inches(2.25)
+    photo_width = Inches(5.7)
+    photo_height = Inches(3.18)  # matches the photo's real 1000x558 aspect ratio
+    slide.shapes.add_picture(str(resolve_demo_photo_path()), photo_left, photo_top, width=photo_width, height=photo_height)
     add_textbox(
-        slide, MARGIN, Inches(5.5), prs.slide_width - 2 * MARGIN, Inches(0.6),
+        slide, photo_left, photo_top + photo_height + Inches(0.1), photo_width, Inches(0.35),
+        "validation:146  ·  labeled crack", size=Pt(12), color=MUTED,
+    )
+
+    col_left = photo_left + photo_width + Inches(0.5)
+    col_width = prs.slide_width - MARGIN - col_left
+    add_textbox(slide, col_left, Inches(2.3), col_width, Inches(0.3), "BEFORE", size=Pt(13), color=ORANGE, bold=True)
+    add_textbox(slide, col_left, Inches(2.65), col_width, Inches(0.75), "crack", size=Pt(40), color=NAVY, bold=True)
+    add_textbox(slide, col_left, Inches(3.9), col_width, Inches(0.65), "AFTER CLOSING NEURONS 7140, 6366", size=Pt(13), color=ORANGE, bold=True)
+    add_textbox(slide, col_left, Inches(4.5), col_width, Inches(0.75), "dent", size=Pt(40), color=ORANGE, bold=True)
+
+    add_textbox(
+        slide, MARGIN, Inches(5.95), prs.slide_width - 2 * MARGIN, Inches(0.6),
         "The model's own stated explanation changed along with the answer.",
         size=Pt(14), color=MUTED,
     )
