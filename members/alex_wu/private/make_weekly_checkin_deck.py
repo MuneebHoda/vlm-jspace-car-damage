@@ -145,7 +145,7 @@ def new_question_slide(prs: Presentation, eyebrow: str, question: str, support: 
 
 
 def build_demo_origin_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "WHERE THIS STARTED", "Closing Two Neurons Changed the Answer")
+    slide = new_slide(prs, "WHERE THIS STARTED", "Closing Specific Neurons Changes the Answer, and the Reasoning")
 
     photo_left = MARGIN
     photo_top = Inches(2.25)
@@ -166,27 +166,29 @@ def build_demo_origin_slide(prs: Presentation) -> None:
 
     add_textbox(
         slide, MARGIN, Inches(5.85), prs.slide_width - 2 * MARGIN, Inches(0.35),
-        "The model's own stated explanation changed along with the answer.",
-        size=Pt(14), color=MUTED,
+        "Two things changed together: the classification, and the model's own stated reasoning.",
+        size=Pt(14), color=TEXT,
     )
     add_textbox(
-        slide, MARGIN, Inches(6.25), prs.slide_width - 2 * MARGIN, Inches(0.5),
-        "This week: growing this one-photo demo into a tool I can reuse across many images.",
+        slide, MARGIN, Inches(6.25), prs.slide_width - 2 * MARGIN, Inches(0.7),
+        "This is the thread I want to go deeper on for the final presentation: find the neurons, "
+        "close them, and track both the answer and the reasoning.",
         size=Pt(16), color=NAVY, bold=True,
     )
     set_notes(
         slide,
         "This is one of our crack photos, validation:146. It's actually the same photo I used "
         "back on October 16th, since it's the only crack image we'd cleared for live demos. "
-        "The model's original answer was crack, which is correct. I turned off a small group "
-        "of neurons, just two of them, to see whether the prediction would change, and it did: "
-        "the top answer flipped to dent. What I also noticed at the time was that the model's "
-        "own explanation changed along with the answer. It stopped describing a crack and "
-        "started describing something that sounded like a dent. That one observation is what "
-        "got me asking whether this was just one lucky photo, or something more systematic. "
-        "That's the question I spent this week on, and it's also why I want to grow this "
-        "one-photo demo into something I can reuse across many images, not just repeat this "
-        "same example by hand.",
+        "The model's original answer was crack, which is correct. I found a small group of "
+        "neurons tied to that answer and turned two of them off, to see whether the prediction "
+        "would change, and it did: the top answer flipped to dent. What I also noticed at the "
+        "time was that the model's own explanation changed along with the answer. It stopped "
+        "describing a crack and started describing something that sounded like a dent. So two "
+        "things moved together here, not just one: what the model answered, and what it said "
+        "its reasoning was. That's the achievement I want to build on. For the final "
+        "presentation, I want to go deeper on exactly this: finding the neurons behind a "
+        "decision, closing them, and tracking both the output and the stated reasoning, not "
+        "just the output alone.",
     )
 
 
