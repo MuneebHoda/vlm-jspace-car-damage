@@ -165,9 +165,14 @@ def build_demo_origin_slide(prs: Presentation) -> None:
     add_textbox(slide, col_left, Inches(4.5), col_width, Inches(0.75), "dent", size=Pt(40), color=ORANGE, bold=True)
 
     add_textbox(
-        slide, MARGIN, Inches(5.95), prs.slide_width - 2 * MARGIN, Inches(0.6),
+        slide, MARGIN, Inches(5.85), prs.slide_width - 2 * MARGIN, Inches(0.35),
         "The model's own stated explanation changed along with the answer.",
         size=Pt(14), color=MUTED,
+    )
+    add_textbox(
+        slide, MARGIN, Inches(6.25), prs.slide_width - 2 * MARGIN, Inches(0.5),
+        "This week: growing this one-photo demo into a tool I can reuse across many images.",
+        size=Pt(16), color=NAVY, bold=True,
     )
     set_notes(
         slide,
@@ -179,7 +184,9 @@ def build_demo_origin_slide(prs: Presentation) -> None:
         "own explanation changed along with the answer. It stopped describing a crack and "
         "started describing something that sounded like a dent. That one observation is what "
         "got me asking whether this was just one lucky photo, or something more systematic. "
-        "That's the question I spent this week on.",
+        "That's the question I spent this week on, and it's also why I want to grow this "
+        "one-photo demo into something I can reuse across many images, not just repeat this "
+        "same example by hand.",
     )
 
 
