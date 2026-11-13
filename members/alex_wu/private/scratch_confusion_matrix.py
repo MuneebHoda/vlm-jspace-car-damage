@@ -11,7 +11,10 @@ the actual wrong answer, when wrong, was never saved. This script is that
 missing piece: same method (teacher-forced log-probability over all 6
 classes' real token sequences, argmax -- NOT a generated string), same
 held-out images, PLUS every prediction recorded, right or wrong, so a
-confusion matrix can be built.
+confusion matrix can be built. Each record also keeps the full 6-class
+logprobs dict (free -- it's already computed to pick the argmax), so a
+later pass can tell a narrow misclassification from a landslide one
+without re-running the model.
 
 Also widens the sample past the original 90-image held-out set (15/class)
 since this check needs no neuron selection or verification at all --
@@ -140,7 +143,12 @@ def main() -> int:
             predicted = max(logprobs, key=lambda c: logprobs[c])
 
             confusion[true_cls][predicted] += 1
-            records.append({"identity": identity, "true_class": true_cls, "predicted_class": predicted})
+            records.append({
+                "identity": identity,
+                "true_class": true_cls,
+                "predicted_class": predicted,
+                "logprobs": logprobs,
+            })
 
             n_done += 1
             if n_done % 20 == 0:
