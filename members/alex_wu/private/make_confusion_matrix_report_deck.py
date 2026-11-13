@@ -158,6 +158,28 @@ def build_compare_card(slide, left, top, width, height, title, worse, better, ve
     add_textbox(slide, left + pad, top + height - Inches(0.9), width - 2 * pad, Inches(0.75), verdict, size=Pt(12.5), color=TEXT)
 
 
+def build_hero_card(slide, left, top, width, height, number, caption) -> None:
+    frame = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left, top, width, height)
+    frame.adjustments[0] = 0.06
+    frame.fill.solid()
+    frame.fill.fore_color.rgb = WHITE
+    frame.line.color.rgb = BORDER
+    frame.line.width = Pt(1)
+    frame.shadow.inherit = False
+    add_textbox(slide, left, top + Inches(0.6), width, Inches(0.75), number, size=Pt(36), color=NAVY, bold=True, align=PP_ALIGN.CENTER)
+    cap_box = slide.shapes.add_textbox(left + Inches(0.3), top + Inches(1.4), width - Inches(0.6), Inches(1.0))
+    tf = cap_box.text_frame
+    tf.word_wrap = True
+    for i, line in enumerate(caption.split("\n")):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = PP_ALIGN.CENTER
+        run = p.add_run()
+        run.text = line
+        run.font.size = Pt(12)
+        run.font.color.rgb = MUTED
+        run.font.name = FONT
+
+
 def build_class_card(slide, left, top, width, height, class_name, pct_text, *, flagged: bool) -> None:
     frame = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left, top, width, height)
     frame.adjustments[0] = 0.1
@@ -369,6 +391,26 @@ def build_lamp_glass_slide(prs: Presentation) -> None:
     )
 
 
+def build_cross_check_slide(prs: Presentation) -> None:
+    slide = new_slide(prs, "PART ONE, VALIDATION", "Same Pattern, Measured a Second Way")
+    usable_width = prs.slide_width - 2 * MARGIN
+    gap = Inches(0.3)
+    card_width = (usable_width - 2 * gap) / 3
+    top = Inches(1.7)
+    height = Inches(2.1)
+    build_hero_card(slide, MARGIN, top, card_width, height, "97.7%", "agreement with teacher-forced,\nsame 390 images")
+    build_hero_card(slide, MARGIN + card_width + gap, top, card_width, height, "0 / 390", "images where the model's\nanswer did not parse")
+    build_hero_card(slide, MARGIN + 2 * (card_width + gap), top, card_width, height, "37 min", "real generation vs. 3.56 hours\nfor teacher-forced")
+    add_textbox(
+        slide, MARGIN, top + height + Inches(0.4), usable_width, Inches(1.3),
+        "Re-answered the same 390 images by letting the model actually generate text, instead of comparing six "
+        "candidate answers. Both headline findings reproduce: crack to dent at 32.3% (was 35.4%), lamp broken "
+        "to glass shatter at 46.2% (was 44.6%), lamp broken accuracy still 10.8% either way. The forced-choice "
+        "method is not distorting the model's real answer.",
+        size=Pt(13.5), color=TEXT,
+    )
+
+
 def build_open_question_part1_slide(prs: Presentation) -> None:
     slide = new_slide(prs, "PART ONE, FOR DISCUSSION", "Which Pair Do We Chase First?")
     usable_width = prs.slide_width - 2 * MARGIN
@@ -454,6 +496,7 @@ CLOSING_BULLETS = [
     "lamp broken is mistaken for glass shatter even more, and has the worst accuracy of the six classes.",
     "The measurement method matches pruning_validation_v2.py's, and the larger sample reproduces its earlier "
     "per-class accuracy numbers.",
+    "Cross-checked against real generation on the same 390 images: 97.7% agreement, both findings reproduce.",
 ]
 
 
@@ -488,6 +531,7 @@ def main() -> int:
     build_accuracy_overview_slide(prs)
     build_crack_dent_slide(prs)
     build_lamp_glass_slide(prs)
+    build_cross_check_slide(prs)
     build_open_question_part1_slide(prs)
 
     new_part_divider(prs, "PART TWO", "Where Could the Neuron Tool Go Next?")

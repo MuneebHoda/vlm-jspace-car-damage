@@ -59,7 +59,17 @@ teacher-forced方法逼模型只能在六個已知答案裡選一個,結構上�
 
 為了交叉驗證,寫了`scratch_confusion_matrix_generation.py`,拿同樣的390張圖、同樣的prompt,改成真的讓模型生成文字,比對生成出來的答案是不是跟teacher-forced方法選的一樣。比對邏輯允許簡單複數形式(例如"dents"算對應到dent),但不做更寬的模糊比對,避免把類別搞混。
 
-**狀態:腳本已經寫完、驗證過語法跟import、推上去了,但實際在Colab上還沒成功跑完。** 第一次卡在`experiments/results/`資料夾沒有進git,換了一個新的Colab runtime之後裡面是空的,找不到前一次teacher-forced跑出來的`confusion_matrix_results.json`。後來上傳了舊的輸出檔,但不小心傳成整包zip而不是裡面單一的json,目前卡在要把zip解開的步驟。預期跑起來會比teacher-forced的3.56小時快很多(每張圖只需要一次生成,而不是六次完整的forward pass),但還沒有實際跑完驗證這個估計。
+**狀態:已經跑完了。** 過程中遇到兩個小插曲:換了一個新的Colab runtime之後,`experiments/results/`資料夾是空的(這個資料夾沒進git),找不到前一次teacher-forced跑出來的`confusion_matrix_results.json`;後來上傳舊的輸出檔時,不小心傳成整包zip而不是裡面單一的json,解壓縮之後才接上。
+
+跑完花了2228秒(約37分鐘),比teacher-forced的3.56小時快了約5.7倍,跟原本估計的方向一致。
+
+結果:
+- 整體正確率68.7%,跟teacher-forced的68.5%幾乎一樣
+- 六類逐一比對,正確率數字幾乎全部一致(crack 44.6%、dent 83.1%、glass shatter 100%、lamp broken 10.8%、tire flat 93.8%,scratch兩邊差0.015(78.5% vs 80.0%))
+- **0張圖沒解析出來**,模型每次都照指示從六個類別裡選一個答,沒有答非所問的情況
+- **跟teacher-forced的整體一致率97.7%**,逐類別最低的是crack(93.8%)跟scratch(95.4%),其餘都在96%以上
+
+更重要的是,第三節的兩個關鍵發現在生成版本裡原封不動重現:crack→dent這次是32.3%(21/65,teacher-forced是35.4%),dent→crack兩邊都是0%;lamp broken→glass shatter這次是46.2%(30/65,teacher-forced是44.6%),lamp broken正確率兩邊都是10.8%。等於用完全不同的量測方式把這兩個發現又確認了一次,teacher-forced方法「逼模型六選一會不會扭曲真實答案」這個疑慮,現在有實際數據可以回答:不會,兩種方法幾乎一致。
 
 ### logprob margin目前沒存
 
