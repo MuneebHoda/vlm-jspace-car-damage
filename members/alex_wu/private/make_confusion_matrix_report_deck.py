@@ -411,8 +411,36 @@ def build_cross_check_slide(prs: Presentation) -> None:
     )
 
 
+def build_neuron_probe_slide(prs: Presentation) -> None:
+    slide = new_slide(prs, "PART ONE, KEY FINDING", "Targeted Neurons Beat Random Ones, 46% to 0%")
+    usable_width = prs.slide_width - 2 * MARGIN
+    gap = Inches(0.3)
+    card_width = (usable_width - 2 * gap) / 3
+    top = Inches(1.7)
+    height = Inches(2.0)
+    build_hero_card(slide, MARGIN, top, card_width, height, "6 / 13", "testable crack images where\nclosing specific neurons flipped crack to dent")
+    build_hero_card(slide, MARGIN + card_width + gap, top, card_width, height, "0 / 30", "same-size random neuron sets\nthat caused the same flip")
+    build_hero_card(slide, MARGIN + 2 * (card_width + gap), top, card_width, height, "1-8", "neurons needed to flip,\nmedian around 2-3")
+    add_textbox(
+        slide, MARGIN, top + height + Inches(0.3), usable_width, Inches(1.5),
+        "For each crack image the model already classified correctly, a live gradient ranking picked the 20 "
+        "neurons most tied to crack, then closed the ones helping crack more than dent, one at a time, until "
+        "dent overtook crack. 6 of 13 testable images flipped this way, 5 confirmed dent as the true winner "
+        "across all six classes. A same-size random neuron set never produced the same flip, in 30 tries. "
+        "7 of the 13 images never flipped even with every candidate neuron closed, so this is real but not "
+        "universal.",
+        size=Pt(13), color=TEXT,
+    )
+    build_boxed_note(
+        slide, prs, "STILL RUNNING",
+        ["The result file was lost to a Colab runtime reset before download. Rerunning just the 6 flipped "
+         "images now, to check whether the same 2-3 neurons recur across images or each one is different."],
+        top=Inches(5.7), height=Inches(1.4),
+    )
+
+
 def build_open_question_part1_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "PART ONE, FOR DISCUSSION", "Which Pair Do We Chase First?")
+    slide = new_slide(prs, "PART ONE, FOR DISCUSSION", "Same Probe for lamp broken / glass shatter?")
     usable_width = prs.slide_width - 2 * MARGIN
     gap = Inches(0.4)
     card_width = (usable_width - gap) / 2
@@ -431,14 +459,14 @@ def build_open_question_part1_slide(prs: Presentation) -> None:
         add_bullets(slide, left + Inches(0.3), top + Inches(0.85), card_width - Inches(0.6), height - Inches(1.1), lines, size=Pt(13), color=TEXT)
 
     option_card(MARGIN, "crack / dent", [
-        "Confirmed, asymmetric, one-directional.",
-        "Neuron probe script already written and pushed, ready to run.",
+        "Done. 46% targeted vs. 0% random control, on a widened 35-image pool.",
+        "Next: confirm whether the same neurons recur across images.",
     ])
     option_card(MARGIN + card_width + gap, "lamp broken / glass shatter", [
-        "Confirmed, bigger effect size than crack/dent.",
-        "No matching probe script yet, same logic, would need writing.",
+        "Confirmed in the confusion matrix, bigger effect size than crack/dent.",
+        "Baseline accuracy is only 10.8%, so the held-out set gives almost no testable images without a redesign.",
     ])
-    build_boxed_note(slide, prs, "OPEN QUESTION", ["This is the call we want to make with the room today."])
+    build_boxed_note(slide, prs, "OPEN QUESTION", ["Widen the pool and accept a thin sample, or reframe the question for lamp broken entirely? This is the call we want to make with the room today."])
 
 
 # ---------------------------------------------------------------------------
@@ -446,7 +474,7 @@ def build_open_question_part1_slide(prs: Presentation) -> None:
 
 
 APPLICATIONS = [
-    "Confusion-neuron diagnosis -- crack/dent confirmed, method defined.",
+    "Confusion-neuron diagnosis -- crack/dent confirmed, targeted neurons beat random control 46% to 0%.",
     "Trade-off rebalancing dial -- concept only, needs continuous strength, not just on/off.",
     "Self-explanation audit -- stated reasoning vs. measured cause, demo 3 already exists.",
     "Mislabeled-data detection, model-version regression checks -- not yet tried.",
@@ -497,17 +525,19 @@ CLOSING_BULLETS = [
     "The measurement method matches pruning_validation_v2.py's, and the larger sample reproduces its earlier "
     "per-class accuracy numbers.",
     "Cross-checked against real generation on the same 390 images: 97.7% agreement, both findings reproduce.",
+    "Closing specific neurons flips crack to dent far more often than closing a random same-size set, "
+    "46% against 0%, though not on every image.",
 ]
 
 
 def build_closing_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "WHERE THIS LEAVES US", "Two Real Findings, Three Open Questions")
+    slide = new_slide(prs, "WHERE THIS LEAVES US", "Three Real Findings, Three Open Questions")
     usable_width = prs.slide_width - 2 * MARGIN
     add_bullets(slide, MARGIN, Inches(1.6), usable_width, Inches(2.2), CLOSING_BULLETS, size=Pt(14.5), color=TEXT)
     build_boxed_note(
         slide, prs, "OPEN QUESTIONS FOR TODAY",
         [
-            "Chase crack/dent first (script ready) or lamp broken/glass shatter first (bigger effect)?",
+            "lamp broken/glass shatter: widen the pool and accept a thinner sample, or reframe the question entirely?",
             "Build the continuous suppression dial now, or wait until a confirmed use case needs it?",
             "Does the 8-minute demo split match what the room wants to see?",
         ],
@@ -532,6 +562,7 @@ def main() -> int:
     build_crack_dent_slide(prs)
     build_lamp_glass_slide(prs)
     build_cross_check_slide(prs)
+    build_neuron_probe_slide(prs)
     build_open_question_part1_slide(prs)
 
     new_part_divider(prs, "PART TWO", "Where Could the Neuron Tool Go Next?")
