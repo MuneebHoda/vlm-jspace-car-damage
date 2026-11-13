@@ -38,6 +38,19 @@ Only tests the crack->dent direction (not the reverse, dent->crack) --
 scope was deliberately kept to one direction for this first pass; worth
 revisiting if this direction's results are promising.
 
+Pool size: the original 15-image held-out set alone is too thin for this
+-- confusion_matrix_results.json shows only 6 of those 15 crack images
+actually start out baseline-correct (step 1 skips the rest), so the
+crossover-vs-random-control comparison this spike exists to make would
+rest on n=6. Widened to the held-out 15 plus 20 extra crack images
+(same no-leakage reasoning as scratch_confusion_matrix.py's expansion --
+step 2's gradient ranking is a live per-image computation, not a reuse
+of the previously-selected/verified neuron list, so pulling more images
+from train/validation/test carries no leakage risk here either), for an
+expected ~16 baseline-correct images at crack's real 44.6% baseline
+accuracy -- a compromise between the thin 15-image pool (~45 min) and
+the full 65-image confusion-matrix pool (~3.4 hours).
+
 Usage:
     uv run python -m members.alex_wu.private.scratch_confusion_neuron_probe
 """
@@ -65,7 +78,7 @@ from members.alex_wu.private.scratch_neuron_heatmap_demo import (
     predict_class,
 )
 from vlm_jspace.config import load_config
-from vlm_jspace.data.cardd import load_cardd_split
+from vlm_jspace.data.cardd import Split, load_cardd_split
 from vlm_jspace.models.qwen_vl import (
     PINNED_QWEN_3B,
     inspect_qwen_architecture,
@@ -79,6 +92,8 @@ INTERMEDIATE_SIZE = 11008
 MAX_CANDIDATE_NEURONS = 20  # matches the demo's live top-20 pool
 N_RANDOM_DRAWS = 5
 RANDOM_SEED = 0
+EXTRA_CRACK_IMAGES = 20  # on top of the 15 held-out, for ~16 baseline-correct at a 44.6% base rate
+SPLITS: tuple[Split, ...] = ("train", "validation", "test")
 HELD_OUT_PATH = Path(__file__).parent / "scratch_pruning_held_out_images.json"
 RESULTS_PATH = (
     Path(__file__).parent.parent
@@ -106,8 +121,15 @@ def main() -> int:
     model = load_qwen_model(PINNED_QWEN_3B, device=device, dtype=dtype)
     architecture = inspect_qwen_architecture(model)
     tokenizer = processor.tokenizer
-    split = load_cardd_split(config.paths.cardd_root, "validation")
-    by_identity = {img.identity: img for img in split.images}
+
+    by_identity: dict[str, object] = {}
+    crack_pool: list[str] = []
+    for split_name in SPLITS:
+        split = load_cardd_split(config.paths.cardd_root, split_name)
+        for img in split.images:
+            by_identity[img.identity] = img
+            if img.eligible and len(img.labels) == 1 and img.labels[0] == "crack":
+                crack_pool.append(img.identity)
 
     labels = ", ".join(f'"{label}"' for label in CLASS_PROXY_WORDS)
     prompt = FORCED_CHOICE_PROMPT_TEMPLATE.format(labels=labels)
@@ -116,10 +138,18 @@ def main() -> int:
 
     with HELD_OUT_PATH.open() as f:
         held_out = json.load(f)
-    crack_identities = held_out["crack"]
-    print(f"probing {len(crack_identities)} held-out crack images for a crack->dent confusion circuit")
+    held_out_crack = held_out["crack"]
 
     rng = random.Random(RANDOM_SEED)
+    extra_pool = sorted(set(crack_pool) - set(held_out_crack))
+    n_extra = min(EXTRA_CRACK_IMAGES, len(extra_pool))
+    extra = rng.sample(extra_pool, n_extra)
+    crack_identities = held_out_crack + extra
+    print(
+        f"probing {len(crack_identities)} crack images ({len(held_out_crack)} held-out + "
+        f"{n_extra}/{len(extra_pool)} extra) for a crack->dent confusion circuit"
+    )
+
     per_image: list[dict] = []
 
     for idx, identity in enumerate(crack_identities, start=1):
@@ -271,6 +301,9 @@ def main() -> int:
         "note": "crack->dent direction only -- reverse (dent->crack) not tested this pass",
         "_meta": {
             "n_crack_images": n_total,
+            "n_held_out": len(held_out_crack),
+            "n_extra_sampled": n_extra,
+            "n_extra_available": len(extra_pool),
             "n_skipped_baseline_not_crack": n_skipped,
             "n_crossed_over": n_crossed,
             "n_confirmed_true_argmax_dent": n_crossed_to_dent_argmax,
