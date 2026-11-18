@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Neuron Explorer</title>
+<link rel="stylesheet" href="/static/shell.css">
+<style>
+  main { max-width: 1180px; margin: 0 auto; padding: 36px 28px 72px; }
+
+  .page-head { margin-bottom: 28px; }
+  h1 { font-size: 24px; color: var(--navy); margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; max-width: 640px; line-height: 1.5; }
+
+  .controls {
+    display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;
+    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; margin-bottom: 24px; box-shadow: var(--shadow);
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  select {
+    font-family: inherit; font-size: 13.5px; font-weight: 500; color: var(--text);
+    padding: 9px 36px 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px;
+    background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7486' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+    appearance: none; cursor: pointer; min-width: 150px;
+    transition: border-color 0.15s ease;
+  }
+  select:hover { border-color: var(--navy); }
+  select:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(15, 42, 85, 0.1); }
+
+  button.primary {
+    font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--white);
+    background: linear-gradient(180deg, var(--navy-light), var(--navy));
+    border: none; border-radius: 8px; padding: 10px 20px; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 42, 85, 0.25);
+    transition: filter 0.15s ease, transform 0.1s ease;
+  }
+  button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+  button.primary:active:not(:disabled) { transform: translateY(1px); }
+  button.primary:disabled { opacity: 0.55; cursor: default; }
+
+  .layout { display: flex; gap: 20px; align-items: flex-start; }
+
+  .panel {
+    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; box-shadow: var(--shadow);
+  }
+  .panel h2 {
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--orange-text);
+    text-transform: uppercase; margin: 0 0 18px; display: flex; align-items: center; gap: 8px;
+  }
+  .panel h2::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--orange); }
+
+  .result-panel { flex: 0 0 340px; position: sticky; top: 76px; }
+  .list-panel { flex: 1 1 auto; min-width: 0; }
+
+  .class-bar-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+  .class-bar-row .name { width: 92px; font-size: 12.5px; font-weight: 600; flex-shrink: 0; text-transform: capitalize; }
+  .class-bar-row.top .name { color: var(--orange-text); }
+  .class-bar-track { flex: 1; height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .class-bar-fill { height: 100%; border-radius: 999px; background: var(--navy); transition: width 0.25s cubic-bezier(.3,.8,.4,1); }
+  .class-bar-row.top .class-bar-fill { background: var(--orange); }
+  .class-bar-row .val { width: 54px; text-align: right; font-size: 11px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; }
+
+  .closed-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .closed-chip-row .caption { width: 100%; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+  .chip {
+    font-size: 11.5px; font-weight: 600; color: var(--navy); background: var(--orange-soft);
+    border: 1px solid #f6d2bb; border-radius: 999px; padding: 3px 10px;
+  }
+
+  .neuron-row {
+    display: flex; align-items: center; gap: 12px; padding: 10px 10px; border-radius: 9px;
+    cursor: pointer; transition: background 0.1s ease;
+  }
+  .neuron-row:hover { background: var(--bg); }
+  .neuron-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--navy); cursor: pointer; flex-shrink: 0; }
+  .neuron-row .nid { width: 92px; font-size: 13px; font-weight: 600; font-family: "IBM Plex Mono", monospace; flex-shrink: 0; }
+  .neuron-row .role {
+    width: 78px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    flex-shrink: 0; padding: 3px 0;
+  }
+  .neuron-row .role.supportive { color: var(--orange-text); }
+  .neuron-row .role.inhibitory { color: var(--navy); }
+  .neuron-bar-track { flex: 1; height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .neuron-bar-fill { height: 100%; border-radius: 999px; }
+  .neuron-row .delta { width: 64px; text-align: right; font-size: 11px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; }
+  .neuron-row + .neuron-row { border-top: 1px solid var(--border); }
+
+  .empty { color: var(--muted); font-size: 13px; padding: 8px 2px; }
+
+  @media (max-width: 860px) {
+    .layout { flex-direction: column; }
+    .result-panel { flex-basis: auto; width: 100%; position: static; }
+  }
+</style>
+</head>
+<body>
+<nav class="tool-nav">
+  <span class="tool-brand">Neuron Tool</span>
+  <a href="/" class="nav-link">Overview</a>
+  <a href="/tabs/neuron-explorer/" class="nav-link active">Neuron Explorer</a>
+</nav>
+
+<main>
+  <div class="page-head">
+    <h1>Neuron Explorer</h1>
+    <p class="sub">Rank the neurons tied to a class on one photo, then click any of them to close it and watch all six classes' logprobs change live.</p>
+  </div>
+
+  <div class="controls">
+    <div class="field">
+      <label for="class-select">Class</label>
+      <select id="class-select"></select>
+    </div>
+    <div class="field">
+      <label for="image-select">Photo</label>
+      <select id="image-select"></select>
+    </div>
+    <div class="field">
+      <label for="topk-select">Candidates</label>
+      <select id="topk-select">
+        <option value="10">Top 10</option>
+        <option value="20" selected>Top 20</option>
+        <option value="30">Top 30</option>
+      </select>
+    </div>
+    <button class="primary" id="rank-btn">Rank neurons</button>
+  </div>
+
+  <div class="layout">
+    <div class="panel result-panel">
+      <h2>All 6 classes</h2>
+      <div id="class-bars"><p class="empty">Rank neurons to see the baseline, then toggle neurons to watch it change.</p></div>
+      <div id="closed-chips" class="closed-chip-row" style="display:none">
+        <span class="caption">Closed neurons</span>
+      </div>
+    </div>
+
+    <div class="panel list-panel">
+      <h2>Candidate neurons, ranked by |effect| on the selected class</h2>
+      <div id="neuron-list"><p class="empty">Pick a class and photo, then click "Rank neurons."</p></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const classSelect = document.getElementById('class-select');
+const imageSelect = document.getElementById('image-select');
+const topkSelect = document.getElementById('topk-select');
+const rankBtn = document.getElementById('rank-btn');
+const classBarsEl = document.getElementById('class-bars');
+const neuronListEl = document.getElementById('neuron-list');
+const closedChipsEl = document.getElementById('closed-chips');
+
+let currentIdentity = null;
+let currentNeurons = [];
+let closedIds = new Set();
+
+async function loadClasses() {
+  const res = await fetch('/tabs/neuron-explorer/api/classes');
+  const data = await res.json();
+  classSelect.innerHTML = data.classes.map(c => `<option value="${c}">${c}</option>`).join('');
+  await loadImages();
+}
+
+async function loadImages() {
+  const res = await fetch(`/tabs/neuron-explorer/api/images?damage_class=${encodeURIComponent(classSelect.value)}`);
+  const data = await res.json();
+  imageSelect.innerHTML = data.identities.length
+    ? data.identities.map(id => `<option value="${id}">${id}</option>`).join('')
+    : '<option value="">(no cleared photo for this class)</option>';
+}
+
+function logprobToBarPct(v) {
+  // Illustrative, not a true probability -- same scaling convention as the
+  // weekly-checkin deck's slider mockup, just so the bars stay on-screen.
+  return Math.max(2, Math.min(100, ((v + 4) / 4) * 100));
+}
+
+function renderClassBars(logprobs) {
+  const entries = Object.entries(logprobs).sort((a, b) => b[1] - a[1]);
+  const topClass = entries[0][0];
+  classBarsEl.innerHTML = entries.map(([cls, val]) => `
+    <div class="class-bar-row ${cls === topClass ? 'top' : ''}">
+      <span class="name">${cls}</span>
+      <div class="class-bar-track"><div class="class-bar-fill" style="width:${logprobToBarPct(val)}%"></div></div>
+      <span class="val">${val.toFixed(3)}</span>
+    </div>
+  `).join('');
+}
+
+function maxAbsDelta() {
+  return Math.max(...currentNeurons.map(n => Math.abs(n.delta)), 0.001);
+}
+
+function renderNeurons() {
+  const maxDelta = maxAbsDelta();
+  neuronListEl.innerHTML = currentNeurons.map(n => {
+    const pct = Math.round((Math.abs(n.delta) / maxDelta) * 100);
+    const checked = closedIds.has(n.id) ? 'checked' : '';
+    return `
+      <label class="neuron-row">
+        <input type="checkbox" data-id="${n.id}" ${checked}>
+        <span class="nid">neuron ${n.id}</span>
+        <span class="role ${n.role}">${n.role}</span>
+        <div class="neuron-bar-track"><div class="neuron-bar-fill" style="width:${pct}%; background:${n.role === 'supportive' ? 'var(--orange)' : 'var(--navy)'}"></div></div>
+        <span class="delta">${n.delta.toFixed(3)}</span>
+      </label>
+    `;
+  }).join('');
+  neuronListEl.querySelectorAll('input[type=checkbox]').forEach(box => {
+    box.addEventListener('change', onToggleNeuron);
+  });
+}
+
+function renderClosedChips() {
+  if (closedIds.size === 0) {
+    closedChipsEl.style.display = 'none';
+    return;
+  }
+  closedChipsEl.style.display = 'flex';
+  const chips = Array.from(closedIds).map(id => `<span class="chip">neuron ${id}</span>`).join('');
+  closedChipsEl.innerHTML = `<span class="caption">Closed neurons</span>${chips}`;
+}
+
+async function onToggleNeuron(e) {
+  const id = Number(e.target.dataset.id);
+  if (e.target.checked) closedIds.add(id); else closedIds.delete(id);
+  renderClosedChips();
+  await applyAblation();
+}
+
+async function applyAblation() {
+  if (!currentIdentity) return;
+  const res = await fetch('/tabs/neuron-explorer/api/ablate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ identity: currentIdentity, neuron_ids: Array.from(closedIds) }),
+  });
+  const data = await res.json();
+  renderClassBars(data.logprobs);
+}
+
+async function onRank() {
+  const identity = imageSelect.value;
+  if (!identity) return;
+  currentIdentity = identity;
+  closedIds = new Set();
+  renderClosedChips();
+  rankBtn.disabled = true;
+  rankBtn.textContent = 'Ranking (runs a live gradient pass)...';
+  try {
+    const res = await fetch(`/tabs/neuron-explorer/api/rank?identity=${encodeURIComponent(identity)}&damage_class=${encodeURIComponent(classSelect.value)}&top_k=${topkSelect.value}`);
+    const data = await res.json();
+    currentNeurons = data.neurons;
+    renderClassBars(data.baseline);
+    renderNeurons();
+  } finally {
+    rankBtn.disabled = false;
+    rankBtn.textContent = 'Rank neurons';
+  }
+}
+
+classSelect.addEventListener('change', loadImages);
+rankBtn.addEventListener('click', onRank);
+loadClasses();
+</script>
+</body>
+</html>

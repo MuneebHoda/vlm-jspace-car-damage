@@ -1,0 +1,124 @@
+"""Model backend abstraction. One implementation today, LocalQwenBackend,
+wrapping vlm_jspace's and members/alex_wu's already-verified model-loading
+and ablation code (nothing here reimplements the math). A future
+RemoteBackend would implement the same interface against a hosted
+inference service -- no tab would need to change to use it. See
+docs/neuron-tool-architecture.md.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Protocol
+
+import torch
+from PIL import Image
+
+from members.alex_wu.experiments.stage0_cardd_baseline import resolve_device
+from members.alex_wu.experiments.stage1_jlens_pilot import CLASS_PROXY_WORDS
+from members.alex_wu.experiments.stage2_lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
+from members.alex_wu.experiments.stage3a_neuron_attribution import top_k_neuron_indices
+from members.alex_wu.experiments.stage3e_two_word_neuron_attribution import (
+    joint_ablate_neurons_logprob,
+    joint_neuron_gradients,
+)
+from members.alex_wu.private.scratch_neuron_heatmap_demo import TARGET_TOKEN_SEQUENCES
+from vlm_jspace.config import load_config
+from vlm_jspace.models.qwen_vl import (
+    PINNED_QWEN_3B,
+    PreparedQwenInput,
+    inspect_qwen_architecture,
+    load_qwen_model,
+    load_qwen_processor,
+    prepare_qwen_input,
+)
+
+DEFAULT_LAYER = 34  # matches scratch_neuron_heatmap_demo.DEMO_LAYER and every probe script
+CLASSES: list[str] = list(TARGET_TOKEN_SEQUENCES.keys())
+
+_TORCH_DTYPES: dict[str, torch.dtype] = {
+    "bfloat16": torch.bfloat16,
+    "float16": torch.float16,
+    "float32": torch.float32,
+}
+
+_REPO_ROOT = Path(__file__).parent.parent
+_DEV_CONFIG_PATH = _REPO_ROOT / "members" / "alex_wu" / "experiments" / "dev-alex.toml"
+
+
+@dataclass(frozen=True)
+class NeuronScore:
+    neuron_id: int
+    delta: float  # positive = supportive (closing it hurts the target class); negative = inhibitory
+
+
+class ModelBackend(Protocol):
+    def predict(
+        self, image: Image.Image, *, closed_neurons: dict[int, list[int]] | None = None
+    ) -> dict[str, float]: ...
+
+    def rank_neurons(
+        self, image: Image.Image, *, target_class: str, layer: int = DEFAULT_LAYER, top_k: int = 20
+    ) -> list[NeuronScore]: ...
+
+
+class LocalQwenBackend:
+    """Loads the model ONCE at construction and keeps it resident -- reloading
+    per request would be unusably slow (same reasoning as demo_server.py's
+    DemoState). Only supports ablating one layer at a time (DEFAULT_LAYER),
+    matching every existing probe script's scope.
+    """
+
+    def __init__(self) -> None:
+        config = load_config(_DEV_CONFIG_PATH)
+        if config.paths.cardd_root is None:
+            raise RuntimeError("set CARDD_ROOT before starting the tool")
+        self.device = resolve_device(config.model.device)
+        dtype = _TORCH_DTYPES[config.model.dtype]
+        self.processor = load_qwen_processor(PINNED_QWEN_3B)
+        self.model = load_qwen_model(PINNED_QWEN_3B, device=self.device, dtype=dtype)
+        self.architecture = inspect_qwen_architecture(self.model)
+        labels = ", ".join(f'"{label}"' for label in CLASS_PROXY_WORDS)
+        self.prompt = FORCED_CHOICE_PROMPT_TEMPLATE.format(labels=labels)
+
+    def _prepare(self, image: Image.Image) -> PreparedQwenInput:
+        return prepare_qwen_input(self.processor, self.model.config, self.prompt, image=image)
+
+    def predict(
+        self, image: Image.Image, *, closed_neurons: dict[int, list[int]] | None = None
+    ) -> dict[str, float]:
+        prepared = self._prepare(image)
+        neuron_indices = (closed_neurons or {}).get(DEFAULT_LAYER, [])
+        logprobs: dict[str, float] = {}
+        for cls, tok_ids in TARGET_TOKEN_SEQUENCES.items():
+            logprobs[cls] = joint_ablate_neurons_logprob(
+                self.model, prepared, self.architecture, layer=DEFAULT_LAYER,
+                neuron_indices=neuron_indices, target_token_ids=tok_ids, device=self.device,
+            )
+        return logprobs
+
+    def rank_neurons(
+        self, image: Image.Image, *, target_class: str, layer: int = DEFAULT_LAYER, top_k: int = 20
+    ) -> list[NeuronScore]:
+        prepared = self._prepare(image)
+        target_tokens = TARGET_TOKEN_SEQUENCES[target_class]
+        with torch.enable_grad():
+            gradients = joint_neuron_gradients(
+                self.model, prepared, self.architecture, layer=layer,
+                target_token_ids=target_tokens, device=self.device,
+            )
+        candidates = top_k_neuron_indices(gradients, top_k)
+        baseline = joint_ablate_neurons_logprob(
+            self.model, prepared, self.architecture, layer=layer,
+            neuron_indices=[], target_token_ids=target_tokens, device=self.device,
+        )
+        scores = []
+        for n in candidates:
+            solo = joint_ablate_neurons_logprob(
+                self.model, prepared, self.architecture, layer=layer,
+                neuron_indices=[n], target_token_ids=target_tokens, device=self.device,
+            )
+            scores.append(NeuronScore(neuron_id=n, delta=baseline - solo))
+        scores.sort(key=lambda s: -abs(s.delta))
+        return scores
