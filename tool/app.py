@@ -68,16 +68,16 @@ def shell() -> str:
 <style>
   main {{ max-width: 760px; margin: 0 auto; padding: 56px 24px; }}
   .eyebrow {{ font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--orange-text); text-transform: uppercase; margin: 0 0 8px; }}
-  h1 {{ color: var(--navy); font-size: 25px; margin: 0 0 10px; letter-spacing: -0.01em; }}
+  h1 {{ color: var(--text); font-size: 25px; margin: 0 0 10px; letter-spacing: -0.01em; }}
   .lead {{ color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 540px; margin: 0 0 32px; }}
   .tab-card {{
     display: flex; align-items: center; gap: 14px;
-    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 16px 20px; margin-bottom: 10px; text-decoration: none; color: var(--navy);
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 20px; margin-bottom: 10px; text-decoration: none; color: var(--text);
     box-shadow: var(--shadow); transition: border-color 0.15s ease, transform 0.1s ease;
   }}
-  .tab-card:hover {{ border-color: var(--navy); transform: translateX(2px); }}
-  .tab-card-icon {{ width: 10px; height: 10px; border-radius: 3px; background: var(--orange); flex-shrink: 0; }}
+  .tab-card:hover {{ border-color: var(--orange); transform: translateX(2px); }}
+  .tab-card-icon {{ width: 10px; height: 10px; border-radius: 3px; background: var(--orange); flex-shrink: 0; box-shadow: 0 0 10px rgba(242, 103, 34, 0.6); }}
   .tab-card-body {{ display: flex; flex-direction: column; gap: 2px; flex: 1; }}
   .tab-card-body strong {{ font-size: 14.5px; }}
   .tab-card-body span {{ font-size: 11.5px; color: var(--muted); font-family: "IBM Plex Mono", monospace; }}

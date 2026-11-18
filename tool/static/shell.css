@@ -1,19 +1,24 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap');
 
 :root {
-  --navy: #0f2a55;
-  --navy-light: #1c3c73;
+  --bg: #0a0c11;
+  --panel: #14171f;
+  --panel-2: #1b1f29;
+  --border: #262b37;
+  --border-strong: #393f4f;
+  --muted: #8b93a6;
+  --text: #e9ebf1;
+  --blue: #5b9dff;
+  --blue-soft: rgba(91, 157, 255, 0.14);
   --orange: #f26722;
-  --orange-text: #b8460e;
-  --orange-soft: #fcebe0;
-  --bg: #f4f6fa;
-  --white: #ffffff;
-  --border: #e3e7ef;
-  --border-strong: #c9d1e0;
-  --muted: #6b7486;
-  --text: #1c2740;
-  --shadow: 0 1px 2px rgba(15, 42, 85, 0.04), 0 8px 24px -12px rgba(15, 42, 85, 0.14);
+  --orange-text: #ff9256;
+  --orange-soft: rgba(242, 103, 34, 0.16);
+  --good: #34d399;
+  --good-soft: rgba(52, 211, 153, 0.14);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -24px rgba(0, 0, 0, 0.75);
   --radius: 14px;
+  --glass-bg: rgba(20, 23, 31, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.08);
 }
 
 * { box-sizing: border-box; }
@@ -26,7 +31,10 @@ html, body {
 body {
   font-family: "IBM Plex Sans", system-ui, sans-serif;
   background: var(--bg);
-  background-image: radial-gradient(circle at 15% 0%, rgba(15, 42, 85, 0.03), transparent 45%);
+  background-image:
+    radial-gradient(circle at 12% -10%, rgba(242, 103, 34, 0.08), transparent 40%),
+    radial-gradient(circle at 88% 0%, rgba(91, 157, 255, 0.06), transparent 45%);
+  background-attachment: fixed;
   color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
@@ -36,16 +44,18 @@ body {
   align-items: center;
   gap: 2px;
   padding: 0 28px;
-  background: linear-gradient(180deg, var(--navy) 0%, #0b2347 100%);
+  background: rgba(10, 12, 17, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   height: 60px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 6px 18px -10px rgba(15, 42, 85, 0.5);
+  border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 10;
 }
 
 .tool-brand {
-  color: var(--white);
+  color: var(--text);
   font-weight: 700;
   font-size: 15px;
   letter-spacing: 0.01em;
@@ -61,11 +71,12 @@ body {
   height: 9px;
   border-radius: 3px;
   background: var(--orange);
+  box-shadow: 0 0 12px rgba(242, 103, 34, 0.7);
   display: inline-block;
 }
 
 .nav-link {
-  color: #a9b6cf;
+  color: var(--muted);
   text-decoration: none;
   font-size: 13.5px;
   font-weight: 600;
@@ -75,13 +86,13 @@ body {
 }
 
 .nav-link:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--white);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
 }
 
 .nav-link.active {
-  background: rgba(242, 103, 34, 0.16);
-  color: #ffd7bd;
+  background: var(--orange-soft);
+  color: var(--orange-text);
 }
 
 .tool-redirect {

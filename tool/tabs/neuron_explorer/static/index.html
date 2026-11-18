@@ -4,39 +4,41 @@
 <meta charset="utf-8">
 <title>Neuron Explorer</title>
 <link rel="stylesheet" href="/static/shell.css">
+<script src="https://cdn.tailwindcss.com/3.4.13"></script>
 <style>
   main { max-width: 1040px; margin: 0 auto; padding: 36px 28px 72px; }
 
   .page-head { margin-bottom: 28px; }
-  h1 { font-size: 24px; color: var(--navy); margin: 0 0 6px; letter-spacing: -0.01em; }
+  h1 { font-size: 24px; color: var(--text); margin: 0 0 6px; letter-spacing: -0.01em; }
   .sub { color: var(--muted); font-size: 14px; margin: 0; max-width: 640px; line-height: 1.5; }
 
   /* ---- step structure: one block per step, hidden until its turn ---- */
   .step { margin-bottom: 18px; }
   .step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
   .step-badge {
-    width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: var(--white);
+    width: 26px; height: 26px; border-radius: 50%; background: var(--blue); color: #0a0c11;
     font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
+    flex-shrink: 0; box-shadow: 0 0 14px rgba(91, 157, 255, 0.35);
   }
-  .step[data-done="true"] .step-badge { background: var(--orange); }
-  .step-title { font-size: 15.5px; font-weight: 700; color: var(--navy); }
+  .step[data-done="true"] .step-badge { background: var(--orange); box-shadow: 0 0 14px rgba(242, 103, 34, 0.45); }
+  .step-title { font-size: 15.5px; font-weight: 700; color: var(--text); }
   .status-pill {
     margin-left: auto; font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 999px;
-    background: var(--bg); color: var(--muted); display: inline-flex; align-items: center; gap: 6px;
+    background: var(--panel-2); color: var(--muted); display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border);
   }
   .status-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-  .status-pill.running { background: var(--orange-soft); color: var(--orange-text); }
+  .status-pill.running { background: var(--orange-soft); color: var(--orange-text); border-color: transparent; }
   .status-pill.running .dot { animation: pulse 1s infinite; }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-  .status-pill.done { background: #e9f9ef; color: #1f9d55; }
+  .status-pill.done { background: var(--good-soft); color: var(--good); border-color: transparent; }
 
   .step-body { display: none; }
   .step[data-visible="true"] .step-body { display: block; }
 
   .controls {
     display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;
-    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 18px 20px; box-shadow: var(--shadow);
   }
   .field { display: flex; flex-direction: column; gap: 6px; }
@@ -45,28 +47,28 @@
   select {
     font-family: inherit; font-size: 13.5px; font-weight: 500; color: var(--text);
     padding: 9px 36px 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px;
-    background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7486' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+    background: var(--panel-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238b93a6' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
     appearance: none; cursor: pointer; min-width: 150px;
     transition: border-color 0.15s ease;
   }
-  select:hover { border-color: var(--navy); }
-  select:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(15, 42, 85, 0.1); }
+  select:hover { border-color: var(--orange); }
+  select:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(242, 103, 34, 0.18); }
 
   button.primary {
-    font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--white);
-    background: linear-gradient(180deg, var(--navy-light), var(--navy));
+    font-family: inherit; font-size: 13.5px; font-weight: 600; color: #1a0e06;
+    background: linear-gradient(180deg, #ff8a4c, var(--orange));
     border: none; border-radius: 8px; padding: 10px 20px; cursor: pointer;
-    box-shadow: 0 1px 2px rgba(15, 42, 85, 0.25);
+    box-shadow: 0 4px 16px -4px rgba(242, 103, 34, 0.5);
     transition: filter 0.15s ease, transform 0.1s ease;
   }
   button.primary:hover:not(:disabled) { filter: brightness(1.08); }
   button.primary:active:not(:disabled) { transform: translateY(1px); }
-  button.primary:disabled { opacity: 0.55; cursor: default; }
+  button.primary:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
 
   .layout { display: flex; gap: 20px; align-items: flex-start; }
 
   .panel {
-    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 22px; box-shadow: var(--shadow);
   }
   .panel h3 {
@@ -75,13 +77,19 @@
   }
   .panel h3::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--orange); }
 
-  .result-panel { flex: 0 0 320px; position: sticky; top: 76px; }
+  /* the one glass panel -- the live comparison result, per the "reserve
+     glass for AI output panels" convention, not used anywhere else */
+  .result-panel {
+    flex: 0 0 320px; position: sticky; top: 76px;
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  }
   .list-panel { flex: 1 1 auto; min-width: 0; }
 
   .bars-legend { display: flex; gap: 18px; font-size: 11.5px; color: var(--muted); margin-bottom: 14px; }
   .bars-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .bars-legend .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
-  .bars-legend .swatch.baseline { background: var(--navy); opacity: 0.85; }
+  .bars-legend .swatch.baseline { background: var(--blue); }
   .bars-legend .swatch.ablated { background: var(--orange); }
 
   .class-bar-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
@@ -89,33 +97,33 @@
   .class-bar-row .name { width: 88px; font-size: 12.5px; font-weight: 600; flex-shrink: 0; text-transform: capitalize; }
   .class-bar-row .name.predicted::after { content: " \2605"; color: var(--orange); font-size: 11px; }
   .bar-pair { flex: 1; display: flex; flex-direction: column; gap: 3px; }
-  .class-bar-track { height: 9px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .class-bar-track { height: 9px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; }
   .class-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s cubic-bezier(.3,.8,.4,1); }
-  .class-bar-fill.baseline { background: var(--navy); opacity: 0.85; }
-  .class-bar-fill.ablated { background: var(--orange); }
+  .class-bar-fill.baseline { background: var(--blue); box-shadow: 0 0 8px rgba(91, 157, 255, 0.5); }
+  .class-bar-fill.ablated { background: var(--orange); box-shadow: 0 0 8px rgba(242, 103, 34, 0.5); }
   .class-bar-row .vals { width: 72px; text-align: right; font-size: 10.5px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; line-height: 1.6; }
 
   .closed-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
   .closed-chip-row .caption { width: 100%; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
   .chip {
-    font-size: 11.5px; font-weight: 600; color: var(--navy); background: var(--orange-soft);
-    border: 1px solid #f6d2bb; border-radius: 999px; padding: 3px 10px;
+    font-size: 11.5px; font-weight: 600; color: var(--orange-text); background: var(--orange-soft);
+    border: 1px solid rgba(242, 103, 34, 0.3); border-radius: 999px; padding: 3px 10px;
   }
 
   .neuron-row {
     display: flex; align-items: center; gap: 12px; padding: 10px 10px; border-radius: 9px;
     cursor: pointer; transition: background 0.1s ease;
   }
-  .neuron-row:hover { background: var(--bg); }
-  .neuron-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--navy); cursor: pointer; flex-shrink: 0; }
+  .neuron-row:hover { background: var(--panel-2); }
+  .neuron-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--orange); cursor: pointer; flex-shrink: 0; }
   .neuron-row .nid { width: 92px; font-size: 13px; font-weight: 600; font-family: "IBM Plex Mono", monospace; flex-shrink: 0; }
   .neuron-row .role {
     width: 82px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
     flex-shrink: 0; padding: 3px 0;
   }
   .neuron-row .role.supportive { color: var(--orange-text); }
-  .neuron-row .role.inhibitory { color: var(--navy); }
-  .neuron-bar-track { flex: 1; height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+  .neuron-row .role.inhibitory { color: var(--blue); }
+  .neuron-bar-track { flex: 1; height: 8px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
   .neuron-bar-fill { height: 100%; border-radius: 999px; }
   .neuron-row .delta { width: 64px; text-align: right; font-size: 11px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; }
   .neuron-row + .neuron-row { border-top: 1px solid var(--border); }
@@ -125,8 +133,8 @@
   .batch-note { color: var(--muted); font-size: 12.5px; margin: 0 0 16px; }
   .batch-controls { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
   .stat-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 18px; }
-  .stat-card { flex: 1 1 160px; background: var(--bg); border-radius: 10px; padding: 16px 18px; }
-  .stat-card .num { font-size: 28px; font-weight: 700; color: var(--navy); line-height: 1; }
+  .stat-card { flex: 1 1 160px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .stat-card .num { font-size: 28px; font-weight: 700; color: var(--blue); line-height: 1; }
   .stat-card.targeted .num { color: var(--orange-text); }
   .stat-card .cap { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
   .batch-rows { margin-top: 18px; max-height: 220px; overflow-y: auto; }
@@ -137,7 +145,7 @@
   .batch-row + .batch-row { border-top: 1px solid var(--border); }
   .batch-row .flip-tag { font-family: "IBM Plex Sans", sans-serif; font-weight: 700; font-size: 10.5px; padding: 2px 8px; border-radius: 999px; }
   .batch-row .flip-tag.yes { background: var(--orange-soft); color: var(--orange-text); }
-  .batch-row .flip-tag.no { background: var(--bg); color: var(--muted); }
+  .batch-row .flip-tag.no { background: var(--panel-2); color: var(--muted); }
 
   @media (max-width: 860px) {
     .layout { flex-direction: column; }
@@ -331,7 +339,7 @@ function renderNeurons() {
         <input type="checkbox" data-id="${n.id}" ${checked}>
         <span class="nid">neuron ${n.id}</span>
         <span class="role ${n.role}">${n.role === 'supportive' ? '▲' : '▼'} ${n.role}</span>
-        <div class="neuron-bar-track"><div class="neuron-bar-fill" style="width:${pct}%; background:${n.role === 'supportive' ? 'var(--orange)' : 'var(--navy)'}"></div></div>
+        <div class="neuron-bar-track"><div class="neuron-bar-fill" style="width:${pct}%; background:${n.role === 'supportive' ? 'var(--orange)' : 'var(--blue)'}"></div></div>
         <span class="delta">${n.delta.toFixed(3)}</span>
       </label>
     `;
