@@ -35,6 +35,7 @@ from vlm_jspace.models.qwen_vl import (
 )
 
 DEFAULT_LAYER = 34  # matches scratch_neuron_heatmap_demo.DEMO_LAYER and every probe script
+INTERMEDIATE_SIZE = 11008  # Qwen2.5-VL-3B's MLP width, same constant every probe script uses
 CLASSES: list[str] = list(TARGET_TOKEN_SEQUENCES.keys())
 
 _TORCH_DTYPES: dict[str, torch.dtype] = {
@@ -82,13 +83,17 @@ class LocalQwenBackend:
         labels = ", ".join(f'"{label}"' for label in CLASS_PROXY_WORDS)
         self.prompt = FORCED_CHOICE_PROMPT_TEMPLATE.format(labels=labels)
 
-    def _prepare(self, image: Image.Image) -> PreparedQwenInput:
+    def prepare(self, image: Image.Image) -> PreparedQwenInput:
+        """Runs the vision encoder once for this image. Reuse the result
+        across several predict_prepared() calls on the same image (e.g. a
+        baseline, a targeted ablation, and N random-control draws) instead
+        of calling predict() repeatedly, which would redo this every time.
+        """
         return prepare_qwen_input(self.processor, self.model.config, self.prompt, image=image)
 
-    def predict(
-        self, image: Image.Image, *, closed_neurons: dict[int, list[int]] | None = None
+    def predict_prepared(
+        self, prepared: PreparedQwenInput, *, closed_neurons: dict[int, list[int]] | None = None
     ) -> dict[str, float]:
-        prepared = self._prepare(image)
         neuron_indices = (closed_neurons or {}).get(DEFAULT_LAYER, [])
         logprobs: dict[str, float] = {}
         for cls, tok_ids in TARGET_TOKEN_SEQUENCES.items():
@@ -98,10 +103,15 @@ class LocalQwenBackend:
             )
         return logprobs
 
+    def predict(
+        self, image: Image.Image, *, closed_neurons: dict[int, list[int]] | None = None
+    ) -> dict[str, float]:
+        return self.predict_prepared(self.prepare(image), closed_neurons=closed_neurons)
+
     def rank_neurons(
         self, image: Image.Image, *, target_class: str, layer: int = DEFAULT_LAYER, top_k: int = 20
     ) -> list[NeuronScore]:
-        prepared = self._prepare(image)
+        prepared = self.prepare(image)
         target_tokens = TARGET_TOKEN_SEQUENCES[target_class]
         with torch.enable_grad():
             gradients = joint_neuron_gradients(

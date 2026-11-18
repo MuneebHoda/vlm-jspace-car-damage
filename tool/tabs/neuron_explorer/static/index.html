@@ -5,16 +5,39 @@
 <title>Neuron Explorer</title>
 <link rel="stylesheet" href="/static/shell.css">
 <style>
-  main { max-width: 1180px; margin: 0 auto; padding: 36px 28px 72px; }
+  main { max-width: 1040px; margin: 0 auto; padding: 36px 28px 72px; }
 
   .page-head { margin-bottom: 28px; }
   h1 { font-size: 24px; color: var(--navy); margin: 0 0 6px; letter-spacing: -0.01em; }
   .sub { color: var(--muted); font-size: 14px; margin: 0; max-width: 640px; line-height: 1.5; }
 
+  /* ---- step structure: one block per step, hidden until its turn ---- */
+  .step { margin-bottom: 18px; }
+  .step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .step-badge {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--navy); color: var(--white);
+    font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step[data-done="true"] .step-badge { background: var(--orange); }
+  .step-title { font-size: 15.5px; font-weight: 700; color: var(--navy); }
+  .status-pill {
+    margin-left: auto; font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 999px;
+    background: var(--bg); color: var(--muted); display: inline-flex; align-items: center; gap: 6px;
+  }
+  .status-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .status-pill.running { background: var(--orange-soft); color: var(--orange-text); }
+  .status-pill.running .dot { animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .status-pill.done { background: #e9f9ef; color: #1f9d55; }
+
+  .step-body { display: none; }
+  .step[data-visible="true"] .step-body { display: block; }
+
   .controls {
     display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;
     background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 18px 20px; margin-bottom: 24px; box-shadow: var(--shadow);
+    padding: 18px 20px; box-shadow: var(--shadow);
   }
   .field { display: flex; flex-direction: column; gap: 6px; }
   .field label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
@@ -46,13 +69,13 @@
     background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 22px; box-shadow: var(--shadow);
   }
-  .panel h2 {
+  .panel h3 {
     font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--orange-text);
-    text-transform: uppercase; margin: 0 0 18px; display: flex; align-items: center; gap: 8px;
+    text-transform: uppercase; margin: 0 0 16px; display: flex; align-items: center; gap: 8px;
   }
-  .panel h2::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--orange); }
+  .panel h3::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--orange); }
 
-  .result-panel { flex: 0 0 340px; position: sticky; top: 76px; }
+  .result-panel { flex: 0 0 320px; position: sticky; top: 76px; }
   .list-panel { flex: 1 1 auto; min-width: 0; }
 
   .bars-legend { display: flex; gap: 18px; font-size: 11.5px; color: var(--muted); margin-bottom: 14px; }
@@ -63,14 +86,14 @@
 
   .class-bar-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
   .class-bar-row + .class-bar-row { border-top: 1px solid var(--border); }
-  .class-bar-row .name { width: 92px; font-size: 12.5px; font-weight: 600; flex-shrink: 0; text-transform: capitalize; }
+  .class-bar-row .name { width: 88px; font-size: 12.5px; font-weight: 600; flex-shrink: 0; text-transform: capitalize; }
   .class-bar-row .name.predicted::after { content: " \2605"; color: var(--orange); font-size: 11px; }
   .bar-pair { flex: 1; display: flex; flex-direction: column; gap: 3px; }
   .class-bar-track { height: 9px; background: var(--bg); border-radius: 999px; overflow: hidden; }
   .class-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s cubic-bezier(.3,.8,.4,1); }
   .class-bar-fill.baseline { background: var(--navy); opacity: 0.85; }
   .class-bar-fill.ablated { background: var(--orange); }
-  .class-bar-row .vals { width: 76px; text-align: right; font-size: 10.5px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; line-height: 1.6; }
+  .class-bar-row .vals { width: 72px; text-align: right; font-size: 10.5px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; line-height: 1.6; }
 
   .closed-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
   .closed-chip-row .caption { width: 100%; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
@@ -87,7 +110,7 @@
   .neuron-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--navy); cursor: pointer; flex-shrink: 0; }
   .neuron-row .nid { width: 92px; font-size: 13px; font-weight: 600; font-family: "IBM Plex Mono", monospace; flex-shrink: 0; }
   .neuron-row .role {
-    width: 78px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    width: 82px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
     flex-shrink: 0; padding: 3px 0;
   }
   .neuron-row .role.supportive { color: var(--orange-text); }
@@ -97,7 +120,24 @@
   .neuron-row .delta { width: 64px; text-align: right; font-size: 11px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; }
   .neuron-row + .neuron-row { border-top: 1px solid var(--border); }
 
-  .empty { color: var(--muted); font-size: 13px; padding: 8px 2px; }
+  .empty { color: var(--muted); font-size: 13px; padding: 4px 2px; }
+
+  .batch-note { color: var(--muted); font-size: 12.5px; margin: 0 0 16px; }
+  .batch-controls { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+  .stat-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 18px; }
+  .stat-card { flex: 1 1 160px; background: var(--bg); border-radius: 10px; padding: 16px 18px; }
+  .stat-card .num { font-size: 28px; font-weight: 700; color: var(--navy); line-height: 1; }
+  .stat-card.targeted .num { color: var(--orange-text); }
+  .stat-card .cap { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  .batch-rows { margin-top: 18px; max-height: 220px; overflow-y: auto; }
+  .batch-row {
+    display: flex; align-items: center; gap: 10px; padding: 6px 4px; font-size: 12px;
+    font-family: "IBM Plex Mono", monospace; color: var(--muted);
+  }
+  .batch-row + .batch-row { border-top: 1px solid var(--border); }
+  .batch-row .flip-tag { font-family: "IBM Plex Sans", sans-serif; font-weight: 700; font-size: 10.5px; padding: 2px 8px; border-radius: 999px; }
+  .batch-row .flip-tag.yes { background: var(--orange-soft); color: var(--orange-text); }
+  .batch-row .flip-tag.no { background: var(--bg); color: var(--muted); }
 
   @media (max-width: 860px) {
     .layout { flex-direction: column; }
@@ -115,45 +155,87 @@
 <main>
   <div class="page-head">
     <h1>Neuron Explorer</h1>
-    <p class="sub">Rank the neurons tied to a class on one photo, then click any of them to close it and watch all six classes' logprobs change live.</p>
+    <p class="sub">Three steps: rank the neurons tied to a class on one photo, toggle which ones to close and watch the effect, then apply that same set to a sample of the whole class.</p>
   </div>
 
-  <div class="controls">
-    <div class="field">
-      <label for="class-select">Class</label>
-      <select id="class-select"></select>
+  <div class="step" id="step-1" data-visible="true" data-done="false">
+    <div class="step-header">
+      <span class="step-badge">1</span>
+      <span class="step-title">Pick a photo and rank its neurons</span>
+      <span class="status-pill" id="step1-status"><span class="dot"></span><span>idle</span></span>
     </div>
-    <div class="field">
-      <label for="image-select">Photo</label>
-      <select id="image-select"></select>
+    <div class="step-body" style="display:block">
+      <div class="controls">
+        <div class="field">
+          <label for="class-select">Class</label>
+          <select id="class-select"></select>
+        </div>
+        <div class="field">
+          <label for="image-select">Photo</label>
+          <select id="image-select"></select>
+        </div>
+        <div class="field">
+          <label for="topk-select">Candidates</label>
+          <select id="topk-select">
+            <option value="10">Top 10</option>
+            <option value="20" selected>Top 20</option>
+            <option value="30">Top 30</option>
+          </select>
+        </div>
+        <button class="primary" id="rank-btn">Rank neurons</button>
+      </div>
     </div>
-    <div class="field">
-      <label for="topk-select">Candidates</label>
-      <select id="topk-select">
-        <option value="10">Top 10</option>
-        <option value="20" selected>Top 20</option>
-        <option value="30">Top 30</option>
-      </select>
-    </div>
-    <button class="primary" id="rank-btn">Rank neurons</button>
   </div>
 
-  <div class="layout">
-    <div class="panel result-panel">
-      <h2>All 6 classes, baseline vs. after closing</h2>
-      <div class="bars-legend">
-        <span><span class="swatch baseline"></span>baseline (untouched)</span>
-        <span><span class="swatch ablated"></span>after closing</span>
-      </div>
-      <div id="class-bars"><p class="empty">Rank neurons to see the baseline, then toggle neurons to watch it change.</p></div>
-      <div id="closed-chips" class="closed-chip-row" style="display:none">
-        <span class="caption">Closed neurons</span>
+  <div class="step" id="step-2" data-visible="false" data-done="false">
+    <div class="step-header">
+      <span class="step-badge">2</span>
+      <span class="step-title">Toggle neurons, compare baseline vs. after</span>
+      <span class="status-pill" id="step2-status"><span class="dot"></span><span>waiting for step 1</span></span>
+    </div>
+    <div class="step-body">
+      <div class="layout">
+        <div class="panel list-panel">
+          <h3>Candidate neurons, ranked by |effect| on the selected class</h3>
+          <div id="neuron-list"></div>
+        </div>
+        <div class="panel result-panel">
+          <h3>All 6 classes</h3>
+          <div class="bars-legend">
+            <span><span class="swatch baseline"></span>baseline</span>
+            <span><span class="swatch ablated"></span>after closing</span>
+          </div>
+          <div id="class-bars"></div>
+          <div id="closed-chips" class="closed-chip-row" style="display:none">
+            <span class="caption">Closed neurons</span>
+          </div>
+        </div>
       </div>
     </div>
+  </div>
 
-    <div class="panel list-panel">
-      <h2>Candidate neurons, ranked by |effect| on the selected class</h2>
-      <div id="neuron-list"><p class="empty">Pick a class and photo, then click "Rank neurons."</p></div>
+  <div class="step" id="step-3" data-visible="false" data-done="false">
+    <div class="step-header">
+      <span class="step-badge">3</span>
+      <span class="step-title">Apply this set to a sample of the whole class</span>
+      <span class="status-pill" id="step3-status"><span class="dot"></span><span>waiting for step 2</span></span>
+    </div>
+    <div class="step-body">
+      <div class="panel">
+        <p class="batch-note">Runs the closed neurons above across a sample of the class, only on images the untouched model already gets right, with an automatic same-size random-neuron control for comparison. Same methodology as scratch_confusion_neuron_probe.py, just a smaller, synchronous sample.</p>
+        <div class="batch-controls">
+          <div class="field">
+            <label for="batch-size">Sample size</label>
+            <select id="batch-size">
+              <option value="10">10 images</option>
+              <option value="15" selected>15 images</option>
+              <option value="25">25 images</option>
+            </select>
+          </div>
+          <button class="primary" id="batch-btn">Run on this class</button>
+        </div>
+        <div id="batch-results"></div>
+      </div>
     </div>
   </div>
 </main>
@@ -166,10 +248,34 @@ const rankBtn = document.getElementById('rank-btn');
 const classBarsEl = document.getElementById('class-bars');
 const neuronListEl = document.getElementById('neuron-list');
 const closedChipsEl = document.getElementById('closed-chips');
+const batchBtn = document.getElementById('batch-btn');
+const batchSizeSelect = document.getElementById('batch-size');
+const batchResultsEl = document.getElementById('batch-results');
+
+const step1 = document.getElementById('step-1');
+const step2 = document.getElementById('step-2');
+const step3 = document.getElementById('step-3');
+const step1Status = document.getElementById('step1-status');
+const step2Status = document.getElementById('step2-status');
+const step3Status = document.getElementById('step3-status');
 
 let currentIdentity = null;
 let currentNeurons = [];
+let currentBaseline = null;
 let closedIds = new Set();
+
+function setStatus(el, text, kind) {
+  el.className = 'status-pill' + (kind ? ' ' + kind : '');
+  el.querySelector('span:last-child').textContent = text;
+}
+
+function setStepVisible(step, visible) {
+  step.dataset.visible = visible ? 'true' : 'false';
+}
+
+function setStepDone(step, done) {
+  step.dataset.done = done ? 'true' : 'false';
+}
 
 async function loadClasses() {
   const res = await fetch('/tabs/neuron-explorer/api/classes');
@@ -192,8 +298,6 @@ function logprobToPct(v) {
   // but bounded in [0, 1] and a direct, honest transform of the real number.
   return Math.min(Math.exp(v) * 100, 100);
 }
-
-let currentBaseline = null;
 
 function renderClassBars(baseline, ablated) {
   const predictedClass = Object.entries(ablated).sort((a, b) => b[1] - a[1])[0][0];
@@ -238,13 +342,72 @@ function renderNeurons() {
 }
 
 function renderClosedChips() {
-  if (closedIds.size === 0) {
+  const hasClosed = closedIds.size > 0;
+  batchBtn.disabled = !hasClosed;
+  setStepVisible(step3, hasClosed);
+  setStatus(step3Status, hasClosed ? 'ready' : 'waiting for step 2', hasClosed ? null : null);
+  if (!hasClosed) {
     closedChipsEl.style.display = 'none';
     return;
   }
   closedChipsEl.style.display = 'flex';
   const chips = Array.from(closedIds).map(id => `<span class="chip">neuron ${id}</span>`).join('');
   closedChipsEl.innerHTML = `<span class="caption">Closed neurons</span>${chips}`;
+}
+
+async function onRunBatch() {
+  if (!currentIdentity || closedIds.size === 0) return;
+  batchBtn.disabled = true;
+  batchBtn.textContent = 'Running (one forward pass per image per class)...';
+  setStatus(step3Status, 'running', 'running');
+  batchResultsEl.innerHTML = '';
+  try {
+    const res = await fetch('/tabs/neuron-explorer/api/batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        damage_class: classSelect.value,
+        neuron_ids: Array.from(closedIds),
+        sample_size: Number(batchSizeSelect.value),
+      }),
+    });
+    const data = await res.json();
+    if (data.error) {
+      batchResultsEl.innerHTML = `<p class="empty">${data.error}</p>`;
+      setStatus(step3Status, 'error', null);
+      return;
+    }
+    const targetedPct = data.targeted.n_testable ? Math.round((data.targeted.n_flipped / data.targeted.n_testable) * 100) : 0;
+    const randomPct = data.random_control.n_draws ? Math.round((data.random_control.n_flipped / data.random_control.n_draws) * 100) : 0;
+    const rows = data.per_image.map(img => {
+      if (!img.baseline_correct) {
+        return `<div class="batch-row"><span class="flip-tag no">skip</span>${img.identity} &mdash; baseline wasn't ${classSelect.value}</div>`;
+      }
+      return `<div class="batch-row"><span class="flip-tag ${img.flipped ? 'yes' : 'no'}">${img.flipped ? 'flipped' : 'held'}</span>${img.identity} &rarr; ${img.after_top_class} &middot; random control ${img.random_control_flips}/${img.random_control_draws}</div>`;
+    }).join('');
+    batchResultsEl.innerHTML = `
+      <div class="stat-row">
+        <div class="stat-card targeted">
+          <div class="num">${data.targeted.n_flipped} / ${data.targeted.n_testable}</div>
+          <div class="cap">flipped with these neurons closed (${targetedPct}%)</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">${data.random_control.n_flipped} / ${data.random_control.n_draws}</div>
+          <div class="cap">flipped with a same-size random set (${randomPct}%)</div>
+        </div>
+        <div class="stat-card">
+          <div class="num">${data.n_baseline_correct} / ${data.sample_size}</div>
+          <div class="cap">sampled images already correct at baseline (pool of ${data.pool_total} total)</div>
+        </div>
+      </div>
+      <div class="batch-rows">${rows}</div>
+    `;
+    setStepDone(step3, true);
+    setStatus(step3Status, 'done', 'done');
+  } finally {
+    batchBtn.disabled = closedIds.size === 0;
+    batchBtn.textContent = 'Run on this class';
+  }
 }
 
 async function onToggleNeuron(e) {
@@ -270,7 +433,10 @@ async function onRank() {
   if (!identity) return;
   currentIdentity = identity;
   closedIds = new Set();
-  renderClosedChips();
+  batchResultsEl.innerHTML = '';
+  setStepDone(step1, false);
+  setStepVisible(step3, false);
+  setStatus(step1Status, 'running', 'running');
   rankBtn.disabled = true;
   rankBtn.textContent = 'Ranking (runs a live gradient pass)...';
   try {
@@ -280,6 +446,11 @@ async function onRank() {
     currentBaseline = data.baseline;
     renderClassBars(currentBaseline, currentBaseline);
     renderNeurons();
+    renderClosedChips();
+    setStepDone(step1, true);
+    setStatus(step1Status, 'done', 'done');
+    setStepVisible(step2, true);
+    setStatus(step2Status, 'ready, click neurons to close them', null);
   } finally {
     rankBtn.disabled = false;
     rankBtn.textContent = 'Rank neurons';
@@ -288,6 +459,7 @@ async function onRank() {
 
 classSelect.addEventListener('change', loadImages);
 rankBtn.addEventListener('click', onRank);
+batchBtn.addEventListener('click', onRunBatch);
 loadClasses();
 </script>
 </body>
