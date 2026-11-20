@@ -33,11 +33,12 @@ from tool.model_backend import (
     CLASSES,
     DEFAULT_LAYER,
     N_RANDOM_DRAWS,
+    JobCancelled,
     LocalQwenBackend,
     sample_random_neuron_ids,
 )
 from tool.tabs import TabSpec
-from tool.tabs.neuron_explorer.jobs import get_job, start_job
+from tool.tabs.neuron_explorer.jobs import cancel_job, get_job, start_job
 
 router = APIRouter()
 STATIC_DIR = Path(__file__).parent / "static"
@@ -102,7 +103,7 @@ def photo(identity: str) -> Response:
     return Response(content=buf.getvalue(), media_type="image/png")
 
 
-def _run_rank(backend: LocalQwenBackend, identity: str, damage_class: str, top_k: int, log) -> dict:
+def _run_rank(backend: LocalQwenBackend, identity: str, damage_class: str, top_k: int, log, should_cancel) -> dict:
     log(f"loading photo {identity} and asking the model what kind of damage this is...")
     image = DEFAULT_DATASET.load_image(identity)
     baseline = backend.predict(image)
@@ -110,7 +111,7 @@ def _run_rank(backend: LocalQwenBackend, identity: str, damage_class: str, top_k
     log(f"model's forced-choice answer: {predicted!r} (target class for this run is {damage_class!r})")
     log(f"running ONE backward pass to rank this photo's own top {top_k} neurons live (not a lookup)...")
     log(f"checking each of the {top_k} candidates individually -- gradient magnitude alone can't tell us which direction a neuron pushes, so each one gets its own solo-ablation forward pass:")
-    scores = backend.rank_neurons(image, target_class=damage_class, top_k=top_k, log=log)
+    scores = backend.rank_neurons(image, target_class=damage_class, top_k=top_k, log=log, should_cancel=should_cancel)
     neuron_ids = [s.neuron_id for s in scores]
     n_supportive = sum(1 for s in scores if s.delta > 0)
     log(f"checked {len(scores)} neurons individually: {n_supportive} supportive (promote), {len(scores) - n_supportive} inhibitory (suppress)")
@@ -140,13 +141,13 @@ async def rank_start(request: Request) -> JSONResponse:
     damage_class = payload["damage_class"]
     top_k = int(payload.get("top_k", 20))
     backend = _backend(request)
-    result = start_job(lambda log, add_partial: _run_rank(backend, identity, damage_class, top_k, log))
+    result = start_job(lambda log, add_partial, should_cancel: _run_rank(backend, identity, damage_class, top_k, log, should_cancel))
     status_code = 409 if "error" in result else 200
     return JSONResponse(result, status_code=status_code)
 
 
 def _run_batch(
-    backend: LocalQwenBackend, damage_class: str, neuron_ids: list[int], sample_size: int, log
+    backend: LocalQwenBackend, damage_class: str, neuron_ids: list[int], sample_size: int, log, should_cancel
 ) -> dict:
     """Apply one closed-neuron set to a sample of a whole class, same
     baseline-correct-only + random-control methodology as
@@ -170,6 +171,9 @@ def _run_batch(
 
     log(f"sampling {len(identities)} of {pool_total} {damage_class!r} images...")
     for i, identity in enumerate(identities, start=1):
+        if should_cancel():
+            log(f"cancelled before image {i}/{len(identities)}")
+            raise JobCancelled()
         log(f"[{i}/{len(identities)}] {identity}: running baseline...")
         image = DEFAULT_DATASET.load_image(identity)
         prepared = backend.prepare(image)  # vision encoder runs once, reused for every condition below
@@ -229,7 +233,7 @@ async def batch_start(request: Request) -> JSONResponse:
     if not neuron_ids:
         return JSONResponse({"error": "pick at least one neuron to close first"}, status_code=400)
     backend = _backend(request)
-    result = start_job(lambda log, add_partial: _run_batch(backend, damage_class, neuron_ids, sample_size, log))
+    result = start_job(lambda log, add_partial, should_cancel: _run_batch(backend, damage_class, neuron_ids, sample_size, log, should_cancel))
     status_code = 409 if "error" in result else 200
     return JSONResponse(result, status_code=status_code)
 
@@ -286,7 +290,7 @@ async def close_selected_start(request: Request) -> JSONResponse:
     if not neuron_ids:
         return JSONResponse({"error": "pick at least one neuron to close first"}, status_code=400)
     backend = _backend(request)
-    result = start_job(lambda log, add_partial: _measure_closed_set(backend, identity, neuron_ids, log))
+    result = start_job(lambda log, add_partial, should_cancel: _measure_closed_set(backend, identity, neuron_ids, log))
     status_code = 409 if "error" in result else 200
     return JSONResponse(result, status_code=status_code)
 
@@ -307,10 +311,13 @@ async def auto_flip_start(request: Request) -> JSONResponse:
         return JSONResponse({"error": "no supportive neurons to sweep"}, status_code=400)
     backend = _backend(request)
 
-    def run(log, add_partial) -> dict:
+    def run(log, add_partial, should_cancel) -> dict:
         log(f"auto-sweeping {len(supportive_ids)} supportive neuron(s), biggest |delta| first...")
         rounds = []
         for k in range(1, len(supportive_ids) + 1):
+            if should_cancel():
+                log(f"cancelled before round {k}/{len(supportive_ids)}")
+                raise JobCancelled()
             selected = supportive_ids[:k]
             log(f"--- round {k}/{len(supportive_ids)}: closing {selected} ---")
             round_result = _measure_closed_set(backend, identity, selected, log)
@@ -334,6 +341,19 @@ def job_status(job_id: str) -> JSONResponse:
     if job is None:
         return JSONResponse({"error": "unknown job_id"}, status_code=404)
     return JSONResponse(job)
+
+
+@router.post("/api/jobs/{job_id}/cancel")
+def job_cancel(job_id: str) -> JSONResponse:
+    """Cooperative cancel: flags the job and returns immediately. The job
+    only actually stops at its next checkpoint (between neurons in step 1's
+    rank, between rounds in auto-flip) -- an already-running forward or
+    generate call still finishes first, since there's no safe way to
+    interrupt a torch call from outside its own thread."""
+    ok = cancel_job(job_id)
+    if not ok:
+        return JSONResponse({"error": "job not found or already finished"}, status_code=404)
+    return JSONResponse({"ok": True})
 
 
 TAB = TabSpec(slug="neuron-explorer", title="Neuron Explorer", router=router, static_dir=STATIC_DIR)

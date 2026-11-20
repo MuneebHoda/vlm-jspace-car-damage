@@ -59,6 +59,15 @@ class ModelBusyError(Exception):
     is still in flight."""
 
 
+class JobCancelled(Exception):
+    """Raised inside a multi-step backend call (rank_neurons' per-neuron
+    loop) when the caller's should_cancel() reports a cancellation request.
+    A single already-in-flight forward/generate call still can't be
+    interrupted mid-call -- this only stops the loop from starting its
+    NEXT step, same honesty limit tool/tabs/neuron_explorer/jobs.py
+    documents for job cancellation generally."""
+
+
 # PyTorch's MPS (Apple GPU) backend is not safe for two threads to submit
 # work to the same model concurrently -- demo_server.py documented a real
 # crash (a low-level Metal assertion failure) from exactly this. One
@@ -119,11 +128,15 @@ class ModelBackend(Protocol):
         layer: int = DEFAULT_LAYER,
         top_k: int = 20,
         log: Callable[[str], None] | None = None,
+        should_cancel: Callable[[], bool] | None = None,
     ) -> list[NeuronScore]:
         """log, if given, is called once per candidate as its solo-ablation
         direction is checked (the real, per-neuron forward-pass loop, not
         just the cheap gradient ranking) -- lets a caller stream progress
-        instead of waiting in silence through up to top_k forward passes."""
+        instead of waiting in silence through up to top_k forward passes.
+        should_cancel, if given, is checked before each candidate; a True
+        result raises JobCancelled instead of starting that candidate's
+        forward pass (an already-started one still runs to completion)."""
         ...
 
     def generate_explanation(
@@ -188,11 +201,14 @@ class MockRemoteBackend:
         layer: int = DEFAULT_LAYER,
         top_k: int = 20,
         log: Callable[[str], None] | None = None,
+        should_cancel: Callable[[], bool] | None = None,
     ) -> list[NeuronScore]:
         rng = random.Random(self._seed_for(image, None) ^ hash(target_class) ^ layer)
         candidates = rng.sample(range(INTERMEDIATE_SIZE), top_k)
         scores = []
         for i, n in enumerate(candidates, start=1):
+            if should_cancel and should_cancel():
+                raise JobCancelled()
             delta = rng.uniform(-2.0, 2.0)
             if log:
                 direction = "promotes" if delta > 0 else "suppresses"
@@ -271,6 +287,7 @@ class LocalQwenBackend:
         layer: int = DEFAULT_LAYER,
         top_k: int = 20,
         log: Callable[[str], None] | None = None,
+        should_cancel: Callable[[], bool] | None = None,
     ) -> list[NeuronScore]:
         prepared = self.prepare(image)
         target_tokens = TARGET_TOKEN_SEQUENCES[target_class]
@@ -286,6 +303,8 @@ class LocalQwenBackend:
         )
         scores = []
         for i, n in enumerate(candidates, start=1):
+            if should_cancel and should_cancel():
+                raise JobCancelled()
             solo = joint_ablate_neurons_logprob(
                 self.model, prepared, self.architecture, layer=layer,
                 neuron_indices=[n], target_token_ids=target_tokens, device=self.device,

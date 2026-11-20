@@ -78,6 +78,14 @@
   button.primary:active:not(:disabled) { transform: translateY(1px); }
   button.primary:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
 
+  button.cancel {
+    font-family: inherit; font-size: 13px; font-weight: 600; color: var(--muted);
+    background: transparent; border: 1px solid var(--border-strong); border-radius: 8px;
+    padding: 9px 16px; cursor: pointer; margin-left: 8px; display: none;
+  }
+  button.cancel:hover:not(:disabled) { border-color: #ff8080; color: #ff8080; }
+  button.cancel:disabled { opacity: 0.5; cursor: default; }
+
   .layout { display: flex; gap: 20px; align-items: flex-start; }
 
   .panel {
@@ -277,6 +285,7 @@
           </select>
         </div>
         <button class="primary" id="rank-btn">Find &amp; match neurons</button>
+        <button class="cancel" id="rank-cancel-btn">Cancel</button>
       </div>
       <img id="photo-preview" alt="selected photo" style="display:none; margin:16px auto 0; max-width:280px; border-radius:10px; border:1px solid var(--border); box-shadow:var(--shadow);">
       <div class="layout" id="step1-result" style="margin-top:16px; display:none;">
@@ -320,6 +329,7 @@
       <div class="panel">
         <p class="batch-note">Full check on exactly the neurons picked above: all 6 classes' probabilities before/after, whether the forced-choice answer flips, and the model's self-explanation regenerated with those neurons closed.</p>
         <button class="primary" id="close-selected-btn">Close selected &amp; measure</button>
+        <button class="cancel" id="close-selected-cancel-btn">Cancel</button>
         <div class="layout" id="result-2b" style="margin-top:16px; display:none;">
           <div class="list-panel">
             <div class="flip-badge" id="flip-badge-2b"></div>
@@ -349,6 +359,7 @@
       <div class="panel">
         <p class="batch-note">Closes step 1's supportive neurons one more at a time, biggest |&Delta;| first, running the same full check as step 2 each round, until the forced-choice answer flips or the list runs out.</p>
         <button class="primary" id="auto-flip-btn">Auto-find the flip point</button>
+        <button class="cancel" id="auto-flip-cancel-btn">Cancel</button>
         <div class="job-log" id="log-2c"></div>
         <div id="rounds-2c"></div>
       </div>
@@ -374,6 +385,7 @@
             </select>
           </div>
           <button class="primary" id="batch-btn">Run on this class</button>
+          <button class="cancel" id="batch-cancel-btn">Cancel</button>
         </div>
         <div class="job-log" id="log-3"></div>
         <div id="batch-results"></div>
@@ -388,6 +400,7 @@ const imageSelect = document.getElementById('image-select');
 const topkSelect = document.getElementById('topk-select');
 const photoPreviewEl = document.getElementById('photo-preview');
 const rankBtn = document.getElementById('rank-btn');
+const rankCancelBtn = document.getElementById('rank-cancel-btn');
 const classBarsStep1El = document.getElementById('class-bars-step1');
 const stableStatEl = document.getElementById('stable-stat');
 const step1ResultEl = document.getElementById('step1-result');
@@ -402,14 +415,17 @@ const closedChipsEl = document.getElementById('closed-chips');
 const baselineExplanationBoxEl = document.getElementById('baseline-explanation-box');
 
 const closeSelectedBtn = document.getElementById('close-selected-btn');
+const closeSelectedCancelBtn = document.getElementById('close-selected-cancel-btn');
 const result2bEl = document.getElementById('result-2b');
 const flipBadge2bEl = document.getElementById('flip-badge-2b');
 const explanations2bEl = document.getElementById('explanations-2b');
 
 const autoFlipBtn = document.getElementById('auto-flip-btn');
+const autoFlipCancelBtn = document.getElementById('auto-flip-cancel-btn');
 const rounds2cEl = document.getElementById('rounds-2c');
 
 const batchBtn = document.getElementById('batch-btn');
+const batchCancelBtn = document.getElementById('batch-cancel-btn');
 const batchSizeSelect = document.getElementById('batch-size');
 const batchResultsEl = document.getElementById('batch-results');
 
@@ -441,7 +457,7 @@ function setStepDone(id, done) {
 }
 
 // ---- generic background-job runner: start, poll, stream log, report partials/result ----
-async function runJob(startUrl, payload, { logEl, onPartial, pollMs = 500 } = {}) {
+async function runJob(startUrl, payload, { logEl, onPartial, pollMs = 500, cancelBtn } = {}) {
   if (logEl) {
     logEl.classList.add('visible');
     logEl.innerHTML = '';
@@ -456,32 +472,60 @@ async function runJob(startUrl, payload, { logEl, onPartial, pollMs = 500 } = {}
     throw new Error(startData.error || 'could not start job');
   }
   const jobId = startData.job_id;
-  let seenLogLines = 0;
-  let seenPartials = 0;
-  while (true) {
-    await new Promise(r => setTimeout(r, pollMs));
-    const res = await fetch(`/tabs/neuron-explorer/api/jobs/${jobId}`);
-    const data = await res.json();
-    if (data.error && !('log' in data)) throw new Error(data.error);
-    if (logEl) {
-      for (let i = seenLogLines; i < data.log.length; i++) {
-        const line = document.createElement('div');
-        line.className = 'line fresh';
-        line.textContent = data.log[i];
-        logEl.appendChild(line);
+
+  let cancelHandler = null;
+  if (cancelBtn) {
+    cancelBtn.style.display = 'inline-block';
+    cancelBtn.disabled = false;
+    cancelBtn.textContent = 'Cancel';
+    cancelHandler = () => {
+      cancelBtn.disabled = true;
+      cancelBtn.textContent = 'Cancelling...';
+      // Cooperative: the job only actually stops at its next checkpoint,
+      // not mid-forward-pass -- see tool/tabs/neuron_explorer/jobs.py.
+      fetch(`/tabs/neuron-explorer/api/jobs/${jobId}/cancel`, { method: 'POST' });
+    };
+    cancelBtn.addEventListener('click', cancelHandler);
+  }
+
+  try {
+    let seenLogLines = 0;
+    let seenPartials = 0;
+    while (true) {
+      await new Promise(r => setTimeout(r, pollMs));
+      const res = await fetch(`/tabs/neuron-explorer/api/jobs/${jobId}`);
+      const data = await res.json();
+      if (data.error && !('log' in data)) throw new Error(data.error);
+      if (logEl) {
+        for (let i = seenLogLines; i < data.log.length; i++) {
+          const line = document.createElement('div');
+          line.className = 'line fresh';
+          line.textContent = data.log[i];
+          logEl.appendChild(line);
+        }
+        seenLogLines = data.log.length;
+        logEl.scrollTop = logEl.scrollHeight;
       }
-      seenLogLines = data.log.length;
-      logEl.scrollTop = logEl.scrollHeight;
-    }
-    if (onPartial) {
-      for (let i = seenPartials; i < data.partial_results.length; i++) {
-        onPartial(data.partial_results[i]);
+      if (onPartial) {
+        for (let i = seenPartials; i < data.partial_results.length; i++) {
+          onPartial(data.partial_results[i]);
+        }
+        seenPartials = data.partial_results.length;
       }
-      seenPartials = data.partial_results.length;
+      if (data.done) {
+        if (data.error === 'cancelled') {
+          const err = new Error('cancelled');
+          err.cancelled = true;
+          throw err;
+        }
+        if (data.error) throw new Error(data.error);
+        return data.result;
+      }
     }
-    if (data.done) {
-      if (data.error) throw new Error(data.error);
-      return data.result;
+  } finally {
+    if (cancelBtn) {
+      cancelBtn.style.display = 'none';
+      if (cancelHandler) cancelBtn.removeEventListener('click', cancelHandler);
     }
   }
 }
@@ -674,7 +718,7 @@ async function onRank() {
     const data = await runJob(
       '/tabs/neuron-explorer/api/rank/start',
       { identity, damage_class: classSelect.value, top_k: Number(topkSelect.value) },
-      { logEl: document.getElementById('log-1') },
+      { logEl: document.getElementById('log-1'), cancelBtn: rankCancelBtn },
     );
     currentNeurons = data.neurons;
     currentBaseline = data.baseline;
@@ -698,7 +742,7 @@ async function onRank() {
     setStepVisible('2c', true);
     setStatus(steps['2c'].status, currentNeurons.some(n => n.role === 'supportive') ? 'ready' : 'no supportive neurons to sweep', null);
   } catch (err) {
-    setStatus(steps['1'].status, err.message, 'error');
+    setStatus(steps['1'].status, err.cancelled ? 'cancelled' : err.message, err.cancelled ? null : 'error');
   } finally {
     rankBtn.disabled = false;
   }
@@ -734,7 +778,7 @@ async function onCloseSelected() {
     const result = await runJob(
       '/tabs/neuron-explorer/api/close-selected/start',
       { identity: currentIdentity, neuron_ids: Array.from(closedIds) },
-      { logEl: document.getElementById('log-2b') },
+      { logEl: document.getElementById('log-2b'), cancelBtn: closeSelectedCancelBtn },
     );
     result2bEl.style.display = 'flex';
     renderFlipBadge(flipBadge2bEl, result);
@@ -743,7 +787,7 @@ async function onCloseSelected() {
     setStepDone('2b', true);
     setStatus(steps['2b'].status, 'done', 'done');
   } catch (err) {
-    setStatus(steps['2b'].status, err.message, 'error');
+    setStatus(steps['2b'].status, err.cancelled ? 'cancelled' : err.message, err.cancelled ? null : 'error');
   } finally {
     closeSelectedBtn.disabled = closedIds.size === 0;
   }
@@ -766,6 +810,7 @@ async function onAutoFlip() {
       { identity: currentIdentity, supportive_neuron_ids: supportiveIds },
       {
         logEl: document.getElementById('log-2c'),
+        cancelBtn: autoFlipCancelBtn,
         onPartial: (partial) => {
           round += 1;
           const card = document.createElement('div');
@@ -783,13 +828,13 @@ async function onAutoFlip() {
     setStepDone('2c', true);
     setStatus(steps['2c'].status, lastRound && lastRound.flipped ? `flipped at round ${result.rounds.length}` : 'never flipped', 'done');
   } catch (err) {
-    setStatus(steps['2c'].status, err.message, 'error');
+    setStatus(steps['2c'].status, err.cancelled ? `cancelled after ${round} round(s)` : err.message, err.cancelled ? null : 'error');
   } finally {
     autoFlipBtn.disabled = false;
   }
 }
 
-// ---- Step 3: apply to a sample of the class (job) ----
+// ---- Step 4: apply to a sample of the class (job) ----
 async function onRunBatch() {
   if (!currentIdentity || closedIds.size === 0) return;
   batchBtn.disabled = true;
@@ -799,7 +844,7 @@ async function onRunBatch() {
     const data = await runJob(
       '/tabs/neuron-explorer/api/batch/start',
       { damage_class: classSelect.value, neuron_ids: Array.from(closedIds), sample_size: Number(batchSizeSelect.value) },
-      { logEl: document.getElementById('log-3') },
+      { logEl: document.getElementById('log-3'), cancelBtn: batchCancelBtn },
     );
     const targetedPct = data.targeted.n_testable ? Math.round((data.targeted.n_flipped / data.targeted.n_testable) * 100) : 0;
     const randomPct = data.random_control.n_draws ? Math.round((data.random_control.n_flipped / data.random_control.n_draws) * 100) : 0;
@@ -829,7 +874,7 @@ async function onRunBatch() {
     setStepDone('3', true);
     setStatus(steps['3'].status, 'done', 'done');
   } catch (err) {
-    setStatus(steps['3'].status, err.message, 'error');
+    setStatus(steps['3'].status, err.cancelled ? 'cancelled' : err.message, err.cancelled ? null : 'error');
   } finally {
     batchBtn.disabled = closedIds.size === 0;
   }
