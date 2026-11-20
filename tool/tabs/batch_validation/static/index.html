@@ -12,15 +12,22 @@
   h1 { font-size: 24px; color: var(--text); margin: 0 0 6px; letter-spacing: -0.01em; }
   .sub { color: var(--muted); font-size: 14px; margin: 0; max-width: 680px; line-height: 1.5; }
 
+  .step { margin-bottom: 18px; }
+  .step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .step-badge {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--blue); color: #0a0c11;
+    font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; box-shadow: 0 0 14px rgba(91, 157, 255, 0.35);
+  }
+  .step[data-done="true"] .step-badge { background: var(--orange); box-shadow: 0 0 14px rgba(242, 103, 34, 0.45); }
+  .step-title { font-size: 15.5px; font-weight: 700; color: var(--text); }
+  .step-body { display: none; }
+  .step[data-visible="true"] .step-body { display: block; }
+
   .panel {
     background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 22px; box-shadow: var(--shadow); margin-bottom: 20px;
+    padding: 22px; box-shadow: var(--shadow);
   }
-  .panel h3 {
-    font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--orange-text);
-    text-transform: uppercase; margin: 0 0 16px; display: flex; align-items: center; gap: 8px;
-  }
-  .panel h3::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--orange); }
 
   .controls { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
   .field { display: flex; flex-direction: column; gap: 6px; }
@@ -37,6 +44,7 @@
     background-repeat: no-repeat; background-position: right 14px center; }
   select:hover, input:hover { border-color: var(--orange); }
   select:focus, input:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(242, 103, 34, 0.18); }
+  select:disabled { opacity: 0.7; cursor: default; }
   input[type=number] { width: 90px; }
 
   button.primary {
@@ -61,7 +69,7 @@
   .status-pill {
     font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 999px;
     background: var(--panel-2); color: var(--muted); display: inline-flex; align-items: center; gap: 6px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border); margin-left: auto;
   }
   .status-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
   .status-pill.running { background: var(--orange-soft); color: var(--orange-text); border-color: transparent; }
@@ -71,6 +79,7 @@
   .status-pill.error { background: rgba(255, 90, 90, 0.14); color: #ff8080; border-color: transparent; }
 
   .set-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 10px 0 0; max-width: 640px; }
+  .set-meta { font-size: 11px; color: var(--muted); margin-top: 4px; font-family: "IBM Plex Mono", monospace; }
   .layer-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
   .bars-legend { display: flex; gap: 18px; font-size: 11.5px; color: var(--muted); margin-bottom: 14px; }
@@ -92,9 +101,6 @@
   .class-bar-fill.random { background: var(--muted); }
   .class-bar-row .vals { width: 180px; text-align: right; font-size: 10.5px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; line-height: 1.7; }
 
-  .chip { font-size: 11.5px; font-weight: 600; color: var(--orange-text); background: var(--orange-soft);
-    border: 1px solid rgba(242, 103, 34, 0.3); border-radius: 999px; padding: 3px 10px; }
-
   .save-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
   .save-note { font-size: 12px; color: var(--good); margin-top: 10px; }
   .empty { color: var(--muted); font-size: 13px; padding: 4px 2px; }
@@ -106,6 +112,7 @@
   <a href="/" class="nav-link">Overview</a>
   <a href="/tabs/neuron-explorer/" class="nav-link">Neuron Explorer</a>
   <a href="/tabs/batch-validation/" class="nav-link active">Batch Validation</a>
+  <a href="/tabs/results/" class="nav-link">Results</a>
 </nav>
 
 <main>
@@ -114,65 +121,126 @@
     <p class="sub">Pick a neuron set someone found meaningful, or type your own neuron IDs, and see what closing them does to accuracy across a sample of all 6 classes &mdash; not just one photo (that's Neuron Explorer) and not just one class's flip rate. Every sampled image counts, whether the untouched model already gets it right or not, so this also shows a fix, not only a break.</p>
   </div>
 
-  <div class="panel">
-    <h3>Pick or type a neuron set</h3>
-    <div class="controls">
-      <div class="field grow">
-        <label for="set-select">Saved sets</label>
-        <select id="set-select">
-          <option value="">(none &mdash; type IDs directly)</option>
-        </select>
-      </div>
-      <div class="field grow">
-        <label for="ids-input">Neuron IDs (comma-separated)</label>
-        <input type="text" id="ids-input" placeholder="e.g. 9379, 7140">
-      </div>
-      <div class="field">
-        <label for="sample-size">Sample size / class</label>
-        <input type="number" id="sample-size" value="10" min="1">
-      </div>
-      <button class="primary" id="run-btn">Run</button>
+  <div class="step" id="step-1" data-visible="true" data-done="false">
+    <div class="step-header">
+      <span class="step-badge">1</span>
+      <span class="step-title">Choose the dataset to test</span>
+      <span class="status-pill" id="step1-status"><span class="dot"></span><span>loading</span></span>
     </div>
-    <p class="set-desc" id="set-desc" style="display:none"></p>
-    <p class="layer-note">Only layer 34 is runnable today &mdash; every set is applied there regardless of its saved layer.</p>
+    <div class="step-body" style="display:block">
+      <div class="panel">
+        <div class="controls">
+          <div class="field grow">
+            <label for="dataset-select">Dataset</label>
+            <select id="dataset-select"></select>
+          </div>
+        </div>
+        <p class="set-desc" id="dataset-desc"></p>
+        <button class="secondary" id="import-toggle-btn" style="margin-top:14px">+ Import a local dataset</button>
+        <div class="controls" id="import-form" style="display:none; margin-top:14px">
+          <div class="field grow">
+            <label for="import-name">Name</label>
+            <input type="text" id="import-name" placeholder="e.g. extra lamp broken photos">
+          </div>
+          <div class="field grow">
+            <label for="import-path">Folder path on this machine (one subfolder per class)</label>
+            <input type="text" id="import-path" placeholder="/Users/you/Desktop/my-photos">
+          </div>
+          <button class="secondary" id="import-btn">Register</button>
+        </div>
+        <p class="set-meta" id="import-note" style="display:none"></p>
+      </div>
+    </div>
   </div>
 
-  <div class="panel" id="results-panel" style="display:none">
-    <h3>Accuracy, before vs. after vs. a random same-size control <span class="status-pill" id="run-status" style="margin-left:auto"><span class="dot"></span><span>idle</span></span></h3>
-    <div class="bars-legend">
-      <span><span class="swatch before"></span>before</span>
-      <span><span class="swatch after"></span>after closing</span>
-      <span><span class="swatch random"></span>random control</span>
+  <div class="step" id="step-2" data-visible="true" data-done="false">
+    <div class="step-header">
+      <span class="step-badge">2</span>
+      <span class="step-title">Choose the neurons to close</span>
+      <span class="status-pill" id="step2-status"><span class="dot"></span><span>idle</span></span>
     </div>
-    <div id="class-bars"></div>
+    <div class="step-body" style="display:block">
+      <div class="panel">
+        <div class="controls">
+          <div class="field grow">
+            <label for="set-select">Saved sets</label>
+            <select id="set-select">
+              <option value="">(none &mdash; type IDs directly)</option>
+            </select>
+          </div>
+          <div class="field grow">
+            <label for="ids-input">Neuron IDs (comma-separated)</label>
+            <input type="text" id="ids-input" placeholder="e.g. 9379, 7140">
+          </div>
+          <div class="field">
+            <label for="sample-size">Sample size / class</label>
+            <input type="number" id="sample-size" value="10" min="1">
+          </div>
+          <button class="primary" id="run-btn">Run</button>
+        </div>
+        <p class="set-desc" id="set-desc" style="display:none"></p>
+        <p class="set-meta" id="set-meta" style="display:none"></p>
+        <p class="layer-note">Only layer 34 is runnable today &mdash; every set is applied there regardless of its saved layer.</p>
+      </div>
+    </div>
+  </div>
 
-    <div class="save-form">
-      <div class="field grow">
-        <label for="save-name">Name this set</label>
-        <input type="text" id="save-name" placeholder="e.g. 9379 + 7140 combined">
-      </div>
-      <div class="field grow">
-        <label for="save-desc">What does it mean, and why</label>
-        <input type="text" id="save-desc" placeholder="free text, shown to teammates who load this set">
-      </div>
-      <div class="field">
-        <label for="save-author">Your name</label>
-        <input type="text" id="save-author" placeholder="alex">
-      </div>
-      <button class="secondary" id="save-btn">Save as new set</button>
+  <div class="step" id="step-3" data-visible="false" data-done="false">
+    <div class="step-header">
+      <span class="step-badge">3</span>
+      <span class="step-title">Accuracy, before vs. after vs. a random control</span>
+      <span class="status-pill" id="run-status"><span class="dot"></span><span>idle</span></span>
     </div>
-    <p class="save-note" id="save-note" style="display:none"></p>
+    <div class="step-body">
+      <div class="panel">
+        <div class="bars-legend">
+          <span><span class="swatch before"></span>before</span>
+          <span><span class="swatch after"></span>after closing</span>
+          <span><span class="swatch random"></span>random control</span>
+        </div>
+        <div id="class-bars"></div>
+
+        <div class="save-form">
+          <div class="field grow">
+            <label for="save-name">Name this set</label>
+            <input type="text" id="save-name" placeholder="e.g. 9379 + 7140 combined">
+          </div>
+          <div class="field grow">
+            <label for="save-desc">What does it mean, and why</label>
+            <input type="text" id="save-desc" placeholder="free text, shown to teammates who load this set">
+          </div>
+          <div class="field">
+            <label for="save-author">Your name</label>
+            <input type="text" id="save-author" placeholder="alex">
+          </div>
+          <button class="secondary" id="save-btn">Save as new set</button>
+        </div>
+        <p class="save-note" id="save-note" style="display:none"></p>
+      </div>
+    </div>
   </div>
 </main>
 
 <script>
+const datasetSelect = document.getElementById('dataset-select');
+const datasetDesc = document.getElementById('dataset-desc');
+const importToggleBtn = document.getElementById('import-toggle-btn');
+const importForm = document.getElementById('import-form');
+const importNameInput = document.getElementById('import-name');
+const importPathInput = document.getElementById('import-path');
+const importBtn = document.getElementById('import-btn');
+const importNote = document.getElementById('import-note');
+const step1Status = document.getElementById('step1-status');
+const step2Status = document.getElementById('step2-status');
+const step3 = document.getElementById('step-3');
+
 const setSelect = document.getElementById('set-select');
 const idsInput = document.getElementById('ids-input');
 const setDesc = document.getElementById('set-desc');
+const setMeta = document.getElementById('set-meta');
 const sampleSizeInput = document.getElementById('sample-size');
 const runBtn = document.getElementById('run-btn');
 const runStatus = document.getElementById('run-status');
-const resultsPanel = document.getElementById('results-panel');
 const classBarsEl = document.getElementById('class-bars');
 const saveBtn = document.getElementById('save-btn');
 const saveNameInput = document.getElementById('save-name');
@@ -187,12 +255,46 @@ function setStatus(el, text, kind) {
   el.querySelector('span:last-child').textContent = text;
 }
 
+function setStepVisible(step, visible) {
+  step.dataset.visible = visible ? 'true' : 'false';
+}
+
+let availableDatasets = [];
+
+function onSelectDataset() {
+  const ds = availableDatasets.find(d => d.id === datasetSelect.value);
+  if (!ds) return;
+  datasetDesc.textContent = ds.wired_in === false
+    ? `${ds.description} (not wired in yet — running still tests CarDD, see architecture doc)`
+    : ds.description;
+}
+
+async function loadDatasets() {
+  try {
+    const res = await fetch('/tabs/batch-validation/api/datasets');
+    const data = await res.json();
+    availableDatasets = data.datasets;
+    datasetSelect.innerHTML = '';
+    for (const ds of availableDatasets) {
+      datasetSelect.appendChild(new Option(ds.name, ds.id));
+    }
+    onSelectDataset();
+    setStatus(step1Status, 'ready', 'done');
+    document.getElementById('step-1').dataset.done = 'true';
+  } catch (err) {
+    setStatus(step1Status, 'failed to load datasets', 'error');
+  }
+}
+
 async function loadNeuronSets() {
   const res = await fetch('/tabs/batch-validation/api/neuron-sets');
   const data = await res.json();
   savedSets = data.sets;
-  setSelect.innerHTML = '<option value="">(none &mdash; type IDs directly)</option>' +
-    savedSets.map(s => `<option value="${s.slug}">${s.name}</option>`).join('');
+  setSelect.innerHTML = '';
+  setSelect.appendChild(new Option('(none — type IDs directly)', ''));
+  for (const s of savedSets) {
+    setSelect.appendChild(new Option(s.name, s.slug));
+  }
 }
 
 function onSelectSet() {
@@ -200,11 +302,14 @@ function onSelectSet() {
   const chosen = savedSets.find(s => s.slug === slug);
   if (!chosen) {
     setDesc.style.display = 'none';
+    setMeta.style.display = 'none';
     return;
   }
   idsInput.value = chosen.neuron_ids.join(', ');
   setDesc.textContent = chosen.description || '(no description)';
   setDesc.style.display = 'block';
+  setMeta.textContent = `layer ${chosen.layer} · ${chosen.neuron_ids.length} neuron(s) · by ${chosen.author || 'unknown'}`;
+  setMeta.style.display = 'block';
 }
 
 function parseIds() {
@@ -252,8 +357,9 @@ async function onRun() {
   }
   runBtn.disabled = true;
   runBtn.textContent = 'Running (6 classes, several forward passes per image)...';
-  resultsPanel.style.display = 'block';
+  setStepVisible(step3, true);
   setStatus(runStatus, 'running', 'running');
+  setStatus(step2Status, 'running', 'running');
   classBarsEl.innerHTML = '';
   saveNote.style.display = 'none';
   try {
@@ -262,14 +368,25 @@ async function onRun() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ neuron_ids: neuronIds, layer: 34, sample_size: Number(sampleSizeInput.value) }),
     });
-    const data = await res.json();
-    if (data.error) {
-      classBarsEl.innerHTML = `<p class="empty">${data.error}</p>`;
+    if (!res.ok) {
+      let message = `request failed (HTTP ${res.status})`;
+      try { message = (await res.json()).error || message; } catch (_) { /* non-JSON error body */ }
+      classBarsEl.innerHTML = `<p class="empty"></p>`;
+      classBarsEl.querySelector('.empty').textContent = message;
       setStatus(runStatus, 'error', 'error');
+      setStatus(step2Status, 'error', 'error');
       return;
     }
+    const data = await res.json();
     renderResults(data);
     setStatus(runStatus, 'done', 'done');
+    setStatus(step2Status, 'done', 'done');
+    document.getElementById('step-2').dataset.done = 'true';
+  } catch (err) {
+    classBarsEl.innerHTML = `<p class="empty"></p>`;
+    classBarsEl.querySelector('.empty').textContent = `request failed: ${err.message}`;
+    setStatus(runStatus, 'error', 'error');
+    setStatus(step2Status, 'error', 'error');
   } finally {
     runBtn.disabled = false;
     runBtn.textContent = 'Run';
@@ -292,9 +409,17 @@ async function onSave() {
         layer: 34, neuron_ids: neuronIds, author: saveAuthorInput.value.trim(),
       }),
     });
-    const data = await res.json();
-    if (data.error) {
-      saveNote.textContent = data.error;
+    let data;
+    try {
+      data = await res.json();
+    } catch (_) {
+      saveNote.textContent = `save failed (HTTP ${res.status})`;
+      saveNote.style.color = '#ff8080';
+      saveNote.style.display = 'block';
+      return;
+    }
+    if (!res.ok || data.error) {
+      saveNote.textContent = data.error || `save failed (HTTP ${res.status})`;
       saveNote.style.color = '#ff8080';
     } else {
       saveNote.textContent = `Saved as "${data.set.name}". ${data.note}`;
@@ -304,14 +429,57 @@ async function onSave() {
       await loadNeuronSets();
     }
     saveNote.style.display = 'block';
+  } catch (err) {
+    saveNote.textContent = `save failed: ${err.message}`;
+    saveNote.style.color = '#ff8080';
+    saveNote.style.display = 'block';
   } finally {
     saveBtn.disabled = false;
   }
 }
 
+async function onImport() {
+  const name = importNameInput.value.trim();
+  const rootPath = importPathInput.value.trim();
+  if (!name || !rootPath) {
+    alert('Give it a name and a folder path.');
+    return;
+  }
+  importBtn.disabled = true;
+  try {
+    const res = await fetch('/tabs/batch-validation/api/datasets/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, root_path: rootPath }),
+    });
+    let data;
+    try { data = await res.json(); } catch (_) { data = { error: `import failed (HTTP ${res.status})` }; }
+    importNote.textContent = data.error || `Registered "${data.dataset.name}" (${Object.values(data.dataset.classes).reduce((a, b) => a + b, 0)} images across ${Object.keys(data.dataset.classes).length} classes). ${data.note}`;
+    importNote.style.color = data.error ? '#ff8080' : 'var(--good)';
+    importNote.style.display = 'block';
+    if (!data.error) {
+      importNameInput.value = '';
+      importPathInput.value = '';
+      await loadDatasets();
+    }
+  } catch (err) {
+    importNote.textContent = `import failed: ${err.message}`;
+    importNote.style.color = '#ff8080';
+    importNote.style.display = 'block';
+  } finally {
+    importBtn.disabled = false;
+  }
+}
+
+importToggleBtn.addEventListener('click', () => {
+  importForm.style.display = importForm.style.display === 'none' ? 'flex' : 'none';
+});
+importBtn.addEventListener('click', onImport);
+datasetSelect.addEventListener('change', onSelectDataset);
 setSelect.addEventListener('change', onSelectSet);
 runBtn.addEventListener('click', onRun);
 saveBtn.addEventListener('click', onSave);
+loadDatasets();
 loadNeuronSets();
 </script>
 </body>

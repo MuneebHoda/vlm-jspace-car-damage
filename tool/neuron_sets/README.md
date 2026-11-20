@@ -30,6 +30,6 @@ artifact in this project.
   actually runnable today** — `tool/model_backend.py`'s `LocalQwenBackend`
   only ever ablates that one layer. A set saved with any other layer value
   is rejected by the tab's API, not silently ignored.
-- `neuron_ids` is a flat list of ints. No upper or lower size limit.
+- `neuron_ids` is a flat list of ints, at least one (the Batch Validation tab's API rejects an empty list). No upper limit.
 - `author` / `created_at` are plain, unvalidated strings — this is an
   internal tool for a few teammates, not a system with real auth.

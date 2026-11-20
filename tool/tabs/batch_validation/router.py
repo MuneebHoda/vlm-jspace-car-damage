@@ -15,7 +15,7 @@ from pathlib import Path
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, JSONResponse
 
-from tool.datasets import DEFAULT_DATASET
+from tool.datasets import DEFAULT_DATASET, import_local_folder, list_datasets
 from tool.model_backend import (
     BATCH_RANDOM_SEED,
     CLASSES,
@@ -38,6 +38,19 @@ def _backend(request: Request) -> LocalQwenBackend:
     return request.app.state.model_backend  # type: ignore[no-any-return]
 
 
+def _parse_int(value: object, default: int) -> int | None:
+    """Returns None for anything that can't become an int (empty string,
+    non-numeric text, null) instead of letting int() raise and turn into
+    an unhandled 500 -- the caller returns a 400 with a clear message.
+    """
+    if value is None:
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def _clean_neuron_ids(raw: list) -> list[int] | None:
     """Dedupes and range-checks neuron IDs from a request body. Returns
     None if any ID is out of range -- a negative ID silently wraps to a
@@ -57,6 +70,30 @@ def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@router.get("/api/datasets")
+def get_datasets() -> JSONResponse:
+    return JSONResponse({"datasets": list_datasets()})
+
+
+@router.post("/api/datasets/import")
+async def import_dataset(request: Request) -> JSONResponse:
+    payload = await request.json()
+    name = (payload.get("name") or "").strip()
+    root_path = (payload.get("root_path") or "").strip()
+    if not name:
+        return JSONResponse({"error": "name is required"}, status_code=400)
+    if not root_path:
+        return JSONResponse({"error": "root_path is required"}, status_code=400)
+    try:
+        entry = import_local_folder(name, root_path)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    return JSONResponse({
+        "dataset": entry,
+        "note": "registered locally only, not shared with teammates (machine-specific path). Not yet wired into what Step 3 actually runs against -- see docs/neuron-tool-architecture.md's Status table.",
+    })
+
+
 @router.get("/api/neuron-sets")
 def get_neuron_sets() -> JSONResponse:
     return JSONResponse({"sets": [asdict(s) for s in list_neuron_sets()]})
@@ -65,9 +102,11 @@ def get_neuron_sets() -> JSONResponse:
 @router.post("/api/neuron-sets")
 async def create_neuron_set(request: Request) -> JSONResponse:
     payload = await request.json()
-    layer = int(payload.get("layer", DEFAULT_LAYER))
+    layer = _parse_int(payload.get("layer"), DEFAULT_LAYER)
     neuron_ids = _clean_neuron_ids(payload.get("neuron_ids", []))
     name = (payload.get("name") or "").strip()
+    if layer is None:
+        return JSONResponse({"error": "layer must be a number"}, status_code=400)
     if layer != DEFAULT_LAYER:
         return JSONResponse(
             {"error": f"layer {layer} isn't runnable yet, only {DEFAULT_LAYER} is"}, status_code=400
@@ -103,9 +142,11 @@ async def batch_accuracy(request: Request) -> JSONResponse:
     so it can't skip those images the way tab 1 does.
     """
     payload = await request.json()
-    layer = int(payload.get("layer", DEFAULT_LAYER))
+    layer = _parse_int(payload.get("layer"), DEFAULT_LAYER)
     neuron_ids = _clean_neuron_ids(payload.get("neuron_ids", []))
-    sample_size = int(payload.get("sample_size", DEFAULT_SAMPLE_SIZE))
+    sample_size = _parse_int(payload.get("sample_size"), DEFAULT_SAMPLE_SIZE)
+    if layer is None:
+        return JSONResponse({"error": "layer must be a number"}, status_code=400)
     if layer != DEFAULT_LAYER:
         return JSONResponse(
             {"error": f"layer {layer} isn't runnable yet, only {DEFAULT_LAYER} is"}, status_code=400
@@ -114,6 +155,8 @@ async def batch_accuracy(request: Request) -> JSONResponse:
         return JSONResponse({"error": f"neuron IDs must be between 0 and {INTERMEDIATE_SIZE - 1}"}, status_code=400)
     if not neuron_ids:
         return JSONResponse({"error": "pick at least one neuron"}, status_code=400)
+    if sample_size is None or sample_size < 1:
+        return JSONResponse({"error": "sample_size must be a number >= 1"}, status_code=400)
 
     backend = _backend(request)
     closed = {DEFAULT_LAYER: neuron_ids}

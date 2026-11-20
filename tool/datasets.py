@@ -8,7 +8,9 @@ docs/neuron-tool-architecture.md's Status table.
 
 from __future__ import annotations
 
+import json
 import random
+from datetime import datetime, timezone
 from pathlib import Path
 
 from PIL import Image
@@ -66,3 +68,71 @@ class CarDDDataset:
 
 
 DEFAULT_DATASET = CarDDDataset()
+
+
+_IMPORTED_REGISTRY_PATH = Path(__file__).parent / "imported_datasets.json"
+_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp"}
+
+
+def list_datasets() -> list[dict]:
+    """The built-in CarDD dataset, plus whatever's been imported locally
+    via import_local_folder(). The registry is machine-local (gitignored:
+    see .gitignore) -- a dataset one teammate imports doesn't appear for
+    another, same as CARDD_ROOT itself already being a local path, not a
+    git-shared one.
+    """
+    datasets = [{
+        "id": "cardd", "name": "CarDD (built-in)",
+        "description": "The project's one dataset today -- 6 damage classes, train/validation/test splits.",
+    }]
+    datasets.extend(_load_imported_registry())
+    return datasets
+
+
+def _load_imported_registry() -> list[dict]:
+    if not _IMPORTED_REGISTRY_PATH.exists():
+        return []
+    try:
+        return json.loads(_IMPORTED_REGISTRY_PATH.read_text())
+    except json.JSONDecodeError:
+        return []
+
+
+def import_local_folder(name: str, root_path: str) -> dict:
+    """Registers a folder of images as a new dataset: one subdirectory per
+    class, images directly inside each. Only registers metadata (id, name,
+    root path, per-class image counts) -- NOT wired into the actual
+    prediction path yet (CarDDDataset's pool_for_class/load_image are still
+    the only thing batch-accuracy actually runs against). The dataset shows
+    up in the picker and its counts are real; selecting it doesn't change
+    what gets tested yet. That wiring is a follow-up, not part of this
+    prototype pass.
+    """
+    root = Path(root_path)
+    if not root.is_dir():
+        raise ValueError(f"{root_path!r} is not a directory")
+
+    classes: dict[str, int] = {}
+    for child in sorted(root.iterdir()):
+        if not child.is_dir():
+            continue
+        n_images = sum(1 for f in child.iterdir() if f.is_file() and f.suffix.lower() in _IMAGE_EXTENSIONS)
+        if n_images > 0:
+            classes[child.name] = n_images
+    if not classes:
+        raise ValueError(f"no subdirectories with images found under {root_path!r} -- expected one folder per class")
+
+    registry = _load_imported_registry()
+    dataset_id = f"local-{len(registry) + 1}-{root.name}"
+    entry = {
+        "id": dataset_id,
+        "name": name,
+        "description": f"Imported {sum(classes.values())} images across {len(classes)} classes from {root_path}",
+        "root_path": str(root),
+        "classes": classes,
+        "imported_at": datetime.now(timezone.utc).isoformat(),
+        "wired_in": False,
+    }
+    registry.append(entry)
+    _IMPORTED_REGISTRY_PATH.write_text(json.dumps(registry, indent=2))
+    return entry
