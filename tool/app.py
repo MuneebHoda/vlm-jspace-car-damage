@@ -141,8 +141,10 @@ def shell() -> str:
 <nav class="tool-nav">
   <span class="tool-brand">Neuron Tool</span>
   {nav_links}
-  <div id="model-switcher-root" class="model-switcher"></div>
 </nav>
+<div class="model-switcher-bar">
+  <div id="model-switcher-root" class="model-switcher"></div>
+</div>
 <main>
   <p class="eyebrow">Internal diagnostic tool</p>
   <h1>Pick a tab to get started</h1>

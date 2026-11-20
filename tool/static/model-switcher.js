@@ -14,6 +14,10 @@
 
   function build(root, data) {
     root.innerHTML = "";
+    var label = document.createElement("span");
+    label.className = "switcher-label";
+    label.textContent = "Model backend";
+    root.appendChild(label);
     var select = document.createElement("select");
     data.options.forEach(function (opt) {
       var o = document.createElement("option");

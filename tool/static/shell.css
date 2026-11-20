@@ -100,11 +100,29 @@ body {
   color: var(--muted);
 }
 
+/* Its own full-width bar below the nav, not crammed in among the nav
+   links -- a select plus status text needs more room than the nav's
+   tight item spacing gives it. */
+.model-switcher-bar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 28px;
+}
+
 .model-switcher {
-  margin-left: auto;
+  max-width: 1040px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+}
+
+.model-switcher .switcher-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .model-switcher select {
@@ -112,7 +130,7 @@ body {
   color: var(--text);
   border: 1px solid var(--border-strong);
   border-radius: 999px;
-  padding: 6px 12px;
+  padding: 6px 14px;
   font-family: "IBM Plex Mono", monospace;
   font-size: 12px;
   cursor: pointer;
