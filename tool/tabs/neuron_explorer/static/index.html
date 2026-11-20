@@ -226,7 +226,7 @@
 <main>
   <div class="page-head">
     <h1>Neuron Explorer</h1>
-    <p class="sub">Four steps: rank a photo's neurons and check them against the pre-verified stable list, see each one's promote/suppress direction plus the model's own unprimed explanation, close the ones you pick and measure the real effect, then auto-sweep to find the smallest set that flips the answer.</p>
+    <p class="sub">Four steps: (1) rank a photo's neurons, check them against the pre-verified stable list, and get the model's own unprimed baseline explanation -- all in one pass; (2) close the ones you pick and measure the real effect; (3) auto-sweep to find the smallest set that flips the answer; (4) apply that set to a sample of the whole class.</p>
   </div>
 
   <div class="step" id="step-1" data-visible="true" data-done="false">
@@ -264,10 +264,11 @@
         </div>
         <div id="class-bars-step1"></div>
         <div class="stable-stat" id="stable-stat"></div>
+        <div id="baseline-explanation-box"></div>
       </div>
       <div class="panel" id="pick-neurons-panel" style="margin-top:16px; display:none;">
         <h3>Pick neurons to close</h3>
-        <p class="batch-note">Promote/suppress direction already comes from the solo-ablation test above -- picking here is just marking which ones to close, no new model call, either list updates the other instantly. Nothing runs on the model until you press "Close selected &amp; measure" in step 2b.</p>
+        <p class="batch-note">Promote/suppress direction already comes from the solo-ablation test above -- picking here is just marking which ones to close, no new model call, either list updates the other instantly. Nothing runs on the model until you press "Close selected &amp; measure" in step 2.</p>
         <div class="chip-grid" id="chip-grid" style="margin-bottom:16px;"></div>
         <details class="collapsible" id="neuron-details">
           <summary>Full numeric data (click id/role/&Delta; per neuron)</summary>
@@ -280,25 +281,9 @@
     </div>
   </div>
 
-  <div class="step" id="step-2a" data-visible="false" data-done="false">
-    <div class="step-header">
-      <span class="step-badge">2a</span>
-      <span class="step-title">Check directions</span>
-      <span class="status-pill" id="step2a-status"><span class="dot"></span><span>waiting for step 1</span></span>
-    </div>
-    <div class="step-body">
-      <div class="panel">
-        <p class="batch-note">Optional. Every candidate's promote/suppress direction is already shown above, from step 1's own solo-ablation test -- this button doesn't recompute that. Its one real model call is the baseline self-explanation -- unprimed, neurons intact -- the reference point steps 2b/2c's explanations get compared against. Skip it if you don't need that comparison.</p>
-        <button class="primary" id="check-directions-btn">Check directions</button>
-        <div class="job-log" id="log-2a"></div>
-        <div id="result-2a"></div>
-      </div>
-    </div>
-  </div>
-
   <div class="step" id="step-2b" data-visible="false" data-done="false">
     <div class="step-header">
-      <span class="step-badge">2b</span>
+      <span class="step-badge">2</span>
       <span class="step-title">Close selected &amp; measure</span>
       <span class="status-pill" id="step2b-status"><span class="dot"></span><span>waiting for a selection</span></span>
     </div>
@@ -319,13 +304,13 @@
 
   <div class="step" id="step-2c" data-visible="false" data-done="false">
     <div class="step-header">
-      <span class="step-badge">2c</span>
+      <span class="step-badge">3</span>
       <span class="step-title">Auto-find the flip point</span>
       <span class="status-pill" id="step2c-status"><span class="dot"></span><span>waiting for step 1</span></span>
     </div>
     <div class="step-body">
       <div class="panel">
-        <p class="batch-note">Closes step 1's supportive neurons one more at a time, biggest |&Delta;| first, running the same full check as 2b each round, until the forced-choice answer flips or the list runs out.</p>
+        <p class="batch-note">Closes step 1's supportive neurons one more at a time, biggest |&Delta;| first, running the same full check as step 2 each round, until the forced-choice answer flips or the list runs out.</p>
         <button class="primary" id="auto-flip-btn">Auto-find the flip point</button>
         <div class="job-log" id="log-2c"></div>
         <div id="rounds-2c"></div>
@@ -335,7 +320,7 @@
 
   <div class="step" id="step-3" data-visible="false" data-done="false">
     <div class="step-header">
-      <span class="step-badge">3</span>
+      <span class="step-badge">4</span>
       <span class="step-title">Apply this set to a sample of the whole class</span>
       <span class="status-pill" id="step3-status"><span class="dot"></span><span>waiting for a selection</span></span>
     </div>
@@ -376,8 +361,7 @@ const barsLegend2bEl = document.getElementById('bars-legend-2b');
 const neuronListEl = document.getElementById('neuron-list');
 const chipGridEl = document.getElementById('chip-grid');
 const closedChipsEl = document.getElementById('closed-chips');
-const checkDirectionsBtn = document.getElementById('check-directions-btn');
-const result2aEl = document.getElementById('result-2a');
+const baselineExplanationBoxEl = document.getElementById('baseline-explanation-box');
 
 const closeSelectedBtn = document.getElementById('close-selected-btn');
 const result2bEl = document.getElementById('result-2b');
@@ -390,7 +374,7 @@ const batchSizeSelect = document.getElementById('batch-size');
 const batchResultsEl = document.getElementById('batch-results');
 
 const steps = {};
-['1', '2a', '2b', '2c', '3'].forEach(id => {
+['1', '2b', '2c', '3'].forEach(id => {
   steps[id] = {
     el: document.getElementById('step-' + id),
     status: document.getElementById('step' + id + '-status'),
@@ -401,7 +385,7 @@ let currentIdentity = null;
 let currentNeurons = [];       // [{id, delta, role}]
 let currentBaseline = null;    // step 1's baseline logprobs
 let closedIds = new Set();
-let baselineExplanation = null;
+let baselineExplanation = null; // from step 1, neurons intact -- the reference point 2/2c explanations compare against
 
 function setStatus(el, text, kind) {
   el.className = 'status-pill' + (kind ? ' ' + kind : '');
@@ -580,7 +564,7 @@ function renderClosedChips() {
 }
 
 // Pure UI state -- picking a neuron here never touches the model. The
-// real comparison only runs when step 2b's "Close selected & measure" is
+// real comparison only runs when step 2's "Close selected & measure" is
 // pressed. (Clicking used to fire a real forward pass on every toggle,
 // which is what was burning real compute for nothing -- see the note on
 // this step.)
@@ -598,14 +582,13 @@ async function onRank() {
   closedIds = new Set();
   baselineExplanation = null;
   batchResultsEl.innerHTML = '';
-  result2aEl.innerHTML = '';
+  baselineExplanationBoxEl.innerHTML = '';
   result2bEl.innerHTML = '';
   classBarsEl.innerHTML = '';
   barsLegend2bEl.style.display = 'none';
   rounds2cEl.innerHTML = '';
   pickNeuronsPanelEl.style.display = 'none';
   setStepDone('1', false);
-  setStepVisible('2a', false);
   setStepVisible('2b', false);
   setStepVisible('2c', false);
   setStepVisible('3', false);
@@ -619,6 +602,7 @@ async function onRank() {
     );
     currentNeurons = data.neurons;
     currentBaseline = data.baseline;
+    baselineExplanation = data.baseline_explanation;
     step1ResultEl.style.display = 'block';
     renderSingleBars(classBarsStep1El, currentBaseline);
     const sc = data.stable_comparison;
@@ -626,13 +610,12 @@ async function onRank() {
       <span class="item">Live top-${currentNeurons.length} vs. stable list: <b>${sc.overlap_count}/${sc.stable_count}</b> overlap</span>
       <span class="item">Jaccard: <b>${sc.jaccard}</b></span>
     `;
+    baselineExplanationBoxEl.innerHTML = `<div class="quote-box"><span class="label">Baseline self-explanation (neurons intact)</span>${data.baseline_explanation}</div>`;
     renderNeurons();
     renderClosedChips();
     pickNeuronsPanelEl.style.display = 'block';
     setStepDone('1', true);
     setStatus(steps['1'].status, 'done', 'done');
-    setStepVisible('2a', true);
-    setStatus(steps['2a'].status, 'optional', null);
     setStepVisible('2c', true);
     setStatus(steps['2c'].status, currentNeurons.some(n => n.role === 'supportive') ? 'ready' : 'no supportive neurons to sweep', null);
   } catch (err) {
@@ -642,30 +625,7 @@ async function onRank() {
   }
 }
 
-// ---- Step 2a: check directions (job, optional) ----
-async function onCheckDirections() {
-  if (!currentIdentity) return;
-  checkDirectionsBtn.disabled = true;
-  setStatus(steps['2a'].status, 'running', 'running');
-  result2aEl.innerHTML = '';
-  try {
-    const result = await runJob(
-      '/tabs/neuron-explorer/api/check-directions/start',
-      { identity: currentIdentity },
-      { logEl: document.getElementById('log-2a') },
-    );
-    baselineExplanation = result.baseline_explanation;
-    result2aEl.innerHTML = `<div class="quote-box"><span class="label">Baseline self-explanation (neurons intact)</span>${result.baseline_explanation}</div>`;
-    setStepDone('2a', true);
-    setStatus(steps['2a'].status, 'done', 'done');
-  } catch (err) {
-    setStatus(steps['2a'].status, err.message, 'error');
-  } finally {
-    checkDirectionsBtn.disabled = false;
-  }
-}
-
-// ---- Step 2b: close selected & measure (job) ----
+// ---- Step 2: close selected & measure (job) ----
 function renderMeasureResult(container, result, { showNeurons = true } = {}) {
   const flipped = result.flipped;
   let html = '';
@@ -674,7 +634,7 @@ function renderMeasureResult(container, result, { showNeurons = true } = {}) {
   }
   html += `<div class="flip-badge ${flipped ? 'yes' : 'no'}">${flipped ? '✓' : '—'} forced-choice ${result.baseline_top_class} &rarr; ${result.ablated_top_class} ${flipped ? '(flipped)' : '(held)'}</div>`;
   if (baselineExplanation) {
-    html += `<div class="quote-box"><span class="label">Baseline explanation (step 2a)</span>${baselineExplanation}</div>`;
+    html += `<div class="quote-box"><span class="label">Baseline explanation (step 1)</span>${baselineExplanation}</div>`;
   }
   html += `<div class="quote-box"><span class="label">Explanation with these neurons closed</span>${result.ablated_explanation}</div>`;
   container.insertAdjacentHTML('beforeend', html);
@@ -705,7 +665,7 @@ async function onCloseSelected() {
   }
 }
 
-// ---- Step 2c: auto-find the flip point (job, streams one round card at a time) ----
+// ---- Step 3: auto-find the flip point (job, streams one round card at a time) ----
 async function onAutoFlip() {
   const supportiveIds = currentNeurons.filter(n => n.role === 'supportive').sort((a, b) => b.delta - a.delta).map(n => n.id);
   if (supportiveIds.length === 0) {
@@ -794,7 +754,6 @@ async function onRunBatch() {
 classSelect.addEventListener('change', loadImages);
 imageSelect.addEventListener('change', loadPhotoPreview);
 rankBtn.addEventListener('click', onRank);
-checkDirectionsBtn.addEventListener('click', onCheckDirections);
 closeSelectedBtn.addEventListener('click', onCloseSelected);
 autoFlipBtn.addEventListener('click', onAutoFlip);
 batchBtn.addEventListener('click', onRunBatch);

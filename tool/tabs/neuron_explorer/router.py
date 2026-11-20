@@ -1,12 +1,19 @@
 """Neuron explorer tab: four steps against one image -- (1) find & match a
-live neuron ranking against the offline stable list, (2a) check each
-candidate's promote/suppress direction and get the model's own unprimed
-self-explanation, (2b) close a chosen set and measure the real effect, and
-(2c) auto-sweep to find the smallest set that flips the answer -- plus (3)
-apply that set to a sample of the whole class. This rebuilds demo_server.py's
-feature set (including its self-explanation channel and its background-job
-pattern for slow steps) behind the tool's shared model-backend interface
-instead of its own standalone HTTPServer. demo_server.py stays as-is in
+live neuron ranking against the offline stable list, each candidate's
+promote/suppress direction (real solo-ablation, not just gradient sign),
+and the model's own unprimed baseline self-explanation, all from one job;
+(2) close the neurons you pick and measure the real effect; (3) auto-sweep
+to find the smallest set that flips the answer; (4) apply that set to a
+sample of the whole class. Picking neurons (the chip grid / numeric list
+under step 1's result) is pure UI state shared by steps 2 and 3 -- no
+model call runs until step 2 or 3 is explicitly started. This rebuilds
+demo_server.py's feature set (including its self-explanation channel and
+its background-job pattern for slow steps) behind the tool's shared
+model-backend interface instead of its own standalone HTTPServer.
+demo_server.py's own step boundaries split the forced-choice answer
+(step 1) from the self-explanation (its step 2a) into two separate model
+calls; here they're combined into step 1 instead, since there's no reason
+they need to stay apart. demo_server.py stays as-is in
 members/alex_wu/private/, untouched, as a reference.
 """
 
@@ -113,6 +120,7 @@ def _run_rank(backend: LocalQwenBackend, identity: str, damage_class: str, top_k
         f"live top-{top_k} vs. stable list: {stable_comparison['overlap_count']}/"
         f"{stable_comparison['stable_count']} overlap (jaccard={stable_comparison['jaccard']})"
     )
+    baseline_explanation = _explanation_payload(backend, identity, [], log)
     return {
         "layer": DEFAULT_LAYER,
         "baseline": baseline,
@@ -121,6 +129,7 @@ def _run_rank(backend: LocalQwenBackend, identity: str, damage_class: str, top_k
             for s in scores
         ],
         "stable_comparison": stable_comparison,
+        "baseline_explanation": baseline_explanation,
     }
 
 
@@ -233,28 +242,6 @@ def _explanation_payload(backend: LocalQwenBackend, identity: str, closed_ids: l
     text = backend.generate_explanation(image, closed_neurons=closed)
     log(f'model says: "{text[:80]}{"..." if len(text) > 80 else ""}"')
     return text
-
-
-@router.post("/api/check-directions/start")
-async def check_directions_start(request: Request) -> JSONResponse:
-    """Step 2a: the promote/suppress direction for each candidate neuron is
-    already known from /api/rank's solo-ablation deltas (not recomputed
-    here). The one real model call this step adds is the baseline
-    self-explanation -- generated with every neuron still intact, as the
-    reference point step 2b/2c's ablated explanations get compared against.
-    """
-    payload = await request.json()
-    identity = payload["identity"]
-    backend = _backend(request)
-
-    def run(log, add_partial) -> dict:
-        log("directions for every candidate were already checked individually in step 1 (solo-ablation, not just gradient sign) -- see the chips and list below.")
-        explanation = _explanation_payload(backend, identity, [], log)
-        return {"identity": identity, "baseline_explanation": explanation}
-
-    result = start_job(run)
-    status_code = 409 if "error" in result else 200
-    return JSONResponse(result, status_code=status_code)
 
 
 def _measure_closed_set(backend: LocalQwenBackend, identity: str, neuron_ids: list[int], log) -> dict:
