@@ -265,6 +265,18 @@
         <div id="class-bars-step1"></div>
         <div class="stable-stat" id="stable-stat"></div>
       </div>
+      <div class="panel" id="pick-neurons-panel" style="margin-top:16px; display:none;">
+        <h3>Pick neurons to close</h3>
+        <p class="batch-note">Promote/suppress direction already comes from the solo-ablation test above -- picking here is just marking which ones to close, no new model call, either list updates the other instantly. Nothing runs on the model until you press "Close selected &amp; measure" in step 2b.</p>
+        <div class="chip-grid" id="chip-grid" style="margin-bottom:16px;"></div>
+        <details class="collapsible" id="neuron-details">
+          <summary>Full numeric data (click id/role/&Delta; per neuron)</summary>
+          <div class="collapsible-body" id="neuron-list"></div>
+        </details>
+        <div class="closed-chip-row" id="closed-chips" style="display:none">
+          <span class="caption">Closed neurons</span>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -276,21 +288,10 @@
     </div>
     <div class="step-body">
       <div class="panel">
-        <p class="batch-note">Each candidate's promote/suppress direction below comes from step 1's own solo-ablation test (not re-run here). This step's one real model call is the baseline self-explanation -- unprimed, neurons intact -- the reference point steps 2b/2c compare against.</p>
+        <p class="batch-note">Optional. Every candidate's promote/suppress direction is already shown above, from step 1's own solo-ablation test -- this button doesn't recompute that. Its one real model call is the baseline self-explanation -- unprimed, neurons intact -- the reference point steps 2b/2c's explanations get compared against. Skip it if you don't need that comparison.</p>
         <button class="primary" id="check-directions-btn">Check directions</button>
         <div class="job-log" id="log-2a"></div>
         <div id="result-2a"></div>
-
-        <h3 style="margin-top:20px;">Pick neurons to close</h3>
-        <p class="batch-note">Clicking a chip or a checkbox below just marks it as picked -- no model call yet, either list updates the other instantly. Nothing runs on the model until you press "Close selected &amp; measure" in step 2b.</p>
-        <div class="chip-grid" id="chip-grid" style="margin-bottom:16px;"></div>
-        <details class="collapsible" id="neuron-details">
-          <summary>Full numeric data (click id/role/&Delta; per neuron)</summary>
-          <div class="collapsible-body" id="neuron-list"></div>
-        </details>
-        <div class="closed-chip-row" id="closed-chips" style="display:none">
-          <span class="caption">Closed neurons</span>
-        </div>
       </div>
     </div>
   </div>
@@ -320,7 +321,7 @@
     <div class="step-header">
       <span class="step-badge">2c</span>
       <span class="step-title">Auto-find the flip point</span>
-      <span class="status-pill" id="step2c-status"><span class="dot"></span><span>waiting for step 2a</span></span>
+      <span class="status-pill" id="step2c-status"><span class="dot"></span><span>waiting for step 1</span></span>
     </div>
     <div class="step-body">
       <div class="panel">
@@ -368,6 +369,7 @@ const rankBtn = document.getElementById('rank-btn');
 const classBarsStep1El = document.getElementById('class-bars-step1');
 const stableStatEl = document.getElementById('stable-stat');
 const step1ResultEl = document.getElementById('step1-result');
+const pickNeuronsPanelEl = document.getElementById('pick-neurons-panel');
 
 const classBarsEl = document.getElementById('class-bars-2b');
 const barsLegend2bEl = document.getElementById('bars-legend-2b');
@@ -601,6 +603,7 @@ async function onRank() {
   classBarsEl.innerHTML = '';
   barsLegend2bEl.style.display = 'none';
   rounds2cEl.innerHTML = '';
+  pickNeuronsPanelEl.style.display = 'none';
   setStepDone('1', false);
   setStepVisible('2a', false);
   setStepVisible('2b', false);
@@ -625,10 +628,13 @@ async function onRank() {
     `;
     renderNeurons();
     renderClosedChips();
+    pickNeuronsPanelEl.style.display = 'block';
     setStepDone('1', true);
     setStatus(steps['1'].status, 'done', 'done');
     setStepVisible('2a', true);
-    setStatus(steps['2a'].status, 'ready', null);
+    setStatus(steps['2a'].status, 'optional', null);
+    setStepVisible('2c', true);
+    setStatus(steps['2c'].status, currentNeurons.some(n => n.role === 'supportive') ? 'ready' : 'no supportive neurons to sweep', null);
   } catch (err) {
     setStatus(steps['1'].status, err.message, 'error');
   } finally {
@@ -636,7 +642,7 @@ async function onRank() {
   }
 }
 
-// ---- Step 2a: check directions (job) ----
+// ---- Step 2a: check directions (job, optional) ----
 async function onCheckDirections() {
   if (!currentIdentity) return;
   checkDirectionsBtn.disabled = true;
@@ -652,8 +658,6 @@ async function onCheckDirections() {
     result2aEl.innerHTML = `<div class="quote-box"><span class="label">Baseline self-explanation (neurons intact)</span>${result.baseline_explanation}</div>`;
     setStepDone('2a', true);
     setStatus(steps['2a'].status, 'done', 'done');
-    setStepVisible('2c', true);
-    setStatus(steps['2c'].status, closedIds.size || currentNeurons.some(n => n.role === 'supportive') ? 'ready' : 'no supportive neurons to sweep', null);
   } catch (err) {
     setStatus(steps['2a'].status, err.message, 'error');
   } finally {
