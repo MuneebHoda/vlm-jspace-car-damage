@@ -23,6 +23,14 @@ class TabSpec:
     static_dir: Path
 
 
+# Nav/overview order: small single-image experiment first, then the
+# large-scale one, then the read-only browser -- the order a visitor should
+# actually work through them in, not alphabetical by directory name. A new
+# tab's slug not listed here just lands at the end, so adding a tab still
+# doesn't require editing this file's ordering -- only a deliberate reorder does.
+_DISPLAY_ORDER = ["neuron-explorer", "batch-validation", "results"]
+
+
 def discover_tabs() -> list[TabSpec]:
     tabs: list[TabSpec] = []
     package_dir = Path(__file__).parent
@@ -34,4 +42,10 @@ def discover_tabs() -> list[TabSpec]:
         if tab is None:
             raise RuntimeError(f"tool/tabs/{info.name}/router.py must export a module-level TAB: TabSpec")
         tabs.append(tab)
-    return tabs
+
+    def sort_key(tab: TabSpec) -> tuple[int, str]:
+        if tab.slug in _DISPLAY_ORDER:
+            return (_DISPLAY_ORDER.index(tab.slug), tab.slug)
+        return (len(_DISPLAY_ORDER), tab.slug)
+
+    return sorted(tabs, key=sort_key)
