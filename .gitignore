@@ -27,6 +27,11 @@ build/
 /cardd/
 /CarDD*/
 
+# Locally-imported tool datasets: machine-specific paths, not portable
+# across teammates, and may point at licensed image material -- see
+# tool/datasets.py's import_local_folder().
+tool/imported_datasets.json
+
 # Models, lenses, activations, and heavy experiment artifacts
 /models/
 checkpoints/

@@ -76,6 +76,55 @@ class ModelBackend(Protocol):
     ) -> list[NeuronScore]: ...
 
 
+class MockRemoteBackend:
+    """Demo-only stub proving the ModelBackend swap actually works -- it is
+    NOT real inference and never calls any model, local or hosted. There is
+    no real remote inference service for this project to point at yet (see
+    docs/neuron-tool-architecture.md's non-goals), so a real RemoteBackend
+    can't be built honestly today. This exists so the architecture claim
+    ("point the same interface at a hosted service instead of local
+    weights, no tab changes") is demonstrable, not just asserted: set
+    MODEL_BACKEND=mock-remote (tool/app.py reads it at startup) and every
+    tab keeps working, visibly fed by this instead of LocalQwenBackend.
+
+    Returns deterministic, clearly-synthetic logprobs -- seeded from the
+    image bytes and the closed-neuron set, so the same inputs always
+    produce the same fake output (repeatable for a demo), but never
+    mistakable for a real prediction once you look at where the numbers
+    came from.
+    """
+
+    def __init__(self) -> None:
+        self.prompt = "(mock-remote backend: no real prompt is sent anywhere)"
+
+    def _seed_for(self, image: Image.Image, closed_neurons: dict[int, list[int]] | None) -> int:
+        closed_key = tuple(sorted((closed_neurons or {}).get(DEFAULT_LAYER, [])))
+        return hash((image.tobytes()[:256], closed_key)) & 0xFFFFFFFF
+
+    def prepare(self, image: Image.Image) -> Image.Image:
+        return image
+
+    def predict_prepared(
+        self, prepared: Image.Image, *, closed_neurons: dict[int, list[int]] | None = None
+    ) -> dict[str, float]:
+        rng = random.Random(self._seed_for(prepared, closed_neurons))
+        return {cls: -rng.uniform(0.1, 12.0) for cls in CLASSES}
+
+    def predict(
+        self, image: Image.Image, *, closed_neurons: dict[int, list[int]] | None = None
+    ) -> dict[str, float]:
+        return self.predict_prepared(self.prepare(image), closed_neurons=closed_neurons)
+
+    def rank_neurons(
+        self, image: Image.Image, *, target_class: str, layer: int = DEFAULT_LAYER, top_k: int = 20
+    ) -> list[NeuronScore]:
+        rng = random.Random(self._seed_for(image, None) ^ hash(target_class) ^ layer)
+        candidates = rng.sample(range(INTERMEDIATE_SIZE), top_k)
+        scores = [NeuronScore(neuron_id=n, delta=rng.uniform(-2.0, 2.0)) for n in candidates]
+        scores.sort(key=lambda s: -abs(s.delta))
+        return scores
+
+
 class LocalQwenBackend:
     """Loads the model ONCE at construction and keeps it resident -- reloading
     per request would be unusably slow (same reasoning as demo_server.py's

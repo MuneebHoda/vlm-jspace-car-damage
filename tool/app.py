@@ -9,16 +9,17 @@ Usage:
 
 from __future__ import annotations
 
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from tool.model_backend import LocalQwenBackend
+from tool.model_backend import LocalQwenBackend, MockRemoteBackend
 from tool.tabs import TabSpec, discover_tabs
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -26,13 +27,24 @@ PORT = 8765
 
 _tabs: list[TabSpec] = discover_tabs()
 
+# Which ModelBackend the running process uses, chosen at startup rather than
+# live in the UI -- a real deployment picks its inference backend through
+# deployment config, not a browser toggle. "mock-remote" is demo-only (see
+# MockRemoteBackend's docstring): there's no real hosted service to point at
+# yet, so this proves the swap mechanism works without pretending it's real
+# inference. Default stays "local" -- nothing changes unless you opt in.
+_BACKEND_CHOICE = os.environ.get("MODEL_BACKEND", "local")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Loaded once and kept resident for the process lifetime -- reloading
     # per request would be unusably slow (10-20s just for weights), same
     # reasoning as demo_server.py's DemoState.
-    app.state.model_backend = LocalQwenBackend()
+    if _BACKEND_CHOICE == "mock-remote":
+        app.state.model_backend = MockRemoteBackend()
+    else:
+        app.state.model_backend = LocalQwenBackend()
     yield
 
 
@@ -45,8 +57,22 @@ for tab in _tabs:
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="shared-static")
 
 
+@app.get("/api/backend-info")
+def backend_info() -> JSONResponse:
+    return JSONResponse({
+        "backend": _BACKEND_CHOICE,
+        "is_mock": _BACKEND_CHOICE == "mock-remote",
+        "note": "demo stub, not real inference" if _BACKEND_CHOICE == "mock-remote" else "LocalQwenBackend, real inference",
+    })
+
+
 @app.get("/", response_class=HTMLResponse)
 def shell() -> str:
+    backend_badge = (
+        '<span class="backend-badge mock">MOCK-REMOTE BACKEND — synthetic data, not a real prediction</span>'
+        if _BACKEND_CHOICE == "mock-remote"
+        else '<span class="backend-badge local">local backend · real inference</span>'
+    )
     nav_links = "".join(f'<a href="/tabs/{tab.slug}/" class="nav-link">{tab.title}</a>' for tab in _tabs)
     tab_cards = "".join(
         f"""<a href="/tabs/{tab.slug}/" class="tab-card">
@@ -82,6 +108,12 @@ def shell() -> str:
   .tab-card-body strong {{ font-size: 14.5px; }}
   .tab-card-body span {{ font-size: 11.5px; color: var(--muted); font-family: "IBM Plex Mono", monospace; }}
   .tab-card-arrow {{ color: var(--muted); font-size: 16px; }}
+  .backend-badge {{
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 20px; font-family: "IBM Plex Mono", monospace;
+  }}
+  .backend-badge.local {{ background: var(--good-soft); color: var(--good); }}
+  .backend-badge.mock {{ background: rgba(255, 90, 90, 0.14); color: #ff8080; }}
 </style>
 </head>
 <body>
@@ -93,6 +125,7 @@ def shell() -> str:
   <p class="eyebrow">Internal diagnostic tool</p>
   <h1>Pick a tab to get started</h1>
   <p class="lead">Each tab is its own self-contained feature. See <code>docs/neuron-tool-architecture.md</code> for how to add one.</p>
+  {backend_badge}
   {tab_cards}
 </main>
 </body>

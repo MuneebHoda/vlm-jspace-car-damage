@@ -15,11 +15,12 @@ existing model-loading and ablation code rather than duplicating it.
   model-backend boundary is designed so that constraint can lift later
   without a rewrite — point the same backend interface at a hosted service
   instead of local weights.
-- Ships one real tab now: neuron exploration (rank supportive/inhibitory
-  neurons for a class on an image, click to toggle closure, see the answer
-  and its logprobs change live). Everything else (batch job engine, a real
-  results store, data import, additional tabs) is designed for but not all
-  built yet — see Status below.
+- Three tabs today: neuron exploration (rank supportive/inhibitory neurons
+  for a class on an image, click to toggle closure, see the answer and its
+  logprobs change live), batch validation (apply a neuron set across all 6
+  classes at once and see accuracy move), and results (browse what's
+  already been run, flag confirmed findings). Data import and a live
+  remote backend are designed for but not built yet — see Status below.
 
 ## Non-goals (for now)
 
@@ -50,9 +51,21 @@ tool/
                        against a hosted inference service.
   datasets.py          Dataset registry: "give me a dataset id, I can list
                        its images and labels." One registry entry today:
-                       the existing CarDD loader. A real import flow (upload
-                       a folder of images + a labels file, get a dataset id
-                       back) is not built yet -- see Status.
+                       the existing CarDD loader (list_datasets() -- what
+                       the Batch Validation tab's dataset-picker step
+                       reads). A real import flow (upload a folder of
+                       images + a labels file, get a dataset id back) is
+                       not built yet -- see Status.
+  neuron_sets.py        Shared neuron-set library: one JSON file per named
+                       set under tool/neuron_sets/, git-committed and
+                       git-shared, no database.
+  confirmed_findings.py Same pattern as neuron_sets.py, for findings with a
+                       real evidence chain (links to files under
+                       experiments/results/, not free-standing claims).
+  results.py            Read-only browser over
+                       members/alex_wu/experiments/results/*.json -- list
+                       every file with a short preview, or read one in
+                       full. Never calls the model; pure disk reads.
   tabs/
     __init__.py         Tab registration: a TabSpec is (slug, title,
                        FastAPI router, nav icon). app.py discovers every
@@ -88,17 +101,36 @@ needs to change.
 
 ```python
 class ModelBackend(Protocol):
-    def predict(self, image, prompt, *, closed_neurons: dict[int, list[int]] = {}) -> dict[str, float]:
+    def predict(self, image, *, closed_neurons: dict[int, list[int]] | None = None) -> dict[str, float]:
         """6-class logprobs, same method as scratch_confusion_matrix.py."""
-    def rank_neurons(self, image, prompt, *, layer: int, target_class: str, top_k: int) -> list[NeuronScore]:
+    def rank_neurons(self, image, *, target_class: str, layer: int = DEFAULT_LAYER, top_k: int = 20) -> list[NeuronScore]:
         """Live gradient ranking, same as scratch_neuron_heatmap_demo.py."""
 ```
 
-`LocalQwenBackend` implements this by calling straight into
-`vlm_jspace.models.qwen_vl` and the existing `joint_neuron_gradients` /
-`joint_ablate_neurons_logprob` helpers in `stage3e_two_word_neuron_attribution.py`
--- the tool does not reimplement the math, it wraps the already-verified
-functions behind this interface.
+Both tabs also call `prepare(image)` / `predict_prepared(prepared, closed_neurons=...)`
+directly (split out so the expensive vision-encoder pass runs once per image
+and is reused across a batch run's several closed-neuron conditions) --
+every backend implements these too, not just the two Protocol methods above.
+
+Two implementations today:
+
+- `LocalQwenBackend` calls straight into `vlm_jspace.models.qwen_vl` and the
+  existing `joint_neuron_gradients` / `joint_ablate_neurons_logprob` helpers
+  in `stage3e_two_word_neuron_attribution.py` -- the tool does not
+  reimplement the math, it wraps the already-verified functions behind
+  this interface. This is the real one.
+- `MockRemoteBackend` is a demo-only stub that never touches any model --
+  it proves the swap mechanism actually works (every tab keeps running,
+  fed by this instead) without pretending there's a real hosted service
+  to point at, since there isn't one yet. Returns synthetic, deterministic
+  logprobs seeded from the image + closed-neuron set.
+
+`tool/app.py`'s `lifespan` picks which one to load from the `MODEL_BACKEND`
+environment variable (`local`, the default, or `mock-remote`) at process
+startup -- a real deployment would pick its inference backend through
+deployment config the same way, not a live in-browser toggle. The active
+choice is visible on the overview page (a badge) and at `GET
+/api/backend-info`.
 
 ## Status (what's built vs. designed-for)
 
@@ -109,11 +141,11 @@ functions behind this interface.
 | `neuron_explorer` tab | Built -- one image at a time, ranked supportive/inhibitory list, click to toggle, live before/after. Also has its own single-class batch (`/api/batch`): one neuron set, one class, baseline-correct images only, flip rate + random control. |
 | `batch_validation` tab | Built -- one neuron set (saved or typed in) run across all 6 classes at once, every sampled image regardless of baseline correctness, per-class + overall accuracy before/after plus a random-neuron control. See `docs/superpowers/specs/2026-11-19-neuron-set-library-and-batch-accuracy-tab-design.md`. |
 | Neuron-set library (`tool/neuron_sets/`) | Built -- one git-committed JSON file per named set, shared by `git pull`/`git push` like everything else in this repo. `tool/neuron_sets.py` reads/writes it. |
-| Dataset registry (CarDD only) | Built |
-| Data import (upload a new dataset) | Not built -- designed for in `datasets.py`'s interface, no upload flow yet |
-| Results store (browse/compare past runs) | Not built -- results still land as JSON files under `experiments/results/` |
-| "Confirmed finding" flagging (crack/dent, lamp broken/glass shatter) | Not built -- will read from the results store once that exists |
-| Remote model backend | Not built -- interface is designed to support it, no implementation |
+| Dataset registry (CarDD only) | Built -- `list_datasets()` feeds the Batch Validation tab's step-1 dataset picker (one entry today, ready for a second once import exists) |
+| `results` tab | Built -- browses every file under `experiments/results/` (list + full-JSON detail view), read-only, no model calls |
+| Confirmed findings (`tool/confirmed_findings/`) | Built -- same git-committed-JSON pattern as the neuron-set library; a finding links to the evidence files in `experiments/results/` that back it, shown in the Results tab |
+| Remote model backend | Prototype -- `MockRemoteBackend` proves the swap mechanism works (`MODEL_BACKEND=mock-remote`), but it's a synthetic-data stub, not real hosted inference, since no hosted service exists yet |
+| Data import (register a local folder) | Prototype -- `import_local_folder()` registers a local folder (one subdirectory per class) into `list_datasets()`, shown in the Batch Validation tab's dataset picker. Registered locally only (`tool/imported_datasets.json`, gitignored -- a machine-specific path isn't portable to teammates). Not wired into the actual prediction path yet: selecting an imported dataset still tests CarDD under the hood, the UI says so. |
 
 ## Running it locally
 
@@ -125,3 +157,10 @@ uv run python -m tool.app
 Opens on the same port `demo_server.py` used (8765), since this replaces
 it for anyone using the tool going forward. `demo_server.py` stays in
 `members/alex_wu/private/` untouched for now as a reference, not deleted.
+
+To try the demo-only mock backend instead of loading the real model
+(instant startup, synthetic data, every tab still works):
+
+```bash
+MODEL_BACKEND=mock-remote uv run python -m tool.app
+```
