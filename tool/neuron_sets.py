@@ -30,7 +30,12 @@ class NeuronSet:
 
 
 def _slugify(name: str) -> str:
-    return _SLUG_COLLAPSE.sub("-", name.lower()).strip("-")
+    # A name with no ASCII letters/digits (e.g. a CJK-only name, common on
+    # this team) would otherwise collapse to "", producing a hidden
+    # ".json" file and a <select> value that collides with the frontend's
+    # "none selected" placeholder. The dedup loop in save_neuron_set
+    # still appends -2, -3, ... if multiple sets fall back to this.
+    return _SLUG_COLLAPSE.sub("-", name.lower()).strip("-") or "set"
 
 
 def list_neuron_sets(directory: Path = NEURON_SETS_DIR) -> list[NeuronSet]:
@@ -38,18 +43,27 @@ def list_neuron_sets(directory: Path = NEURON_SETS_DIR) -> list[NeuronSet]:
     for path in sorted(directory.glob("*.json")):
         try:
             data = json.loads(path.read_text())
+            neuron_ids = data["neuron_ids"]
+            layer = data["layer"]
+            if not isinstance(neuron_ids, list) or not all(isinstance(n, int) for n in neuron_ids):
+                raise TypeError(f"neuron_ids must be a list of ints, got {neuron_ids!r}")
+            if not isinstance(layer, int):
+                raise TypeError(f"layer must be an int, got {layer!r}")
             sets.append(
                 NeuronSet(
                     slug=data["slug"],
                     name=data["name"],
                     description=data["description"],
-                    layer=data["layer"],
-                    neuron_ids=data["neuron_ids"],
+                    layer=layer,
+                    neuron_ids=neuron_ids,
                     author=data["author"],
                     created_at=data["created_at"],
                 )
             )
-        except (json.JSONDecodeError, KeyError, TypeError) as exc:
+        # A hand-edited or corrupted file (e.g. saved as UTF-16 by a
+        # Windows editor, or with a wrong-typed field) must not take down
+        # the whole shared library for every teammate who pulls it.
+        except (json.JSONDecodeError, KeyError, TypeError, UnicodeDecodeError, OSError) as exc:
             print(f"neuron_sets: skipping malformed file {path}: {exc}", file=sys.stderr)
     return sets
 

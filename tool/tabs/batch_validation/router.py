@@ -20,6 +20,7 @@ from tool.model_backend import (
     BATCH_RANDOM_SEED,
     CLASSES,
     DEFAULT_LAYER,
+    INTERMEDIATE_SIZE,
     N_RANDOM_DRAWS,
     LocalQwenBackend,
     sample_random_neuron_ids,
@@ -37,6 +38,20 @@ def _backend(request: Request) -> LocalQwenBackend:
     return request.app.state.model_backend  # type: ignore[no-any-return]
 
 
+def _clean_neuron_ids(raw: list) -> list[int] | None:
+    """Dedupes and range-checks neuron IDs from a request body. Returns
+    None if any ID is out of range -- a negative ID silently wraps to a
+    different neuron under the ablation hook's tensor indexing, and a
+    duplicate ID would make the random control close fewer neurons than
+    the real set, breaking the same-size-control guarantee the whole
+    method depends on.
+    """
+    ids = sorted({int(n) for n in raw})
+    if any(n < 0 or n >= INTERMEDIATE_SIZE for n in ids):
+        return None
+    return ids
+
+
 @router.get("/")
 def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
@@ -51,16 +66,21 @@ def get_neuron_sets() -> JSONResponse:
 async def create_neuron_set(request: Request) -> JSONResponse:
     payload = await request.json()
     layer = int(payload.get("layer", DEFAULT_LAYER))
-    neuron_ids = [int(n) for n in payload.get("neuron_ids", [])]
+    neuron_ids = _clean_neuron_ids(payload.get("neuron_ids", []))
+    name = (payload.get("name") or "").strip()
     if layer != DEFAULT_LAYER:
         return JSONResponse(
             {"error": f"layer {layer} isn't runnable yet, only {DEFAULT_LAYER} is"}, status_code=400
         )
+    if neuron_ids is None:
+        return JSONResponse({"error": f"neuron IDs must be between 0 and {INTERMEDIATE_SIZE - 1}"}, status_code=400)
     if not neuron_ids:
         return JSONResponse({"error": "pick at least one neuron"}, status_code=400)
+    if not name:
+        return JSONResponse({"error": "name is required"}, status_code=400)
 
     created = save_neuron_set(
-        name=payload["name"],
+        name=name,
         description=payload.get("description", ""),
         layer=layer,
         neuron_ids=neuron_ids,
@@ -84,12 +104,14 @@ async def batch_accuracy(request: Request) -> JSONResponse:
     """
     payload = await request.json()
     layer = int(payload.get("layer", DEFAULT_LAYER))
-    neuron_ids = [int(n) for n in payload.get("neuron_ids", [])]
+    neuron_ids = _clean_neuron_ids(payload.get("neuron_ids", []))
     sample_size = int(payload.get("sample_size", DEFAULT_SAMPLE_SIZE))
     if layer != DEFAULT_LAYER:
         return JSONResponse(
             {"error": f"layer {layer} isn't runnable yet, only {DEFAULT_LAYER} is"}, status_code=400
         )
+    if neuron_ids is None:
+        return JSONResponse({"error": f"neuron IDs must be between 0 and {INTERMEDIATE_SIZE - 1}"}, status_code=400)
     if not neuron_ids:
         return JSONResponse({"error": "pick at least one neuron"}, status_code=400)
 
