@@ -255,6 +255,8 @@
         </div>
         <button class="primary" id="rank-btn">Find &amp; match neurons</button>
       </div>
+      <img id="photo-preview" alt="selected photo" style="display:none; margin-top:16px; max-width:280px; border-radius:10px; border:1px solid var(--border); box-shadow:var(--shadow);">
+      <div class="job-log" id="log-1"></div>
       <div class="panel" id="step1-result" style="margin-top:16px; display:none;">
         <h3>All 6 classes, baseline</h3>
         <div class="bars-legend">
@@ -367,6 +369,7 @@
 const classSelect = document.getElementById('class-select');
 const imageSelect = document.getElementById('image-select');
 const topkSelect = document.getElementById('topk-select');
+const photoPreviewEl = document.getElementById('photo-preview');
 const rankBtn = document.getElementById('rank-btn');
 const classBarsStep1El = document.getElementById('class-bars-step1');
 const stableStatEl = document.getElementById('stable-stat');
@@ -475,6 +478,18 @@ async function loadImages() {
   imageSelect.innerHTML = data.identities.length
     ? data.identities.map(id => `<option value="${id}">${id}</option>`).join('')
     : '<option value="">(no cleared photo for this class)</option>';
+  loadPhotoPreview();
+}
+
+function loadPhotoPreview() {
+  if (!imageSelect.value) {
+    photoPreviewEl.style.display = 'none';
+    return;
+  }
+  // No model call, just a file read + resize -- shows the real picture the
+  // instant the dropdown changes, not only its identity string.
+  photoPreviewEl.src = `/tabs/neuron-explorer/api/photo?identity=${encodeURIComponent(imageSelect.value)}`;
+  photoPreviewEl.style.display = 'block';
 }
 
 function logprobToPct(v) {
@@ -604,14 +619,12 @@ async function onRank() {
   setStepVisible('3', false);
   setStatus(steps['1'].status, 'running', 'running');
   rankBtn.disabled = true;
-  rankBtn.textContent = 'Finding (live gradient pass)...';
   try {
-    const res = await fetch(`/tabs/neuron-explorer/api/rank?identity=${encodeURIComponent(identity)}&damage_class=${encodeURIComponent(classSelect.value)}&top_k=${topkSelect.value}`);
-    const data = await res.json();
-    if (data.error) {
-      setStatus(steps['1'].status, data.error, 'error');
-      return;
-    }
+    const data = await runJob(
+      '/tabs/neuron-explorer/api/rank/start',
+      { identity, damage_class: classSelect.value, top_k: Number(topkSelect.value) },
+      { logEl: document.getElementById('log-1') },
+    );
     currentNeurons = data.neurons;
     currentBaseline = data.baseline;
     step1ResultEl.style.display = 'block';
@@ -628,9 +641,10 @@ async function onRank() {
     setStatus(steps['1'].status, 'done', 'done');
     setStepVisible('2a', true);
     setStatus(steps['2a'].status, 'ready', null);
+  } catch (err) {
+    setStatus(steps['1'].status, err.message, 'error');
   } finally {
     rankBtn.disabled = false;
-    rankBtn.textContent = 'Find & match neurons';
   }
 }
 
@@ -782,6 +796,7 @@ async function onRunBatch() {
 }
 
 classSelect.addEventListener('change', loadImages);
+imageSelect.addEventListener('change', loadPhotoPreview);
 rankBtn.addEventListener('click', onRank);
 checkDirectionsBtn.addEventListener('click', onCheckDirections);
 closeSelectedBtn.addEventListener('click', onCloseSelected);

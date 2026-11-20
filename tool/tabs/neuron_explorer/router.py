@@ -12,11 +12,12 @@ members/alex_wu/private/, untouched, as a reference.
 
 from __future__ import annotations
 
+import io
 import random
 from pathlib import Path
 
 from fastapi import APIRouter, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 
 from members.alex_wu.private.scratch_neuron_heatmap_demo import load_merged_neuron_lists
 from tool.datasets import DEFAULT_DATASET
@@ -81,26 +82,57 @@ def list_images(damage_class: str) -> JSONResponse:
     return JSONResponse({"identities": DEFAULT_DATASET.images_for_class(damage_class)})
 
 
-@router.get("/api/rank")
-def rank(request: Request, identity: str, damage_class: str, top_k: int = 20) -> JSONResponse:
+@router.get("/api/photo")
+def photo(identity: str) -> Response:
+    """Raw PNG bytes for a photo, resized for a quick preview -- no model
+    involved, just a file read + resize, so the browser can show the real
+    picture the instant the dropdown changes, same as demo_server.py's
+    /photo endpoint, instead of only showing the identity string.
+    """
     image = DEFAULT_DATASET.load_image(identity)
-    backend = _backend(request)
-    try:
-        with model_busy_guard():
-            baseline = backend.predict(image)
-            scores = backend.rank_neurons(image, target_class=damage_class, top_k=top_k)
-    except ModelBusyError as exc:
-        return JSONResponse({"error": str(exc)}, status_code=409)
+    image = image.copy()
+    image.thumbnail((400, 400))
+    buf = io.BytesIO()
+    image.save(buf, format="PNG")
+    return Response(content=buf.getvalue(), media_type="image/png")
+
+
+def _run_rank(backend: LocalQwenBackend, identity: str, damage_class: str, top_k: int, log) -> dict:
+    log(f"loading photo {identity}...")
+    image = DEFAULT_DATASET.load_image(identity)
+    log("running baseline (forced-choice, all 6 classes)...")
+    baseline = backend.predict(image)
+    log(f"running one live gradient pass, ranking top {top_k} neurons for {damage_class!r}...")
+    scores = backend.rank_neurons(image, target_class=damage_class, top_k=top_k)
     neuron_ids = [s.neuron_id for s in scores]
-    return JSONResponse({
+    n_supportive = sum(1 for s in scores if s.delta > 0)
+    log(f"ranked {len(scores)} neurons: {n_supportive} supportive, {len(scores) - n_supportive} inhibitory")
+    stable_comparison = _stable_neuron_overlap(damage_class, neuron_ids)
+    log(
+        f"compared against the offline stable list: {stable_comparison['overlap_count']}/"
+        f"{stable_comparison['stable_count']} overlap (jaccard={stable_comparison['jaccard']})"
+    )
+    return {
         "layer": DEFAULT_LAYER,
         "baseline": baseline,
         "neurons": [
             {"id": s.neuron_id, "delta": s.delta, "role": "supportive" if s.delta > 0 else "inhibitory"}
             for s in scores
         ],
-        "stable_comparison": _stable_neuron_overlap(damage_class, neuron_ids),
-    })
+        "stable_comparison": stable_comparison,
+    }
+
+
+@router.post("/api/rank/start")
+async def rank_start(request: Request) -> JSONResponse:
+    payload = await request.json()
+    identity = payload["identity"]
+    damage_class = payload["damage_class"]
+    top_k = int(payload.get("top_k", 20))
+    backend = _backend(request)
+    result = start_job(lambda log, add_partial: _run_rank(backend, identity, damage_class, top_k, log))
+    status_code = 409 if "error" in result else 200
+    return JSONResponse(result, status_code=status_code)
 
 
 @router.post("/api/ablate")
