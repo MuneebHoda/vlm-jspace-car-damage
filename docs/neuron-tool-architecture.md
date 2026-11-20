@@ -106,10 +106,11 @@ functions behind this interface.
 |---|---|
 | App skeleton, tab discovery, shared shell | Built |
 | `LocalQwenBackend` (predict, rank_neurons, ablate) | Built |
-| `neuron_explorer` tab | Built -- one image at a time, ranked supportive/inhibitory list, click to toggle, live before/after |
+| `neuron_explorer` tab | Built -- one image at a time, ranked supportive/inhibitory list, click to toggle, live before/after. Also has its own single-class batch (`/api/batch`): one neuron set, one class, baseline-correct images only, flip rate + random control. |
+| `batch_validation` tab | Built -- one neuron set (saved or typed in) run across all 6 classes at once, every sampled image regardless of baseline correctness, per-class + overall accuracy before/after plus a random-neuron control. See `docs/superpowers/specs/2026-11-19-neuron-set-library-and-batch-accuracy-tab-design.md`. |
+| Neuron-set library (`tool/neuron_sets/`) | Built -- one git-committed JSON file per named set, shared by `git pull`/`git push` like everything else in this repo. `tool/neuron_sets.py` reads/writes it. |
 | Dataset registry (CarDD only) | Built |
 | Data import (upload a new dataset) | Not built -- designed for in `datasets.py`'s interface, no upload flow yet |
-| Batch job engine (run a neuron set across a whole class) | Not built -- `scratch_confusion_matrix.py` / `scratch_confusion_neuron_probe*.py` do this today as standalone scripts; wrapping them as tool-triggered jobs is next |
 | Results store (browse/compare past runs) | Not built -- results still land as JSON files under `experiments/results/` |
 | "Confirmed finding" flagging (crack/dent, lamp broken/glass shatter) | Not built -- will read from the results store once that exists |
 | Remote model backend | Not built -- interface is designed to support it, no implementation |
