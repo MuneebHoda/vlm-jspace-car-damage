@@ -181,6 +181,14 @@
   .flip-badge.yes { background: var(--good-soft); color: var(--good); }
   .flip-badge.no { background: var(--panel-2); color: var(--muted); }
 
+  .answer-badge { font-size: 15px; font-weight: 700; color: var(--text); }
+  .answer-badge .cls { color: var(--orange-text); text-transform: capitalize; }
+  .result-photo { display: block; max-width: 220px; border-radius: 10px; border: 1px solid var(--border); box-shadow: var(--shadow); margin-top: 12px; }
+  .diff-word { background: var(--orange-soft); color: var(--orange-text); border-radius: 3px; padding: 0 2px; font-style: normal; }
+  .result-panel.compact .class-bar-row { padding: 6px 0; }
+  .result-panel.compact .class-bar-row .name { width: 72px; font-size: 11.5px; }
+  .result-panel.compact .class-bar-row .vals { width: 56px; font-size: 10px; }
+
   .round-card {
     border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 10px; background: var(--panel-2);
   }
@@ -256,16 +264,22 @@
         <button class="primary" id="rank-btn">Find &amp; match neurons</button>
       </div>
       <img id="photo-preview" alt="selected photo" style="display:none; margin:16px auto 0; max-width:280px; border-radius:10px; border:1px solid var(--border); box-shadow:var(--shadow);">
-      <div class="job-log" id="log-1"></div>
-      <div class="panel" id="step1-result" style="margin-top:16px; display:none;">
-        <h3>All 6 classes, baseline</h3>
-        <div class="bars-legend">
-          <span><span class="swatch baseline"></span>baseline</span>
+      <div class="layout" id="step1-result" style="margin-top:16px; display:none;">
+        <div class="list-panel">
+          <div class="answer-badge" id="step1-answer-badge"></div>
+          <img id="photo-result-1" class="result-photo" alt="tested photo">
+          <div id="baseline-explanation-box"></div>
         </div>
-        <div id="class-bars-step1"></div>
-        <div class="stable-stat" id="stable-stat"></div>
-        <div id="baseline-explanation-box"></div>
+        <div class="panel result-panel compact">
+          <h3>All 6 classes, baseline</h3>
+          <div class="bars-legend">
+            <span><span class="swatch baseline"></span>baseline</span>
+          </div>
+          <div id="class-bars-step1"></div>
+          <div class="stable-stat" id="stable-stat"></div>
+        </div>
       </div>
+      <div class="job-log" id="log-1"></div>
       <div class="panel" id="pick-neurons-panel" style="margin-top:16px; display:none;">
         <h3>Pick neurons to close</h3>
         <p class="batch-note">Promote/suppress direction already comes from the solo-ablation test above -- picking here is just marking which ones to close, no new model call, either list updates the other instantly. Nothing runs on the model until you press "Close selected &amp; measure" in step 2.</p>
@@ -291,13 +305,21 @@
       <div class="panel">
         <p class="batch-note">Full check on exactly the neurons picked above: all 6 classes' probabilities before/after, whether the forced-choice answer flips, and the model's self-explanation regenerated with those neurons closed.</p>
         <button class="primary" id="close-selected-btn">Close selected &amp; measure</button>
-        <div class="job-log" id="log-2b"></div>
-        <div class="bars-legend" id="bars-legend-2b" style="display:none; margin-top:16px;">
-          <span><span class="swatch baseline"></span>baseline</span>
-          <span><span class="swatch ablated"></span>after closing</span>
+        <div class="layout" id="result-2b" style="margin-top:16px; display:none;">
+          <div class="list-panel">
+            <div class="flip-badge" id="flip-badge-2b"></div>
+            <div id="explanations-2b"></div>
+          </div>
+          <div class="panel result-panel compact">
+            <h3>All 6 classes</h3>
+            <div class="bars-legend">
+              <span><span class="swatch baseline"></span>baseline</span>
+              <span><span class="swatch ablated"></span>after closing</span>
+            </div>
+            <div id="class-bars-2b"></div>
+          </div>
         </div>
-        <div id="class-bars-2b"></div>
-        <div id="result-2b"></div>
+        <div class="job-log" id="log-2b"></div>
       </div>
     </div>
   </div>
@@ -354,10 +376,11 @@ const rankBtn = document.getElementById('rank-btn');
 const classBarsStep1El = document.getElementById('class-bars-step1');
 const stableStatEl = document.getElementById('stable-stat');
 const step1ResultEl = document.getElementById('step1-result');
+const step1AnswerBadgeEl = document.getElementById('step1-answer-badge');
+const photoResult1El = document.getElementById('photo-result-1');
 const pickNeuronsPanelEl = document.getElementById('pick-neurons-panel');
 
 const classBarsEl = document.getElementById('class-bars-2b');
-const barsLegend2bEl = document.getElementById('bars-legend-2b');
 const neuronListEl = document.getElementById('neuron-list');
 const chipGridEl = document.getElementById('chip-grid');
 const closedChipsEl = document.getElementById('closed-chips');
@@ -365,6 +388,8 @@ const baselineExplanationBoxEl = document.getElementById('baseline-explanation-b
 
 const closeSelectedBtn = document.getElementById('close-selected-btn');
 const result2bEl = document.getElementById('result-2b');
+const flipBadge2bEl = document.getElementById('flip-badge-2b');
+const explanations2bEl = document.getElementById('explanations-2b');
 
 const autoFlipBtn = document.getElementById('auto-flip-btn');
 const rounds2cEl = document.getElementById('rounds-2c');
@@ -480,6 +505,41 @@ function logprobToPct(v) {
   return Math.min(Math.exp(v) * 100, 100);
 }
 
+function topClass(logprobs) {
+  return Object.entries(logprobs).sort((a, b) => b[1] - a[1])[0][0];
+}
+
+function escapeHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+// Word-level diff: highlights words in `b` not present (via LCS alignment)
+// in `a`, and vice versa -- lets two explanation quotes show exactly what
+// changed instead of making the reader re-read both end to end.
+function diffTwoTexts(a, b) {
+  const aw = a.split(/\s+/).filter(Boolean);
+  const bw = b.split(/\s+/).filter(Boolean);
+  const n = aw.length, m = bw.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i][j] = aw[i] === bw[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const aMatched = new Array(n).fill(false);
+  const bMatched = new Array(m).fill(false);
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (aw[i] === bw[j]) { aMatched[i] = true; bMatched[j] = true; i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) { i++; }
+    else { j++; }
+  }
+  const render = (words, matched) => words.map((w, k) => matched[k] ? escapeHtml(w) : `<mark class="diff-word">${escapeHtml(w)}</mark>`).join(' ');
+  return { a: render(aw, aMatched), b: render(bw, bMatched) };
+}
+
 function renderSingleBars(el, logprobs) {
   const predictedClass = Object.entries(logprobs).sort((a, b) => b[1] - a[1])[0][0];
   el.innerHTML = Object.keys(logprobs).map(cls => {
@@ -583,9 +643,10 @@ async function onRank() {
   baselineExplanation = null;
   batchResultsEl.innerHTML = '';
   baselineExplanationBoxEl.innerHTML = '';
-  result2bEl.innerHTML = '';
+  step1ResultEl.style.display = 'none';
+  result2bEl.style.display = 'none';
+  explanations2bEl.innerHTML = '';
   classBarsEl.innerHTML = '';
-  barsLegend2bEl.style.display = 'none';
   rounds2cEl.innerHTML = '';
   pickNeuronsPanelEl.style.display = 'none';
   setStepDone('1', false);
@@ -603,7 +664,10 @@ async function onRank() {
     currentNeurons = data.neurons;
     currentBaseline = data.baseline;
     baselineExplanation = data.baseline_explanation;
-    step1ResultEl.style.display = 'block';
+    step1ResultEl.style.display = 'flex';
+    const predicted = topClass(currentBaseline);
+    step1AnswerBadgeEl.innerHTML = `Model's answer: <span class="cls">${predicted}</span>`;
+    photoResult1El.src = `/tabs/neuron-explorer/api/photo?identity=${encodeURIComponent(identity)}`;
     renderSingleBars(classBarsStep1El, currentBaseline);
     const sc = data.stable_comparison;
     stableStatEl.innerHTML = `
@@ -626,36 +690,41 @@ async function onRank() {
 }
 
 // ---- Step 2: close selected & measure (job) ----
-function renderMeasureResult(container, result, { showNeurons = true } = {}) {
+function renderFlipBadge(el, result) {
   const flipped = result.flipped;
-  let html = '';
-  if (showNeurons) {
-    html += `<div class="closed-chip-row" style="margin-top:0; padding-top:0; border-top:none;"><span class="caption">Closed</span>${result.neuron_ids.map(id => `<span class="chip">neuron ${id}</span>`).join('')}</div>`;
+  el.className = 'flip-badge ' + (flipped ? 'yes' : 'no');
+  el.textContent = `${flipped ? '✓' : '—'} ${result.baseline_top_class} → ${result.ablated_top_class}${flipped ? ' (flipped)' : ' (held)'}`;
+}
+
+function renderExplanationDiff(el, baselineText, ablatedText) {
+  if (!baselineText) {
+    el.innerHTML = `<div class="quote-box"><span class="label">Explanation with these neurons closed</span>${escapeHtml(ablatedText)}</div>`;
+    return;
   }
-  html += `<div class="flip-badge ${flipped ? 'yes' : 'no'}">${flipped ? '✓' : '—'} forced-choice ${result.baseline_top_class} &rarr; ${result.ablated_top_class} ${flipped ? '(flipped)' : '(held)'}</div>`;
-  if (baselineExplanation) {
-    html += `<div class="quote-box"><span class="label">Baseline explanation (step 1)</span>${baselineExplanation}</div>`;
-  }
-  html += `<div class="quote-box"><span class="label">Explanation with these neurons closed</span>${result.ablated_explanation}</div>`;
-  container.insertAdjacentHTML('beforeend', html);
+  const diff = diffTwoTexts(baselineText, ablatedText);
+  el.innerHTML = `
+    <div class="quote-box"><span class="label">Baseline explanation (step 1)</span>${diff.a}</div>
+    <div class="quote-box"><span class="label">Explanation with these neurons closed</span>${diff.b}</div>
+  `;
 }
 
 async function onCloseSelected() {
   if (closedIds.size === 0) return;
   closeSelectedBtn.disabled = true;
   setStatus(steps['2b'].status, 'running', 'running');
-  result2bEl.innerHTML = '';
+  result2bEl.style.display = 'none';
+  explanations2bEl.innerHTML = '';
   classBarsEl.innerHTML = '';
-  barsLegend2bEl.style.display = 'none';
   try {
     const result = await runJob(
       '/tabs/neuron-explorer/api/close-selected/start',
       { identity: currentIdentity, neuron_ids: Array.from(closedIds) },
       { logEl: document.getElementById('log-2b') },
     );
-    barsLegend2bEl.style.display = 'flex';
+    result2bEl.style.display = 'flex';
+    renderFlipBadge(flipBadge2bEl, result);
+    renderExplanationDiff(explanations2bEl, baselineExplanation, result.ablated_explanation);
     renderClassBars(result.baseline_logprobs, result.ablated_logprobs);
-    renderMeasureResult(result2bEl, result, { showNeurons: false });
     setStepDone('2b', true);
     setStatus(steps['2b'].status, 'done', 'done');
   } catch (err) {
