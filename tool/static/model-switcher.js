@@ -14,11 +14,8 @@
 
   function build(root, data) {
     root.innerHTML = "";
-    var label = document.createElement("span");
-    label.className = "switcher-label";
-    label.textContent = "Model backend";
-    root.appendChild(label);
     var select = document.createElement("select");
+    select.title = "Model backend";
     data.options.forEach(function (opt) {
       var o = document.createElement("option");
       o.value = opt.id;
@@ -30,6 +27,7 @@
     });
     var status = document.createElement("span");
     status.className = "switcher-status";
+    status.style.display = "none";
     root.appendChild(select);
     root.appendChild(status);
     renderStatus(status, data.current);
