@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Results</title>
+<link rel="stylesheet" href="/static/shell.css">
+<script src="https://cdn.tailwindcss.com/3.4.13"></script>
+<style>
+  main { max-width: 1040px; margin: 0 auto; padding: 36px 28px 72px; }
+
+  .page-head { margin-bottom: 28px; }
+  h1 { font-size: 24px; color: var(--text); margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; max-width: 680px; line-height: 1.5; }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; box-shadow: var(--shadow); margin-bottom: 20px;
+  }
+  .panel h3 {
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--orange-text);
+    text-transform: uppercase; margin: 0 0 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .panel h3::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--orange); }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  input[type=text], textarea {
+    font-family: inherit; font-size: 13.5px; font-weight: 500; color: var(--text);
+    padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px;
+    background: var(--panel-2);
+  }
+  textarea { resize: vertical; min-height: 56px; }
+
+  button.primary {
+    font-family: inherit; font-size: 13.5px; font-weight: 600; color: #1a0e06;
+    background: linear-gradient(180deg, #ff8a4c, var(--orange));
+    border: none; border-radius: 8px; padding: 10px 20px; cursor: pointer;
+  }
+  button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+  button.primary:disabled { opacity: 0.5; cursor: default; }
+
+  button.secondary {
+    font-family: inherit; font-size: 12px; font-weight: 600; color: var(--text);
+    background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: 8px;
+    padding: 6px 12px; cursor: pointer;
+  }
+  button.secondary:hover:not(:disabled) { border-color: var(--orange); }
+
+  .result-row {
+    display: flex; align-items: center; gap: 12px; padding: 10px 2px; cursor: pointer;
+    border-radius: 8px; transition: background 0.1s ease;
+  }
+  .result-row:hover { background: var(--panel-2); }
+  .result-row + .result-row { border-top: 1px solid var(--border); }
+  .result-row .fname { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .result-row .meta { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+  .result-row .teaser { font-size: 11px; color: var(--orange-text); flex-shrink: 0; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .detail { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); display: none; }
+  .detail pre {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    font-size: 11.5px; font-family: "IBM Plex Mono", monospace; color: var(--text); max-height: 420px;
+    overflow: auto; white-space: pre-wrap; word-break: break-word;
+  }
+
+  .finding-row { padding: 14px 2px; }
+  .finding-row + .finding-row { border-top: 1px solid var(--border); }
+  .finding-row .title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .finding-row .desc { font-size: 12.5px; color: var(--muted); margin: 4px 0 8px; line-height: 1.5; }
+  .finding-row .evidence { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 11px; font-weight: 600; color: var(--orange-text); background: var(--orange-soft);
+    border: 1px solid rgba(242, 103, 34, 0.3); border-radius: 999px; padding: 3px 10px;
+    font-family: "IBM Plex Mono", monospace; }
+  .finding-row .byline { font-size: 10.5px; color: var(--muted); margin-top: 8px; }
+
+  .new-finding-form { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .evidence-picker { display: flex; flex-wrap: wrap; gap: 6px; max-height: 120px; overflow-y: auto; padding: 8px; background: var(--panel-2); border-radius: 8px; border: 1px solid var(--border); }
+  .evidence-picker label { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-family: "IBM Plex Mono", monospace; font-weight: 500; cursor: pointer; color: var(--muted); }
+  .evidence-picker input { accent-color: var(--orange); }
+  .save-note { font-size: 12px; margin-top: 6px; }
+  .empty { color: var(--muted); font-size: 13px; padding: 4px 2px; }
+</style>
+</head>
+<body>
+<nav class="tool-nav">
+  <span class="tool-brand">Neuron Tool</span>
+  <a href="/" class="nav-link">Overview</a>
+  <a href="/tabs/neuron-explorer/" class="nav-link">Neuron Explorer</a>
+  <a href="/tabs/batch-validation/" class="nav-link">Batch Validation</a>
+  <a href="/tabs/results/" class="nav-link active">Results</a>
+</nav>
+
+<main>
+  <div class="page-head">
+    <h1>Results</h1>
+    <p class="sub">Every result file already written under <code>experiments/results/</code>, and the findings with a real evidence chain worth flagging as confirmed. Reads what's already on disk &mdash; nothing here runs the model.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Confirmed findings</h3>
+    <div id="findings-list"></div>
+    <div class="new-finding-form">
+      <div class="field">
+        <label for="finding-title">Title</label>
+        <input type="text" id="finding-title" placeholder="e.g. crack -> dent confusion, fixed by neuron 9379">
+      </div>
+      <div class="field">
+        <label for="finding-desc">What's the finding, and what backs it</label>
+        <textarea id="finding-desc" placeholder="free text"></textarea>
+      </div>
+      <div class="field">
+        <label>Evidence files</label>
+        <div class="evidence-picker" id="evidence-picker"></div>
+      </div>
+      <div class="field">
+        <label for="finding-author">Your name</label>
+        <input type="text" id="finding-author" style="max-width:200px" placeholder="alex">
+      </div>
+      <button class="primary" id="finding-save-btn" style="align-self:flex-start">Save confirmed finding</button>
+      <p class="save-note" id="finding-save-note" style="display:none"></p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>All results</h3>
+    <div id="results-list"></div>
+    <div class="detail" id="detail">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+        <strong id="detail-fname" style="font-family:'IBM Plex Mono',monospace; font-size:12.5px;"></strong>
+        <button class="secondary" id="detail-close-btn" style="margin-left:auto">Close</button>
+      </div>
+      <pre id="detail-json"></pre>
+    </div>
+  </div>
+</main>
+
+<script>
+const resultsListEl = document.getElementById('results-list');
+const detailEl = document.getElementById('detail');
+const detailFname = document.getElementById('detail-fname');
+const detailJson = document.getElementById('detail-json');
+const detailCloseBtn = document.getElementById('detail-close-btn');
+const findingsListEl = document.getElementById('findings-list');
+const evidencePickerEl = document.getElementById('evidence-picker');
+const findingTitleInput = document.getElementById('finding-title');
+const findingDescInput = document.getElementById('finding-desc');
+const findingAuthorInput = document.getElementById('finding-author');
+const findingSaveBtn = document.getElementById('finding-save-btn');
+const findingSaveNote = document.getElementById('finding-save-note');
+
+let allResults = [];
+
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  return (bytes / 1024).toFixed(1) + ' KB';
+}
+
+function teaserFor(preview) {
+  if (preview.overall_accuracy !== undefined) return `accuracy ${(preview.overall_accuracy * 100).toFixed(1)}%`;
+  if (preview._meta && preview._meta.total_images) return `${preview._meta.total_images} images`;
+  if (preview.note) return preview.note;
+  return '';
+}
+
+async function loadResults() {
+  const res = await fetch('/tabs/results/api/results');
+  const data = await res.json();
+  allResults = data.results;
+  resultsListEl.innerHTML = '';
+  if (allResults.length === 0) {
+    resultsListEl.innerHTML = '<p class="empty">no result files found under experiments/results/</p>';
+  }
+  for (const r of allResults) {
+    const row = document.createElement('div');
+    row.className = 'result-row';
+    const fname = document.createElement('span');
+    fname.className = 'fname';
+    fname.textContent = r.filename;
+    const teaser = document.createElement('span');
+    teaser.className = 'teaser';
+    teaser.textContent = teaserFor(r.preview);
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.textContent = fmtSize(r.size_bytes);
+    row.append(fname, teaser, meta);
+    row.addEventListener('click', () => showDetail(r.filename));
+    resultsListEl.appendChild(row);
+  }
+
+  evidencePickerEl.innerHTML = '';
+  for (const r of allResults) {
+    const label = document.createElement('label');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.value = r.filename;
+    label.append(box, document.createTextNode(r.filename));
+    evidencePickerEl.appendChild(label);
+  }
+}
+
+async function showDetail(filename) {
+  detailEl.style.display = 'block';
+  detailFname.textContent = filename;
+  detailJson.textContent = 'loading...';
+  const res = await fetch(`/tabs/results/api/results/${encodeURIComponent(filename)}`);
+  const data = await res.json();
+  detailJson.textContent = data.error ? data.error : JSON.stringify(data.data, null, 2);
+  detailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function loadFindings() {
+  const res = await fetch('/tabs/results/api/confirmed-findings');
+  const data = await res.json();
+  findingsListEl.innerHTML = '';
+  if (data.findings.length === 0) {
+    findingsListEl.innerHTML = '<p class="empty">nothing confirmed yet</p>';
+    return;
+  }
+  for (const f of data.findings) {
+    const row = document.createElement('div');
+    row.className = 'finding-row';
+    const title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = f.title;
+    const desc = document.createElement('div');
+    desc.className = 'desc';
+    desc.textContent = f.description;
+    const evidence = document.createElement('div');
+    evidence.className = 'evidence';
+    for (const file of f.evidence_files) {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = file;
+      chip.style.cursor = 'pointer';
+      chip.addEventListener('click', () => showDetail(file));
+      evidence.appendChild(chip);
+    }
+    const byline = document.createElement('div');
+    byline.className = 'byline';
+    byline.textContent = `by ${f.author || 'unknown'}`;
+    row.append(title, desc, evidence, byline);
+    findingsListEl.appendChild(row);
+  }
+}
+
+async function onSaveFinding() {
+  const title = findingTitleInput.value.trim();
+  const evidenceFiles = Array.from(evidencePickerEl.querySelectorAll('input:checked')).map(b => b.value);
+  if (!title || evidenceFiles.length === 0) {
+    alert('Give it a title and check at least one evidence file.');
+    return;
+  }
+  findingSaveBtn.disabled = true;
+  try {
+    const res = await fetch('/tabs/results/api/confirmed-findings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title, description: findingDescInput.value.trim(),
+        evidence_files: evidenceFiles, author: findingAuthorInput.value.trim(),
+      }),
+    });
+    let data;
+    try { data = await res.json(); } catch (_) { data = { error: `save failed (HTTP ${res.status})` }; }
+    findingSaveNote.textContent = data.error ? data.error : `Saved "${data.finding.title}". ${data.note}`;
+    findingSaveNote.style.color = data.error ? '#ff8080' : 'var(--good)';
+    findingSaveNote.style.display = 'block';
+    if (!data.error) {
+      findingTitleInput.value = '';
+      findingDescInput.value = '';
+      evidencePickerEl.querySelectorAll('input:checked').forEach(b => b.checked = false);
+      await loadFindings();
+    }
+  } catch (err) {
+    findingSaveNote.textContent = `save failed: ${err.message}`;
+    findingSaveNote.style.color = '#ff8080';
+    findingSaveNote.style.display = 'block';
+  } finally {
+    findingSaveBtn.disabled = false;
+  }
+}
+
+detailCloseBtn.addEventListener('click', () => { detailEl.style.display = 'none'; });
+findingSaveBtn.addEventListener('click', onSaveFinding);
+loadResults();
+loadFindings();
+</script>
+</body>
+</html>
