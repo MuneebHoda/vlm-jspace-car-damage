@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Batch Validation</title>
+<link rel="stylesheet" href="/static/shell.css">
+<script src="https://cdn.tailwindcss.com/3.4.13"></script>
+<style>
+  main { max-width: 1040px; margin: 0 auto; padding: 36px 28px 72px; }
+
+  .page-head { margin-bottom: 28px; }
+  h1 { font-size: 24px; color: var(--text); margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; max-width: 680px; line-height: 1.5; }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; box-shadow: var(--shadow); margin-bottom: 20px;
+  }
+  .panel h3 {
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--orange-text);
+    text-transform: uppercase; margin: 0 0 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .panel h3::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--orange); }
+
+  .controls { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.grow { flex: 1 1 320px; }
+  .field label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  select, input[type=text], input[type=number] {
+    font-family: inherit; font-size: 13.5px; font-weight: 500; color: var(--text);
+    padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px;
+    background: var(--panel-2); transition: border-color 0.15s ease;
+  }
+  select { padding-right: 36px; appearance: none; cursor: pointer; min-width: 220px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238b93a6' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; }
+  select:hover, input:hover { border-color: var(--orange); }
+  select:focus, input:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(242, 103, 34, 0.18); }
+  input[type=number] { width: 90px; }
+
+  button.primary {
+    font-family: inherit; font-size: 13.5px; font-weight: 600; color: #1a0e06;
+    background: linear-gradient(180deg, #ff8a4c, var(--orange));
+    border: none; border-radius: 8px; padding: 10px 20px; cursor: pointer;
+    box-shadow: 0 4px 16px -4px rgba(242, 103, 34, 0.5);
+    transition: filter 0.15s ease, transform 0.1s ease;
+  }
+  button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+  button.primary:active:not(:disabled) { transform: translateY(1px); }
+  button.primary:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
+
+  button.secondary {
+    font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--text);
+    background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: 8px;
+    padding: 8px 16px; cursor: pointer;
+  }
+  button.secondary:hover:not(:disabled) { border-color: var(--orange); }
+  button.secondary:disabled { opacity: 0.5; cursor: default; }
+
+  .status-pill {
+    font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 999px;
+    background: var(--panel-2); color: var(--muted); display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border);
+  }
+  .status-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .status-pill.running { background: var(--orange-soft); color: var(--orange-text); border-color: transparent; }
+  .status-pill.running .dot { animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .status-pill.done { background: var(--good-soft); color: var(--good); border-color: transparent; }
+  .status-pill.error { background: rgba(255, 90, 90, 0.14); color: #ff8080; border-color: transparent; }
+
+  .set-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 10px 0 0; max-width: 640px; }
+  .layer-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .bars-legend { display: flex; gap: 18px; font-size: 11.5px; color: var(--muted); margin-bottom: 14px; }
+  .bars-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .bars-legend .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .bars-legend .swatch.before { background: var(--blue); }
+  .bars-legend .swatch.after { background: var(--orange); }
+  .bars-legend .swatch.random { background: var(--muted); }
+
+  .class-bar-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+  .class-bar-row + .class-bar-row { border-top: 1px solid var(--border); }
+  .class-bar-row.overall { padding-top: 16px; margin-top: 6px; border-top: 2px solid var(--border-strong); }
+  .class-bar-row .name { width: 100px; font-size: 12.5px; font-weight: 600; flex-shrink: 0; text-transform: capitalize; }
+  .bar-pair { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .class-bar-track { height: 8px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; }
+  .class-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s cubic-bezier(.3,.8,.4,1); }
+  .class-bar-fill.before { background: var(--blue); box-shadow: 0 0 8px rgba(91, 157, 255, 0.5); }
+  .class-bar-fill.after { background: var(--orange); box-shadow: 0 0 8px rgba(242, 103, 34, 0.5); }
+  .class-bar-fill.random { background: var(--muted); }
+  .class-bar-row .vals { width: 180px; text-align: right; font-size: 10.5px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; line-height: 1.7; }
+
+  .chip { font-size: 11.5px; font-weight: 600; color: var(--orange-text); background: var(--orange-soft);
+    border: 1px solid rgba(242, 103, 34, 0.3); border-radius: 999px; padding: 3px 10px; }
+
+  .save-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .save-note { font-size: 12px; color: var(--good); margin-top: 10px; }
+  .empty { color: var(--muted); font-size: 13px; padding: 4px 2px; }
+</style>
+</head>
+<body>
+<nav class="tool-nav">
+  <span class="tool-brand">Neuron Tool</span>
+  <a href="/" class="nav-link">Overview</a>
+  <a href="/tabs/neuron-explorer/" class="nav-link">Neuron Explorer</a>
+  <a href="/tabs/batch-validation/" class="nav-link active">Batch Validation</a>
+</nav>
+
+<main>
+  <div class="page-head">
+    <h1>Batch Validation</h1>
+    <p class="sub">Pick a neuron set someone found meaningful, or type your own neuron IDs, and see what closing them does to accuracy across a sample of all 6 classes &mdash; not just one photo (that's Neuron Explorer) and not just one class's flip rate. Every sampled image counts, whether the untouched model already gets it right or not, so this also shows a fix, not only a break.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Pick or type a neuron set</h3>
+    <div class="controls">
+      <div class="field grow">
+        <label for="set-select">Saved sets</label>
+        <select id="set-select">
+          <option value="">(none &mdash; type IDs directly)</option>
+        </select>
+      </div>
+      <div class="field grow">
+        <label for="ids-input">Neuron IDs (comma-separated)</label>
+        <input type="text" id="ids-input" placeholder="e.g. 9379, 7140">
+      </div>
+      <div class="field">
+        <label for="sample-size">Sample size / class</label>
+        <input type="number" id="sample-size" value="10" min="1">
+      </div>
+      <button class="primary" id="run-btn">Run</button>
+    </div>
+    <p class="set-desc" id="set-desc" style="display:none"></p>
+    <p class="layer-note">Only layer 34 is runnable today &mdash; every set is applied there regardless of its saved layer.</p>
+  </div>
+
+  <div class="panel" id="results-panel" style="display:none">
+    <h3>Accuracy, before vs. after vs. a random same-size control <span class="status-pill" id="run-status" style="margin-left:auto"><span class="dot"></span><span>idle</span></span></h3>
+    <div class="bars-legend">
+      <span><span class="swatch before"></span>before</span>
+      <span><span class="swatch after"></span>after closing</span>
+      <span><span class="swatch random"></span>random control</span>
+    </div>
+    <div id="class-bars"></div>
+
+    <div class="save-form">
+      <div class="field grow">
+        <label for="save-name">Name this set</label>
+        <input type="text" id="save-name" placeholder="e.g. 9379 + 7140 combined">
+      </div>
+      <div class="field grow">
+        <label for="save-desc">What does it mean, and why</label>
+        <input type="text" id="save-desc" placeholder="free text, shown to teammates who load this set">
+      </div>
+      <div class="field">
+        <label for="save-author">Your name</label>
+        <input type="text" id="save-author" placeholder="alex">
+      </div>
+      <button class="secondary" id="save-btn">Save as new set</button>
+    </div>
+    <p class="save-note" id="save-note" style="display:none"></p>
+  </div>
+</main>
+
+<script>
+const setSelect = document.getElementById('set-select');
+const idsInput = document.getElementById('ids-input');
+const setDesc = document.getElementById('set-desc');
+const sampleSizeInput = document.getElementById('sample-size');
+const runBtn = document.getElementById('run-btn');
+const runStatus = document.getElementById('run-status');
+const resultsPanel = document.getElementById('results-panel');
+const classBarsEl = document.getElementById('class-bars');
+const saveBtn = document.getElementById('save-btn');
+const saveNameInput = document.getElementById('save-name');
+const saveDescInput = document.getElementById('save-desc');
+const saveAuthorInput = document.getElementById('save-author');
+const saveNote = document.getElementById('save-note');
+
+let savedSets = [];
+
+function setStatus(el, text, kind) {
+  el.className = 'status-pill' + (kind ? ' ' + kind : '');
+  el.querySelector('span:last-child').textContent = text;
+}
+
+async function loadNeuronSets() {
+  const res = await fetch('/tabs/batch-validation/api/neuron-sets');
+  const data = await res.json();
+  savedSets = data.sets;
+  setSelect.innerHTML = '<option value="">(none &mdash; type IDs directly)</option>' +
+    savedSets.map(s => `<option value="${s.slug}">${s.name}</option>`).join('');
+}
+
+function onSelectSet() {
+  const slug = setSelect.value;
+  const chosen = savedSets.find(s => s.slug === slug);
+  if (!chosen) {
+    setDesc.style.display = 'none';
+    return;
+  }
+  idsInput.value = chosen.neuron_ids.join(', ');
+  setDesc.textContent = chosen.description || '(no description)';
+  setDesc.style.display = 'block';
+}
+
+function parseIds() {
+  return idsInput.value.split(',').map(s => s.trim()).filter(Boolean).map(Number).filter(n => Number.isFinite(n));
+}
+
+function pct(v) {
+  return v === null || v === undefined ? '&mdash;' : (v * 100).toFixed(1) + '%';
+}
+
+function renderResults(body) {
+  const rows = Object.entries(body.classes).map(([cls, c]) => {
+    const b = c.accuracy_before ?? 0, a = c.accuracy_after ?? 0, r = c.random_control_accuracy ?? 0;
+    return `
+    <div class="class-bar-row">
+      <span class="name">${cls}</span>
+      <div class="bar-pair">
+        <div class="class-bar-track"><div class="class-bar-fill before" style="width:${b * 100}%"></div></div>
+        <div class="class-bar-track"><div class="class-bar-fill after" style="width:${a * 100}%"></div></div>
+        <div class="class-bar-track"><div class="class-bar-fill random" style="width:${r * 100}%"></div></div>
+      </div>
+      <span class="vals">n=${c.sample_size}<br>${pct(c.accuracy_before)} &rarr; ${pct(c.accuracy_after)}<br>random ${pct(c.random_control_accuracy)}</span>
+    </div>`;
+  }).join('');
+  const o = body.overall;
+  const ob = o.accuracy_before ?? 0, oa = o.accuracy_after ?? 0, or_ = o.random_control_accuracy ?? 0;
+  const overallRow = `
+    <div class="class-bar-row overall">
+      <span class="name">Overall</span>
+      <div class="bar-pair">
+        <div class="class-bar-track"><div class="class-bar-fill before" style="width:${ob * 100}%"></div></div>
+        <div class="class-bar-track"><div class="class-bar-fill after" style="width:${oa * 100}%"></div></div>
+        <div class="class-bar-track"><div class="class-bar-fill random" style="width:${or_ * 100}%"></div></div>
+      </div>
+      <span class="vals">n=${o.total_images}<br>${pct(o.accuracy_before)} &rarr; ${pct(o.accuracy_after)}<br>random ${pct(o.random_control_accuracy)}</span>
+    </div>`;
+  classBarsEl.innerHTML = rows + overallRow;
+}
+
+async function onRun() {
+  const neuronIds = parseIds();
+  if (neuronIds.length === 0) {
+    alert('Type at least one neuron ID, or pick a saved set.');
+    return;
+  }
+  runBtn.disabled = true;
+  runBtn.textContent = 'Running (6 classes, several forward passes per image)...';
+  resultsPanel.style.display = 'block';
+  setStatus(runStatus, 'running', 'running');
+  classBarsEl.innerHTML = '';
+  saveNote.style.display = 'none';
+  try {
+    const res = await fetch('/tabs/batch-validation/api/batch-accuracy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ neuron_ids: neuronIds, layer: 34, sample_size: Number(sampleSizeInput.value) }),
+    });
+    const data = await res.json();
+    if (data.error) {
+      classBarsEl.innerHTML = `<p class="empty">${data.error}</p>`;
+      setStatus(runStatus, 'error', 'error');
+      return;
+    }
+    renderResults(data);
+    setStatus(runStatus, 'done', 'done');
+  } finally {
+    runBtn.disabled = false;
+    runBtn.textContent = 'Run';
+  }
+}
+
+async function onSave() {
+  const neuronIds = parseIds();
+  if (!saveNameInput.value.trim() || neuronIds.length === 0) {
+    alert('Name it and make sure the neuron ID field has at least one ID.');
+    return;
+  }
+  saveBtn.disabled = true;
+  try {
+    const res = await fetch('/tabs/batch-validation/api/neuron-sets', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: saveNameInput.value.trim(), description: saveDescInput.value.trim(),
+        layer: 34, neuron_ids: neuronIds, author: saveAuthorInput.value.trim(),
+      }),
+    });
+    const data = await res.json();
+    if (data.error) {
+      saveNote.textContent = data.error;
+      saveNote.style.color = '#ff8080';
+    } else {
+      saveNote.textContent = `Saved as "${data.set.name}". ${data.note}`;
+      saveNote.style.color = 'var(--good)';
+      saveNameInput.value = '';
+      saveDescInput.value = '';
+      await loadNeuronSets();
+    }
+    saveNote.style.display = 'block';
+  } finally {
+    saveBtn.disabled = false;
+  }
+}
+
+setSelect.addEventListener('change', onSelectSet);
+runBtn.addEventListener('click', onRun);
+saveBtn.addEventListener('click', onSave);
+loadNeuronSets();
+</script>
+</body>
+</html>
