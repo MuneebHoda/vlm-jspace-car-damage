@@ -8,6 +8,7 @@ docs/neuron-tool-architecture.md.
 
 from __future__ import annotations
 
+import random
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -37,6 +38,17 @@ from vlm_jspace.models.qwen_vl import (
 DEFAULT_LAYER = 34  # matches scratch_neuron_heatmap_demo.DEMO_LAYER and every probe script
 INTERMEDIATE_SIZE = 11008  # Qwen2.5-VL-3B's MLP width, same constant every probe script uses
 CLASSES: list[str] = list(TARGET_TOKEN_SEQUENCES.keys())
+
+N_RANDOM_DRAWS = 3  # fewer than the validated probe scripts' 5, to keep a batch run responsive in one request
+BATCH_RANDOM_SEED = 0
+
+
+def sample_random_neuron_ids(rng: random.Random, exclude: set[int], count: int) -> list[int]:
+    """Same-size random-neuron-set draw used by every batch-style control in
+    this tool. Shared here (not duplicated per tab) so both tabs' random
+    controls stay identical by construction.
+    """
+    return rng.sample([i for i in range(INTERMEDIATE_SIZE) if i not in exclude], count)
 
 _TORCH_DTYPES: dict[str, torch.dtype] = {
     "bfloat16": torch.bfloat16,

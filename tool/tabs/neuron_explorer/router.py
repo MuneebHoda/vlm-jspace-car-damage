@@ -15,11 +15,15 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, JSONResponse
 
 from tool.datasets import DEFAULT_DATASET
-from tool.model_backend import CLASSES, DEFAULT_LAYER, INTERMEDIATE_SIZE, LocalQwenBackend
+from tool.model_backend import (
+    BATCH_RANDOM_SEED,
+    CLASSES,
+    DEFAULT_LAYER,
+    N_RANDOM_DRAWS,
+    LocalQwenBackend,
+    sample_random_neuron_ids,
+)
 from tool.tabs import TabSpec
-
-N_RANDOM_DRAWS = 3  # fewer than the validated probe scripts' 5, to keep a batch run responsive in one request
-BATCH_RANDOM_SEED = 0
 
 router = APIRouter()
 STATIC_DIR = Path(__file__).parent / "static"
@@ -117,7 +121,7 @@ async def batch(request: Request) -> JSONResponse:
         draw_results = []
         exclude = set(neuron_ids)
         for _ in range(N_RANDOM_DRAWS):
-            random_set = rng.sample([i for i in range(INTERMEDIATE_SIZE) if i not in exclude], len(neuron_ids))
+            random_set = sample_random_neuron_ids(rng, exclude, len(neuron_ids))
             random_logprobs = backend.predict_prepared(prepared, closed_neurons={DEFAULT_LAYER: random_set})
             random_top = max(random_logprobs, key=lambda c: random_logprobs[c])
             random_flipped = random_top != damage_class
