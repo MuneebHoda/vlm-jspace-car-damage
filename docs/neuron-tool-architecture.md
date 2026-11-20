@@ -105,12 +105,30 @@ class ModelBackend(Protocol):
         """6-class logprobs, same method as scratch_confusion_matrix.py."""
     def rank_neurons(self, image, *, target_class: str, layer: int = DEFAULT_LAYER, top_k: int = 20) -> list[NeuronScore]:
         """Live gradient ranking, same as scratch_neuron_heatmap_demo.py."""
+    def generate_explanation(self, image, *, closed_neurons=None, prompt_text=DEFAULT_DESCRIBE_PROMPT) -> str:
+        """Unprimed free-text generation -- a third read-out channel
+        alongside the forced-choice logprobs, not derived from them."""
 ```
 
 Both tabs also call `prepare(image)` / `predict_prepared(prepared, closed_neurons=...)`
 directly (split out so the expensive vision-encoder pass runs once per image
 and is reused across a batch run's several closed-neuron conditions) --
-every backend implements these too, not just the two Protocol methods above.
+every backend implements these too, not just the three Protocol methods above.
+
+`generate_explanation` is neuron_explorer's step 2a/2b/2c self-explanation
+channel, ported from demo_server.py's `describe_damage`/`ablated_generate`:
+`LocalQwenBackend` hooks `down_proj` to zero the closed neurons for every
+generation step, not just one forward pass, then runs a real
+`model.generate()`. `MockRemoteBackend` returns a synthetic, clearly-fake
+sentence.
+
+Every model-touching call in every tab -- direct endpoints and the
+background job queue alike -- goes through `tool.model_backend
+.MODEL_BUSY_LOCK` (via the `model_busy_guard()` context manager). PyTorch's
+MPS backend is not safe for two threads to submit work to the same model
+concurrently (demo_server.py documented a real crash from exactly that), so
+a second caller gets an immediate 409 "model busy" error instead of
+silently queuing or racing.
 
 Two implementations today:
 
@@ -126,11 +144,22 @@ Two implementations today:
   logprobs seeded from the image + closed-neuron set.
 
 `tool/app.py`'s `lifespan` picks which one to load from the `MODEL_BACKEND`
-environment variable (`local`, the default, or `mock-remote`) at process
-startup -- a real deployment would pick its inference backend through
-deployment config the same way, not a live in-browser toggle. The active
-choice is visible on the overview page (a badge) and at `GET
-/api/backend-info`.
+environment variable (`local`, the default, or `mock-remote`) when the
+process starts -- a real deployment would still pick its *default* backend
+through deployment config this way, not a live toggle.
+
+On top of that default, every tab's nav bar carries a live model switcher
+(`tool/static/model-switcher.js`, a `<div id="model-switcher-root">` in
+each tab's shell plus the overview page). It calls `GET`/`POST
+/api/backend-info` to read or change which already-loaded backend the
+*next* request uses, without restarting the process. `app.state
+.model_backends` caches each backend by id the first time it's switched to
+(`LocalQwenBackend` takes 10-20s to load weights, so a round trip back to a
+backend already used in this process doesn't pay that cost twice), and
+every tab router reads `request.app.state.model_backend` fresh per
+request, so a switch takes effect on the very next call from any tab. This
+is a single-process, single-user prototype: switching mid-request from a
+second browser tab is not guarded against.
 
 ## Status (what's built vs. designed-for)
 
@@ -138,13 +167,14 @@ choice is visible on the overview page (a badge) and at `GET
 |---|---|
 | App skeleton, tab discovery, shared shell | Built |
 | `LocalQwenBackend` (predict, rank_neurons, ablate) | Built |
-| `neuron_explorer` tab | Built -- one image at a time, ranked supportive/inhibitory list, click to toggle, live before/after. Also has its own single-class batch (`/api/batch`): one neuron set, one class, baseline-correct images only, flip rate + random control. |
+| `neuron_explorer` tab | Built -- four steps against one image: (1) `/api/rank` ranks candidates and compares them to the offline stable-neuron list (Jaccard overlap); (2a) `/api/check-directions/start` shows each candidate's already-known promote/suppress direction as linked clickable cards (a collapsible numeric list plus a simple chip grid, same selection) and generates the model's own unprimed self-explanation as a baseline; (2b) `/api/close-selected/start` measures the chosen set's real effect -- 6-class logprobs, forced-choice flip, and the self-explanation regenerated with those neurons closed; (2c) `/api/auto-flip/start` auto-sweeps step 1's supportive neurons, biggest first, streaming one round at a time until the answer flips. Also has its own single-class batch (`/api/batch/start`): one neuron set, one class, baseline-correct images only, flip rate + random control. Steps 2a/2b/2c and the batch all run as background jobs (`jobs.py`, polled via `GET /api/jobs/{job_id}`) so the page streams a live log instead of blocking; `/api/ablate` stays a direct synchronous call for the step 2a live bar-chart preview on each click, since that's fast enough not to need one. |
 | `batch_validation` tab | Built -- one neuron set (saved or typed in) run across all 6 classes at once, every sampled image regardless of baseline correctness, per-class + overall accuracy before/after plus a random-neuron control. See `docs/superpowers/specs/2026-11-19-neuron-set-library-and-batch-accuracy-tab-design.md`. |
 | Neuron-set library (`tool/neuron_sets/`) | Built -- one git-committed JSON file per named set, shared by `git pull`/`git push` like everything else in this repo. `tool/neuron_sets.py` reads/writes it. |
 | Dataset registry (CarDD only) | Built -- `list_datasets()` feeds the Batch Validation tab's step-1 dataset picker (one entry today, ready for a second once import exists) |
 | `results` tab | Built -- browses every file under `experiments/results/` (list + full-JSON detail view), read-only, no model calls |
 | Confirmed findings (`tool/confirmed_findings/`) | Built -- same git-committed-JSON pattern as the neuron-set library; a finding links to the evidence files in `experiments/results/` that back it, shown in the Results tab |
-| Remote model backend | Prototype -- `MockRemoteBackend` proves the swap mechanism works (`MODEL_BACKEND=mock-remote`), but it's a synthetic-data stub, not real hosted inference, since no hosted service exists yet |
+| Remote model backend | Prototype -- `MockRemoteBackend` proves the swap mechanism works (`MODEL_BACKEND=mock-remote` or the live switcher below), but it's a synthetic-data stub, not real hosted inference, since no hosted service exists yet |
+| Model switcher (every tab's nav) | Built -- `GET`/`POST /api/backend-info` plus `tool/static/model-switcher.js`, lets anyone flip which already-loaded backend the next request uses, no restart needed |
 | Data import (register a local folder) | Prototype -- `import_local_folder()` registers a local folder (one subdirectory per class) into `list_datasets()`, shown in the Batch Validation tab's dataset picker. Registered locally only (`tool/imported_datasets.json`, gitignored -- a machine-specific path isn't portable to teammates). Not wired into the actual prediction path yet: selecting an imported dataset still tests CarDD under the hood, the UI says so. |
 
 ## Running it locally

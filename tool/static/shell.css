@@ -99,3 +99,37 @@ body {
   padding: 48px 24px;
   color: var(--muted);
 }
+
+.model-switcher {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.model-switcher select {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.model-switcher select:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.model-switcher .switcher-status {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: "IBM Plex Mono", monospace;
+  white-space: nowrap;
+}
+
+.model-switcher .switcher-status.error {
+  color: #ff8080;
+}

@@ -13,9 +13,10 @@ import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -27,24 +28,41 @@ PORT = 8765
 
 _tabs: list[TabSpec] = discover_tabs()
 
-# Which ModelBackend the running process uses, chosen at startup rather than
-# live in the UI -- a real deployment picks its inference backend through
-# deployment config, not a browser toggle. "mock-remote" is demo-only (see
-# MockRemoteBackend's docstring): there's no real hosted service to point at
-# yet, so this proves the swap mechanism works without pretending it's real
-# inference. Default stays "local" -- nothing changes unless you opt in.
+# Which ModelBackend the running process starts with, from the MODEL_BACKEND
+# env var -- a real deployment still picks its default this way, through
+# deployment config, not a browser toggle. The browser toggle below (the
+# model switcher every tab's nav shows) swaps which already-loaded backend
+# requests use, for comparing/demoing without restarting the process; it
+# does not change how the default is chosen at startup. "mock-remote" is
+# demo-only (see MockRemoteBackend's docstring): there's no real hosted
+# service to point at yet, so this proves the swap mechanism works without
+# pretending it's real inference.
 _BACKEND_CHOICE = os.environ.get("MODEL_BACKEND", "local")
+
+BACKEND_OPTIONS = [
+    {"id": "local", "label": "Local Qwen", "detail": "real inference, loads weights on first use"},
+    {"id": "mock-remote", "label": "Mock Remote", "detail": "synthetic demo data, instant"},
+]
+_BACKEND_IDS = {opt["id"] for opt in BACKEND_OPTIONS}
+
+
+def _build_backend(backend_id: str) -> LocalQwenBackend | MockRemoteBackend:
+    if backend_id == "mock-remote":
+        return MockRemoteBackend()
+    return LocalQwenBackend()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    # Loaded once and kept resident for the process lifetime -- reloading
-    # per request would be unusably slow (10-20s just for weights), same
-    # reasoning as demo_server.py's DemoState.
-    if _BACKEND_CHOICE == "mock-remote":
-        app.state.model_backend = MockRemoteBackend()
-    else:
-        app.state.model_backend = LocalQwenBackend()
+    # app.state.model_backends caches every backend that's been switched to
+    # so far, keyed by id -- LocalQwenBackend takes 10-20s to load weights,
+    # so a round trip back to a backend already used in this process should
+    # not pay that cost twice. The process always starts with its one
+    # env-var-selected backend already loaded, same as before this cache
+    # existed.
+    app.state.model_backends = {_BACKEND_CHOICE: _build_backend(_BACKEND_CHOICE)}
+    app.state.current_backend_id = _BACKEND_CHOICE
+    app.state.model_backend = app.state.model_backends[_BACKEND_CHOICE]
     yield
 
 
@@ -58,21 +76,30 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="shared-static")
 
 
 @app.get("/api/backend-info")
-def backend_info() -> JSONResponse:
+def backend_info(request: Request) -> JSONResponse:
     return JSONResponse({
-        "backend": _BACKEND_CHOICE,
-        "is_mock": _BACKEND_CHOICE == "mock-remote",
-        "note": "demo stub, not real inference" if _BACKEND_CHOICE == "mock-remote" else "LocalQwenBackend, real inference",
+        "current": request.app.state.current_backend_id,
+        "options": BACKEND_OPTIONS,
     })
+
+
+@app.post("/api/backend-info")
+async def switch_backend(request: Request) -> JSONResponse:
+    payload = await request.json()
+    backend_id = payload.get("backend")
+    if backend_id not in _BACKEND_IDS:
+        return JSONResponse({"error": f"backend must be one of {sorted(_BACKEND_IDS)}"}, status_code=400)
+
+    backends: dict[str, Any] = request.app.state.model_backends
+    if backend_id not in backends:
+        backends[backend_id] = _build_backend(backend_id)
+    request.app.state.model_backend = backends[backend_id]
+    request.app.state.current_backend_id = backend_id
+    return JSONResponse({"current": backend_id, "options": BACKEND_OPTIONS})
 
 
 @app.get("/", response_class=HTMLResponse)
 def shell() -> str:
-    backend_badge = (
-        '<span class="backend-badge mock">MOCK-REMOTE BACKEND — synthetic data, not a real prediction</span>'
-        if _BACKEND_CHOICE == "mock-remote"
-        else '<span class="backend-badge local">local backend · real inference</span>'
-    )
     nav_links = "".join(f'<a href="/tabs/{tab.slug}/" class="nav-link">{tab.title}</a>' for tab in _tabs)
     tab_cards = "".join(
         f"""<a href="/tabs/{tab.slug}/" class="tab-card">
@@ -108,26 +135,21 @@ def shell() -> str:
   .tab-card-body strong {{ font-size: 14.5px; }}
   .tab-card-body span {{ font-size: 11.5px; color: var(--muted); font-family: "IBM Plex Mono", monospace; }}
   .tab-card-arrow {{ color: var(--muted); font-size: 16px; }}
-  .backend-badge {{
-    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
-    padding: 4px 10px; border-radius: 999px; margin-bottom: 20px; font-family: "IBM Plex Mono", monospace;
-  }}
-  .backend-badge.local {{ background: var(--good-soft); color: var(--good); }}
-  .backend-badge.mock {{ background: rgba(255, 90, 90, 0.14); color: #ff8080; }}
 </style>
 </head>
 <body>
 <nav class="tool-nav">
   <span class="tool-brand">Neuron Tool</span>
   {nav_links}
+  <div id="model-switcher-root" class="model-switcher"></div>
 </nav>
 <main>
   <p class="eyebrow">Internal diagnostic tool</p>
   <h1>Pick a tab to get started</h1>
   <p class="lead">Each tab is its own self-contained feature. See <code>docs/neuron-tool-architecture.md</code> for how to add one.</p>
-  {backend_badge}
   {tab_cards}
 </main>
+<script src="/static/model-switcher.js" defer></script>
 </body>
 </html>"""
 

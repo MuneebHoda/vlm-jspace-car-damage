@@ -9,12 +9,15 @@ docs/neuron-tool-architecture.md.
 from __future__ import annotations
 
 import random
+import threading
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol, cast
 
 import torch
 from PIL import Image
+from torch import Tensor, nn
 
 from members.alex_wu.experiments.stage0_cardd_baseline import resolve_device
 from members.alex_wu.experiments.stage1_jlens_pilot import CLASS_PROXY_WORDS
@@ -38,6 +41,42 @@ from vlm_jspace.models.qwen_vl import (
 DEFAULT_LAYER = 34  # matches scratch_neuron_heatmap_demo.DEMO_LAYER and every probe script
 INTERMEDIATE_SIZE = 11008  # Qwen2.5-VL-3B's MLP width, same constant every probe script uses
 CLASSES: list[str] = list(TARGET_TOKEN_SEQUENCES.keys())
+
+# Same unprimed self-explanation prompt demo_server.py used -- deliberately
+# doesn't reference any prior answer, so the model reports what it actually
+# thinks instead of justifying a premise handed to it.
+DEFAULT_DESCRIBE_PROMPT = (
+    "Look at the damage on the car in this image. Choose ONE of these "
+    "damage types -- crack, dent, scratch, glass shatter, lamp broken, "
+    "tire flat -- and in one or two short sentences, explain what about "
+    "the image makes you think that."
+)
+
+
+class ModelBusyError(Exception):
+    """Raised when a second request tries to touch the model while another
+    is still in flight."""
+
+
+# PyTorch's MPS (Apple GPU) backend is not safe for two threads to submit
+# work to the same model concurrently -- demo_server.py documented a real
+# crash (a low-level Metal assertion failure) from exactly this. One
+# process-wide lock, shared by every endpoint in every tab that touches a
+# model (direct calls and the background job queue alike), and a second
+# caller gets an immediate "busy" error instead of silently queuing --
+# same choice demo_server.py made, so a stray double-click can't stack up
+# GPU work either.
+MODEL_BUSY_LOCK = threading.Lock()
+
+
+@contextmanager
+def model_busy_guard():
+    if not MODEL_BUSY_LOCK.acquire(blocking=False):
+        raise ModelBusyError("the model is busy with another request -- wait for it to finish")
+    try:
+        yield
+    finally:
+        MODEL_BUSY_LOCK.release()
 
 N_RANDOM_DRAWS = 3  # fewer than the validated probe scripts' 5, to keep a batch run responsive in one request
 BATCH_RANDOM_SEED = 0
@@ -74,6 +113,20 @@ class ModelBackend(Protocol):
     def rank_neurons(
         self, image: Image.Image, *, target_class: str, layer: int = DEFAULT_LAYER, top_k: int = 20
     ) -> list[NeuronScore]: ...
+
+    def generate_explanation(
+        self,
+        image: Image.Image,
+        *,
+        closed_neurons: dict[int, list[int]] | None = None,
+        prompt_text: str = DEFAULT_DESCRIBE_PROMPT,
+    ) -> str:
+        """Unprimed free-text generation: pick a class and explain why, in
+        the model's own words -- a third read-out channel alongside the
+        forced-choice logprobs, not derived from them. closed_neurons
+        applies for the whole generation (every decoding step), not just
+        one forward pass."""
+        ...
 
 
 class MockRemoteBackend:
@@ -124,6 +177,22 @@ class MockRemoteBackend:
         scores.sort(key=lambda s: -abs(s.delta))
         return scores
 
+    def generate_explanation(
+        self,
+        image: Image.Image,
+        *,
+        closed_neurons: dict[int, list[int]] | None = None,
+        prompt_text: str = DEFAULT_DESCRIBE_PROMPT,
+    ) -> str:
+        closed_key = tuple(sorted((closed_neurons or {}).get(DEFAULT_LAYER, [])))
+        seed = hash((image.tobytes()[:256], closed_key, prompt_text)) & 0xFFFFFFFF
+        rng = random.Random(seed)
+        fake_class = rng.choice(CLASSES)
+        return (
+            f"(mock-remote explanation, not a real model output) this looks like {fake_class} "
+            f"to synthetic-reasoner-{seed % 1000}, based on simulated pattern cues."
+        )
+
 
 class LocalQwenBackend:
     """Loads the model ONCE at construction and keeps it resident -- reloading
@@ -141,6 +210,7 @@ class LocalQwenBackend:
         self.processor = load_qwen_processor(PINNED_QWEN_3B)
         self.model = load_qwen_model(PINNED_QWEN_3B, device=self.device, dtype=dtype)
         self.architecture = inspect_qwen_architecture(self.model)
+        self.tokenizer = self.processor.tokenizer  # type: ignore[attr-defined]
         labels = ", ".join(f'"{label}"' for label in CLASS_PROXY_WORDS)
         self.prompt = FORCED_CHOICE_PROMPT_TEMPLATE.format(labels=labels)
 
@@ -193,3 +263,51 @@ class LocalQwenBackend:
             scores.append(NeuronScore(neuron_id=n, delta=baseline - solo))
         scores.sort(key=lambda s: -abs(s.delta))
         return scores
+
+    def _ablated_generate(
+        self, neuron_indices: list[int], inputs: dict, max_new_tokens: int, layer: int
+    ) -> Tensor:
+        """Runs model.generate() with neuron_indices zeroed at EVERY
+        generation step, not just one forward pass -- same hook pattern as
+        demo_server.py's ablated_generate, needed to see whether the
+        model's own free-text output changes once those neurons are gone.
+        An empty neuron_indices list still registers the (no-op) hook
+        rather than branching around it, so the generate() call path is
+        identical whether or not anything is actually closed.
+        """
+        mlp = cast(nn.Module, self.architecture.decoder_blocks[layer].mlp)
+        down_proj = cast(nn.Module, mlp.down_proj)
+        index_tensor = torch.tensor(neuron_indices, dtype=torch.long)
+
+        def zero_neurons(_module: nn.Module, args: tuple[Tensor, ...]) -> tuple[Tensor, ...]:
+            if len(neuron_indices) == 0:
+                return args
+            ablated = args[0].clone()
+            ablated[..., index_tensor] = 0.0
+            return (ablated, *args[1:])
+
+        handle = down_proj.register_forward_pre_hook(zero_neurons)
+        try:
+            with torch.no_grad():
+                generate = cast(Any, self.model.generate)
+                return cast(Tensor, generate(**inputs, max_new_tokens=max_new_tokens))
+        finally:
+            handle.remove()
+
+    def generate_explanation(
+        self,
+        image: Image.Image,
+        *,
+        closed_neurons: dict[int, list[int]] | None = None,
+        prompt_text: str = DEFAULT_DESCRIBE_PROMPT,
+    ) -> str:
+        # Uses its own prepared input, not self.prepare()'s cached one --
+        # the describe prompt differs from the forced-choice prompt, so
+        # this is a genuinely separate vision-encoder + text pass.
+        prepared = prepare_qwen_input(self.processor, self.model.config, prompt_text, image=image)
+        prepared_dev = prepared.on(self.device)
+        input_length = prepared_dev["input_ids"].shape[1]
+        neuron_indices = (closed_neurons or {}).get(DEFAULT_LAYER, [])
+        generated = self._ablated_generate(neuron_indices, prepared_dev, max_new_tokens=80, layer=DEFAULT_LAYER)
+        text = self.tokenizer.batch_decode(generated[:, input_length:], skip_special_tokens=True)[0]
+        return text.strip()

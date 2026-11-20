@@ -2,7 +2,7 @@
 in tool/neuron_sets.py, or typed in directly), close it, and see what
 happens to accuracy across a sample of all 6 damage classes -- not just one
 image (that's tab 1, neuron_explorer) and not just one class's flip rate
-(that's tab 1's own /api/batch). Answers "does this actually help, at
+(that's tab 1's own /api/batch/start). Answers "does this actually help, at
 scale" for a finding like neuron 9379's crack->dent fix.
 """
 
@@ -23,6 +23,8 @@ from tool.model_backend import (
     INTERMEDIATE_SIZE,
     N_RANDOM_DRAWS,
     LocalQwenBackend,
+    ModelBusyError,
+    model_busy_guard,
     sample_random_neuron_ids,
 )
 from tool.neuron_sets import list_neuron_sets, save_neuron_set
@@ -135,7 +137,7 @@ async def create_neuron_set(request: Request) -> JSONResponse:
 async def batch_accuracy(request: Request) -> JSONResponse:
     """Runs the given neuron set (plus a same-size random control) against a
     sample of EVERY class, on EVERY sampled image regardless of whether
-    baseline already predicts it correctly -- unlike tab 1's /api/batch,
+    baseline already predicts it correctly -- unlike tab 1's /api/batch/start,
     which only scores images baseline already gets right. This tool exists
     specifically to also catch a baseline-wrong-becomes-right fix (e.g.
     neuron 9379 on crack images the untouched model already calls dent),
@@ -159,6 +161,17 @@ async def batch_accuracy(request: Request) -> JSONResponse:
         return JSONResponse({"error": "sample_size must be a number >= 1"}, status_code=400)
 
     backend = _backend(request)
+    try:
+        with model_busy_guard():
+            classes, overall = _compute_batch_accuracy(backend, neuron_ids, sample_size)
+    except ModelBusyError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=409)
+    return JSONResponse({"classes": classes, "overall": overall})
+
+
+def _compute_batch_accuracy(
+    backend, neuron_ids: list[int], sample_size: int
+) -> tuple[dict[str, dict[str, float | int | None]], dict[str, float | int | None]]:
     closed = {DEFAULT_LAYER: neuron_ids}
     exclude = set(neuron_ids)
     rng = random.Random(BATCH_RANDOM_SEED)
@@ -222,7 +235,7 @@ async def batch_accuracy(request: Request) -> JSONResponse:
         else {"total_images": 0, "accuracy_before": None, "accuracy_after": None, "random_control_accuracy": None}
     )
 
-    return JSONResponse({"classes": classes, "overall": overall})
+    return classes, overall
 
 
 TAB = TabSpec(slug="batch-validation", title="Batch Validation", router=router, static_dir=STATIC_DIR)
