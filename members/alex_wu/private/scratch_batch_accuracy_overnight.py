@@ -2,13 +2,27 @@
 neuron-9379-crack-dent-fix set (tool/neuron_sets/neuron-9379-crack-dent-fix.json
 -- closing neuron 9379 alone fixed 20/23 and 21/23 wrongly-dent-classified
 crack images, 2026-11-19) cost accuracy anywhere else? The Batch Validation
-tab answers this exact question live, one request, but at the sample size
-this needs (meaningful per class, not the tab's smoke-test sample_size=1)
-it would run for hours -- too long for one blocking HTTP request, and
-Alex's own machine, not a hosted one, so closing the laptop would pause it
-(unlike Colab). This script does the same computation standalone, writing
-partial results after every class so a Colab disconnect loses at most one
-class's worth of work.
+tab answers this live, but at a scale big enough to compare directly
+against the established 390-image confusion-matrix baseline
+(confusion_matrix_results.json: 65 images/class, overall 68.5%, crack
+44.6%, dent 83.1%, glass shatter 100%, lamp broken 10.8%, scratch 78.5%,
+tire flat 93.8%) it would run for hours in one blocking HTTP request.
+
+Reuses the EXACT 390 identities from that baseline file -- not a fresh
+random sample -- so "before" and "after" are directly comparable to
+numbers already in the report, and the before side doesn't need
+recomputing at all (it's already on disk): this run only has to do ONE
+model call per image (closing the neuron set), not five. No random-neuron
+control this pass -- the point of this run is the real-world effect size
+at full scale, not re-establishing causal specificity, which the smaller
+fix-probe spike and the Batch Validation tab's random control already did
+for this exact neuron set.
+
+Writes the full per-image record (true class, baseline predicted class,
+all 6 classes' after-closure logprobs, after predicted class, whether the
+prediction flipped) for every one of the 390 images, not just the
+aggregate accuracy, and writes partial results after every class so a
+Colab disconnect loses at most the class in progress.
 
 Reuses tool/model_backend.py's LocalQwenBackend, tool/datasets.py's
 CarDDDataset, and tool/neuron_sets.py's library (loads the real
@@ -23,27 +37,33 @@ Usage:
 from __future__ import annotations
 
 import json
-import random
 import time
 from pathlib import Path
 
 from tool.datasets import DEFAULT_DATASET
-from tool.model_backend import (
-    BATCH_RANDOM_SEED,
-    CLASSES,
-    DEFAULT_LAYER,
-    N_RANDOM_DRAWS,
-    LocalQwenBackend,
-    sample_random_neuron_ids,
-)
+from tool.model_backend import CLASSES, DEFAULT_LAYER, LocalQwenBackend
 from tool.neuron_sets import list_neuron_sets
 
 SET_SLUG = "neuron-9379-crack-dent-fix"
-SAMPLE_SIZE = 30  # per class; pool_for_class caps to the actual pool if smaller (crack/lamp broken are the smallest)
 
+BASELINE_RESULTS_PATH = (
+    Path(__file__).parent.parent / "experiments" / "results" / "confusion_matrix_results.json"
+)
 RESULTS_PATH = (
     Path(__file__).parent.parent / "experiments" / "results" / "batch_accuracy_overnight_results.json"
 )
+
+
+def load_baseline_by_class() -> dict[str, list[dict]]:
+    """Groups confusion_matrix_results.json's 390 records by true_class.
+    This IS the baseline -- predicted_class there already tells us
+    before_correct, no model call needed to reproduce it.
+    """
+    data = json.loads(BASELINE_RESULTS_PATH.read_text())
+    by_class: dict[str, list[dict]] = {c: [] for c in CLASSES}
+    for record in data["records"]:
+        by_class[record["true_class"]].append(record)
+    return by_class
 
 
 def main() -> int:
@@ -57,55 +77,53 @@ def main() -> int:
     neuron_ids = neuron_set.neuron_ids
     print(f"using set {neuron_set.name!r}: neuron_ids={neuron_ids}, layer={neuron_set.layer}")
 
-    backend = LocalQwenBackend()
+    baseline_by_class = load_baseline_by_class()
     closed = {DEFAULT_LAYER: neuron_ids}
-    exclude = set(neuron_ids)
-    rng = random.Random(BATCH_RANDOM_SEED)
+
+    backend = LocalQwenBackend()
 
     classes: dict[str, dict] = {}
-    total_n = total_before = total_after = total_random = 0
+    total_n = total_before = total_after = 0
 
     for cls_idx, cls in enumerate(CLASSES, start=1):
-        identities = DEFAULT_DATASET.pool_for_class(cls, SAMPLE_SIZE)
-        n = len(identities)
-        n_before = n_after = n_random = 0
+        records = baseline_by_class[cls]
+        n = len(records)
+        n_before = n_after = 0
+        per_image = []
 
-        for img_idx, identity in enumerate(identities, start=1):
+        for img_idx, record in enumerate(records, start=1):
+            identity = record["identity"]
+            before_predicted = record["predicted_class"]
+            before_correct = before_predicted == cls
+            n_before += int(before_correct)
+
             image = DEFAULT_DATASET.load_image(identity)
             prepared = backend.prepare(image)
+            after_logprobs = backend.predict_prepared(prepared, closed_neurons=closed)
+            after_top = max(after_logprobs, key=lambda c: after_logprobs[c])
+            after_correct = after_top == cls
+            n_after += int(after_correct)
 
-            before = backend.predict_prepared(prepared)
-            if max(before, key=lambda c: before[c]) == cls:
-                n_before += 1
+            per_image.append({
+                "identity": identity,
+                "before_predicted_class": before_predicted, "before_correct": before_correct,
+                "after_logprobs": after_logprobs, "after_predicted_class": after_top, "after_correct": after_correct,
+                "flipped": before_predicted != after_top,
+            })
 
-            after = backend.predict_prepared(prepared, closed_neurons=closed)
-            if max(after, key=lambda c: after[c]) == cls:
-                n_after += 1
+            print(f"[{cls} {img_idx}/{n}] {identity}: before={'correct' if before_correct else before_predicted}, after={'correct' if after_correct else after_top}")
 
-            for _ in range(N_RANDOM_DRAWS):
-                random_set = sample_random_neuron_ids(rng, exclude, len(neuron_ids))
-                random_logprobs = backend.predict_prepared(prepared, closed_neurons={DEFAULT_LAYER: random_set})
-                if max(random_logprobs, key=lambda c: random_logprobs[c]) == cls:
-                    n_random += 1
-
-            print(f"[{cls} {img_idx}/{n}] {identity}: before={'correct' if max(before, key=lambda c: before[c]) == cls else 'wrong'}, after={'correct' if max(after, key=lambda c: after[c]) == cls else 'wrong'}")
-
-        classes[cls] = (
-            {"sample_size": 0, "accuracy_before": None, "accuracy_after": None, "random_control_accuracy": None}
-            if n == 0
-            else {
-                "sample_size": n,
-                "accuracy_before": n_before / n,
-                "accuracy_after": n_after / n,
-                "random_control_accuracy": n_random / (n * N_RANDOM_DRAWS),
-            }
-        )
+        classes[cls] = {
+            "sample_size": n,
+            "accuracy_before": n_before / n if n else None,
+            "accuracy_after": n_after / n if n else None,
+            "per_image": per_image,
+        }
         total_n += n
         total_before += n_before
         total_after += n_after
-        total_random += n_random
 
-        print(f"[{cls_idx}/{len(CLASSES)}] {cls}: before={classes[cls]['accuracy_before']}, after={classes[cls]['accuracy_after']}, random={classes[cls]['random_control_accuracy']}")
+        print(f"[{cls_idx}/{len(CLASSES)}] {cls}: before={classes[cls]['accuracy_before']}, after={classes[cls]['accuracy_after']}")
 
         # Partial write after every class -- a Colab disconnect loses at
         # most the class in progress, matching scratch_crack_dent_fix_probe.py's
@@ -114,24 +132,19 @@ def main() -> int:
         with RESULTS_PATH.open("w") as f:
             json.dump({"_partial": True, "classes": classes}, f, indent=2, sort_keys=True)
 
-    overall = (
-        {
-            "total_images": total_n,
-            "accuracy_before": total_before / total_n,
-            "accuracy_after": total_after / total_n,
-            "random_control_accuracy": total_random / (total_n * N_RANDOM_DRAWS),
-        }
-        if total_n > 0
-        else {"total_images": 0, "accuracy_before": None, "accuracy_after": None, "random_control_accuracy": None}
-    )
-
-    print(f"\noverall: before={overall['accuracy_before']}, after={overall['accuracy_after']}, random={overall['random_control_accuracy']} (n={overall['total_images']})")
+    overall = {
+        "total_images": total_n,
+        "accuracy_before": total_before / total_n if total_n else None,
+        "accuracy_after": total_after / total_n if total_n else None,
+    }
+    print(f"\noverall: before={overall['accuracy_before']}, after={overall['accuracy_after']} (n={overall['total_images']})")
 
     summary = {
         "neuron_set_slug": SET_SLUG,
         "neuron_ids": neuron_ids,
         "layer": neuron_set.layer,
-        "sample_size_requested": SAMPLE_SIZE,
+        "baseline_source": str(BASELINE_RESULTS_PATH),
+        "note": "before = confusion_matrix_results.json's own predictions on these exact 390 images, not recomputed; after = same images with the neuron set closed; no random-neuron control this pass (see module docstring)",
         "classes": classes,
         "overall": overall,
         "total_wall_clock_seconds": time.time() - t_start,

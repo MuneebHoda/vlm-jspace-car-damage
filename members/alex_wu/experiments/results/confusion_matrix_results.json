@@ -1,0 +1,2058 @@
+{
+  "_meta": {
+    "extra_per_class_requested": 50,
+    "method": "teacher-forced 6-way log-probability argmax, neuron_indices=[] (no ablation)",
+    "random_seed": 0,
+    "total_images": 390,
+    "total_wall_clock_seconds": 12801.523483991623
+  },
+  "availability": {
+    "crack": {
+      "extra_pool_available": 74,
+      "extra_sampled": 50,
+      "held_out": 15,
+      "total": 65
+    },
+    "dent": {
+      "extra_pool_available": 503,
+      "extra_sampled": 50,
+      "held_out": 15,
+      "total": 65
+    },
+    "glass shatter": {
+      "extra_pool_available": 542,
+      "extra_sampled": 50,
+      "held_out": 15,
+      "total": 65
+    },
+    "lamp broken": {
+      "extra_pool_available": 89,
+      "extra_sampled": 50,
+      "held_out": 15,
+      "total": 65
+    },
+    "scratch": {
+      "extra_pool_available": 948,
+      "extra_sampled": 50,
+      "held_out": 15,
+      "total": 65
+    },
+    "tire flat": {
+      "extra_pool_available": 224,
+      "extra_sampled": 50,
+      "held_out": 15,
+      "total": 65
+    }
+  },
+  "confusion_matrix": {
+    "crack": {
+      "crack": 29,
+      "dent": 23,
+      "glass shatter": 6,
+      "lamp broken": 0,
+      "scratch": 7,
+      "tire flat": 0
+    },
+    "dent": {
+      "crack": 0,
+      "dent": 54,
+      "glass shatter": 2,
+      "lamp broken": 0,
+      "scratch": 9,
+      "tire flat": 0
+    },
+    "glass shatter": {
+      "crack": 0,
+      "dent": 0,
+      "glass shatter": 65,
+      "lamp broken": 0,
+      "scratch": 0,
+      "tire flat": 0
+    },
+    "lamp broken": {
+      "crack": 2,
+      "dent": 12,
+      "glass shatter": 29,
+      "lamp broken": 7,
+      "scratch": 15,
+      "tire flat": 0
+    },
+    "scratch": {
+      "crack": 1,
+      "dent": 12,
+      "glass shatter": 1,
+      "lamp broken": 0,
+      "scratch": 51,
+      "tire flat": 0
+    },
+    "tire flat": {
+      "crack": 0,
+      "dent": 4,
+      "glass shatter": 0,
+      "lamp broken": 0,
+      "scratch": 0,
+      "tire flat": 61
+    }
+  },
+  "overall_accuracy": 0.6846153846153846,
+  "per_class_accuracy": {
+    "crack": 0.4461538461538462,
+    "dent": 0.8307692307692308,
+    "glass shatter": 1.0,
+    "lamp broken": 0.1076923076923077,
+    "scratch": 0.7846153846153846,
+    "tire flat": 0.9384615384615385
+  },
+  "records": [
+    {
+      "identity": "validation:146",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:149",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:157",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:239",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:241",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:243",
+      "predicted_class": "scratch",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:244",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:552",
+      "predicted_class": "scratch",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:576",
+      "predicted_class": "scratch",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:784",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:832",
+      "predicted_class": "glass shatter",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:857",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:1109",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:2172",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:2268",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:3670",
+      "predicted_class": "scratch",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:3759",
+      "predicted_class": "glass shatter",
+      "true_class": "crack"
+    },
+    {
+      "identity": "test:88",
+      "predicted_class": "glass shatter",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:2565",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:130",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:884",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:3757",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:2639",
+      "predicted_class": "scratch",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:879",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:3339",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:2551",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:2558",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:1239",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:1861",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:3447",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:359",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "test:886",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:2669",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:2553",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:1712",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:2566",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:998",
+      "predicted_class": "glass shatter",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:391",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:2269",
+      "predicted_class": "glass shatter",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:1344",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:1901",
+      "predicted_class": "scratch",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:510",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:3396",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "test:550",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:3037",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:1949",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:2556",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:2570",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:349",
+      "predicted_class": "glass shatter",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:1950",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:991",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:1919",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:1514",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:2952",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:2989",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:2554",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:377",
+      "predicted_class": "scratch",
+      "true_class": "crack"
+    },
+    {
+      "identity": "test:3994",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:1986",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:2555",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:1763",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "test:2810",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "test:3542",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:1973",
+      "predicted_class": "dent",
+      "true_class": "crack"
+    },
+    {
+      "identity": "train:1452",
+      "predicted_class": "crack",
+      "true_class": "crack"
+    },
+    {
+      "identity": "validation:515",
+      "predicted_class": "scratch",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:517",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:524",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:537",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:544",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:614",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:631",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:632",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:641",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:707",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:910",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:929",
+      "predicted_class": "glass shatter",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:931",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:989",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:990",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:459",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:1431",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:920",
+      "predicted_class": "scratch",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:3747",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:3221",
+      "predicted_class": "scratch",
+      "true_class": "dent"
+    },
+    {
+      "identity": "test:1040",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:3003",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2635",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:1505",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:2011",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2159",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:1807",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:555",
+      "predicted_class": "glass shatter",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2143",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:442",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:2012",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "test:2498",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:1549",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:2442",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2885",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:1638",
+      "predicted_class": "scratch",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:1793",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:994",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:3442",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:1348",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2763",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2478",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "test:3690",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "test:2887",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2117",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:2076",
+      "predicted_class": "scratch",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2650",
+      "predicted_class": "scratch",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:2633",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2623",
+      "predicted_class": "scratch",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:1046",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2022",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2808",
+      "predicted_class": "scratch",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:1957",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:446",
+      "predicted_class": "scratch",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:1235",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2785",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:1318",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:2515",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2740",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:1592",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:3309",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:98",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2978",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:2965",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "train:1941",
+      "predicted_class": "dent",
+      "true_class": "dent"
+    },
+    {
+      "identity": "validation:97",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:105",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:107",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:109",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:110",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:352",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:417",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:418",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:427",
+      "predicted_class": "dent",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:445",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:482",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:497",
+      "predicted_class": "dent",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:521",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:542",
+      "predicted_class": "dent",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:640",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:2863",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:1116",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:3638",
+      "predicted_class": "dent",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:2015",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:2710",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:2228",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:3601",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:1887",
+      "predicted_class": "glass shatter",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:2110",
+      "predicted_class": "dent",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:1553",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:1578",
+      "predicted_class": "dent",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:2206",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:1565",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "test:2502",
+      "predicted_class": "dent",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:3669",
+      "predicted_class": "crack",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:409",
+      "predicted_class": "dent",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:2013",
+      "predicted_class": "dent",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:3010",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "test:3956",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:1110",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:556",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:1217",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:1303",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:3295",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:1337",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:836",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "test:2833",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:2604",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "test:996",
+      "predicted_class": "dent",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:3650",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:651",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:2298",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:3511",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:584",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:2744",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:2562",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:686",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:3484",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:2059",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:3466",
+      "predicted_class": "dent",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:2129",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:1826",
+      "predicted_class": "dent",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:2729",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:1745",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:3627",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:3623",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:2244",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:2798",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:3608",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "train:2058",
+      "predicted_class": "scratch",
+      "true_class": "scratch"
+    },
+    {
+      "identity": "validation:176",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:177",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:186",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:187",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:205",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:206",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:215",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:216",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:225",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:226",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:235",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:242",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:255",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:259",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:260",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:3042",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:341",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3855",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:144",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:375",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:212",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:3303",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3777",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3079",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:319",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "test:3050",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3263",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:217",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:315",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3903",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:305",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3772",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:850",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:1174",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:183",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:266",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3148",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "test:3977",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:1380",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "test:3233",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:227",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3078",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:220",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3972",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:170",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3902",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "test:3748",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "test:3124",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3086",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3070",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:2266",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:3245",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3123",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:1161",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "test:3140",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:799",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3243",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:1222",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3150",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:1378",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3326",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3809",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:985",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "train:3066",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:3795",
+      "predicted_class": "glass shatter",
+      "true_class": "glass shatter"
+    },
+    {
+      "identity": "validation:299",
+      "predicted_class": "dent",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:300",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:957",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:958",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:960",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:1369",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:1374",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:1375",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:1445",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:2987",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:2988",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:3143",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:3176",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:3368",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:3369",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:3379",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "test:3109",
+      "predicted_class": "lamp broken",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:861",
+      "predicted_class": "dent",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:1251",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:3353",
+      "predicted_class": "crack",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:1677",
+      "predicted_class": "dent",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:189",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:296",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:3380",
+      "predicted_class": "dent",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:657",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:1426",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:1678",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "test:3399",
+      "predicted_class": "dent",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:1425",
+      "predicted_class": "dent",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:788",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:274",
+      "predicted_class": "lamp broken",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:397",
+      "predicted_class": "dent",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:1726",
+      "predicted_class": "dent",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:1390",
+      "predicted_class": "dent",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:3376",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:145",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "test:1368",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:192",
+      "predicted_class": "lamp broken",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:3361",
+      "predicted_class": "dent",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:273",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:272",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:1669",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:3366",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:2737",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:1392",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "test:387",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:199",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:277",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "test:106",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:1683",
+      "predicted_class": "dent",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:3337",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:3745",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:949",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:3381",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "test:1962",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:190",
+      "predicted_class": "lamp broken",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:1393",
+      "predicted_class": "crack",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "test:3789",
+      "predicted_class": "scratch",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:580",
+      "predicted_class": "lamp broken",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:1685",
+      "predicted_class": "lamp broken",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:425",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:3443",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:1395",
+      "predicted_class": "glass shatter",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:691",
+      "predicted_class": "dent",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "train:2454",
+      "predicted_class": "lamp broken",
+      "true_class": "lamp broken"
+    },
+    {
+      "identity": "validation:354",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:355",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:595",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:604",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:605",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:660",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:661",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:671",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:672",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:721",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:722",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:731",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:732",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:750",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:751",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:729",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:59",
+      "predicted_class": "dent",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:725",
+      "predicted_class": "dent",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:1019",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:777",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:1166",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:1397",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:829",
+      "predicted_class": "dent",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:1439",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:1197",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:736",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "test:749",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "test:1016",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:713",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:1069",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:772",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:1201",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:1044",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:1084",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:1080",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:733",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:3926",
+      "predicted_class": "dent",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:125",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:775",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:743",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:673",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:1244",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "test:12",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:1405",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:773",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:1008",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:2",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:739",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:1018",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "test:353",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:1055",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:1026",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "test:670",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:1093",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:966",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:1063",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:803",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:628",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:596",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:668",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:718",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "validation:1164",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "test:1409",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:598",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    },
+    {
+      "identity": "train:1195",
+      "predicted_class": "tire flat",
+      "true_class": "tire flat"
+    }
+  ]
+}
