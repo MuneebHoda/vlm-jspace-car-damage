@@ -81,6 +81,11 @@
   .set-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 10px 0 0; max-width: 640px; }
   .set-meta { font-size: 11px; color: var(--muted); margin-top: 4px; font-family: "IBM Plex Mono", monospace; }
   .layer-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .example-banner {
+    background: var(--orange-soft); border-left: 3px solid var(--orange); border-radius: 0 10px 10px 0;
+    padding: 10px 14px; font-size: 12.5px; color: var(--text); line-height: 1.5; margin-bottom: 16px;
+  }
+  .example-banner b { color: var(--orange-text); }
 
   .bars-legend { display: flex; gap: 18px; font-size: 11.5px; color: var(--muted); margin-bottom: 14px; }
   .bars-legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -182,6 +187,10 @@
         <p class="set-desc" id="set-desc" style="display:none"></p>
         <p class="set-meta" id="set-meta" style="display:none"></p>
         <p class="layer-note">Only layer 34 is runnable today &mdash; every set is applied there regardless of its saved layer.</p>
+        <p class="layer-note">
+          Short on time to run this live?
+          <button class="secondary" id="load-example-btn" style="margin-left:6px;">Load a real recorded result (neuron 9379, 390 images)</button>
+        </p>
       </div>
     </div>
   </div>
@@ -194,6 +203,7 @@
     </div>
     <div class="step-body">
       <div class="panel">
+        <div id="example-banner" style="display:none;"></div>
         <div class="bars-legend">
           <span><span class="swatch before"></span>before</span>
           <span><span class="swatch after"></span>after closing</span>
@@ -243,6 +253,8 @@ const sampleSizeInput = document.getElementById('sample-size');
 const runBtn = document.getElementById('run-btn');
 const runStatus = document.getElementById('run-status');
 const classBarsEl = document.getElementById('class-bars');
+const loadExampleBtn = document.getElementById('load-example-btn');
+const exampleBannerEl = document.getElementById('example-banner');
 const saveBtn = document.getElementById('save-btn');
 const saveNameInput = document.getElementById('save-name');
 const saveDescInput = document.getElementById('save-desc');
@@ -362,6 +374,7 @@ async function onRun() {
   setStatus(runStatus, 'running', 'running');
   setStatus(step2Status, 'running', 'running');
   classBarsEl.innerHTML = '';
+  exampleBannerEl.style.display = 'none';
   saveNote.style.display = 'none';
   try {
     const res = await fetch('/tabs/batch-validation/api/batch-accuracy', {
@@ -391,6 +404,48 @@ async function onRun() {
   } finally {
     runBtn.disabled = false;
     runBtn.textContent = 'Run';
+  }
+}
+
+// Loads a real, already-run result (not computed here) and renders it
+// through the exact same renderResults() a live Run uses, so the display
+// is a true preview of what a live run looks like -- clearly labeled as a
+// recording, never presented as live. See docs/neuron-tool-architecture.md.
+const EXAMPLE_RESULT_FILENAME = 'batch_accuracy_overnight_results.json';
+
+async function onLoadExample() {
+  loadExampleBtn.disabled = true;
+  setStepVisible(step3, true);
+  setStatus(runStatus, 'loading recording...', 'running');
+  classBarsEl.innerHTML = '';
+  saveNote.style.display = 'none';
+  try {
+    const res = await fetch(`/tabs/results/api/results/${encodeURIComponent(EXAMPLE_RESULT_FILENAME)}`);
+    if (!res.ok) {
+      let message = `could not load the recorded example (HTTP ${res.status})`;
+      try { message = (await res.json()).error || message; } catch (_) { /* non-JSON error body */ }
+      classBarsEl.innerHTML = `<p class="empty"></p>`;
+      classBarsEl.querySelector('.empty').textContent = message;
+      setStatus(runStatus, 'error', 'error');
+      return;
+    }
+    const { data } = await res.json();
+    idsInput.value = (data.neuron_ids || []).join(', ');
+    exampleBannerEl.innerHTML =
+      `<b>Real recorded result, not a live run.</b> Neuron ${(data.neuron_ids || []).join(', ')} ` +
+      `(layer ${data.layer}), the full 390-image set run overnight on Colab &mdash; see ` +
+      `<code>${EXAMPLE_RESULT_FILENAME}</code> in the Results tab for the raw file.`;
+    exampleBannerEl.style.display = 'block';
+    renderResults(data);
+    setStatus(runStatus, 'loaded (recording)', 'done');
+    setStatus(step2Status, 'done', 'done');
+    document.getElementById('step-2').dataset.done = 'true';
+  } catch (err) {
+    classBarsEl.innerHTML = `<p class="empty"></p>`;
+    classBarsEl.querySelector('.empty').textContent = `request failed: ${err.message}`;
+    setStatus(runStatus, 'error', 'error');
+  } finally {
+    loadExampleBtn.disabled = false;
   }
 }
 
@@ -479,6 +534,7 @@ importBtn.addEventListener('click', onImport);
 datasetSelect.addEventListener('change', onSelectDataset);
 setSelect.addEventListener('change', onSelectSet);
 runBtn.addEventListener('click', onRun);
+loadExampleBtn.addEventListener('click', onLoadExample);
 saveBtn.addEventListener('click', onSave);
 loadDatasets();
 loadNeuronSets();
