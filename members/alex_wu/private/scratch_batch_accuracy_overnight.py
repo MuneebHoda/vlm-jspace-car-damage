@@ -132,6 +132,16 @@ def main() -> int:
         with RESULTS_PATH.open("w") as f:
             json.dump({"_partial": True, "classes": classes}, f, indent=2, sort_keys=True)
 
+        # Also dump this class's full result (every per-image record, not
+        # just the summary line above) straight to stdout. If the final
+        # download cell fails, this printed block is still recoverable by
+        # copying it out of the Colab console -- same reasoning as the
+        # incremental file write, just surviving the case where the VM's
+        # disk is what's lost, not just the connection to it.
+        print(f"=== COPY-IF-DOWNLOAD-FAILS: {cls} full result JSON (start) ===")
+        print(json.dumps({cls: classes[cls]}, indent=2, sort_keys=True))
+        print(f"=== COPY-IF-DOWNLOAD-FAILS: {cls} full result JSON (end) ===")
+
     overall = {
         "total_images": total_n,
         "accuracy_before": total_before / total_n if total_n else None,
@@ -152,6 +162,14 @@ def main() -> int:
     RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
     with RESULTS_PATH.open("w") as f:
         json.dump(summary, f, indent=2, sort_keys=True)
+
+    # The per-class blocks above already printed every per_image record once
+    # each; this is just the metadata+overall wrapper around them, printed
+    # separately so copying this and all six class blocks together
+    # reconstructs the exact file this script would have written.
+    print("=== COPY-IF-DOWNLOAD-FAILS: top-level metadata + overall (start) ===")
+    print(json.dumps({k: v for k, v in summary.items() if k != "classes"}, indent=2, sort_keys=True))
+    print("=== COPY-IF-DOWNLOAD-FAILS: top-level metadata + overall (end) ===")
     print(f"\nwrote {RESULTS_PATH}")
     print(f"total wall clock: {time.time() - t_start:.1f}s")
     return 0
