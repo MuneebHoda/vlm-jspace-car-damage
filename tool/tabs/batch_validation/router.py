@@ -1,0 +1,163 @@
+"""Batch validation tab: take a neuron set (picked from the shared library
+in tool/neuron_sets.py, or typed in directly), close it, and see what
+happens to accuracy across a sample of all 6 damage classes -- not just one
+image (that's tab 1, neuron_explorer) and not just one class's flip rate
+(that's tab 1's own /api/batch). Answers "does this actually help, at
+scale" for a finding like neuron 9379's crack->dent fix.
+"""
+
+from __future__ import annotations
+
+import random
+from dataclasses import asdict
+from pathlib import Path
+
+from fastapi import APIRouter, Request
+from fastapi.responses import FileResponse, JSONResponse
+
+from tool.datasets import DEFAULT_DATASET
+from tool.model_backend import (
+    BATCH_RANDOM_SEED,
+    CLASSES,
+    DEFAULT_LAYER,
+    N_RANDOM_DRAWS,
+    LocalQwenBackend,
+    sample_random_neuron_ids,
+)
+from tool.neuron_sets import list_neuron_sets, save_neuron_set
+from tool.tabs import TabSpec
+
+DEFAULT_SAMPLE_SIZE = 10  # 6 classes per run vs. tab 1's 1 -- smaller than tab 1's 15 to keep one run bounded
+
+router = APIRouter()
+STATIC_DIR = Path(__file__).parent / "static"
+
+
+def _backend(request: Request) -> LocalQwenBackend:
+    return request.app.state.model_backend  # type: ignore[no-any-return]
+
+
+@router.get("/")
+def index() -> FileResponse:
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@router.get("/api/neuron-sets")
+def get_neuron_sets() -> JSONResponse:
+    return JSONResponse({"sets": [asdict(s) for s in list_neuron_sets()]})
+
+
+@router.post("/api/neuron-sets")
+async def create_neuron_set(request: Request) -> JSONResponse:
+    payload = await request.json()
+    layer = int(payload.get("layer", DEFAULT_LAYER))
+    neuron_ids = [int(n) for n in payload.get("neuron_ids", [])]
+    if layer != DEFAULT_LAYER:
+        return JSONResponse(
+            {"error": f"layer {layer} isn't runnable yet, only {DEFAULT_LAYER} is"}, status_code=400
+        )
+    if not neuron_ids:
+        return JSONResponse({"error": "pick at least one neuron"}, status_code=400)
+
+    created = save_neuron_set(
+        name=payload["name"],
+        description=payload.get("description", ""),
+        layer=layer,
+        neuron_ids=neuron_ids,
+        author=payload.get("author", ""),
+    )
+    return JSONResponse({
+        "set": asdict(created),
+        "note": "written to disk -- commit and push tool/neuron_sets/ to share it with your team",
+    })
+
+
+@router.post("/api/batch-accuracy")
+async def batch_accuracy(request: Request) -> JSONResponse:
+    """Runs the given neuron set (plus a same-size random control) against a
+    sample of EVERY class, on EVERY sampled image regardless of whether
+    baseline already predicts it correctly -- unlike tab 1's /api/batch,
+    which only scores images baseline already gets right. This tool exists
+    specifically to also catch a baseline-wrong-becomes-right fix (e.g.
+    neuron 9379 on crack images the untouched model already calls dent),
+    so it can't skip those images the way tab 1 does.
+    """
+    payload = await request.json()
+    layer = int(payload.get("layer", DEFAULT_LAYER))
+    neuron_ids = [int(n) for n in payload.get("neuron_ids", [])]
+    sample_size = int(payload.get("sample_size", DEFAULT_SAMPLE_SIZE))
+    if layer != DEFAULT_LAYER:
+        return JSONResponse(
+            {"error": f"layer {layer} isn't runnable yet, only {DEFAULT_LAYER} is"}, status_code=400
+        )
+    if not neuron_ids:
+        return JSONResponse({"error": "pick at least one neuron"}, status_code=400)
+
+    backend = _backend(request)
+    closed = {DEFAULT_LAYER: neuron_ids}
+    exclude = set(neuron_ids)
+    rng = random.Random(BATCH_RANDOM_SEED)
+
+    classes: dict[str, dict[str, float | int | None]] = {}
+    total_n = 0
+    total_before = 0
+    total_after = 0
+    total_random = 0
+
+    for cls in CLASSES:
+        identities = DEFAULT_DATASET.pool_for_class(cls, sample_size)
+        n = len(identities)
+        n_before = 0
+        n_after = 0
+        n_random = 0
+
+        for identity in identities:
+            image = DEFAULT_DATASET.load_image(identity)
+            prepared = backend.prepare(image)
+
+            before_logprobs = backend.predict_prepared(prepared)
+            if max(before_logprobs, key=lambda c: before_logprobs[c]) == cls:
+                n_before += 1
+
+            after_logprobs = backend.predict_prepared(prepared, closed_neurons=closed)
+            if max(after_logprobs, key=lambda c: after_logprobs[c]) == cls:
+                n_after += 1
+
+            for _ in range(N_RANDOM_DRAWS):
+                random_set = sample_random_neuron_ids(rng, exclude, len(neuron_ids))
+                random_logprobs = backend.predict_prepared(prepared, closed_neurons={DEFAULT_LAYER: random_set})
+                if max(random_logprobs, key=lambda c: random_logprobs[c]) == cls:
+                    n_random += 1
+
+        if n == 0:
+            classes[cls] = {
+                "sample_size": 0, "accuracy_before": None, "accuracy_after": None, "random_control_accuracy": None,
+            }
+            continue
+
+        classes[cls] = {
+            "sample_size": n,
+            "accuracy_before": n_before / n,
+            "accuracy_after": n_after / n,
+            "random_control_accuracy": n_random / (n * N_RANDOM_DRAWS),
+        }
+        total_n += n
+        total_before += n_before
+        total_after += n_after
+        total_random += n_random
+
+    overall = (
+        {
+            "total_images": total_n,
+            "accuracy_before": total_before / total_n,
+            "accuracy_after": total_after / total_n,
+            "random_control_accuracy": total_random / (total_n * N_RANDOM_DRAWS),
+        }
+        if total_n > 0
+        else {"total_images": 0, "accuracy_before": None, "accuracy_after": None, "random_control_accuracy": None}
+    )
+
+    return JSONResponse({"classes": classes, "overall": overall})
+
+
+TAB = TabSpec(slug="batch-validation", title="Batch Validation", router=router, static_dir=STATIC_DIR)
