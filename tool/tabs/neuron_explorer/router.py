@@ -27,8 +27,6 @@ from tool.model_backend import (
     DEFAULT_LAYER,
     N_RANDOM_DRAWS,
     LocalQwenBackend,
-    ModelBusyError,
-    model_busy_guard,
     sample_random_neuron_ids,
 )
 from tool.tabs import TabSpec
@@ -98,18 +96,21 @@ def photo(identity: str) -> Response:
 
 
 def _run_rank(backend: LocalQwenBackend, identity: str, damage_class: str, top_k: int, log) -> dict:
-    log(f"loading photo {identity}...")
+    log(f"loading photo {identity} and asking the model what kind of damage this is...")
     image = DEFAULT_DATASET.load_image(identity)
-    log("running baseline (forced-choice, all 6 classes)...")
     baseline = backend.predict(image)
-    log(f"running one live gradient pass, ranking top {top_k} neurons for {damage_class!r}...")
-    scores = backend.rank_neurons(image, target_class=damage_class, top_k=top_k)
+    predicted = max(baseline, key=lambda c: baseline[c])
+    log(f"model's forced-choice answer: {predicted!r} (target class for this run is {damage_class!r})")
+    log(f"running ONE backward pass to rank this photo's own top {top_k} neurons live (not a lookup)...")
+    log(f"checking each of the {top_k} candidates individually -- gradient magnitude alone can't tell us which direction a neuron pushes, so each one gets its own solo-ablation forward pass:")
+    scores = backend.rank_neurons(image, target_class=damage_class, top_k=top_k, log=log)
     neuron_ids = [s.neuron_id for s in scores]
     n_supportive = sum(1 for s in scores if s.delta > 0)
-    log(f"ranked {len(scores)} neurons: {n_supportive} supportive, {len(scores) - n_supportive} inhibitory")
+    log(f"checked {len(scores)} neurons individually: {n_supportive} supportive (promote), {len(scores) - n_supportive} inhibitory (suppress)")
+    log("comparing this photo's live ranking against the neurons found offline, earlier, for this class...")
     stable_comparison = _stable_neuron_overlap(damage_class, neuron_ids)
     log(
-        f"compared against the offline stable list: {stable_comparison['overlap_count']}/"
+        f"live top-{top_k} vs. stable list: {stable_comparison['overlap_count']}/"
         f"{stable_comparison['stable_count']} overlap (jaccard={stable_comparison['jaccard']})"
     )
     return {
@@ -133,22 +134,6 @@ async def rank_start(request: Request) -> JSONResponse:
     result = start_job(lambda log, add_partial: _run_rank(backend, identity, damage_class, top_k, log))
     status_code = 409 if "error" in result else 200
     return JSONResponse(result, status_code=status_code)
-
-
-@router.post("/api/ablate")
-async def ablate(request: Request) -> JSONResponse:
-    payload = await request.json()
-    identity = payload["identity"]
-    neuron_ids = [int(n) for n in payload.get("neuron_ids", [])]
-    image = DEFAULT_DATASET.load_image(identity)
-    backend = _backend(request)
-    closed = {DEFAULT_LAYER: neuron_ids} if neuron_ids else None
-    try:
-        with model_busy_guard():
-            logprobs = backend.predict(image, closed_neurons=closed)
-    except ModelBusyError as exc:
-        return JSONResponse({"error": str(exc)}, status_code=409)
-    return JSONResponse({"logprobs": logprobs})
 
 
 def _run_batch(
@@ -243,8 +228,8 @@ async def batch_start(request: Request) -> JSONResponse:
 def _explanation_payload(backend: LocalQwenBackend, identity: str, closed_ids: list[int], log) -> str:
     image = DEFAULT_DATASET.load_image(identity)
     closed = {DEFAULT_LAYER: closed_ids} if closed_ids else None
-    label = f"with {len(closed_ids)} neuron(s) closed" if closed_ids else "with neurons intact"
-    log(f"asking the model to pick + explain, unprimed, {label}...")
+    label = f"with {len(closed_ids)} neuron(s) closed" if closed_ids else "with neurons all intact"
+    log(f"asking it to pick + explain, not primed with any prior answer -- {label}...")
     text = backend.generate_explanation(image, closed_neurons=closed)
     log(f'model says: "{text[:80]}{"..." if len(text) > 80 else ""}"')
     return text
@@ -261,10 +246,13 @@ async def check_directions_start(request: Request) -> JSONResponse:
     payload = await request.json()
     identity = payload["identity"]
     backend = _backend(request)
-    result = start_job(lambda log, add_partial: {
-        "identity": identity,
-        "baseline_explanation": _explanation_payload(backend, identity, [], log),
-    })
+
+    def run(log, add_partial) -> dict:
+        log("directions for every candidate were already checked individually in step 1 (solo-ablation, not just gradient sign) -- see the chips and list below.")
+        explanation = _explanation_payload(backend, identity, [], log)
+        return {"identity": identity, "baseline_explanation": explanation}
+
+    result = start_job(run)
     status_code = 409 if "error" in result else 200
     return JSONResponse(result, status_code=status_code)
 
@@ -272,16 +260,23 @@ async def check_directions_start(request: Request) -> JSONResponse:
 def _measure_closed_set(backend: LocalQwenBackend, identity: str, neuron_ids: list[int], log) -> dict:
     image = DEFAULT_DATASET.load_image(identity)
     prepared = backend.prepare(image)
-    log("running baseline (no neurons closed)...")
+    log("running baseline, no neurons closed, all 6 classes...")
     baseline_logprobs = backend.predict_prepared(prepared)
     baseline_top = max(baseline_logprobs, key=lambda c: baseline_logprobs[c])
+    for cls, val in baseline_logprobs.items():
+        log(f"  {cls}: {val:.4f}")
 
-    log(f"closing {len(neuron_ids)} neuron(s)...")
+    log(f"closing the {len(neuron_ids)} neuron(s) you picked: {neuron_ids}...")
     closed = {DEFAULT_LAYER: neuron_ids}
     ablated_logprobs = backend.predict_prepared(prepared, closed_neurons=closed)
     ablated_top = max(ablated_logprobs, key=lambda c: ablated_logprobs[c])
+    for cls, val in ablated_logprobs.items():
+        log(f"  {cls}: {baseline_logprobs[cls]:.4f} -> {val:.4f}")
     flipped = ablated_top != baseline_top
-    log(f"forced-choice answer: {baseline_top!r} -> {ablated_top!r} ({'flipped' if flipped else 'held'})")
+    log(f"done -- {baseline_top!r} probability: {baseline_logprobs[baseline_top]:.4f} -> {ablated_logprobs[baseline_top]:.4f}")
+
+    log("with those neurons still closed: does the forced-choice classification change?")
+    log(f"  model now answers: {ablated_top!r} ({'flipped' if flipped else 'held'})")
 
     explanation = _explanation_payload(backend, identity, neuron_ids, log)
     return {

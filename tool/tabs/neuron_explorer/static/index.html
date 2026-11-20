@@ -255,7 +255,7 @@
         </div>
         <button class="primary" id="rank-btn">Find &amp; match neurons</button>
       </div>
-      <img id="photo-preview" alt="selected photo" style="display:none; margin-top:16px; max-width:280px; border-radius:10px; border:1px solid var(--border); box-shadow:var(--shadow);">
+      <img id="photo-preview" alt="selected photo" style="display:none; margin:16px auto 0; max-width:280px; border-radius:10px; border:1px solid var(--border); box-shadow:var(--shadow);">
       <div class="job-log" id="log-1"></div>
       <div class="panel" id="step1-result" style="margin-top:16px; display:none;">
         <h3>All 6 classes, baseline</h3>
@@ -281,26 +281,15 @@
         <div class="job-log" id="log-2a"></div>
         <div id="result-2a"></div>
 
-        <div class="layout" style="margin-top:20px;">
-          <div class="list-panel">
-            <h3>Pick neurons to close</h3>
-            <div class="chip-grid" id="chip-grid" style="margin-bottom:16px;"></div>
-            <details class="collapsible" id="neuron-details">
-              <summary>Full numeric data (click id/role/&Delta; per neuron)</summary>
-              <div class="collapsible-body" id="neuron-list"></div>
-            </details>
-            <div class="closed-chip-row" id="closed-chips" style="display:none">
-              <span class="caption">Closed neurons</span>
-            </div>
-          </div>
-          <div class="panel result-panel">
-            <h3>All 6 classes, live preview</h3>
-            <div class="bars-legend">
-              <span><span class="swatch baseline"></span>baseline</span>
-              <span><span class="swatch ablated"></span>after closing</span>
-            </div>
-            <div id="class-bars"></div>
-          </div>
+        <h3 style="margin-top:20px;">Pick neurons to close</h3>
+        <p class="batch-note">Clicking a chip or a checkbox below just marks it as picked -- no model call yet, either list updates the other instantly. Nothing runs on the model until you press "Close selected &amp; measure" in step 2b.</p>
+        <div class="chip-grid" id="chip-grid" style="margin-bottom:16px;"></div>
+        <details class="collapsible" id="neuron-details">
+          <summary>Full numeric data (click id/role/&Delta; per neuron)</summary>
+          <div class="collapsible-body" id="neuron-list"></div>
+        </details>
+        <div class="closed-chip-row" id="closed-chips" style="display:none">
+          <span class="caption">Closed neurons</span>
         </div>
       </div>
     </div>
@@ -317,6 +306,11 @@
         <p class="batch-note">Full check on exactly the neurons picked above: all 6 classes' probabilities before/after, whether the forced-choice answer flips, and the model's self-explanation regenerated with those neurons closed.</p>
         <button class="primary" id="close-selected-btn">Close selected &amp; measure</button>
         <div class="job-log" id="log-2b"></div>
+        <div class="bars-legend" id="bars-legend-2b" style="display:none; margin-top:16px;">
+          <span><span class="swatch baseline"></span>baseline</span>
+          <span><span class="swatch ablated"></span>after closing</span>
+        </div>
+        <div id="class-bars-2b"></div>
         <div id="result-2b"></div>
       </div>
     </div>
@@ -375,7 +369,8 @@ const classBarsStep1El = document.getElementById('class-bars-step1');
 const stableStatEl = document.getElementById('stable-stat');
 const step1ResultEl = document.getElementById('step1-result');
 
-const classBarsEl = document.getElementById('class-bars');
+const classBarsEl = document.getElementById('class-bars-2b');
+const barsLegend2bEl = document.getElementById('bars-legend-2b');
 const neuronListEl = document.getElementById('neuron-list');
 const chipGridEl = document.getElementById('chip-grid');
 const closedChipsEl = document.getElementById('closed-chips');
@@ -582,23 +577,15 @@ function renderClosedChips() {
   closedChipsEl.innerHTML = `<span class="caption">Closed neurons</span>${chips}`;
 }
 
-async function onToggleNeuron(id) {
+// Pure UI state -- picking a neuron here never touches the model. The
+// real comparison only runs when step 2b's "Close selected & measure" is
+// pressed. (Clicking used to fire a real forward pass on every toggle,
+// which is what was burning real compute for nothing -- see the note on
+// this step.)
+function onToggleNeuron(id) {
   if (closedIds.has(id)) closedIds.delete(id); else closedIds.add(id);
   renderNeurons();
   renderClosedChips();
-  await applyAblationPreview();
-}
-
-async function applyAblationPreview() {
-  if (!currentIdentity) return;
-  const res = await fetch('/tabs/neuron-explorer/api/ablate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ identity: currentIdentity, neuron_ids: Array.from(closedIds) }),
-  });
-  const data = await res.json();
-  if (data.error) return;
-  renderClassBars(currentBaseline, data.logprobs);
 }
 
 // ---- Step 1: find & match ----
@@ -611,6 +598,8 @@ async function onRank() {
   batchResultsEl.innerHTML = '';
   result2aEl.innerHTML = '';
   result2bEl.innerHTML = '';
+  classBarsEl.innerHTML = '';
+  barsLegend2bEl.style.display = 'none';
   rounds2cEl.innerHTML = '';
   setStepDone('1', false);
   setStepVisible('2a', false);
@@ -634,7 +623,6 @@ async function onRank() {
       <span class="item">Live top-${currentNeurons.length} vs. stable list: <b>${sc.overlap_count}/${sc.stable_count}</b> overlap</span>
       <span class="item">Jaccard: <b>${sc.jaccard}</b></span>
     `;
-    renderClassBars(currentBaseline, currentBaseline);
     renderNeurons();
     renderClosedChips();
     setStepDone('1', true);
@@ -693,12 +681,16 @@ async function onCloseSelected() {
   closeSelectedBtn.disabled = true;
   setStatus(steps['2b'].status, 'running', 'running');
   result2bEl.innerHTML = '';
+  classBarsEl.innerHTML = '';
+  barsLegend2bEl.style.display = 'none';
   try {
     const result = await runJob(
       '/tabs/neuron-explorer/api/close-selected/start',
       { identity: currentIdentity, neuron_ids: Array.from(closedIds) },
       { logEl: document.getElementById('log-2b') },
     );
+    barsLegend2bEl.style.display = 'flex';
+    renderClassBars(result.baseline_logprobs, result.ablated_logprobs);
     renderMeasureResult(result2bEl, result, { showNeurons: false });
     setStepDone('2b', true);
     setStatus(steps['2b'].status, 'done', 'done');

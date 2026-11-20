@@ -13,6 +13,7 @@ import threading
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from collections.abc import Callable
 from typing import Any, Protocol, cast
 
 import torch
@@ -111,8 +112,19 @@ class ModelBackend(Protocol):
     ) -> dict[str, float]: ...
 
     def rank_neurons(
-        self, image: Image.Image, *, target_class: str, layer: int = DEFAULT_LAYER, top_k: int = 20
-    ) -> list[NeuronScore]: ...
+        self,
+        image: Image.Image,
+        *,
+        target_class: str,
+        layer: int = DEFAULT_LAYER,
+        top_k: int = 20,
+        log: Callable[[str], None] | None = None,
+    ) -> list[NeuronScore]:
+        """log, if given, is called once per candidate as its solo-ablation
+        direction is checked (the real, per-neuron forward-pass loop, not
+        just the cheap gradient ranking) -- lets a caller stream progress
+        instead of waiting in silence through up to top_k forward passes."""
+        ...
 
     def generate_explanation(
         self,
@@ -169,11 +181,23 @@ class MockRemoteBackend:
         return self.predict_prepared(self.prepare(image), closed_neurons=closed_neurons)
 
     def rank_neurons(
-        self, image: Image.Image, *, target_class: str, layer: int = DEFAULT_LAYER, top_k: int = 20
+        self,
+        image: Image.Image,
+        *,
+        target_class: str,
+        layer: int = DEFAULT_LAYER,
+        top_k: int = 20,
+        log: Callable[[str], None] | None = None,
     ) -> list[NeuronScore]:
         rng = random.Random(self._seed_for(image, None) ^ hash(target_class) ^ layer)
         candidates = rng.sample(range(INTERMEDIATE_SIZE), top_k)
-        scores = [NeuronScore(neuron_id=n, delta=rng.uniform(-2.0, 2.0)) for n in candidates]
+        scores = []
+        for i, n in enumerate(candidates, start=1):
+            delta = rng.uniform(-2.0, 2.0)
+            if log:
+                direction = "promotes" if delta > 0 else "suppresses"
+                log(f"  [{i}/{len(candidates)}] neuron {n}: solo ablation (mock) -> {direction} (delta={delta:+.4f})")
+            scores.append(NeuronScore(neuron_id=n, delta=delta))
         scores.sort(key=lambda s: -abs(s.delta))
         return scores
 
@@ -240,7 +264,13 @@ class LocalQwenBackend:
         return self.predict_prepared(self.prepare(image), closed_neurons=closed_neurons)
 
     def rank_neurons(
-        self, image: Image.Image, *, target_class: str, layer: int = DEFAULT_LAYER, top_k: int = 20
+        self,
+        image: Image.Image,
+        *,
+        target_class: str,
+        layer: int = DEFAULT_LAYER,
+        top_k: int = 20,
+        log: Callable[[str], None] | None = None,
     ) -> list[NeuronScore]:
         prepared = self.prepare(image)
         target_tokens = TARGET_TOKEN_SEQUENCES[target_class]
@@ -255,12 +285,16 @@ class LocalQwenBackend:
             neuron_indices=[], target_token_ids=target_tokens, device=self.device,
         )
         scores = []
-        for n in candidates:
+        for i, n in enumerate(candidates, start=1):
             solo = joint_ablate_neurons_logprob(
                 self.model, prepared, self.architecture, layer=layer,
                 neuron_indices=[n], target_token_ids=target_tokens, device=self.device,
             )
-            scores.append(NeuronScore(neuron_id=n, delta=baseline - solo))
+            delta = baseline - solo
+            if log:
+                direction = "promotes" if delta > 0 else "suppresses"
+                log(f"  [{i}/{len(candidates)}] layer {layer}, neuron {n}: solo ablation -> {direction} (delta={delta:+.4f})")
+            scores.append(NeuronScore(neuron_id=n, delta=delta))
         scores.sort(key=lambda s: -abs(s.delta))
         return scores
 
