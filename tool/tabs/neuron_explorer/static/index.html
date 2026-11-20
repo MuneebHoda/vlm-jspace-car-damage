@@ -5,6 +5,14 @@
 <title>Neuron Explorer</title>
 <link rel="stylesheet" href="/static/shell.css">
 <style>
+  /* Scoped to this page: baseline vs. after-closing needs its own color
+     pair, distinct from orange/blue (already meaning supportive/inhibitory
+     on the neuron role chips and list) so a bar's color doesn't get
+     misread as a role. Neutral gray-white = the unchanged reference;
+     violet = the changed state -- picked specifically to not be orange or
+     blue. */
+  :root { --state-baseline: #c9cedb; --state-ablated: #c084fc; --state-ablated-soft: rgba(192, 132, 252, 0.16); }
+
   main { max-width: 1040px; margin: 0 auto; padding: 36px 28px 72px; }
 
   .page-head { margin-bottom: 28px; }
@@ -94,8 +102,8 @@
   .bars-legend { display: flex; gap: 18px; font-size: 11.5px; color: var(--muted); margin-bottom: 14px; }
   .bars-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .bars-legend .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
-  .bars-legend .swatch.baseline { background: var(--blue); }
-  .bars-legend .swatch.ablated { background: var(--orange); }
+  .bars-legend .swatch.baseline { background: var(--state-baseline); }
+  .bars-legend .swatch.ablated { background: var(--state-ablated); }
 
   .class-bar-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
   .class-bar-row + .class-bar-row { border-top: 1px solid var(--border); }
@@ -104,8 +112,8 @@
   .bar-pair { flex: 1; display: flex; flex-direction: column; gap: 3px; }
   .class-bar-track { height: 9px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; }
   .class-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s cubic-bezier(.3,.8,.4,1); }
-  .class-bar-fill.baseline { background: var(--blue); box-shadow: 0 0 8px rgba(91, 157, 255, 0.5); }
-  .class-bar-fill.ablated { background: var(--orange); box-shadow: 0 0 8px rgba(242, 103, 34, 0.5); }
+  .class-bar-fill.baseline { background: var(--state-baseline); box-shadow: 0 0 8px rgba(201, 206, 219, 0.4); }
+  .class-bar-fill.ablated { background: var(--state-ablated); box-shadow: 0 0 8px rgba(192, 132, 252, 0.5); }
   .class-bar-row .vals { width: 72px; text-align: right; font-size: 10.5px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; line-height: 1.6; }
 
   .closed-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
@@ -176,6 +184,13 @@
     margin-top: 14px;
   }
   .quote-box .label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--orange-text); font-style: normal; margin-bottom: 6px; }
+  /* Baseline/ablated pair (step 2's two explanation boxes): same
+     before/after color pair as the probability bars, not the default
+     orange, so the two boxes read as "before" and "after" at a glance. */
+  .quote-box.baseline { background: rgba(201, 206, 219, 0.08); border-left-color: var(--state-baseline); }
+  .quote-box.baseline .label { color: var(--state-baseline); }
+  .quote-box.ablated { background: var(--state-ablated-soft); border-left-color: var(--state-ablated); }
+  .quote-box.ablated .label { color: var(--state-ablated); }
 
   .flip-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-top: 14px; }
   .flip-badge.yes { background: var(--good-soft); color: var(--good); }
@@ -184,7 +199,7 @@
   .answer-badge { font-size: 15px; font-weight: 700; color: var(--text); }
   .answer-badge .cls { color: var(--orange-text); text-transform: capitalize; }
   .result-photo { display: block; max-width: 220px; border-radius: 10px; border: 1px solid var(--border); box-shadow: var(--shadow); margin-top: 12px; }
-  .diff-word { background: var(--orange-soft); color: var(--orange-text); border-radius: 3px; padding: 0 2px; font-style: normal; }
+  .diff-word { background: var(--state-ablated-soft); color: var(--state-ablated); border-radius: 3px; padding: 0 2px; font-style: normal; }
   .result-panel.compact .class-bar-row { padding: 6px 0; }
   .result-panel.compact .class-bar-row .name { width: 72px; font-size: 11.5px; }
   .result-panel.compact .class-bar-row .vals { width: 56px; font-size: 10px; }
@@ -698,13 +713,13 @@ function renderFlipBadge(el, result) {
 
 function renderExplanationDiff(el, baselineText, ablatedText) {
   if (!baselineText) {
-    el.innerHTML = `<div class="quote-box"><span class="label">Explanation with these neurons closed</span>${escapeHtml(ablatedText)}</div>`;
+    el.innerHTML = `<div class="quote-box ablated"><span class="label">Explanation with these neurons closed</span>${escapeHtml(ablatedText)}</div>`;
     return;
   }
   const diff = diffTwoTexts(baselineText, ablatedText);
   el.innerHTML = `
-    <div class="quote-box"><span class="label">Baseline explanation (step 1)</span>${diff.a}</div>
-    <div class="quote-box"><span class="label">Explanation with these neurons closed</span>${diff.b}</div>
+    <div class="quote-box baseline"><span class="label">Baseline explanation (step 1)</span>${diff.a}</div>
+    <div class="quote-box ablated"><span class="label">Explanation with these neurons closed</span>${diff.b}</div>
   `;
 }
 
