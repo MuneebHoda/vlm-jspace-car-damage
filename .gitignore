@@ -45,6 +45,7 @@ logs/
 *.key
 
 # Tool caches
+/tool/imported_datasets.json
 .cache/
 .huggingface/
 .ipynb_checkpoints/

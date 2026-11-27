@@ -1,0 +1,706 @@
+// All scores and predictions come from saved evidence. Scene controls only change the view.
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage");
+const inspector = $("inspector");
+const studio = $("studio");
+const scenes = [
+  ["Inspect", "Inspect the vehicle", "target"],
+  ["Trace", "Enter the model", "layers"],
+  ["Dictionary", "Decode the representation", "book"],
+  ["Mask", "Change the evidence", "mask"],
+  ["Restore", "Restore the information", "restore"],
+  ["Compare", "Evaluate the consequences", "diff"],
+];
+const conditions = {
+  clean: "Original", target_gray: "Target mask", control_gray: "Matched control",
+  brightness: "Brightness", blur: "Blur",
+};
+const regions = {
+  scratch: [27.5, 57, "51% 67% 34% 23%"],
+  dent: [41, 55.5, "49% 54% 35% 36%"],
+  "lamp broken": [71, 55.8, "52% 23% 39% 66%"],
+};
+const workflow = [
+  ["Vocabulary row", "Take an output token’s readout weights and apply the learned final RMS gain."],
+  ["Jacobian transport", "Transport the weighted readout from post-block 27 to post-block 0 using the mean Jacobian from four fitting contexts."],
+  ["Normalization", "Scale the transported row to unit L2 norm."],
+  ["J-Space direction", "Keep all 3,584 signed coordinates for the token. The rows form an overcomplete dictionary."],
+];
+const state = {
+  scene: 0, caseId: "", method: "svd_k25", scope: "case", condition: "clean", mask: 0,
+  region: "", layerIndex: 5, lens: "jacobian", readoutScope: "reference",
+  study: false, step: 0, playing: false, presenting: false, manualCase: false,
+};
+let data;
+let timer;
+let cueTimer;
+let stepTimer;
+let searchTimer;
+let tokenRequest;
+
+const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
+const escape = (text) => String(text ?? "").replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+}[char]));
+const number = (value, digits = 0) => value == null ? "—" : value.toLocaleString("en-US", {
+  minimumFractionDigits: digits, maximumFractionDigits: digits,
+});
+const percent = (value, digits = 2) => value == null ? "—" : `${number(value * 100, digits)}%`;
+const label = (name) => name === "lamp broken" ? "Broken lamp" : (
+  name.charAt(0).toUpperCase() + name.slice(1)
+);
+const currentCase = () => data.cases.find((entry) => entry.id === state.caseId);
+const methodName = () => data.study.methods[state.method].label;
+const eyebrow = (text) => `<p class="eyebrow">${escape(text)}</p>`;
+
+function button(action, value, text, {style = "", on, symbol} = {}) {
+  const id = `control-${action}-${value}`;
+  return `<button type="button" id="${escape(id)}" class="button ${style}"
+    data-action="${action}" data-value="${escape(value)}" ${on == null ? "" : `aria-pressed="${on}"`}>
+    ${symbol ? icon(symbol) : ""}${escape(text)}</button>`;
+}
+
+function chips(labels, extra = () => "") {
+  if (!Array.isArray(labels)) return '<span class="fine">Saved labels unavailable</span>';
+  if (!labels.length) return '<span class="fine">No damage labels reported</span>';
+  return `<div class="chips">${labels.map((name) => {
+    const status = extra(name);
+    const symbol = status === "good" ? "check" : status === "warn" ? "plus" : "dot";
+    return `<span class="chip ${status}">${status ? icon(symbol) : ""}${escape(label(name))}</span>`;
+  }).join("")}</div>`;
+}
+
+function responseDetails(entries) {
+  const responses = entries.filter(([, output]) => output?.text);
+  return responses.length ? `<details class="response"><summary>View saved response text</summary>
+    ${responses.map(([title, output]) => `<h4>${escape(title)}</h4><pre>${escape(output.text)}</pre>`).join("")}
+    </details>` : "";
+}
+
+function vehicle({target, inspect = false, mask = 0, condition = "clean"} = {}) {
+  const [,, bounds] = regions[target] ?? regions["lamp broken"];
+  const drawPins = target && state.scene === 0;
+  const pins = drawPins ? Object.entries(regions).filter(([name]) =>
+    name === target || currentCase()?.annotation.includes(name)
+  ) : [];
+  return `<figure class="vehicle-view" data-condition="${condition}" style="--region:${bounds};--mask:${mask / 100}">
+    <span class="figure-tag">Illustrative vehicle</span>
+    <div class="vehicle-inner">
+      <img src="static/vehicle.webp" width="1672" height="941" alt="Illustration of a gray sedan with a damaged headlamp and body panel">
+      <div class="vehicle-mask" aria-hidden="true"></div>
+      ${inspect ? '<div class="region-focus" aria-hidden="true"></div>' : ""}
+      ${pins.map(([name, [x, y]]) => `<button type="button"
+        class="region-pin ${name === currentCase()?.target ? "focal" : ""}"
+        style="--x:${x}%;--y:${y}%" id="pin-${escape(name.replaceAll(" ", "-"))}"
+        data-action="region" data-value="${escape(name)}"
+        aria-label="Inspect ${escape(label(name).toLowerCase())} region"
+        aria-pressed="${name === state.region}">${icon("target")}</button>`).join("")}
+    </div>
+    <figcaption>${drawPins ? "Select a marker to inspect a damage region. Marker positions are schematic." :
+      "Visual effects are schematic. Assessment values come from saved records."}</figcaption>
+  </figure>`;
+}
+
+function inspectScene() {
+  const entry = currentCase();
+  stage.innerHTML = vehicle({target: state.region || entry?.target, inspect: Boolean(state.region)});
+  if (!entry) {
+    inspector.innerHTML = `${eyebrow("Research replay")}<h2>Vehicle inspection</h2>
+      <p>${data.replay_error ? "The configured replay export could not be read." :
+        "Import the saved replay to inspect individual pilot cases."}</p>
+      <div class="action-row">${button("scene", 1, "Trace representation", {style: "primary", symbol: "arrow"})}</div>`;
+    return;
+  }
+  const {clean, masked} = entry.outputs;
+  const regionNote = state.region === entry.target
+    ? `The recorded mask covered ${percent(entry.mask_fraction)} of the image. The intervention edited ${number(entry.token_positions)} mapped visual positions.`
+    : state.region ? `${label(state.region)} appears in the case annotations.`
+      : `${label(entry.target)} appears in the original assessment and is omitted after masking.`;
+  inspector.innerHTML = `${eyebrow("A8 pilot · saved assessment")}<h2>Generated assessment</h2>
+    <div class="line-block"><h3 class="label-line"><i class="recorded-dot"></i> Original image</h3>
+      ${chips(clean.labels, (name) => name === entry.target ? "good" : "")}</div>
+    <div class="line-block"><h3>With evidence masked</h3>${chips(masked.labels)}
+      <p class="fine">Omitted · ${escape(label(entry.target))}</p></div>
+    <div class="line-block"><h3>Case annotations</h3>${chips(entry.annotation)}</div>
+    <div class="note" role="status">${escape(regionNote)}</div>
+    <div class="action-row">
+      ${button("region", entry.target, "Inspect region", {symbol: "target", on: state.region === entry.target})}
+      ${button("scene", 1, "Trace representation", {style: "primary", symbol: "arrow"})}
+    </div>
+    ${responseDetails([["Original image", clean], ["Target masked", masked]])}`;
+}
+
+function referenceLayers() {
+  return state.readoutScope === "reference" && data.reference;
+}
+
+function layerRows() {
+  return referenceLayers() ? data.reference.readouts : data.readouts;
+}
+
+function measuredLayers() {
+  return [...new Set(layerRows().map((row) => row.layer))].sort((a, b) => a - b);
+}
+
+function renderLayer() {
+  const layer = measuredLayers()[state.layerIndex];
+  $("layer-value").textContent = `Layer ${layer}`;
+  $("layer-slider").value = state.layerIndex;
+  $("layer-slider").setAttribute("aria-valuetext", `Measured layer ${layer}`);
+  $("layer-ticks").querySelectorAll("button").forEach((item, index) => {
+    item.setAttribute("aria-pressed", index === state.layerIndex);
+  });
+  const selection = layerRows().filter((row) => row.layer === layer && row.method === state.lens);
+  const means = !referenceLayers();
+  $("readout-values").innerHTML = `<table class="evidence-table">
+    <thead><tr><th scope="col">Concept · example tokens</th>
+    <th scope="col">${means ? "Median rank" : "Rank"}</th>
+    <th scope="col">${means ? "Mean score" : "Score"}</th></tr></thead>
+    <tbody>${selection.sort((a, b) => a.rank - b.rank).map((row) =>
+      `<tr><td>${escape(label(row.concept))}<small>${escape(row.pieces.map((piece) => piece.trim()).join(" · "))}</small></td>
+      <td class="numeric">${number(row.rank, Number.isInteger(row.rank) ? 0 : 1)}</td>
+      <td class="numeric">${number(row.score, 2)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function traceScene() {
+  const layers = measuredLayers();
+  state.layerIndex = Math.min(state.layerIndex, layers.length - 1);
+  stage.innerHTML = `<div class="scene-body technical-grid">
+    ${eyebrow("Representation trace")}<h2>Where is the evidence readable?</h2>
+    <p class="subheading">Scrub through saved decoder layers and compare vocabulary readouts.</p>
+    <div class="flow">
+      <div class="flow-node"><img src="static/vehicle.webp" alt=""><span>Image tokens</span></div>
+      <svg class="diagram" viewBox="0 0 220 100" role="img" aria-label="Schematic path from image tokens through decoder layers">
+        <path class="edge" d="M0 50H220M36 50Q63 10 99 15T182 50M36 50Q63 90 99 85T182 50"/>
+        <path class="pulse" pathLength="150" d="M0 50H220"/>
+        <rect x="65" y="38" width="19" height="24" rx="3"/><rect x="101" y="35" width="19" height="30" rx="3"/>
+        <rect x="137" y="32" width="19" height="36" rx="3"/>
+      </svg>
+      <div class="flow-node">${icon("layers")}<span>Vocabulary</span></div>
+    </div>
+    <div class="scrubber"><label for="layer-slider">Measured layers <strong id="layer-value"></strong></label>
+      <input id="layer-slider" type="range" min="0" max="${layers.length - 1}" step="1" value="${state.layerIndex}">
+      <div class="ticks" id="layer-ticks">${layers.map((layer, index) => `<button type="button"
+        class="tick" id="layer-${layer}" data-action="layer" data-value="${index}"
+        aria-label="Measured layer ${layer}" aria-pressed="false">${layer}</button>`).join("")}</div>
+    </div><p class="fine">Schematic signal path · ranks and scores at measured layers.</p></div>`;
+  const reference = Boolean(referenceLayers());
+  inspector.innerHTML = `${eyebrow("October 7B validation")}<h2>Vocabulary readouts</h2>
+    ${data.reference ? `<div class="segmented" aria-label="Readout scope">
+      ${button("readouts", "reference", "Reference image", {on: reference})}
+      ${button("readouts", "cohort", "810-photo cohort", {on: !reference})}
+    </div>` : ""}
+    <p class="fine">${reference ? "Reference image · label-free prompt 1 · pre-generation position." :
+      `Validation cohort · ${number(data.readout_photos)} photos. Rank and score summarize positive examples.`}</p>
+    <div class="segmented" aria-label="Readout method">
+      ${button("lens", "ordinary", "Ordinary", {on: state.lens === "ordinary"})}
+      ${button("lens", "jacobian", "Jacobian", {on: state.lens === "jacobian"})}
+    </div>
+    <div id="readout-values" class="readouts" aria-live="polite"></div>
+    <p class="fine">Scores measure readability of frozen vocabulary proxies. Lower ranks place a proxy closer to the top.</p>`;
+  renderLayer();
+}
+
+function renderWorkflow() {
+  $("workflow-description").textContent = workflow[state.step][1];
+  $("workflow").querySelectorAll("button").forEach((item, i) => {
+    item.setAttribute("aria-pressed", i === state.step);
+  });
+}
+
+async function findTokens(tokenId) {
+  const field = $("token-query");
+  if (!field) return;
+  tokenRequest?.abort();
+  const request = new AbortController();
+  tokenRequest = request;
+  const params = new URLSearchParams(tokenId == null ? {q: field.value} : {token_id: tokenId});
+  try {
+    const response = await fetch(`api/dictionary?${params}`, {signal: request.signal});
+    if (!response.ok) throw Error("Dictionary request failed");
+    const payload = await response.json();
+    if (request.signal.aborted || field !== $("token-query")) return;
+    $("token-scope").textContent = payload.full
+      ? "Audited A6 dictionary · all eligible token IDs"
+      : "Archived L22 token selections and frozen vocabulary proxies";
+    if (tokenId == null) {
+      $("token-results").innerHTML = payload.entries.length
+        ? payload.entries.map((item) => button("token", item.id,
+          `${item.piece?.trim() || "(whitespace)"} · #${item.id}`)).join("")
+        : '<p class="fine">No matching token in this index.</p>';
+      $("token-count").textContent = `Showing ${payload.entries.length} of ${number(payload.matched)} matching token pieces`;
+      $("token-detail").innerHTML = "";
+    } else {
+      showToken(payload.entries[0]);
+    }
+  } catch (error) {
+    if (error.name === "AbortError" || field !== $("token-query")) return;
+    $("token-count").textContent = "The configured dictionary could not be loaded.";
+  }
+}
+
+function showToken(token) {
+  const coordinates = token.coordinates;
+  $("token-detail").innerHTML = `<h3>${escape(token.piece?.trim() || "(whitespace)")} · token ${token.id}</h3>
+    ${coordinates ? `<p class="fine">Largest signed coordinates by magnitude</p>
+      <canvas id="coordinate-chart" width="740" height="230" aria-label="Signed direction coordinates. Exact values follow." role="img"></canvas>
+      <details><summary>Coordinate values</summary><dl>${coordinates.map(([i, v]) =>
+        `<div><dt>Coordinate ${i}</dt><dd>${number(v, 8)}</dd></div>`).join("")}</dl></details>` :
+      `<p class="fine">${token.occurrences == null ? "Frozen concept proxy" :
+        `Selected in ${number(token.occurrences)} of 1,200 saved L22 J100 states`}.
+        The signed-coordinate view requires the audited A6 dictionary.</p>`}`;
+  if (!coordinates) return;
+  const canvas = $("coordinate-chart");
+  const ctx = canvas.getContext("2d");
+  const {width, height} = canvas;
+  const slot = width / coordinates.length;
+  const max = Math.max(...coordinates.map(([, v]) => Math.abs(v)));
+  ctx.fillStyle = "#6e7688";
+  ctx.fillRect(0, height / 2, width, 2);
+  coordinates.forEach(([, value], i) => {
+    ctx.fillStyle = value < 0 ? "#a3afd5" : "#ff995e";
+    ctx.fillRect(i * slot + 4, height / 2, slot - 8, -value / max * (height / 2 - 12));
+  });
+}
+
+function dictionaryScene() {
+  stage.innerHTML = `<div class="scene-body technical-grid">
+    ${eyebrow("Audited 7B dictionary")}<h2>J-Space Dictionary</h2>
+    <div class="big-number dictionary-number">${number(data.dictionary.size)}</div>
+    <p>Eligible vocabulary-linked directions · ${number(data.dictionary.width)} coordinates per direction</p>
+    <div class="process" id="workflow">${workflow.map(([title], i) =>
+      button("step", i, title, {on: state.step === i})).join("")}</div>
+    <p id="workflow-description" role="status"></p>
+    ${button("explain", "", "How it works", {symbol: "play"})}</div>`;
+  inspector.innerHTML = `${eyebrow("Vocabulary search")}<h2>Explore token directions</h2>
+    <label class="sr-only" for="token-query">Search by token piece or ID</label>
+    <div class="search-row">${icon("search")}<input type="search" id="token-query" maxlength="80"
+      autocomplete="off" placeholder="Search token piece or ID"></div>
+    <p id="token-scope" class="fine"></p>
+    <p id="token-count" class="fine" role="status">Loading token index…</p>
+    <div id="token-results" class="token-results"></div>
+    <div id="token-detail" class="coordinates line-block" aria-live="polite"></div>`;
+  renderWorkflow();
+  findTokens();
+}
+
+function maskEvidence() {
+  return state.scope === "reference" ? data.reference : currentCase();
+}
+
+function renderMask() {
+  const slider = $("mask-level");
+  slider.value = state.mask;
+  slider.setAttribute("aria-valuetext", state.mask === 0 ? "Original" :
+    state.mask === 100 ? "Target mask" : "Between recorded endpoints");
+  const view = stage.querySelector("figure");
+  view.style.setProperty("--mask", state.mask / 100);
+  view.dataset.condition = state.condition;
+  inspector.querySelectorAll('[data-action="condition"]').forEach((item) => {
+    item.setAttribute("aria-pressed", item.dataset.value === state.condition);
+  });
+  const entry = maskEvidence();
+  let result;
+  if (state.condition === "target_gray" && state.mask > 0 && state.mask < 100) {
+    result = '<p class="fine">Schematic transition. Move to either endpoint for its saved output.</p>';
+  } else if (entry) {
+    const output = entry.outputs[state.scope === "case" && state.condition === "target_gray"
+      ? "masked" : state.condition];
+    result = `<h3>${escape(conditions[state.condition])} · saved output</h3>
+      ${chips(output?.labels, (name) => name === entry.target ? "good" : "")}
+      ${entry.target && output && !output.labels.includes(entry.target) ?
+        `<p class="fine">Omitted · ${escape(label(entry.target))}</p>` : ""}
+      ${responseDetails([[conditions[state.condition], output]])}`;
+  } else {
+    const aggregate = data.controls[state.condition];
+    result = aggregate
+      ? `<h3>Paired change in focal reporting</h3><p>${number(aggregate.mean * 100, 2)} percentage points from original</p>
+        <p class="fine">${number(aggregate.n_images)} validation photos</p>`
+      : '<h3>Original reference</h3><p>Choose a recorded condition to see the paired change from original.</p>';
+  }
+  $("mask-readout").innerHTML = result;
+}
+
+function maskScene() {
+  const entry = maskEvidence();
+  const isCase = state.scope === "case" && Boolean(entry);
+  const names = isCase ? ["clean", "target_gray"] : Object.keys(conditions);
+  stage.innerHTML = vehicle({target: entry?.target ?? "lamp broken", mask: state.mask, condition: state.condition});
+  inspector.innerHTML = `<div class="mask-inspector">
+    ${eyebrow(isCase ? "A8 pilot replay" : "October validation controls")}<h2>Visual evidence experiment</h2>
+    ${currentCase() ? `<div class="segmented">
+      ${button("scope", "case", "Pilot case", {on: isCase})}
+      ${button("scope", "reference", "Validation controls", {on: !isCase})}</div>` : ""}
+    <p class="fine">${isCase ? "Reveal the recorded target-mask condition for the showcase case." :
+      data.reference ? "Reference image · closed prompt 1 · matched region, brightness and blur." :
+        "Published paired changes in focal reporting across the validation cohort."}</p>
+    <div class="condition-buttons">${names.map((key) =>
+      button("condition", key, conditions[key], {on: key === state.condition})).join("")}</div>
+    <div class="scrubber"><label for="mask-level">Reveal target mask</label>
+      <input type="range" id="mask-level" min="0" max="100" step="1" value="${state.mask}">
+    </div><div class="line-block" id="mask-readout" aria-live="polite"></div></div>`;
+  renderMask();
+}
+
+function methodPicker() {
+  return `<label class="method-select" for="method-picker">Restoration method
+    <select id="method-picker">${Object.entries(data.study.methods).map(([key, row]) =>
+      `<option value="${key}" ${key === state.method ? "selected" : ""}>${escape(row.label)}${key === "native" ? "" : " · K25"}</option>`
+    ).join("")}</select></label>`;
+}
+
+function restorationScene() {
+  const entry = currentCase();
+  const study = data.study;
+  const summary = study.methods[state.method];
+  const showStudy = state.study || !entry;
+  const native = state.method === "native";
+  const explanation = native ? "Full localized clean-state reference." :
+    "Compact behavioral edits match the actual SVD edit norm.";
+  if (showStudy) {
+    stage.innerHTML = `<div class="scene-body technical-grid">
+      ${eyebrow("A8 evaluation · measured results")}<h2>Intervention laboratory</h2>
+      <p>${escape(methodName())} · exploratory comparison across ${study.photos} photos</p>
+      <div class="metric-pair"><div><strong>${summary.restored}/${study.eligible_pairs}</strong>
+        <span class="metric-name">Recovered focal reports</span>
+        <div class="tiles" aria-hidden="true">${Array.from({length: study.eligible_pairs}, (_, i) =>
+          `<i class="${i < summary.restored ? "filled" : ""}"></i>`).join("")}</div></div>
+      <div><strong>${native ? "Full Δ" : percent(summary.energy)}</strong><span class="metric-name">${native ?
+        "Localized clean-state reference" : "Mean retained activation-change energy"}</span>
+        ${summary.energy == null && !native ? '<p class="fine">Unscaled projection energy unavailable.</p>' : ""}
+      </div></div>
+      <p class="fine">Eligibility requires a clean focal report and a masked omission. ${study.eligible_pairs} eligible prompt pairs come from
+      ${study.eligible_photos} photos. Energy uses unscaled reconstructions across all ${study.photos} photos. Tiles show counts.</p>
+      <p class="fine">Dedicated focal cohorts cover lamp, scratch and dent.</p></div>`;
+  } else {
+    const output = entry.outputs[state.method];
+    stage.innerHTML = `<div class="scene-body technical-grid">
+      ${eyebrow("A8 pilot · activation intervention")}<h2>Intervention laboratory</h2>
+      <p class="subheading">Restore a localized activation change and replay the saved assessment.</p>
+      <div class="math-split" aria-label="Full change equals applied component plus remainder">
+        <div><strong>Δ</strong><small>Full localized change</small></div><span>=</span>
+        <div><strong>C</strong><small>${native ? "Native state copy" : "Applied component"}</small></div><span>+</span>
+        <div><strong>R</strong><small>Remainder</small></div>
+      </div>
+      ${native ? '<p>Native replaces the selected positions with their clean reference states.</p>' :
+        `<div class="metric-pair"><div><strong>${percent(output.energy)}</strong>
+          <span class="metric-name">Applied edit energy ratio · ‖C‖²/‖Δ‖²</span></div>
+          <div><strong>${percent(output.error)}</strong><span class="metric-name">Relative remainder norm · ‖R‖/‖Δ‖</span></div></div>
+        <p class="fine">Measurements use the actual norm-matched BF16 edit. The diagram shows vector addition.</p>`}</div>`;
+  }
+  inspector.innerHTML = `${eyebrow(showStudy ? "200-photo evaluation" : "Recorded prompt pair")}<h2>Compare restorations</h2>
+    ${entry ? `<div class="segmented">
+      ${button("study", "case", "Pilot case", {on: !showStudy})}
+      ${button("study", "study", "Study results", {on: showStudy})}</div>` : ""}
+    ${methodPicker()}<p class="fine">${explanation}</p>
+    ${showStudy ? `<div class="line-block"><h3>Collateral label loss</h3>
+      <p>${summary.lost}/${study.pairs} assessments lost a correct non-target label reported on clean input.</p>
+      <p class="fine">Exploratory study · human scientific cross-review pending.</p></div>` :
+      `<div class="line-block"><h3>Masked assessment</h3>${chips(entry.outputs.masked.labels)}</div>
+      <div class="line-block"><h3>After intervention</h3>${chips(entry.outputs[state.method].labels,
+        (name) => name === entry.target ? "good" : "")}</div>
+      ${responseDetails([["Masked", entry.outputs.masked], [methodName(), entry.outputs[state.method]]])}`}
+    <div class="action-row">${button("scene", 5, "Evaluate changes", {style: "primary", symbol: "arrow"})}</div>`;
+}
+
+function differenceScene() {
+  const entry = currentCase();
+  if (!entry) {
+    stage.innerHTML = `<div class="scene-body">${eyebrow("Assessment difference")}
+      <h2>Did the assessment improve?</h2><p>The saved replay export provides paired case outcomes.</p></div>`;
+    inspector.innerHTML = '<h2>Case evidence</h2><p>Load the local verified replay to compare generated assessments.</p>';
+    return;
+  }
+  const clean = entry.outputs.clean.labels;
+  const before = entry.outputs.masked.labels;
+  const after = entry.outputs[state.method].labels;
+  const recovered = clean.includes(entry.target) && !before.includes(entry.target) && after.includes(entry.target);
+  const added = after.filter((name) => !before.includes(name) && !entry.annotation.includes(name));
+  const lost = clean.filter((name) => name !== entry.target && entry.annotation.includes(name) && !after.includes(name));
+  stage.innerHTML = `<div class="scene-body technical-grid">
+    ${eyebrow("Assessment difference")}<h2>Did the assessment improve?</h2>
+    <p>Same pilot image and prompt · ${escape(methodName())}</p>
+    <div class="diff-reports"><article class="report-card"><h3>Before · target masked</h3>
+      ${chips(before, (name) => after.includes(name) ? "" : "missing")}</article>
+      <article class="report-card"><h3>After · intervention</h3>${chips(after,
+        (name) => name === entry.target && recovered ? "good" : added.includes(name) ? "warn" : "")}</article></div>
+    <div class="line-block"><h3>Case annotations</h3>${chips(entry.annotation)}</div>
+    ${responseDetails([["Before", entry.outputs.masked], ["After", entry.outputs[state.method]]])}</div>`;
+  inspector.innerHTML = `${eyebrow("A8 pilot · paired outcome")}<h2>Intervention consequences</h2>${methodPicker()}
+    <dl class="stats-list">
+      <div><dt>Target recovered</dt><dd>${recovered ? 1 : 0}</dd></div>
+      <div><dt>New unannotated labels vs. masked</dt><dd>${added.length}</dd></div>
+      <div><dt>Correct non-target labels lost vs. clean</dt><dd>${lost.length}</dd></div>
+    </dl>
+    ${added.length ? `<p class="fine">New vs. masked · ${escape(added.map(label).join(", "))}.
+      ${added.every((name) => clean.includes(name)) ? "The clean image also produced these labels." :
+        added.some((name) => clean.includes(name)) ? "The clean image also produced some of these labels." : ""}</p>` : ""}
+    <p class="fine">Unannotated reports indicate disagreement with the saved annotations.</p>`;
+}
+
+const views = [inspectScene, traceScene, dictionaryScene, maskScene, restorationScene, differenceScene];
+
+function render(animate = false) {
+  const focus = document.activeElement?.id;
+  clearTimeout(stepTimer);
+  stage.dataset.scene = state.scene;
+  stage.removeAttribute("data-animate");
+  if (animate) requestAnimationFrame(() => stage.setAttribute("data-animate", ""));
+  views[state.scene]();
+  const entry = currentCase();
+  let source = "Qwen2.5-VL-7B · published evidence";
+  if (entry) source = `A8 engineering pilot · Closed prompt ${entry.prompt === "closed_v2" ? 2 : 1}`;
+  if (state.scene === 1 || (state.scene === 3 && state.scope === "reference")) source = "October · 7B validation";
+  if (state.scene === 2) source = "A6 · pinned post-block 0 → 27";
+  if (state.scene === 4 && (state.study || !entry)) source = "A8 · 200-photo evaluation";
+  $("source-label").textContent = source;
+  $("case-picker").value = state.caseId;
+  $("scene-nav").querySelectorAll("button").forEach((item, index) => {
+    if (index === state.scene) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  });
+  $("previous").disabled = state.scene === 0;
+  $("next").disabled = state.scene === scenes.length - 1;
+  $("scene-counter").textContent = `Scene ${state.scene + 1} of ${scenes.length}`;
+  if (animate) $("scene-announcement").textContent = scenes[state.scene][1];
+  if (focus && $(focus) !== document.activeElement) {
+    ($(focus) || (animate ? stage : null))?.focus({preventScroll: true});
+  }
+}
+
+function playbackStatus() {
+  $("play").innerHTML = `${icon(state.playing ? "pause" : "play")}<span>${state.playing ? "Pause" : "Play"}</span>`;
+  $("play-status").textContent = state.playing ? "Guided playback" : state.presenting ? "Paused · manual control" : "Manual navigation";
+  studio.toggleAttribute("data-playing", state.playing);
+  studio.toggleAttribute("data-paused", !state.playing && state.presenting);
+}
+
+function pause() {
+  clearTimeout(timer);
+  clearTimeout(cueTimer);
+  if (state.playing) clearTimeout(stepTimer);
+  state.playing = false;
+  playbackStatus();
+}
+
+function selectCase(id) {
+  state.caseId = id;
+  state.method = currentCase()?.method ?? "svd_k25";
+  state.region = "";
+  state.scope = currentCase() ? "case" : "reference";
+  state.condition = "clean";
+  state.mask = 0;
+  state.study = false;
+}
+
+function go(scene, guided = false) {
+  if (scene < 0 || scene >= scenes.length) return;
+  if (!guided) pause();
+  if (guided && data.cases.length && !state.manualCase) {
+    if (scene === 4) selectCase("svd-gap");
+    if (scene === 5) selectCase("collateral");
+  }
+  state.scene = scene;
+  render(true);
+  if (guided && state.playing) guideScene();
+}
+
+function guideScene() {
+  clearTimeout(cueTimer);
+  if (state.scene === 1) {
+    state.layerIndex = 0;
+    renderLayer();
+    const nextLayer = () => {
+      state.layerIndex += 1;
+      renderLayer();
+      if (state.layerIndex < measuredLayers().length - 1) {
+        cueTimer = setTimeout(nextLayer, 1250);
+      }
+    };
+    cueTimer = setTimeout(nextLayer, 1250);
+  } else if (state.scene === 2) {
+    startWorkflow();
+  } else if (state.scene === 3) {
+    cueTimer = setTimeout(() => {
+      state.condition = "target_gray";
+      state.mask = 100;
+      renderMask();
+    }, 2600);
+  } else if (state.scene === 4 && currentCase() && !state.study && !state.manualCase) {
+    cueTimer = setTimeout(() => {
+      state.method = "jspace_ols_k25";
+      render(true);
+      cueTimer = setTimeout(() => {
+        state.method = "svd_k25";
+        state.study = true;
+        render(true);
+      }, 3400);
+    }, 3800);
+  }
+}
+
+function schedule() {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    if (!state.playing) return;
+    if (state.scene === scenes.length - 1) {
+      pause();
+      $("play-status").textContent = "Guided replay complete";
+      return;
+    }
+    go(state.scene + 1, true);
+    schedule();
+  }, state.scene === 4 ? 15500 : 11000);
+}
+
+function presenting(present) {
+  state.presenting = present;
+  studio.toggleAttribute("data-presenting", present);
+  $("present").querySelector("span").textContent = present ? "Exit presentation" : "Presentation mode";
+  playbackStatus();
+}
+
+function startWorkflow() {
+  state.step = 0;
+  renderWorkflow();
+  const advance = () => {
+    state.step += 1;
+    renderWorkflow();
+    if (state.step < workflow.length - 1) stepTimer = setTimeout(advance, 2400);
+  };
+  stepTimer = setTimeout(advance, 2400);
+}
+
+studio.addEventListener("click", (event) => {
+  const control = event.target.closest("button[data-action]");
+  if (!control || !data) return;
+  const {action, value} = control.dataset;
+  pause();
+  clearTimeout(stepTimer);
+  if (action === "scene") { go(Number(value)); return; }
+  if (action === "layer") { state.layerIndex = Number(value); renderLayer(); return; }
+  if (action === "token") { findTokens(value); return; }
+  if (action === "step") { state.step = Number(value); renderWorkflow(); return; }
+  if (action === "explain") { startWorkflow(); return; }
+  if (action === "region") state.region = state.region === value ? "" : value;
+  if (action === "readouts") state.readoutScope = value;
+  if (action === "lens") state.lens = value;
+  if (action === "scope") { state.scope = value; state.condition = "clean"; state.mask = 0; }
+  if (action === "condition") {
+    state.condition = value;
+    state.mask = value === "target_gray" ? 100 : 0;
+    renderMask();
+    return;
+  }
+  if (action === "study") {
+    state.study = value === "study";
+    if (state.study) state.method = "svd_k25";
+  }
+  render();
+});
+
+studio.addEventListener("pointerdown", (event) => {
+  if (state.playing && !event.target.closest("#play")) pause();
+});
+studio.addEventListener("focusin", (event) => {
+  if (state.playing && !event.target.closest("#play")) pause();
+});
+studio.addEventListener("input", (event) => {
+  const input = event.target;
+  if (input.id === "layer-slider") {
+    pause();
+    state.layerIndex = Number(input.value);
+    renderLayer();
+  }
+  if (input.id === "mask-level") {
+    pause();
+    state.mask = Number(input.value);
+    state.condition = state.mask === 0 ? "clean" : "target_gray";
+    renderMask();
+  }
+  if (input.id === "token-query") {
+    pause();
+    clearTimeout(searchTimer);
+    tokenRequest?.abort();
+    searchTimer = setTimeout(() => findTokens(), 140);
+  }
+});
+studio.addEventListener("change", (event) => {
+  if (event.target.id === "case-picker") {
+    pause();
+    state.manualCase = true;
+    selectCase(event.target.value);
+    render();
+  }
+  if (event.target.id === "method-picker") { pause(); state.method = event.target.value; render(); }
+});
+
+$("previous").addEventListener("click", () => go(state.scene - 1));
+$("next").addEventListener("click", () => go(state.scene + 1));
+$("play").addEventListener("click", () => {
+  if (state.playing) { pause(); return; }
+  if (state.scene === scenes.length - 1) {
+    if (!state.manualCase && data.cases.length) selectCase(data.cases[0].id);
+    go(0, true);
+  }
+  state.playing = true;
+  playbackStatus();
+  guideScene();
+  schedule();
+});
+$("present").addEventListener("click", async () => {
+  pause();
+  if (state.presenting) {
+    if (document.fullscreenElement === studio) await document.exitFullscreen();
+    presenting(false);
+    return;
+  }
+  presenting(true);
+  try { await studio.requestFullscreen?.(); } catch { /* The fixed layout also works in an embed. */ }
+});
+document.addEventListener("fullscreenchange", () => {
+  if (document.fullscreenElement !== studio) { pause(); presenting(false); }
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { pause(); clearTimeout(stepTimer); }
+});
+document.addEventListener("keydown", (event) => {
+  if (!state.presenting || event.target.closest("input, select, textarea, [contenteditable]")) return;
+  if (event.key === "Escape" && document.fullscreenElement !== studio) {
+    pause();
+    presenting(false);
+  }
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    go(state.scene + (event.key === "ArrowRight" ? 1 : -1));
+  }
+});
+
+async function init() {
+  try {
+    const response = await fetch("api/evidence");
+    if (!response.ok) throw Error("Evidence request failed");
+    data = await response.json();
+    $("scene-nav").innerHTML = scenes.map(([short, title, symbol], i) =>
+      `<button type="button" data-action="scene" data-value="${i}" aria-label="${title}">
+        ${icon(symbol)}<span>${short}</span></button>`).join("");
+    $("case-picker").innerHTML = data.cases.length ? data.cases.map((entry) =>
+      `<option value="${escape(entry.id)}">${escape(entry.title)}</option>`).join("")
+      : '<option value="">Published evidence</option>';
+    $("case-picker").disabled = !data.cases.length;
+    $("present").disabled = false;
+    $("play").disabled = false;
+    selectCase(data.cases[0]?.id ?? "");
+    render();
+  } catch (error) {
+    console.error(error);
+    inspector.innerHTML = '<h2>Evidence unavailable</h2><p>Reload the tab after the replay service is available.</p>';
+    $("case-picker").innerHTML = '<option>Evidence unavailable</option>';
+  } finally {
+    stage.removeAttribute("aria-busy");
+  }
+}
+
+init();

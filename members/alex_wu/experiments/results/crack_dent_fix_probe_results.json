@@ -1,0 +1,1470 @@
+{
+  "_meta": {
+    "max_candidates": 20,
+    "n_fixed_condition_a_dent_supportive": 20,
+    "n_fixed_condition_b_crack_inhibitory": 21,
+    "n_testable": 23,
+    "n_total": 23,
+    "total_wall_clock_seconds": 10877.730693101883
+  },
+  "note": "two separate conditions, not combined; no random control in this pass",
+  "results": [
+    {
+      "baseline_logprobs": {
+        "crack": -1.3410506388754584,
+        "dent": -0.7155920267105103,
+        "glass shatter": -6.59168422709763,
+        "lamp broken": -10.840940891561331,
+        "scratch": -1.9655920267105103,
+        "tire flat": -3.341406863393786
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          9504,
+          1779,
+          9005,
+          9024,
+          10186,
+          7338
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.40099144086707383,
+          "dent": -1.5256493091583252,
+          "glass shatter": -7.464238889502667,
+          "lamp broken": -11.901028799416963,
+          "scratch": -2.775649309158325,
+          "tire flat": -4.401401727618577
+        },
+        "n_candidates": 7
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          2770,
+          9959,
+          6864,
+          9563,
+          5749
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.40099144086707383,
+          "dent": -1.5256493091583252,
+          "glass shatter": -7.464238889502667,
+          "lamp broken": -11.901028799416963,
+          "scratch": -2.775649309158325,
+          "tire flat": -4.401401727618577
+        },
+        "n_candidates": 6
+      },
+      "identity": "validation:149"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.5332408531103283,
+        "dent": -0.6578909158706665,
+        "glass shatter": -6.534048487888867,
+        "lamp broken": -6.220833441970171,
+        "scratch": -2.282890796661377,
+        "tire flat": -2.78499351066057
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          9024,
+          10186,
+          1779,
+          9504,
+          9005,
+          7338,
+          5749,
+          5163,
+          2580
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.5507824134692783,
+          "dent": -1.300543189048767,
+          "glass shatter": -7.23920100006535,
+          "lamp broken": -7.050981544773094,
+          "scratch": -2.8005433082580566,
+          "tire flat": -3.5525739281220012
+        },
+        "n_candidates": 10
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          6864,
+          9563,
+          2770,
+          10186,
+          9024,
+          3184,
+          9959,
+          5749,
+          7338,
+          10758,
+          7133,
+          439,
+          4541
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.5507824134692783,
+          "dent": -1.300543189048767,
+          "glass shatter": -7.23920100006535,
+          "lamp broken": -7.050981544773094,
+          "scratch": -2.8005433082580566,
+          "tire flat": -3.5525739281220012
+        },
+        "n_candidates": 14
+      },
+      "identity": "validation:157"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.808347170765046,
+        "dent": -1.0577579736709595,
+        "glass shatter": -5.810090455210229,
+        "lamp broken": -6.620641873043496,
+        "scratch": -1.5577579736709595,
+        "tire flat": -1.9341836862349737
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          9024,
+          5422,
+          9504,
+          5749,
+          1779,
+          10186,
+          9005,
+          4541,
+          5163
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.6113756914564874,
+          "dent": -1.7358914613723755,
+          "glass shatter": -6.487957737159377,
+          "lamp broken": -7.423817424598383,
+          "scratch": -2.110891342163086,
+          "tire flat": -2.6123174118893076
+        },
+        "n_candidates": 10
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          6864,
+          10186,
+          2770,
+          9959,
+          5749,
+          5422,
+          3184,
+          9563,
+          7524
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.6113756914564874,
+          "dent": -1.7358914613723755,
+          "glass shatter": -6.487957737159377,
+          "lamp broken": -7.423817424598383,
+          "scratch": -2.110891342163086,
+          "tire flat": -2.6123174118893076
+        },
+        "n_candidates": 10
+      },
+      "identity": "validation:241"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.560261548962444,
+        "dent": -0.6834688782691956,
+        "glass shatter": -3.8097521249260353,
+        "lamp broken": -5.684047174057923,
+        "scratch": -2.933468818664551,
+        "tire flat": -2.8094831470079953
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          9959,
+          5749,
+          1779,
+          9504,
+          9024,
+          9005,
+          3884,
+          2061,
+          439,
+          6022,
+          6377
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.47509526752401143,
+          "dent": -1.4738001823425293,
+          "glass shatter": -4.600079917213407,
+          "lamp broken": -6.661872580705676,
+          "scratch": -3.5988001823425293,
+          "tire flat": -3.599902395520985
+        },
+        "n_candidates": 12
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          5749,
+          9959,
+          3184,
+          6864,
+          10186,
+          9024,
+          2770,
+          9447
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.47509526752401143,
+          "dent": -1.4738001823425293,
+          "glass shatter": -4.600079917213407,
+          "lamp broken": -6.661872580705676,
+          "scratch": -3.5988001823425293,
+          "tire flat": -3.599902395520985
+        },
+        "n_candidates": 9
+      },
+      "identity": "validation:784"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.2340875387308188,
+        "dent": -0.7331873178482056,
+        "glass shatter": -7.797398900128428,
+        "lamp broken": -11.233569549105596,
+        "scratch": -2.108187198638916,
+        "tire flat": -3.859355971848345
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          9024,
+          9005,
+          3884,
+          5749
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.3975914307520725,
+          "dent": -1.5219285488128662,
+          "glass shatter": -8.648636323497158,
+          "lamp broken": -12.33480803927523,
+          "scratch": -2.896928548812866,
+          "tire flat": -4.898093988583241
+        },
+        "n_candidates": 5
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          6864,
+          9563,
+          2770,
+          10186,
+          5422
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.3975914307520725,
+          "dent": -1.5219285488128662,
+          "glass shatter": -8.648636323497158,
+          "lamp broken": -12.33480803927523,
+          "scratch": -2.896928548812866,
+          "tire flat": -4.898093988583241
+        },
+        "n_candidates": 6
+      },
+      "identity": "validation:2172"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -2.120903406641446,
+        "dent": -0.37049028277397156,
+        "glass shatter": -5.809833625545707,
+        "lamp broken": -7.120971802069107,
+        "scratch": -2.870490312576294,
+        "tire flat": -3.371674939404329
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          5749,
+          9005,
+          9504,
+          7338,
+          1779,
+          9024,
+          5163
+        ],
+        "closed_neuron_ids": null,
+        "crossover_k": null,
+        "fixed": false,
+        "logprobs_at_crossover": null,
+        "n_candidates": 8
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          5749,
+          6864,
+          7338,
+          10186,
+          2770
+        ],
+        "closed_neuron_ids": null,
+        "crossover_k": null,
+        "fixed": false,
+        "logprobs_at_crossover": null,
+        "n_candidates": 6
+      },
+      "identity": "validation:130"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -2.215404289367143,
+        "dent": -0.33973926305770874,
+        "glass shatter": -7.028633944654757,
+        "lamp broken": -10.215104036411503,
+        "scratch": -2.8397393226623535,
+        "tire flat": -3.716060156604726
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          9024,
+          5749,
+          1779
+        ],
+        "closed_neuron_ids": null,
+        "crossover_k": null,
+        "fixed": false,
+        "logprobs_at_crossover": null,
+        "n_candidates": 4
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          6864,
+          5749,
+          10607,
+          9024,
+          2770,
+          953,
+          10186,
+          7338
+        ],
+        "closed_neuron_ids": null,
+        "crossover_k": null,
+        "fixed": false,
+        "logprobs_at_crossover": null,
+        "n_candidates": 9
+      },
+      "identity": "train:884"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.9265675111673772,
+        "dent": -0.4250737726688385,
+        "glass shatter": -8.177667243628093,
+        "lamp broken": -10.612955973949283,
+        "scratch": -2.5500738620758057,
+        "tire flat": -3.80307836485008
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          7338,
+          9005,
+          3884,
+          5749,
+          7878,
+          9504,
+          1779,
+          6022,
+          9024,
+          5422
+        ],
+        "closed_neuron_ids": [
+          9379,
+          7338,
+          9005,
+          3884,
+          5749,
+          7878
+        ],
+        "crossover_k": 6,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.8356551454635337,
+          "dent": -0.9596713185310364,
+          "glass shatter": -8.337269872183242,
+          "lamp broken": -10.960080778080737,
+          "scratch": -2.5846712589263916,
+          "tire flat": -4.21246370443987
+        },
+        "n_candidates": 11
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          5749,
+          7338,
+          9563,
+          6864,
+          2770,
+          10607,
+          10186
+        ],
+        "closed_neuron_ids": [
+          9379,
+          5749,
+          7338,
+          9563,
+          6864,
+          2770
+        ],
+        "crossover_k": 6,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.728059179498814,
+          "dent": -0.9769738912582397,
+          "glass shatter": -8.354566796904692,
+          "lamp broken": -11.164853024005424,
+          "scratch": -3.2269740104675293,
+          "tire flat": -4.229658393416685
+        },
+        "n_candidates": 8
+      },
+      "identity": "train:3757"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.304357750384952,
+        "dent": -0.6791749000549316,
+        "glass shatter": -9.80583280533574,
+        "lamp broken": -12.117241817642935,
+        "scratch": -2.0541749000549316,
+        "tire flat": -5.432249906769357
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          7338,
+          5422,
+          9024,
+          9504,
+          10186,
+          5749,
+          9005
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.44535802968312055,
+          "dent": -1.445229411125183,
+          "glass shatter": -10.571880176654304,
+          "lamp broken": -13.070792873913888,
+          "scratch": -2.6952295303344727,
+          "tire flat": -6.198209928894357
+        },
+        "n_candidates": 8
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          5749,
+          10186,
+          2770,
+          9024,
+          5422,
+          9563,
+          6864,
+          2098,
+          3740
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.44535802968312055,
+          "dent": -1.445229411125183,
+          "glass shatter": -10.571880176654304,
+          "lamp broken": -13.070792873913888,
+          "scratch": -2.6952295303344727,
+          "tire flat": -6.198209928894357
+        },
+        "n_candidates": 10
+      },
+      "identity": "train:2551"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.5275698549230583,
+        "dent": -1.1518303155899048,
+        "glass shatter": -2.029256992707815,
+        "lamp broken": -6.527158921555383,
+        "scratch": -1.9018303155899048,
+        "tire flat": -2.653147567949418
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          5422,
+          9024,
+          9959,
+          5749,
+          1779,
+          3884,
+          439,
+          9005
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.4109556590556167,
+          "dent": -2.0354504585266113,
+          "glass shatter": -2.912876540067373,
+          "lamp broken": -7.535774059389951,
+          "scratch": -2.6604504585266113,
+          "tire flat": -3.6617794997655437
+        },
+        "n_candidates": 9
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          5422,
+          3184,
+          6864,
+          9563,
+          2770,
+          10186,
+          5749,
+          9959
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.4109556590556167,
+          "dent": -2.0354504585266113,
+          "glass shatter": -2.912876540067373,
+          "lamp broken": -7.535774059389951,
+          "scratch": -2.6604504585266113,
+          "tire flat": -3.6617794997655437
+        },
+        "n_candidates": 9
+      },
+      "identity": "train:1239"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.72492300812155,
+        "dent": -0.8488254547119141,
+        "glass shatter": -2.7255158568414117,
+        "lamp broken": -7.724152630689787,
+        "scratch": -1.848825454711914,
+        "tire flat": -3.1014632206206443
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          7878,
+          1779,
+          9024,
+          9504,
+          9959,
+          9005,
+          5749,
+          7338,
+          3884
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.7896717205294408,
+          "dent": -1.2889833450317383,
+          "glass shatter": -3.290890915053751,
+          "lamp broken": -8.351803966623265,
+          "scratch": -2.1639833450317383,
+          "tire flat": -3.541618142322477
+        },
+        "n_candidates": 10
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          2770,
+          6864,
+          10186,
+          7338,
+          5749,
+          9563,
+          9959,
+          9024,
+          6022,
+          439
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.7896717205294408,
+          "dent": -1.2889833450317383,
+          "glass shatter": -3.290890915053751,
+          "lamp broken": -8.351803966623265,
+          "scratch": -2.1639833450317383,
+          "tire flat": -3.541618142322477
+        },
+        "n_candidates": 11
+      },
+      "identity": "validation:3447"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.185115083004348,
+        "dent": -0.8095952272415161,
+        "glass shatter": -7.250910412960366,
+        "lamp broken": -7.497483535669744,
+        "scratch": -2.1845951080322266,
+        "tire flat": -3.56021720744684
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          5422,
+          10186,
+          5749,
+          9024,
+          7338,
+          9504,
+          9005,
+          6022
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.2933041695796419,
+          "dent": -1.9179431200027466,
+          "glass shatter": -8.297236778747902,
+          "lamp broken": -8.668299849727191,
+          "scratch": -3.167943239212036,
+          "tire flat": -4.668564981111558
+        },
+        "n_candidates": 9
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          9563,
+          6864,
+          2770,
+          9959,
+          9024,
+          5749,
+          10186,
+          5422
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.2933041695796419,
+          "dent": -1.9179431200027466,
+          "glass shatter": -8.297236778747902,
+          "lamp broken": -8.668299849727191,
+          "scratch": -3.167943239212036,
+          "tire flat": -4.668564981111558
+        },
+        "n_candidates": 9
+      },
+      "identity": "train:359"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.8897571128909476,
+        "dent": -0.8890064358711243,
+        "glass shatter": -6.328921160400569,
+        "lamp broken": -7.264395638136193,
+        "scratch": -1.2640063762664795,
+        "tire flat": -3.2669426730190025
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          2180,
+          5749,
+          9024,
+          9504,
+          1779,
+          9005
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.8532507913769223,
+          "dent": -1.2277421951293945,
+          "glass shatter": -6.7923860356422665,
+          "lamp broken": -7.853126452042488,
+          "scratch": -1.7277421951293945,
+          "tire flat": -3.8556718371037277
+        },
+        "n_candidates": 7
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          6864,
+          9024,
+          5749,
+          7524,
+          3184,
+          2770,
+          9959,
+          9563,
+          10186
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.8532507913769223,
+          "dent": -1.2277421951293945,
+          "glass shatter": -6.7923860356422665,
+          "lamp broken": -7.853126452042488,
+          "scratch": -1.7277421951293945,
+          "tire flat": -3.8556718371037277
+        },
+        "n_candidates": 10
+      },
+      "identity": "train:1712"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.689983953430783,
+        "dent": -1.0641260147094727,
+        "glass shatter": -5.752993610666181,
+        "lamp broken": -8.501953190687345,
+        "scratch": -1.0641260147094727,
+        "tire flat": -3.690513855246536
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          9005,
+          7338,
+          5181,
+          10186,
+          9024,
+          5422,
+          2180,
+          7878,
+          5749,
+          9504,
+          6864,
+          7393
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.6366297225467861,
+          "dent": -1.6360695362091064,
+          "glass shatter": -6.387438799348729,
+          "lamp broken": -9.261399095499655,
+          "scratch": -1.6360695362091064,
+          "tire flat": -4.262456067307539
+        },
+        "n_candidates": 13
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          6864,
+          2770,
+          9563,
+          2675,
+          5749,
+          9959,
+          5422,
+          10186,
+          4541
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.6366297225467861,
+          "dent": -1.6360695362091064,
+          "glass shatter": -6.387438799348729,
+          "lamp broken": -9.261399095499655,
+          "scratch": -1.6360695362091064,
+          "tire flat": -4.262456067307539
+        },
+        "n_candidates": 10
+      },
+      "identity": "train:2566"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.3400839908863418,
+        "dent": -0.7144448757171631,
+        "glass shatter": -6.092019240579248,
+        "lamp broken": -7.027285279589705,
+        "scratch": -2.589444875717163,
+        "tire flat": -2.7154831383841156
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          5749,
+          1779,
+          9024,
+          9504,
+          9005,
+          6022,
+          3884
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.30705344965099357,
+          "dent": -1.806571125984192,
+          "glass shatter": -7.184144895498321,
+          "lamp broken": -8.306907597143436,
+          "scratch": -3.5565710067749023,
+          "tire flat": -3.8076103411631266
+        },
+        "n_candidates": 8
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          5749,
+          6864,
+          9563,
+          2770,
+          9024,
+          9959,
+          4541,
+          7338,
+          439
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.30705344965099357,
+          "dent": -1.806571125984192,
+          "glass shatter": -7.184144895498321,
+          "lamp broken": -8.306907597143436,
+          "scratch": -3.5565710067749023,
+          "tire flat": -3.8076103411631266
+        },
+        "n_candidates": 10
+      },
+      "identity": "train:391"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.6981417769566178,
+        "dent": -0.6974005699157715,
+        "glass shatter": -7.824856374866613,
+        "lamp broken": -9.260712890012655,
+        "scratch": -1.5724005699157715,
+        "tire flat": -4.948020517977056
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          5749,
+          7878,
+          9005,
+          9504,
+          9024,
+          10186,
+          1779,
+          5181
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.6421129863010719,
+          "dent": -1.2666585445404053,
+          "glass shatter": -8.456615540649636,
+          "lamp broken": -10.01748503872659,
+          "scratch": -2.1416585445404053,
+          "tire flat": -5.51732066650402
+        },
+        "n_candidates": 9
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          5749,
+          6864,
+          9563,
+          9959,
+          7524,
+          10186,
+          2770,
+          7133,
+          4541,
+          3740,
+          2098,
+          2580
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.6421129863010719,
+          "dent": -1.2666585445404053,
+          "glass shatter": -8.456615540649636,
+          "lamp broken": -10.01748503872659,
+          "scratch": -2.1416585445404053,
+          "tire flat": -5.51732066650402
+        },
+        "n_candidates": 13
+      },
+      "identity": "train:510"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.7947437912225723,
+        "dent": -0.6686659455299377,
+        "glass shatter": -5.357389780560425,
+        "lamp broken": -6.231535008962965,
+        "scratch": -2.043665885925293,
+        "tire flat": -2.919812765341703
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          1779,
+          9024,
+          5749,
+          9005,
+          9504,
+          7878,
+          7338,
+          10186,
+          5163,
+          4541,
+          6022
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.7700940787326545,
+          "dent": -1.1442992687225342,
+          "glass shatter": -5.833023639845578,
+          "lamp broken": -6.832161837723106,
+          "scratch": -2.394299268722534,
+          "tire flat": -3.520333257763923
+        },
+        "n_candidates": 12
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          9959,
+          5749,
+          2770,
+          6864,
+          9563,
+          10186,
+          7338,
+          3184,
+          7133,
+          6377,
+          439
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.7700940787326545,
+          "dent": -1.1442992687225342,
+          "glass shatter": -5.833023639845578,
+          "lamp broken": -6.832161837723106,
+          "scratch": -2.394299268722534,
+          "tire flat": -3.520333257763923
+        },
+        "n_candidates": 12
+      },
+      "identity": "train:3037"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.164941945928149,
+        "dent": -0.6645414233207703,
+        "glass shatter": -8.665664523829037,
+        "lamp broken": -10.539895590947708,
+        "scratch": -2.789541482925415,
+        "tire flat": -4.292918041652229
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          5749,
+          9504,
+          9005,
+          439,
+          9024,
+          7338
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.33884243795182556,
+          "dent": -1.5885478258132935,
+          "glass shatter": -9.714810056834267,
+          "lamp broken": -11.713896333007142,
+          "scratch": -3.588547706604004,
+          "tire flat": -5.341923670919641
+        },
+        "n_candidates": 7
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          6864,
+          5749,
+          2770,
+          10607,
+          10186,
+          953
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.33884243795182556,
+          "dent": -1.5885478258132935,
+          "glass shatter": -9.714810056834267,
+          "lamp broken": -11.713896333007142,
+          "scratch": -3.588547706604004,
+          "tire flat": -5.341923670919641
+        },
+        "n_candidates": 7
+      },
+      "identity": "train:991"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.0435763241839595,
+        "dent": -0.9183096885681152,
+        "glass shatter": -8.982463911612285,
+        "lamp broken": -10.231173330161255,
+        "scratch": -1.9183096885681152,
+        "tire flat": -4.795568120987809
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          9504,
+          5181,
+          5422,
+          10186,
+          5749
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.32087332756782416,
+          "dent": -1.820662021636963,
+          "glass shatter": -10.009807435883886,
+          "lamp broken": -11.383526139543392,
+          "scratch": -2.820662021636963,
+          "tire flat": -5.82276058181742
+        },
+        "n_candidates": 6
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          6864,
+          2675,
+          2770,
+          8208
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.32087332756782416,
+          "dent": -1.820662021636963,
+          "glass shatter": -10.009807435883886,
+          "lamp broken": -11.383526139543392,
+          "scratch": -2.820662021636963,
+          "tire flat": -5.82276058181742
+        },
+        "n_candidates": 5
+      },
+      "identity": "train:1919"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.5331475015555043,
+        "dent": -0.7827682495117188,
+        "glass shatter": -5.033937255132059,
+        "lamp broken": -11.033068850141717,
+        "scratch": -1.5327682495117188,
+        "tire flat": -4.908608691885092
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          5749,
+          3884
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.6964973432768602,
+          "dent": -1.1962237358093262,
+          "glass shatter": -5.572263303075033,
+          "lamp broken": -11.696523382910527,
+          "scratch": -2.071223735809326,
+          "tire flat": -5.572060485206748
+        },
+        "n_candidates": 3
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          6864,
+          9959,
+          10186,
+          9024
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.6964973432768602,
+          "dent": -1.1962237358093262,
+          "glass shatter": -5.572263303075033,
+          "lamp broken": -11.696523382910527,
+          "scratch": -2.071223735809326,
+          "tire flat": -5.572060485206748
+        },
+        "n_candidates": 5
+      },
+      "identity": "train:1514"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -2.1561784940131474,
+        "dent": -0.530732274055481,
+        "glass shatter": -4.906817451207644,
+        "lamp broken": -10.280989375401987,
+        "scratch": -1.655732274055481,
+        "tire flat": -4.906183745317321
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          1779,
+          7393,
+          5749,
+          9005,
+          3884,
+          9024,
+          10186,
+          5181,
+          7878,
+          7338,
+          2580,
+          9504,
+          5163
+        ],
+        "closed_neuron_ids": null,
+        "crossover_k": null,
+        "fixed": false,
+        "logprobs_at_crossover": null,
+        "n_candidates": 14
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          6864,
+          2770,
+          9959,
+          10186,
+          9024,
+          5749,
+          9563,
+          7133,
+          7524
+        ],
+        "closed_neuron_ids": [
+          9379,
+          6864,
+          2770,
+          9959,
+          10186,
+          9024,
+          5749,
+          9563
+        ],
+        "crossover_k": 8,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.8687393721775152,
+          "dent": -0.9934108853340149,
+          "glass shatter": -4.619612934848192,
+          "lamp broken": -10.55617138335947,
+          "scratch": -2.24341082572937,
+          "tire flat": -5.431343589552853
+        },
+        "n_candidates": 10
+      },
+      "identity": "train:2952"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.4383949666516855,
+        "dent": -1.43660306930542,
+        "glass shatter": -2.4387143160874984,
+        "lamp broken": -6.499422022490762,
+        "scratch": -2.31160306930542,
+        "tire flat": -1.6885840586937775
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          1779
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.39658367610536516,
+          "dent": -2.270338773727417,
+          "glass shatter": -3.3974497825565777,
+          "lamp broken": -7.645623524236726,
+          "scratch": -3.145338773727417,
+          "tire flat": -2.647314646898849
+        },
+        "n_candidates": 2
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          7085,
+          7524,
+          2770,
+          9563,
+          3184,
+          6864,
+          5749,
+          7338,
+          10186,
+          9959,
+          4595
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.39658367610536516,
+          "dent": -2.270338773727417,
+          "glass shatter": -3.3974497825565777,
+          "lamp broken": -7.645623524236726,
+          "scratch": -3.145338773727417,
+          "tire flat": -2.647314646898849
+        },
+        "n_candidates": 12
+      },
+      "identity": "test:3994"
+    },
+    {
+      "baseline_logprobs": {
+        "crack": -1.309292396181263,
+        "dent": -0.6840115189552307,
+        "glass shatter": -8.310192608261787,
+        "lamp broken": -9.371990089304745,
+        "scratch": -2.184011459350586,
+        "tire flat": -4.435918837822101
+      },
+      "condition_a_close_dent_supportive": {
+        "candidate_neuron_ids": [
+          9379,
+          5181,
+          5749,
+          9024,
+          5422,
+          10186,
+          9504,
+          7338
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.4912915255117696,
+          "dent": -1.3660579919815063,
+          "glass shatter": -8.992239974892072,
+          "lamp broken": -10.241530902771046,
+          "scratch": -2.866058111190796,
+          "tire flat": -5.117978934584244
+        },
+        "n_candidates": 8
+      },
+      "condition_b_close_crack_inhibitory": {
+        "candidate_neuron_ids": [
+          9379,
+          6864,
+          8208,
+          10186,
+          2770,
+          5422,
+          5749,
+          9563,
+          9959,
+          439,
+          6377
+        ],
+        "closed_neuron_ids": [
+          9379
+        ],
+        "crossover_k": 1,
+        "fixed": true,
+        "logprobs_at_crossover": {
+          "crack": -0.4912915255117696,
+          "dent": -1.3660579919815063,
+          "glass shatter": -8.992239974892072,
+          "lamp broken": -10.241530902771046,
+          "scratch": -2.866058111190796,
+          "tire flat": -5.117978934584244
+        },
+        "n_candidates": 11
+      },
+      "identity": "train:1973"
+    }
+  ]
+}

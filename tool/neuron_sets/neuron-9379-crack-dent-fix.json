@@ -1,0 +1,11 @@
+{
+  "slug": "neuron-9379-crack-dent-fix",
+  "name": "Neuron 9379 (crack->dent fix)",
+  "description": "Closing this one neuron alone flipped 20/23 (condition A: close dent-supportive) and 21/23 (condition B: close crack-inhibitory) wrongly-dent-classified crack images back to crack. Found 2026-11-19 via scratch_crack_dent_fix_probe.py.",
+  "layer": 34,
+  "neuron_ids": [
+    9379
+  ],
+  "author": "alex",
+  "created_at": "2026-11-20T02:18:14.834702+00:00"
+}
