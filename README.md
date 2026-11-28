@@ -128,6 +128,17 @@ Chameleon; compute, working volumes and temporary access were released after
 verification. Only the approved small reports/figures reached the Mac. Results
 remain exploratory, with human scientific review pending.
 
+[Experiment A10](results/experiment-a10-remainder-v1/cpu-analysis-recovery-2026-11-27/report.md)
+compared J-OLS25 with the remaining activation change at the early visual-token
+site on 200 training photos. At matched BF16 magnitude, the paired difference in
+focal reporting was **+1.25 percentage points** for J-OLS25
+(95% photo-bootstrap interval **−1.50 to +4.00**). The report includes conditional
+recovery, collateral labels and the recovery of the original GPU outputs.
+
+[Experiment A11](results/experiment-a11-spatial-selectivity-v1/README.md)
+launched on Chameleon on November 27. The preserved worker manifest reports an
+incomplete run with a `ValueError` and zero aggregate results.
+
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
 establish sparse decomposition or semantic steering. Final primary contrasts,
