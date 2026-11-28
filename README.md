@@ -136,8 +136,10 @@ focal reporting was **+1.25 percentage points** for J-OLS25
 recovery, collateral labels and the recovery of the original GPU outputs.
 
 [Experiment A11](results/experiment-a11-spatial-selectivity-v1/README.md)
-launched on Chameleon on November 27. The preserved worker manifest reports an
-incomplete run with a `ValueError` and zero aggregate results.
+completed its engineering pilot and saved all **192 evaluation records** on
+Chameleon on November 28. The independent saved-edit audit failed after
+inference. The verified inference archive remains on Chameleon and aggregate
+results are pending.
 
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
