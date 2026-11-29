@@ -21,11 +21,13 @@ from typing import Any
 import torch
 from PIL import Image
 
+from . import spatial_steering_v2 as v2
 from .artifacts import collect_code_provenance, sha256_file, stable_hash
 from .checkpoints import PINNED_QWEN_7B
 from .compact_data import save_numerical
 from .data.cardd import CardDImage, load_cardd_split
 from .experiments import DECODING, PROMPTS, ExperimentRuntime, prepared_input_hash
+from .followup_sparse import tensor_material_sha256
 from .models.qwen_vl import load_qwen_processor, prepare_qwen_input
 from .models.restoration import RestorationSite
 from .models.spatial import processor_contract, region_site
@@ -40,7 +42,9 @@ from .spatial_steering import (
     CONDITIONS,
     EXACT_DIRECTIONS_FORMAT,
     STUDY,
+    STUDY_V2,
     annotation_geometry,
+    annotation_mapping,
     application,
     cohort_pairs,
     load_config,
@@ -75,9 +79,13 @@ def forecast(seconds_per_unit: float = 5.0) -> dict[str, Any]:
 
 
 def execution_host() -> None:
-    """Real TRAIN access is confined to the separately approved Linux execution host."""
+    """Model execution and v1 preparation require the approved Linux host."""
     if platform.system() != "Linux":
         raise ValueError("A11 real-data preparation/execution requires approved Linux storage")
+    offline()
+
+
+def offline() -> None:
     if any(os.environ.get(key) != "1" for key in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE")):
         raise ValueError("require HF_HUB_OFFLINE=1 and TRANSFORMERS_OFFLINE=1; no downloads")
 
@@ -126,6 +134,16 @@ def entry(annotation: CardDImage, root: Path) -> dict[str, Any]:
 def verify_entry(record: Mapping[str, Any], annotation: CardDImage, root: Path) -> None:
     if entry(annotation, root) != dict(record):
         raise ValueError(f"frozen TRAIN photo/annotation changed: {record['base_image_id']}")
+
+
+def exclusion_bytes(
+    identities: set[str], annotations: Mapping[str, CardDImage], root: Path
+) -> dict[str, str]:
+    if not identities.issubset(annotations) or any(
+        annotations[i].split != "train" for i in identities
+    ):
+        raise ValueError("A11-v2 exclusions must resolve to frozen TRAIN identities")
+    return {i: sha256_file(root / annotations[i].relative_path) for i in sorted(identities)}
 
 
 def engineering_cohort(
@@ -219,15 +237,20 @@ def freeze_geometry(
 def prepare(args: argparse.Namespace) -> dict[str, Any]:
     """Prepare exact A7 inputs and all TRAIN-only geometry; load no model weights."""
     os.umask(0o077)
-    execution_host()
     config = load_config(args.config)
+    version_two = config["study"] == STUDY_V2
+    if version_two:
+        offline()
+    else:
+        execution_host()
     private(args.a7_prepared, args.dataset_root, args.output)
     if args.output.exists():
         raise ValueError("preparation requires a new private directory")
     if sha256_file(args.a7_prepared / "manifest.json") != A7_MANIFEST_SHA256:
         raise ValueError("exact preserved A7 prepared manifest is required")
+    a7_options = {"pinned_manifest_sha256": A7_MANIFEST_SHA256} if version_two else {}
     proto, cohort, lineage = a7_prepared_material(
-        args.a7_prepared, args.a7_prepared / "config.json"
+        args.a7_prepared, args.a7_prepared / "config.json", **a7_options
     )
     split = load_cardd_split(args.dataset_root, "train")
     if split.annotation_sha256 != config["train_annotation_sha256"]:
@@ -242,15 +265,55 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
     processor = load_qwen_processor(PINNED_QWEN_7B)
     contract = processor_contract(processor)
     verify_processor_contract(contract)
+    original = cohort
+    selection = None
+    if version_two:
+        exclusions = exclusion_bytes(
+            v2.excluded_ids(proto, lineage, pilots), annotations, args.dataset_root
+        )
+
+        def read_maps(record: Mapping[str, Any]) -> dict[str, Any]:
+            annotation = annotations[record["base_image_id"]]
+            maps = {}
+            with Image.open(args.dataset_root / record["relative_path"]) as raw:
+                image = raw.convert("RGB")
+                for prompt, template in PROMPTS.items():
+                    prepared = prepare_qwen_input(processor, model_config, template, image=image)
+                    maps[prompt] = {
+                        **annotation_mapping(
+                            annotation,
+                            prepared,
+                            processor,
+                            image,
+                            image_sha256=record["image_sha256"],
+                        ),
+                        "prepared_input_sha256": prepared_input_hash(prepared),
+                    }
+            return maps
+
+        cohort, science, selection = v2.select_cohort(
+            original,
+            split.images,
+            lambda identity: entry(annotations[identity], args.dataset_root),
+            read_maps,
+            exclusions,
+        )
+        selection["random_direction_sha256"] = tensor_material_sha256(
+            v2.frozen_random(args.a7_prepared)
+        )
+    else:
+        science = freeze_geometry(
+            cohort["photographs"], annotations, args.dataset_root, processor, model_config
+        )
     geometry = {
         "frozen_before_inference": True,
-        "photographs": freeze_geometry(
-            cohort["photographs"], annotations, args.dataset_root, processor, model_config
-        ),
+        "photographs": science,
         "engineering": freeze_geometry(
             pilots["photographs"], annotations, args.dataset_root, processor, model_config
         ),
     }
+    if selection is not None:
+        v2.validate_selection(original, cohort, pilots, proto, lineage, geometry, selection)
     args.output.mkdir(parents=True, mode=0o700)
     a7_manifest = json.loads((args.a7_prepared / "manifest.json").read_text())
     (args.output / "a7").mkdir()
@@ -261,10 +324,12 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
     freeze(args.output / "engineering-cohort.json", pilots)
     freeze(args.output / "geometry.json", geometry)
     freeze(args.output / "processor.json", contract)
+    if selection is not None:
+        freeze(args.output / "selection.json", selection)
     freeze(
         args.output / "manifest.json",
         {
-            "study": STUDY,
+            "study": config["study"],
             "config_sha256": sha256_file(args.config),
             "a7_prepared_manifest_sha256": A7_MANIFEST_SHA256,
             "files": {
@@ -298,7 +363,7 @@ def prepared_material(
         if p.is_file() and p != directory / "manifest.json"
     }
     if (
-        manifest.get("study") != STUDY
+        manifest.get("study") != config["study"]
         or manifest.get("config_sha256") != sha256_file(config_path)
         or manifest.get("a7_prepared_manifest_sha256") != A7_MANIFEST_SHA256
         or set(manifest.get("files", {})) != files
@@ -311,8 +376,13 @@ def prepared_material(
             raise ValueError("A11 prepared file changed/unsafe")
     if sha256_file(directory / "a7/manifest.json") != A7_MANIFEST_SHA256:
         raise ValueError("A7 manifest changed")
-    proto, cohort, lineage = a7_prepared_material(directory / "a7", directory / "a7/config.json")
-    if json.loads((directory / "cohort.json").read_text()) != cohort:
+    version_two = config["study"] == STUDY_V2
+    a7_options = {"pinned_manifest_sha256": A7_MANIFEST_SHA256} if version_two else {}
+    proto, original, lineage = a7_prepared_material(
+        directory / "a7", directory / "a7/config.json", **a7_options
+    )
+    cohort = json.loads((directory / "cohort.json").read_text())
+    if not version_two and cohort != original:
         raise ValueError("A11 must preserve exact saved A7 cohort")
     pilots = json.loads((directory / "engineering-cohort.json").read_text())
     geometry = json.loads((directory / "geometry.json").read_text())
@@ -343,13 +413,28 @@ def prepared_material(
                 for p in PROMPTS
             ):
                 raise ValueError("geometry prompt/photo/support inventory differs")
+    if version_two:
+        if (
+            manifest.get("model_inference_performed") is not False
+            or manifest.get("test_split_used") is not False
+            or manifest.get("scientific_cells") != SCIENTIFIC_CELLS
+            or manifest.get("engineering_work_units") != ENGINEERING_UNITS
+            or "selection.json" not in files
+        ):
+            raise ValueError("A11-v2 private preparation lacks frozen selection proof")
+        selection = json.loads((directory / "selection.json").read_text())
+        v2.validate_selection(original, cohort, pilots, proto, lineage, geometry, selection)
+        if selection["random_direction_sha256"] != tensor_material_sha256(
+            v2.frozen_random(directory / "a7")
+        ):
+            raise ValueError("A11-v2 frozen seed-1 direction digest differs")
     return proto, cohort, lineage, geometry, pilots
 
 
 def approval(path: Path, prepared: Path, config: Path, producer: str) -> dict[str, Any]:
     value: dict[str, Any] = json.loads(path.read_text())
     fixed = {
-        "study": STUDY,
+        "study": load_config(config)["study"],
         "approved": True,
         "reserved_gpu_count": 1,
         "visible_gpu_count": 1,
@@ -383,6 +468,7 @@ def execute_pair(
     budget: Any,
     *,
     engineering: bool = False,
+    random_direction: torch.Tensor | None = None,
 ) -> list[dict[str, Any]]:
     prepared = runtime.prepare(image, prompt)
     if prepared_input_hash(prepared) != geometry["prepared_input_sha256"]:
@@ -451,6 +537,7 @@ def execute_pair(
                     geometry=geometry,
                     norm_target=target_norm if condition == "target_region_random" else None,
                     record_direction=record_direction,
+                    random_direction=random_direction,
                 )
                 if engineering and condition == "all_image_prototype":
                     replay, expected = a7_application(
@@ -579,7 +666,7 @@ def run(args: argparse.Namespace) -> None:
     freeze(
         args.output / "protocol.json",
         {
-            "study": STUDY,
+            "study": config["study"],
             "exact_directions_format": EXACT_DIRECTIONS_FORMAT,
             "config": config,
             "config_sha256": sha256_file(args.config),
@@ -618,6 +705,17 @@ def run(args: argparse.Namespace) -> None:
             for selected in (cohort, pilots):
                 for record in selected["photographs"]:
                     verify_entry(record, annotations[record["base_image_id"]], args.dataset_root)
+            random_direction = None
+            if config["study"] == STUDY_V2:
+                prepared_dir = args.output / "prepared"
+                selection = json.loads((prepared_dir / "selection.json").read_text())
+                if selection["excluded_photo_sha256_by_id"] != exclusion_bytes(
+                    v2.excluded_ids(prototype, lineage, pilots), annotations, args.dataset_root
+                ):
+                    raise ValueError("A11-v2 frozen TRAIN exclusion bytes changed")
+                random_direction = v2.frozen_random(prepared_dir / "a7")
+                if tensor_material_sha256(random_direction) != selection["random_direction_sha256"]:
+                    raise ValueError("A11-v2 frozen seed-1 direction digest differs")
             runtime = ExperimentRuntime(PINNED_QWEN_7B)
             if (
                 runtime.dtype != torch.bfloat16
@@ -652,6 +750,7 @@ def run(args: argparse.Namespace) -> None:
                                 args.output,
                                 budget,
                                 engineering=True,
+                                random_direction=random_direction,
                             )
                         if any(r["status"] != "completed" for r in rows):
                             raise ValueError("engineering control unavailable; science not started")
@@ -692,6 +791,7 @@ def run(args: argparse.Namespace) -> None:
                             geometry["photographs"][record["base_image_id"]][prompt],
                             args.output,
                             budget,
+                            random_direction=random_direction,
                         )
             if len(science_store.rows()) != SCIENTIFIC_CELLS:
                 raise ValueError("scientific inventory incomplete")

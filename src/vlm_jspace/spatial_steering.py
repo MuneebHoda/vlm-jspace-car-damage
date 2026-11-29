@@ -30,6 +30,7 @@ from .reusable import application as a7_application
 from .reusable import controls, validate_prototype
 
 STUDY = "experiment-a11-spatial-selectivity-v1"
+STUDY_V2 = "experiment-a11-spatial-selectivity-v2"
 EXACT_DIRECTIONS_FORMAT = "material-sha256-v1"
 CONDITIONS = (
     "baseline",
@@ -63,11 +64,18 @@ FROZEN: dict[str, Any] = {
     "inference_dependent_selection": False,
     "exploratory": True,
 }
+FROZEN_V2 = {
+    **FROZEN,
+    "schema_version": 2,
+    "study": STUDY_V2,
+    "negative_pairing": "retain_feasible_a7_pairs_then_maximize_original_partners",
+    "cohort_selection": "seeded_train_geometry_only_both_prompts",
+}
 
 
 def load_config(path: Path) -> dict[str, Any]:
     value: dict[str, Any] = json.loads(path.read_text())
-    if stable_hash(value) != stable_hash(FROZEN):
+    if stable_hash(value) not in (stable_hash(FROZEN), stable_hash(FROZEN_V2)):
         raise ValueError("A11 design, geometry, endpoints, seeds and tolerances are frozen")
     return value
 
@@ -243,14 +251,13 @@ def spatial_supports(
     return result
 
 
-def annotation_geometry(
+def annotation_mapping(
     annotation: CardDImage,
     prepared: PreparedQwenInput,
     processor: Any,
     image: Image.Image,
     *,
     image_sha256: str,
-    paired_positive_support: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Rasterize TRAIN annotations and verify actual A5 processor/token alignment."""
     if annotation.split != "train" or not annotation.eligible or not annotation.labels:
@@ -295,9 +302,21 @@ def annotation_geometry(
         annotation_overlap_fractions=class_fractions,
         annotation_geometry=metadata,
     )
+    return mapped
+
+
+def annotation_geometry(
+    annotation: CardDImage,
+    prepared: PreparedQwenInput,
+    processor: Any,
+    image: Image.Image,
+    *,
+    image_sha256: str,
+    paired_positive_support: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
     return spatial_supports(
-        mapped,
-        stratum="positive" if positive else "negative",
+        annotation_mapping(annotation, prepared, processor, image, image_sha256=image_sha256),
+        stratum="positive" if "lamp broken" in annotation.labels else "negative",
         identity=image_sha256,
         paired_positive=paired_positive_support,
     )
@@ -314,6 +333,7 @@ def application(
     norm_target: float | None = None,
     geometry: Mapping[str, Any] | None = None,
     record_direction: Callable[[Tensor, str], None] | None = None,
+    random_direction: Tensor | None = None,
 ) -> tuple[Tensor, dict[str, Any]]:
     """Apply frozen A7 direction/strength to one immutable image-token support."""
     if condition not in CONDITIONS:
@@ -381,7 +401,7 @@ def application(
         if condition == "target_region_random":
             if norm_target is None or not math.isfinite(norm_target) or norm_target <= 0:
                 raise ValueError("random arm requires positive achieved target-prototype norm")
-            direction = controls()["random_1"]
+            direction = controls()["random_1"] if random_direction is None else random_direction
         else:
             norm_target = prototype["training_norm_per_token"] * math.sqrt(len(selected))
         direction_norm = float(direction.double().norm())

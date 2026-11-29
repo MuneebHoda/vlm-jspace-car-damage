@@ -24,7 +24,7 @@ from .followup_sparse import tensor_material_sha256
 from .restoration_sites import parity_check
 from .reusable_report import interval, traces
 from .reusable_run import candidates, private
-from .spatial_steering import CONDITIONS, EXACT_DIRECTIONS_FORMAT, STUDY
+from .spatial_steering import CONDITIONS, EXACT_DIRECTIONS_FORMAT, STUDY, STUDY_V2
 from .spatial_steering_run import prepared_material
 
 LAMP = "lamp broken"
@@ -211,7 +211,9 @@ def overlaps(
     return table
 
 
-def aggregate(rows: Sequence[Mapping[str, Any]], cohort: Mapping[str, Any]) -> dict[str, Any]:
+def aggregate(
+    rows: Sequence[Mapping[str, Any]], cohort: Mapping[str, Any], *, study: str = STUDY
+) -> dict[str, Any]:
     """Return only aggregate safe fields; no photograph identities or model answers."""
     lookup, photos = inventory(rows, cohort)
     status = Counter(
@@ -340,7 +342,7 @@ def aggregate(rows: Sequence[Mapping[str, Any]], cohort: Mapping[str, Any]) -> d
         )
     ]
     return {
-        "study": STUDY,
+        "study": study,
         "scientific_status": "exploratory",
         "scientific_cells_planned": len(photos) * len(PROMPTS) * len(CONDITIONS),
         "status_counts": dict(status),
@@ -353,8 +355,13 @@ def aggregate(rows: Sequence[Mapping[str, Any]], cohort: Mapping[str, Any]) -> d
         "pairwise": pairwise,
         "uncertainty": {"unit": "photograph", "resamples": 2000, "seed": 17, "confidence": 0.95},
         "interpretation": (
-            "Exploratory reuse of A7's cohort; possible prior criteria exposure. "
-            "Target/wrong controls have equal token footprint and requested per-token strength. "
+            (
+                "The exploratory estimate applies to TRAIN pairs with feasible controls under both "
+                "prompts. Retained A7 photographs may have prior criteria exposure. "
+                if study == STUDY_V2
+                else "Exploratory reuse of A7's cohort; possible prior criteria exposure. "
+            )
+            + "Target/wrong controls have equal token footprint and requested per-token strength. "
             "All-image comparisons differ in edited area. "
             "Negative sites are prespecified controls, "
             "not lamp anatomy; annotation disagreement is not verified false detection. "
@@ -433,6 +440,8 @@ def _replay_edit(
     prototype: Mapping[str, Any],
     frozen_random: torch.Tensor,
     target_norm: float | None,
+    *,
+    exact_random: bool = False,
 ) -> dict[str, Any]:
     if app.get("baseline_state_sha256") != tensor_material_sha256(state):
         raise ValueError("baseline_state_sha256 differs from native input")
@@ -460,9 +469,13 @@ def _replay_edit(
         seed = app.get("random_control_seed")
         if type(seed) is not int or seed != 1:
             raise ValueError("random_control_seed differs from frozen seed 1")
-        if direction.dtype != frozen_random.dtype or not torch.allclose(
-            direction, frozen_random, atol=1e-12, rtol=0
-        ):
+        matches = (
+            digest == tensor_material_sha256(frozen_random)
+            if exact_random
+            else direction.dtype == frozen_random.dtype
+            and torch.allclose(direction, frozen_random, atol=1e-12, rtol=0)
+        )
+        if not matches:
             raise ValueError("direction differs from frozen seeded control")
         if abs(direction_norm - 1.0) > 1e-12:
             raise ValueError("direction_norm differs from frozen unit control")
@@ -514,6 +527,7 @@ def _replay_collection(
     *,
     engineering: bool = False,
     require_complete: bool = False,
+    exact_random: bool = False,
 ) -> dict[str, int]:
     conditions = (*CONDITIONS, "zero", "native_copy") if engineering else CONDITIONS
     collection = run / "engineering" if engineering else run
@@ -634,6 +648,7 @@ def _replay_collection(
                                 prototype,
                                 frozen_random,
                                 target_norm,
+                                exact_random=exact_random,
                             )
                             if row["status"] == "unavailable":
                                 if replay["norm_match_valid"]:
@@ -687,12 +702,16 @@ def audit(run: Path) -> dict[str, Any]:
         )
     prep = run / "prepared"
     prototype, cohort, _, geometry, pilots = prepared_material(prep, prep / "config.json")
+    config = json.loads((prep / "config.json").read_text())
+    study = config.get("study", STUDY)
+    version_two = study == STUDY_V2
     if (
-        protocol.get("study") != STUDY
+        protocol.get("study") != study
         or protocol.get("prepared_manifest_sha256") != sha256_file(prep / "manifest.json")
         or protocol.get("prompts") != PROMPTS
         or protocol.get("decoding") != DECODING
-        or protocol.get("config") != json.loads((prep / "config.json").read_text())
+        or protocol.get("config") != config
+        or (version_two and protocol.get("config_sha256") != sha256_file(prep / "config.json"))
         or protocol.get("test_split_used") is not False
         or protocol.get("code", {}).get("git_dirty") is not False
     ):
@@ -717,7 +736,12 @@ def audit(run: Path) -> dict[str, Any]:
         raise ValueError("scientific measurements exist without a passed engineering gate")
     frozen_random = load_artifact(prep / "a7/controls.pt")["random_1"]
     science = _replay_collection(
-        run, cohort["photographs"], geometry["photographs"], prototype, frozen_random
+        run,
+        cohort["photographs"],
+        geometry["photographs"],
+        prototype,
+        frozen_random,
+        exact_random=version_two,
     )
     engineering = _replay_collection(
         run,
@@ -727,6 +751,7 @@ def audit(run: Path) -> dict[str, Any]:
         frozen_random,
         engineering=True,
         require_complete=passed,
+        exact_random=version_two,
     )
     return {
         "independent_saved_edit_replay_passed": True,
@@ -824,7 +849,8 @@ def render(result: Mapping[str, Any], output: Path) -> None:
         ylabel="Valid prompt pairs",
         ylim=(0, 16),
     )
-    fig.suptitle("A11 exploratory — photograph-level uncertainty; null/failed cases retained")
+    name = "A11-v2" if result.get("study") == STUDY_V2 else "A11"
+    fig.suptitle(f"{name} exploratory — photograph-level uncertainty; null/failed cases retained")
     status = result["status_counts"]
     invalid = sum(row["counts"].get("invalid_json", 0) for row in result["table"])
     fig.text(
@@ -843,6 +869,14 @@ def render(result: Mapping[str, Any], output: Path) -> None:
 
 
 def report_text(result: Mapping[str, Any]) -> str:
+    version_two = result.get("study") == STUDY_V2
+    name = "A11-v2" if version_two else "A11"
+    scope = (
+        "The estimate applies to TRAIN pairs with feasible geometry under both prompts. "
+        "Retained A7 photographs may have prior criteria exposure. "
+        if version_two
+        else "The reused cohort may have prior criteria exposure; "
+    )
     primary = result["primary"]
     point = primary["mean"]
     estimate = (
@@ -857,7 +891,7 @@ def report_text(result: Mapping[str, Any]) -> str:
         else ""
     )
     return (
-        "# A11: Spatial Selectivity of Donor-Independent Steering\n\n"
+        f"# {name}: Spatial Selectivity of Donor-Independent Steering\n\n"
         "Exploratory saved-record analysis. A10 is not an input.\n\n"
         f"{stage}"
         f"The primary target-minus-wrong-region lamp-report difference is {estimate}. "
@@ -871,8 +905,8 @@ def report_text(result: Mapping[str, Any]) -> str:
         "on these photographs. Null and negative contrasts remain reported. The experiment "
         "does not establish annotation-free localization or independent test-set generalization. "
         "Negative-site lamp introduction is annotation disagreement, not recovery. "
-        "The reused cohort may have prior criteria exposure; "
-        "only one random direction is tested.\n\n"
+        f"{scope}"
+        f"{'One' if version_two else 'only one'} random direction is tested.\n\n"
         "See comparative.png for six-arm reporting, paired location contrasts "
         "and recovery/collateral "
         "outcomes. aggregate.json includes every method overlap, class-specific label changes, "
@@ -937,16 +971,17 @@ def main() -> int:
         raise ValueError("report directories must be new")
     verified = audit(args.run)
     cohort = json.loads((args.run / "prepared/cohort.json").read_text())
+    config = json.loads((args.run / "prepared/config.json").read_text())
+    study = config.get("study", STUDY)
     rows = [json.loads(p.read_text()) for p in sorted((args.run / "cells").glob("*.json"))]
-    result = {**aggregate(rows, cohort), "audit": verified}
+    result = {**aggregate(rows, cohort, study=study), "audit": verified}
     if (args.run / "completed.json").exists() and result["status_counts"].get("missing", 0):
         raise ValueError("completed run has missing cells")
     protocol = json.loads((args.run / "protocol.json").read_text())
-    config = json.loads((args.run / "prepared/config.json").read_text())
     completion_path = args.run / "completed.json"
     completion = json.loads(completion_path.read_text()) if completion_path.exists() else {}
     reproducibility = {
-        "study": STUDY,
+        "study": study,
         "prepared_manifest_sha256": sha256_file(args.run / "prepared/manifest.json"),
         "config_sha256": sha256_file(args.run / "prepared/config.json"),
         "geometry_sha256": sha256_file(args.run / "prepared/geometry.json"),
@@ -969,6 +1004,19 @@ def main() -> int:
         "test_split_accessed": False,
         "new_model_inference_for_report": False,
     }
+    if study == STUDY_V2:
+        path = args.run / "prepared/selection.json"
+        selection = json.loads(path.read_text())
+        result["cohort_selection"] = {
+            "unchanged_pairs": sum(p["original"] == p["selected"] for p in selection["pairs"]),
+            "replaced_photographs": sum(
+                a != b
+                for p in selection["pairs"]
+                for a, b in zip(p["original"], p["selected"], strict=True)
+            ),
+        }
+        reproducibility["selection_sha256"] = sha256_file(path)
+        reproducibility["random_direction_sha256"] = selection["random_direction_sha256"]
     for directory in [
         args.output,
         *([args.public_output] if args.public_output is not None else []),

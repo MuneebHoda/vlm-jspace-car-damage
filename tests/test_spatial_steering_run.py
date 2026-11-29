@@ -1,6 +1,8 @@
 """A11 runner tests use synthetic tensors/images only; no checkpoint or cloud."""
 
 import json
+import sys
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -13,6 +15,7 @@ from torch import nn
 import vlm_jspace.spatial_steering as study
 import vlm_jspace.spatial_steering_report as report
 import vlm_jspace.spatial_steering_run as runner
+import vlm_jspace.spatial_steering_v2 as v2
 from vlm_jspace.artifacts import CodeProvenance, sha256_file, stable_hash
 from vlm_jspace.checkpoints import PINNED_QWEN_7B
 from vlm_jspace.data.cardd import CardDImage
@@ -878,3 +881,265 @@ def test_run_orders_pilot_before_science_and_never_proceeds_after_gate_failure(
         result = report.audit(output)
         assert result["edits_reconstructed"] == 128
         assert result["engineering_replay"]["edits_reconstructed"] == 16
+
+
+def synthetic_annotation(index, positive, split="train"):
+    return CardDImage(
+        index, split, Path(f"synthetic-{index}.png"), 56, 56,
+        ("lamp broken",) if positive else ("dent",), (), True, (),
+    )
+
+
+def raw_grid(record, rows=2, cols=2, target=(0,)):
+    size = rows * cols
+    fractions = [float(i in target) for i in range(size)]
+    return {
+        "base_image_id": record["base_image_id"],
+        "image_sha256": record["image_sha256"],
+        "verified": True,
+        "merged_grid_rc": [rows, cols],
+        "image_positions": list(range(1, size + 1)),
+        "target_overlap_fractions": fractions,
+        "damage_overlap_fractions": fractions,
+        "prepared_input_sha256": runner.prepared_input_hash(prepared()),
+    }
+
+
+def test_v2_seeded_matching_backtracks_to_keep_both_original_partners():
+    originals = [photo(i) for i in range(16)]
+    original = {"photographs": originals, "selected_before_inference": True}
+    replacements = [synthetic_annotation(i, False) for i in (71, 72)]
+    shared, horizontal_only = sorted(
+        [a.identity for a in replacements],
+        key=lambda i: stable_hash([17, study.STUDY_V2, "replacement", i]),
+    )
+    records = {r["base_image_id"]: r for r in originals}
+    records.update({i: {**photo(8), "base_image_id": i, "image_sha256": stable_hash(i)}
+                    for i in (shared, horizontal_only)})
+
+    def maps(record):
+        identity = record["base_image_id"]
+        rows, cols, target = {
+            "train:new0": (2, 2, (0, 1)),
+            "train:new1": (2, 2, (0, 2)),
+            "train:new8": (1, 1, ()),
+            "train:new9": (1, 1, ()),
+            horizontal_only: (1, 5, ()),
+        }.get(identity, (2, 2, (0,) if record["stratum"] == "positive" else ()))
+        return {p: raw_grid(record, rows, cols, target) for p in runner.PROMPTS}
+
+    select = v2.select_cohort
+    selected, _, proof = select(original, replacements, records.__getitem__, maps, {})
+    assert v2.pair_slots(selected)[:2] == [("train:new0", horizontal_only), ("train:new1", shared)]
+    assert all(p["original"] == p["selected"] for p in proof["pairs"][2:])
+    assert select(original, replacements[::-1], records.__getitem__, maps, {})[0] == selected
+    records[horizontal_only]["image_sha256"] = records[shared]["image_sha256"]
+    with pytest.raises(ValueError, match=r"no complete 8\+8"):
+        select(original, replacements, records.__getitem__, maps, {})
+
+
+def test_v2_prepare_runner_and_report_use_frozen_geometry_and_exact_random(
+    tmp_path, monkeypatch, prototype, synthetic_runtime,
+):
+    from transformers import AutoConfig
+
+    runtime, calls = synthetic_runtime
+    runtime.dtype = torch.bfloat16
+    runtime.model = nn.Identity()
+    runtime.processor = object()
+    positive = [1, 2, 3, 4, 5, 6, 7, 8, 21, 22, 23, 24, 91, 93, *range(101, 117)]
+    negative = [11, 12, 13, 14, 15, 16, 17, 18, 31, 32, 92]
+    duplicates = {22: 101, 23: 1, 24: 93, 32: 92}
+    annotations = [synthetic_annotation(i, i in positive) for i in (*positive, *negative)]
+    for a in annotations:
+        Image.new("RGB", (56, 56), (duplicates.get(a.image_id, a.image_id), 0, 0)).save(
+            tmp_path / a.relative_path
+        )
+    annotations.extend([synthetic_annotation(25, True, "validation"),
+                        synthetic_annotation(33, False, "test")])
+    train = {a.image_id: a for a in annotations if a.split == "train"}
+    original = {
+        "photographs": [runner.entry(train[i], tmp_path) for i in (*range(1, 9), *range(11, 19))],
+        "selected_before_inference": True,
+    }
+    prototype["training_images"] = [f"train:{i}" for i in range(101, 117)]
+    lineage = {
+        "excluded_original_images": [*prototype["training_images"], "train:91", "train:92",
+                                     "train:93"],
+        "engineering_image": "train:91",
+        "engineering_photo_sha256": sha256_file(tmp_path / train[91].relative_path),
+        "checkpoint": {},
+    }
+    a7 = tmp_path / "fake-a7"
+    a7.mkdir()
+    direction = study.controls()["random_1"]
+    runner.save_numerical(a7 / "controls.pt", {"random_1": direction})
+    (a7 / "config.json").write_text("{}")
+    (a7 / "manifest.json").write_text(
+        json.dumps({"files": {p.name: sha256_file(p) for p in sorted(a7.iterdir())}})
+    )
+    pinned = sha256_file(a7 / "manifest.json")
+
+    def a7_material(_directory, _config, *, pinned_manifest_sha256):
+        assert pinned_manifest_sha256 == pinned
+        return prototype, original, lineage
+
+    split_reads = []
+
+    def load_split(root, split):
+        assert root == tmp_path and split == "train"
+        split_reads.append(split)
+        return SimpleNamespace(
+            annotation_sha256=FROZEN["train_annotation_sha256"], images=annotations
+        )
+
+    def prepare_prompt(prompt):
+        value = prepared()
+        if prompt == "closed_v2":
+            value.model_inputs["input_ids"][0, -1] = 23
+        return value
+
+    prompts = {template: p for p, template in runner.PROMPTS.items()}
+    mapped_ids = set()
+
+    def annotation_mapping(annotation, p, _processor, _image, *, image_sha256):
+        mapped_ids.add(annotation.image_id)
+        assert annotation.split == "train"
+        size = 1 if annotation.image_id == 12 else 2
+        target = (0,) if "lamp broken" in annotation.labels else ()
+        if annotation.image_id == 1 and int(p.model_inputs["input_ids"][0, -1]) == 23:
+            target = (0, 1, 2, 3)
+        mapping = raw_grid({"base_image_id": annotation.identity, "image_sha256": image_sha256},
+                           size, size, target)
+        del mapping["prepared_input_sha256"]
+        return mapping
+
+    def unexpected(*_args, **_kwargs):
+        pytest.fail("preparation must stay on CPU and seed-1 direction must not be regenerated")
+
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setenv("TRANSFORMERS_OFFLINE", "1")
+    monkeypatch.setattr(runner.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(runner, "ExperimentRuntime", unexpected)
+    monkeypatch.setattr(runner, "A7_MANIFEST_SHA256", pinned)
+    monkeypatch.setattr(runner, "a7_prepared_material", a7_material)
+    monkeypatch.setattr(runner, "load_cardd_split", load_split)
+    monkeypatch.setattr(AutoConfig, "from_pretrained", lambda *a, **k: object())
+    monkeypatch.setattr(runner, "load_qwen_processor", lambda *a: runtime.processor)
+    monkeypatch.setattr(runner, "processor_contract", lambda p: {})
+    monkeypatch.setattr(runner, "verify_processor_contract", lambda p: None)
+    monkeypatch.setattr(runner, "prepare_qwen_input",
+                        lambda _p, _c, template, **k: prepare_prompt(prompts[template]))
+    monkeypatch.setattr(runner, "annotation_mapping", annotation_mapping)
+    monkeypatch.setattr(study, "annotation_mapping", annotation_mapping)
+    monkeypatch.setattr(study, "controls", unexpected)
+    cfg = Path(__file__).resolve().parents[1] / "configs/experiment-a11-spatial-selectivity-v2.json"
+    version_two = study.load_config(cfg)
+    allowed_changes = {"study", "schema_version", "negative_pairing", "cohort_selection"}
+    assert {k for k in version_two if version_two[k] != FROZEN.get(k)} == allowed_changes
+    prepared_dir = tmp_path / "prepared-v2"
+    runner.prepare(SimpleNamespace(config=cfg, a7_prepared=a7, dataset_root=tmp_path,
+                                   output=prepared_dir))
+    _, cohort, _, geometry, _ = runner.prepared_material(prepared_dir, cfg)
+    proof = json.loads((prepared_dir / "selection.json").read_text())
+    assert v2.pair_slots(cohort)[:2] == [("train:21", "train:11"), ("train:2", "train:31")]
+    assert proof["pairs"][0]["original_pair_issue"].startswith("positive:closed_v2:")
+    assert proof["pairs"][1]["original_pair_issue"].startswith("negative:closed_v1:")
+    assert proof["random_direction_sha256"] == tensor_material_sha256(direction)
+    assert set(proof["excluded_photo_sha256_by_id"]) == set(lineage["excluded_original_images"])
+    assert mapped_ids.isdisjoint(duplicates) and calls == []
+    assert len({r["image_sha256"] for r in cohort["photographs"]}) == 16
+    for positive_id, negative_id in v2.pair_slots(cohort):
+        for prompt in runner.PROMPTS:
+            pos = geometry["photographs"][positive_id][prompt]
+            neg = geometry["photographs"][negative_id][prompt]
+            assert neg["paired_positive_base_image_id"] == positive_id
+            assert pos["target_footprint_offsets_rc"] == neg["target_footprint_offsets_rc"]
+            for mapped in (pos, neg):
+                target = set(mapped["target_grid_indices"])
+                wrong = set(mapped["wrong_grid_indices"])
+                assert target and len(target) == len(wrong) and target.isdisjoint(wrong)
+                assert target | wrong <= set(range(len(mapped["image_positions"])))
+
+    manifest = prepared_dir / "manifest.json"
+    geometry_file = prepared_dir / "geometry.json"
+    old_manifest, old_geometry = manifest.read_bytes(), geometry_file.read_bytes()
+    bad_geometry = json.loads(old_geometry)
+    mapping = bad_geometry["photographs"]["train:21"]["closed_v1"]
+    mapping["positions"][report.WRONG] = mapping["positions"][report.TARGET]
+    mapping["selection_sha256"] = stable_hash({
+        k: v for k, v in mapping.items() if k not in ("selection_sha256", "prepared_input_sha256")
+    })
+    geometry_file.write_text(json.dumps(bad_geometry))
+    changed = json.loads(old_manifest)
+    changed["files"]["geometry.json"] = sha256_file(geometry_file)
+    manifest.write_text(json.dumps(changed))
+    with pytest.raises(ValueError, match="geometry feasibility proof"):
+        runner.prepared_material(prepared_dir, cfg)
+    geometry_file.write_bytes(old_geometry)
+    manifest.write_bytes(old_manifest)
+
+    selection_file = prepared_dir / "selection.json"
+    old_selection = selection_file.read_bytes()
+    del proof["excluded_photo_sha256_by_id"]["train:101"]
+    selection_file.write_text(json.dumps(proof))
+    changed = json.loads(old_manifest)
+    changed["files"]["selection.json"] = sha256_file(selection_file)
+    manifest.write_text(json.dumps(changed))
+    with pytest.raises(ValueError, match="frozen exclusion proof"):
+        runner.prepared_material(prepared_dir, cfg)
+    selection_file.write_bytes(old_selection)
+    manifest.write_bytes(old_manifest)
+
+    output = tmp_path / "run-v2"
+    approval_path = tmp_path / "synthetic-approval.json"
+    receipt = {
+        "study": study.STUDY_V2, "approved": True, "reserved_gpu_count": 1, "visible_gpu_count": 1,
+        "execution_queues": 1, "max_model_fit_seconds": 0, "exclusive_owned_gpu_verified": True,
+        "final_test_untouched": True, "producer_commit": "a" * 40, "max_hours": 1,
+        "max_project_service_units": 4, "scientific_reviewer": "synthetic reviewer",
+        "prepared_manifest_sha256": sha256_file(manifest), "config_sha256": sha256_file(cfg),
+    }
+    approval_path.write_text(json.dumps({**receipt, "study": study.STUDY}))
+    with pytest.raises(ValueError, match="authorization"):
+        runner.approval(approval_path, prepared_dir, cfg, "a" * 40)
+    approval_path.write_text(json.dumps(receipt))
+    runtime.prepare = lambda _image, prompt: prepare_prompt(prompt)
+    monkeypatch.setattr(runner, "execution_host", lambda: None)
+    monkeypatch.setattr(runner, "ExperimentRuntime", lambda *_: runtime)
+    monkeypatch.setattr(runner, "collect_code_provenance",
+                        lambda *_: CodeProvenance("a" * 40, False, "b" * 64))
+    module = Path(v2.__file__)
+    monkeypatch.setattr(runner, "producer_sources", lambda: {module.name: sha256_file(module)})
+    monkeypatch.setattr(runner, "gpu_preflight", lambda *_: {})
+    monkeypatch.setattr(runner, "checkpoint_preflight", lambda: {})
+    monkeypatch.setattr(runner.torch.cuda, "reset_peak_memory_stats", lambda: None)
+    monkeypatch.setattr(runner.torch.cuda, "max_memory_allocated", lambda: 0)
+    runner.run(SimpleNamespace(config=cfg, prepared=prepared_dir, resource_approval=approval_path,
+                               dataset_root=tmp_path, output=output, reservation_ends_at=(
+                                   datetime.now(UTC) + timedelta(minutes=50)).isoformat()))
+    assert split_reads == ["train", "train"]
+    assert len(calls) == 224
+    assert json.loads((output / "protocol.json").read_text())["study"] == study.STUDY_V2
+
+    private_dir, public_dir = tmp_path / "private-report", tmp_path / "public-report"
+    monkeypatch.setattr(sys, "argv", ["report", "--run", str(output), "--output", str(private_dir),
+                                     "--public-output", str(public_dir)])
+    assert report.main() == 0
+    result = json.loads((public_dir / "aggregate.json").read_text())
+    assert result["study"] == study.STUDY_V2
+    assert result["cohort_selection"] == {"unchanged_pairs": 6, "replaced_photographs": 2}
+    assert result["status_counts"] == {"completed": 192}
+    assert result["audit"]["edits_reconstructed"] == 128
+    assert result["audit"]["engineering_replay"]["edits_reconstructed"] == 16
+    assert len(calls) == 224
+    assert "feasible geometry under both prompts" in (public_dir / "report.md").read_text()
+    assert "train:" not in (public_dir / "aggregate.json").read_text()
+    assert not (public_dir / "private-photo-outcomes.json").exists()
+
+    near = direction.clone()
+    near[0] += 1e-14
+    assert torch.allclose(direction, near, atol=1e-12, rtol=0)
+    with pytest.raises(ValueError, match="direction differs from frozen seeded control"):
+        report._replay_collection(output, cohort["photographs"], geometry["photographs"],
+                                  prototype, near, exact_random=True)

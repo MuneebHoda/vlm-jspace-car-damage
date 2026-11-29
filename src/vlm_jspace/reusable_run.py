@@ -160,9 +160,13 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def prepared_material(
-    directory: Path, config_path: Path
+    directory: Path, config_path: Path, *, pinned_manifest_sha256: str | None = None
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     config = load_config(config_path)
+    if pinned_manifest_sha256 is not None and sha256_file(
+        directory / "manifest.json"
+    ) != pinned_manifest_sha256:
+        raise ValueError("pinned A7 manifest changed")
     m = json.loads((directory / "manifest.json").read_text())
     expected = {
         "prototype.pt",
@@ -186,13 +190,15 @@ def prepared_material(
     if json.loads((directory / "config.json").read_text()) != config:
         raise ValueError("prepared frozen config differs")
     proto = load_prototype(directory / "prototype.pt")
-    saved_controls = torch.load(directory / "controls.pt", map_location="cpu", weights_only=True)
-    expected_controls = controls()
-    if set(saved_controls) != set(expected_controls) or any(
-        not torch.allclose(saved_controls[k], v, atol=1e-12, rtol=0)
-        for k, v in expected_controls.items()
-    ):
-        raise ValueError("frozen seeded control directions differ")
+    # The pinned manifest already binds the archived random tensors by file digest.
+    if pinned_manifest_sha256 is None:
+        saved = torch.load(directory / "controls.pt", map_location="cpu", weights_only=True)
+        expected_controls = controls()
+        if set(saved) != set(expected_controls) or any(
+            not torch.allclose(saved[k], v, atol=1e-12, rtol=0)
+            for k, v in expected_controls.items()
+        ):
+            raise ValueError("frozen seeded control directions differ")
     cohort = json.loads((directory / "cohort.json").read_text())
     lineage = json.loads((directory / "lineage.json").read_text())
     handoff = json.loads((directory / "exposure.json").read_text())
