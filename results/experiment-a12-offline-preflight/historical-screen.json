@@ -1,0 +1,45 @@
+{
+  "scope": "historical matched aggregate; not independent A12 evaluation",
+  "verified_release_digests": {
+    "probes-refined-omitted-lamp-comparators.json": "78598f0f387d71483d3f21f98bff6df4c459aa65d63f9fe22332261011527270",
+    "probes-refined-aggregate-provenance.json": "e1c74e6e7f99d7c99c562d598ba9d3ae821f15ddcbef9cd7a36808ecfc2497ca",
+    "sparse-dictionaries.json": "8268b8b1ae35da61f5d13ac384de2db6b5c3906deb5147c74bd05f80c3ae9c82",
+    "archive-verification.json": "2a940adb11578877d38ae491de90aeb9bb75b4b9c5c6cac4129b848eb388d3a4",
+    "study-provenance.json": "7a809c5625063f8b3daea9641a42fdb715b784893d1b6b961e4748b6206afcef"
+  },
+  "reference_scores_sha256": "3db3f7b37df2c82ad0ef1eb39ce35e1b2e9f3607baff03552983c1ce0c62a3c9",
+  "n": 783,
+  "omitted": 112,
+  "annotation_negative": 671,
+  "prevalence": 0.14303959131545338,
+  "metrics": {
+    "probe": {
+      "auroc": 0.9688098786459441,
+      "average_precision": 0.8649722721663671,
+      "ap_minus_prevalence": 0.7219326808509137
+    },
+    "jacobian": {
+      "auroc": 0.6034303810943156,
+      "average_precision": 0.20236137074525384,
+      "ap_minus_prevalence": 0.059321779429800464
+    },
+    "ordinary": {
+      "auroc": 0.40274377262082184,
+      "average_precision": 0.1199680081497082,
+      "ap_minus_prevalence": -0.023071583165745174
+    }
+  },
+  "same_cohort_point_differences_probe_minus": {
+    "jacobian": {
+      "auroc": 0.3653794975516286,
+      "average_precision": 0.6626109014211132
+    },
+    "ordinary": {
+      "auroc": 0.5660661060251223,
+      "average_precision": 0.7450042640166589
+    }
+  },
+  "paired_intervals": null,
+  "threshold_and_direct_correction_metrics": null,
+  "sparse_score": null
+}
