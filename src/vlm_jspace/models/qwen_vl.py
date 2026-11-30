@@ -58,6 +58,7 @@ def load_qwen_processor(
     *,
     min_pixels: int | None = None,
     max_pixels: int | None = None,
+    offline: bool = False,
 ) -> object:
     """Load the official processor explicitly; importing this module performs no network access."""
     from transformers import AutoProcessor
@@ -74,6 +75,7 @@ def load_qwen_processor(
         checkpoint.model_id,
         revision=checkpoint.processor_revision,
         **options,
+        **({"local_files_only": True, "token": False} if offline else {}),
     )
 
 
@@ -82,6 +84,7 @@ def load_qwen_model(
     *,
     device: torch.device | str,
     dtype: torch.dtype,
+    offline: bool = False,
 ) -> nn.Module:
     """Load a frozen eval model at one immutable revision without device-map dependencies."""
     from transformers import Qwen2_5_VLForConditionalGeneration
@@ -94,6 +97,7 @@ def load_qwen_model(
             revision=checkpoint.model_revision,
             dtype=dtype,
             device_map=device,
+            **({"local_files_only": True, "token": False} if offline else {}),
         ),
     )
     model.eval().requires_grad_(False)

@@ -191,7 +191,9 @@ def _sync(device: torch.device) -> None:
 class ExperimentRuntime:
     """One resident frozen model shared by private CLI runs and the localhost demo."""
 
-    def __init__(self, checkpoint: QwenCheckpoint, device: str = "cuda") -> None:
+    def __init__(
+        self, checkpoint: QwenCheckpoint, device: str = "cuda", *, offline: bool = False
+    ) -> None:
         if checkpoint.model_id != MODEL_ID or checkpoint.model_revision != REVISION:
             raise ValueError("primary experiments require the frozen Qwen2.5-VL-7B revision")
         if checkpoint.processor_revision != REVISION:
@@ -207,8 +209,10 @@ class ExperimentRuntime:
         self.dtype = torch.float32 if self.device.type == "cpu" else torch.bfloat16
         torch.manual_seed(SEED)
         started = time.perf_counter()
-        self.processor = load_qwen_processor(checkpoint)
-        self.model = load_qwen_model(checkpoint, device=self.device, dtype=self.dtype)
+        self.processor = load_qwen_processor(checkpoint, offline=offline)
+        self.model = load_qwen_model(
+            checkpoint, device=self.device, dtype=self.dtype, offline=offline
+        )
         if getattr(self.model.config, "_commit_hash", None) != REVISION:
             raise ValueError("loaded model revision does not match the frozen revision")
         self.architecture = inspect_qwen_architecture(self.model)
