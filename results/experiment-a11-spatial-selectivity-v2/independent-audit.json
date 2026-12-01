@@ -1,0 +1,18 @@
+{
+  "edits_reconstructed": 128,
+  "engineering_gate_passed": true,
+  "engineering_replay": {
+    "edits_reconstructed": 16,
+    "final_block_identity_checks": 4,
+    "protected_hook_calls_checked": 554
+  },
+  "final_block_identity_checks": 0,
+  "geometry_source": "hash_verified_frozen_before_inference_private_manifest",
+  "independent_saved_edit_replay_passed": true,
+  "new_model_inference": false,
+  "processor_alignment_replayed": false,
+  "protected_hook_calls_checked": 2984,
+  "scientific_completed_cells_replayed": 192,
+  "test_data_accessed": false,
+  "tokenizer_decode_replayed": false
+}

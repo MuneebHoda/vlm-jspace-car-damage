@@ -1,0 +1,45 @@
+{
+  "study": "experiment-a11-spatial-selectivity-v2",
+  "producer_commit": "e95caeaf63892b3844a56562c8f998307c207871",
+  "source_sha256": "82b4a7eb02d8e9971bd79e8d3c1042ffbf75a2b3cfc17c62996751227c38752b",
+  "config_sha256": "10019fe1c1792bdb899e142455e234eef5b892ad15a22eea368df1e7c22b040a",
+  "prepared_manifest_sha256": "14ff1fc334fba406a26d9924be264a69b094f82bfa8cc416b218f100fb821802",
+  "prepared_manifest_verified": true,
+  "raw_preservation_verified": true,
+  "analysis_completed": true,
+  "files": [
+    {
+      "bytes": 298859,
+      "name": "aggregate.json",
+      "sha256": "954ebe0a9fbb1b0111f5ed97cb408c376a8308d56939cf3c2310b6594974e6fe"
+    },
+    {
+      "bytes": 186663,
+      "name": "comparative.png",
+      "sha256": "0f95cd9ac0ba1cf0463abc521225a270cbb5e3463f65ed9ee83389f43284c5dd"
+    },
+    {
+      "bytes": 104100,
+      "name": "comparative.svg",
+      "sha256": "75ab76b986055a37a00fefb4d64e34bae637d818a5795811df821bcd775b8d05"
+    },
+    {
+      "bytes": 599,
+      "name": "independent-audit.json",
+      "sha256": "e171a0c4a5a944084112dafd270795b4626c359920f4492b18a92f41332d37d6"
+    },
+    {
+      "bytes": 1400,
+      "name": "report.md",
+      "sha256": "489e2b2ecc0789ee54287f6b27b558cf1cd11da8fb55f86379ff5978d4c4fb63"
+    },
+    {
+      "bytes": 1765,
+      "name": "reproducibility.json",
+      "sha256": "1d999f1c668131228ba95260dd89c329ba02d3ce98933cf9e22b5b9816c7c0f7"
+    }
+  ],
+  "scientific_records": 192,
+  "engineering_records": 32,
+  "planned_engineering_identity_checks": 4
+}

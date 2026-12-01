@@ -1,0 +1,37 @@
+{
+  "a7_prepared_manifest_sha256": "a5fb84d92e19fc12241a8f0d16921745bc4e59638c15bf428db0f4126b1be3b8",
+  "config_sha256": "10019fe1c1792bdb899e142455e234eef5b892ad15a22eea368df1e7c22b040a",
+  "decoding": {
+    "do_sample": false,
+    "max_new_tokens": 96,
+    "num_beams": 1
+  },
+  "dependency_lock_sha256": "79989d31b0bd925698dd26b6ea97d87a704609ebaa60fbe235d2791761c6f406",
+  "geometry_sha256": "7c6e2a36cb901210e4db59de505b025b5e32dba449d7d6ce3e63656e6502608a",
+  "model_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+  "new_model_inference_for_report": false,
+  "prepared_manifest_sha256": "14ff1fc334fba406a26d9924be264a69b094f82bfa8cc416b218f100fb821802",
+  "producer_commit": "e95caeaf63892b3844a56562c8f998307c207871",
+  "prompts_sha256": "29ad7e8caf1035efeba8eac660c4f210934b7e91d03cdf957c38ced6bd980dbd",
+  "protocol_sha256": "f3f46b494b2c6b58a4b45f79e7cddb01780255612056755cb304d484766cea9d",
+  "prototype_direction_sha256": "fb42401c1e09672f9942fce5a028947c7ffe36161c71377a42bae14d99121c80",
+  "prototype_sha256": "ac0edb6fae97f40ed82a5862971b802c1c1f4101374fcc50dce16ae2fd6cb625",
+  "random_direction_sha256": "617128c05bc196e433c3395d774d1bc7348b17d771635e860c4e4bc7a24d7d24",
+  "resources": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100",
+    "torch": "2.14.0+cu126",
+    "total_vram_bytes": 99981918208
+  },
+  "selection_sha256": "fe3210183eeb3a302de5ed07a4134e2dc22e075672b8316cf3ea44be1871a62e",
+  "source_modules_sha256": "fe4a32eaea44878268a86673f191b7edb343b49b1d7a52a2ba7ad4dd05d3cdcb",
+  "study": "experiment-a11-spatial-selectivity-v2",
+  "test_split_accessed": false,
+  "training_norm_per_token": 64.28855495523112,
+  "uncertainty": {
+    "confidence": 0.95,
+    "resamples": 2000,
+    "seed": 17,
+    "unit": "photograph"
+  }
+}
