@@ -1,0 +1,385 @@
+{
+  "calibration": {
+    "annotated_positive_omissions": 48,
+    "annotated_positive_photos": 62,
+    "annotation_negative_omissions": 341,
+    "annotation_negative_photos": 343,
+    "baseline_reports_lamp": 16,
+    "correct_nonlamp_labels_lost": 0,
+    "eligible_discrimination": {
+      "auroc": 0.5,
+      "average_precision": 0.12339331619537275,
+      "n": 389,
+      "n_positive": 48,
+      "prevalence_ap_reference": 0.12339331619537275
+    },
+    "gate": {
+      "annotated_recoveries": 0,
+      "annotation_negative_addition_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "annotation_negative_additions": 0,
+      "eligible_coverage": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "fired": 0,
+      "intervention_frequency": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "omission_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "precision": {
+        "ci95": null,
+        "value": null
+      },
+      "threshold": null
+    },
+    "invalid_outputs": 0,
+    "lamp_reports_by_policy": {
+      "baseline": {
+        "annotated": 14,
+        "unannotated": 2
+      },
+      "direct_add": {
+        "annotated": 14,
+        "unannotated": 2
+      }
+    },
+    "n_photo_byte_groups": 405,
+    "n_photos": 405,
+    "new_unannotated_nonlamp_labels": 0,
+    "paired_metrics": {
+      "exact_match": {
+        "baseline": {
+          "ci95": [
+            0.4049382716049383,
+            0.5037037037037037
+          ],
+          "value": 0.45185185185185184
+        },
+        "direct_add": {
+          "ci95": [
+            0.4049382716049383,
+            0.5037037037037037
+          ],
+          "value": 0.45185185185185184
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "value": 0.0
+        }
+      },
+      "lamp_precision": {
+        "baseline": {
+          "ci95": [
+            0.6666666666666666,
+            1.0
+          ],
+          "value": 0.875
+        },
+        "direct_add": {
+          "ci95": [
+            0.6666666666666666,
+            1.0
+          ],
+          "value": 0.875
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "value": 0.0
+        }
+      },
+      "lamp_recall": {
+        "baseline": {
+          "ci95": [
+            0.12275408348457349,
+            0.3333333333333333
+          ],
+          "value": 0.22580645161290322
+        },
+        "direct_add": {
+          "ci95": [
+            0.12275408348457349,
+            0.3333333333333333
+          ],
+          "value": 0.22580645161290322
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "value": 0.0
+        }
+      },
+      "macro_f1": {
+        "baseline": {
+          "ci95": [
+            0.6018913616427044,
+            0.6812800704193843
+          ],
+          "value": 0.6434614318963822
+        },
+        "direct_add": {
+          "ci95": [
+            0.6018913616427044,
+            0.6812800704193843
+          ],
+          "value": 0.6434614318963822
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "value": 0.0
+        }
+      },
+      "micro_f1": {
+        "baseline": {
+          "ci95": [
+            0.639503705023042,
+            0.7014459811461176
+          ],
+          "value": 0.6702508960573477
+        },
+        "direct_add": {
+          "ci95": [
+            0.639503705023042,
+            0.7014459811461176
+          ],
+          "value": 0.6702508960573477
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "value": 0.0
+        }
+      }
+    },
+    "valid_omissions": 389
+  },
+  "curve": [
+    {
+      "coverage": 1.0,
+      "fired": 389,
+      "fired_annotated": 48,
+      "precision": 0.12339331619537275,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": 0.0
+    }
+  ],
+  "method": "sparse-jspace",
+  "scoring": {
+    "annotated_positive_omissions": 64,
+    "annotated_positive_photos": 77,
+    "annotation_negative_omissions": 327,
+    "annotation_negative_photos": 328,
+    "baseline_reports_lamp": 14,
+    "correct_nonlamp_labels_lost": 0,
+    "eligible_discrimination": {
+      "auroc": 0.5,
+      "average_precision": 0.1636828644501279,
+      "n": 391,
+      "n_positive": 64,
+      "prevalence_ap_reference": 0.1636828644501279
+    },
+    "gate": {
+      "annotated_recoveries": 0,
+      "annotation_negative_addition_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "annotation_negative_additions": 0,
+      "eligible_coverage": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "fired": 0,
+      "intervention_frequency": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "omission_recall": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "value": 0.0
+      },
+      "precision": {
+        "ci95": null,
+        "value": null
+      },
+      "threshold": null
+    },
+    "invalid_outputs": 0,
+    "lamp_reports_by_policy": {
+      "baseline": {
+        "annotated": 13,
+        "unannotated": 1
+      },
+      "direct_add": {
+        "annotated": 13,
+        "unannotated": 1
+      }
+    },
+    "n_photo_byte_groups": 405,
+    "n_photos": 405,
+    "new_unannotated_nonlamp_labels": 0,
+    "paired_metrics": {
+      "exact_match": {
+        "baseline": {
+          "ci95": [
+            0.42962962962962964,
+            0.528395061728395
+          ],
+          "value": 0.47901234567901235
+        },
+        "direct_add": {
+          "ci95": [
+            0.42962962962962964,
+            0.528395061728395
+          ],
+          "value": 0.47901234567901235
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "value": 0.0
+        }
+      },
+      "lamp_precision": {
+        "baseline": {
+          "ci95": [
+            0.75,
+            1.0
+          ],
+          "value": 0.9285714285714286
+        },
+        "direct_add": {
+          "ci95": [
+            0.75,
+            1.0
+          ],
+          "value": 0.9285714285714286
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "value": 0.0
+        }
+      },
+      "lamp_recall": {
+        "baseline": {
+          "ci95": [
+            0.08770022883295193,
+            0.25
+          ],
+          "value": 0.16883116883116883
+        },
+        "direct_add": {
+          "ci95": [
+            0.08770022883295193,
+            0.25
+          ],
+          "value": 0.16883116883116883
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "value": 0.0
+        }
+      },
+      "macro_f1": {
+        "baseline": {
+          "ci95": [
+            0.6060530294889751,
+            0.6945168434255479
+          ],
+          "value": 0.6560350443454899
+        },
+        "direct_add": {
+          "ci95": [
+            0.6060530294889751,
+            0.6945168434255479
+          ],
+          "value": 0.6560350443454899
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "value": 0.0
+        }
+      },
+      "micro_f1": {
+        "baseline": {
+          "ci95": [
+            0.647685562902975,
+            0.7091590622257916
+          ],
+          "value": 0.6798206278026906
+        },
+        "direct_add": {
+          "ci95": [
+            0.647685562902975,
+            0.7091590622257916
+          ],
+          "value": 0.6798206278026906
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "value": 0.0
+        }
+      }
+    },
+    "valid_omissions": 391
+  },
+  "threshold": null
+}

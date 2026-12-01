@@ -1,0 +1,13 @@
+{
+  "device": "cpu",
+  "dictionary_material_sha256": "ebde44039df08b3986e726f3fed1591f689a720652bce111f88721e928df9f0a",
+  "eligible_ids_material_sha256": "d94e2dc11c5fbe7fe3c0b45d2e0547c105679d2ce4b363ef13a94a274bf59d14",
+  "exact_historical_dictionary": false,
+  "jacobian_material_sha256": "1d742911243c9e19a07195c8896c152de81cf7f8e9b4b57dd76c25f235fd4a40",
+  "rms_gain_material_sha256": "7f3c52c983a7f51521cae9ec4fd878cbf8730ed247d0a18d12d693ca634d5ed7",
+  "shape": [
+    151651,
+    3584
+  ],
+  "unembedding_material_sha256": "78b32af4eefb0f0e524bfd4697f8479e50e8c8b56472dc9ecfc8076139ccfd0a"
+}
