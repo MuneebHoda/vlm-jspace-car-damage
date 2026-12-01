@@ -1,5 +1,6 @@
 """Compare pinned vocabulary proxies and a prespecified sparse coefficient gate."""
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -21,6 +22,7 @@ from vlm_jspace.reusable_run import private
 
 root, archive, out = map(Path, sys.argv[1:])
 private(root, archive, out)
+os.umask(0o077)
 plan = root / 'plan-resumable'
 protocol = load_plan(plan)
 out.mkdir(mode=0o700)
@@ -61,6 +63,11 @@ def evaluate(name, values):
     result = dict(method=name, threshold=threshold, curve=curve,
                   calibration=report(a, values[0]), scoring=report(b, values[1]))
     atomic_write_json(out / (name + '.json'), result)
+    atomic_write_json(out / (name + '-private-scores.json'), {
+        role: [{'identity': row['identity'], 'score': float(score)}
+               for row, score in zip(inventory[0], scores, strict=True)]
+        for (role, inventory), scores in zip(roles.items(), values, strict=True)
+    })
     print(name, threshold, result['scoring']['eligible_discrimination'], flush=True)
 
 

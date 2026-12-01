@@ -1,5 +1,7 @@
 # A12 matched readouts and steering disposition
 
+Verification addendum: An unchanged CPU replay preserved all 810 scores per readout in private storage and reproduced the original aggregate files byte-for-byte. `matched-readout-pr.png` shows calibration and scoring curves; `paired-readout-bootstrap.json` contains 2,000 paired photo-bootstrap draws summarized as percentile intervals. On scoring, probe minus nonnegative sparse J-Space was +0.4767 AUROC (95% CI 0.4599–0.4889) and +0.7437 AP (0.6872–0.7915). The historical-run retention limits noted below do not apply to the replay. No signed-coefficient result is available.
+
 All four readouts used the same 391 valid baseline omissions in the frozen exploratory scoring partition (64 annotated lamp positives, 327 annotation-negative). The average-precision prevalence reference was 0.1637. These photographs had been examined historically; no independent confirmation or TEST result is claimed.
 
 | Readout | AUROC | Average precision | Qualified on calibration |
