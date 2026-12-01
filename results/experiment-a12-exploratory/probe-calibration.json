@@ -1,0 +1,3727 @@
+{
+  "qualified": true,
+  "threshold": 0.14499473571777344,
+  "calibration": {
+    "annotated_positive_omissions": 48,
+    "annotated_positive_photos": 62,
+    "annotation_negative_omissions": 341,
+    "annotation_negative_photos": 343,
+    "baseline_reports_lamp": 16,
+    "correct_nonlamp_labels_lost": 0,
+    "eligible_discrimination": {
+      "auroc": 0.9618157380254155,
+      "average_precision": 0.8341475227387798,
+      "n": 389,
+      "n_positive": 48,
+      "prevalence_ap_reference": 0.12339331619537275
+    },
+    "gate": {
+      "annotated_recoveries": 32,
+      "annotation_negative_addition_rate": {
+        "ci95": [
+          0.006024096385542169,
+          0.03746668387999532
+        ],
+        "value": 0.020527859237536656
+      },
+      "annotation_negative_additions": 7,
+      "eligible_coverage": {
+        "ci95": [
+          0.07106149200025702,
+          0.13010204081632654
+        ],
+        "value": 0.10025706940874037
+      },
+      "fired": 39,
+      "intervention_frequency": {
+        "ci95": [
+          0.0691358024691358,
+          0.1259259259259259
+        ],
+        "value": 0.0962962962962963
+      },
+      "omission_recall": {
+        "ci95": [
+          0.5237824675324676,
+          0.7941176470588235
+        ],
+        "value": 0.6666666666666666
+      },
+      "precision": {
+        "ci95": [
+          0.6888541666666667,
+          0.9333695652173911
+        ],
+        "value": 0.8205128205128205
+      },
+      "threshold": 0.14499473571777344
+    },
+    "invalid_outputs": 0,
+    "lamp_reports_by_policy": {
+      "baseline": {
+        "annotated": 14,
+        "unannotated": 2
+      },
+      "direct_add": {
+        "annotated": 46,
+        "unannotated": 9
+      }
+    },
+    "n_photo_byte_groups": 405,
+    "n_photos": 405,
+    "new_unannotated_nonlamp_labels": 0,
+    "paired_metrics": {
+      "exact_match": {
+        "baseline": {
+          "ci95": [
+            0.4049382716049383,
+            0.5037037037037037
+          ],
+          "value": 0.45185185185185184
+        },
+        "direct_add": {
+          "ci95": [
+            0.4123456790123457,
+            0.5111728395061724
+          ],
+          "value": 0.4617283950617284
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            -0.00493827160493826,
+            0.024691358024691357
+          ],
+          "value": 0.009876543209876576
+        }
+      },
+      "lamp_precision": {
+        "baseline": {
+          "ci95": [
+            0.6666666666666666,
+            1.0
+          ],
+          "value": 0.875
+        },
+        "direct_add": {
+          "ci95": [
+            0.7301587301587301,
+            0.9272727272727272
+          ],
+          "value": 0.8363636363636363
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            -0.18256210432741188,
+            0.12501120071684582
+          ],
+          "value": -0.03863636363636369
+        }
+      },
+      "lamp_recall": {
+        "baseline": {
+          "ci95": [
+            0.12275408348457349,
+            0.3333333333333333
+          ],
+          "value": 0.22580645161290322
+        },
+        "direct_add": {
+          "ci95": [
+            0.625,
+            0.84375
+          ],
+          "value": 0.7419354838709677
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            0.38978623830002523,
+            0.6363636363636364
+          ],
+          "value": 0.5161290322580645
+        }
+      },
+      "macro_f1": {
+        "baseline": {
+          "ci95": [
+            0.6018913616427044,
+            0.6812800704193843
+          ],
+          "value": 0.6434614318963822
+        },
+        "direct_add": {
+          "ci95": [
+            0.6794637720149589,
+            0.747696578211052
+          ],
+          "value": 0.7146865031214533
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            0.04968409064975454,
+            0.0946862648221343
+          ],
+          "value": 0.07122507122507116
+        }
+      },
+      "micro_f1": {
+        "baseline": {
+          "ci95": [
+            0.639503705023042,
+            0.7014459811461176
+          ],
+          "value": 0.6702508960573477
+        },
+        "direct_add": {
+          "ci95": [
+            0.6741701831060206,
+            0.7312023256269977
+          ],
+          "value": 0.703030303030303
+        },
+        "direct_add_minus_baseline": {
+          "ci95": [
+            0.020840206794712247,
+            0.04515648429441017
+          ],
+          "value": 0.03277940697295534
+        }
+      }
+    },
+    "valid_omissions": 389
+  },
+  "calibration_curve": [
+    {
+      "coverage": 0.002570694087403599,
+      "fired": 1,
+      "fired_annotated": 1,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.020833333333333332,
+      "threshold": 5.629151821136475
+    },
+    {
+      "coverage": 0.005141388174807198,
+      "fired": 2,
+      "fired_annotated": 2,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.041666666666666664,
+      "threshold": 4.9653191566467285
+    },
+    {
+      "coverage": 0.007712082262210797,
+      "fired": 3,
+      "fired_annotated": 3,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.0625,
+      "threshold": 4.746763706207275
+    },
+    {
+      "coverage": 0.010282776349614395,
+      "fired": 4,
+      "fired_annotated": 4,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.08333333333333333,
+      "threshold": 4.543765544891357
+    },
+    {
+      "coverage": 0.012853470437017995,
+      "fired": 5,
+      "fired_annotated": 5,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.10416666666666667,
+      "threshold": 4.353060245513916
+    },
+    {
+      "coverage": 0.015424164524421594,
+      "fired": 6,
+      "fired_annotated": 6,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.125,
+      "threshold": 4.123805522918701
+    },
+    {
+      "coverage": 0.017994858611825194,
+      "fired": 7,
+      "fired_annotated": 7,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.14583333333333334,
+      "threshold": 3.9174599647521973
+    },
+    {
+      "coverage": 0.02056555269922879,
+      "fired": 8,
+      "fired_annotated": 8,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.16666666666666666,
+      "threshold": 3.803518772125244
+    },
+    {
+      "coverage": 0.02313624678663239,
+      "fired": 9,
+      "fired_annotated": 9,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.1875,
+      "threshold": 3.491118907928467
+    },
+    {
+      "coverage": 0.02570694087403599,
+      "fired": 10,
+      "fired_annotated": 10,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.20833333333333334,
+      "threshold": 3.441605567932129
+    },
+    {
+      "coverage": 0.028277634961439587,
+      "fired": 11,
+      "fired_annotated": 11,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.22916666666666666,
+      "threshold": 3.3537278175354004
+    },
+    {
+      "coverage": 0.030848329048843187,
+      "fired": 12,
+      "fired_annotated": 12,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.25,
+      "threshold": 3.2890796661376953
+    },
+    {
+      "coverage": 0.033419023136246784,
+      "fired": 13,
+      "fired_annotated": 13,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.2708333333333333,
+      "threshold": 2.939164638519287
+    },
+    {
+      "coverage": 0.03598971722365039,
+      "fired": 14,
+      "fired_annotated": 14,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.2916666666666667,
+      "threshold": 2.8800435066223145
+    },
+    {
+      "coverage": 0.038560411311053984,
+      "fired": 15,
+      "fired_annotated": 15,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.3125,
+      "threshold": 2.869771957397461
+    },
+    {
+      "coverage": 0.04113110539845758,
+      "fired": 16,
+      "fired_annotated": 16,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.3333333333333333,
+      "threshold": 2.7835092544555664
+    },
+    {
+      "coverage": 0.043701799485861184,
+      "fired": 17,
+      "fired_annotated": 17,
+      "precision": 1.0,
+      "qualifies": false,
+      "recall": 0.3541666666666667,
+      "threshold": 2.6977200508117676
+    },
+    {
+      "coverage": 0.04627249357326478,
+      "fired": 18,
+      "fired_annotated": 17,
+      "precision": 0.9444444444444444,
+      "qualifies": false,
+      "recall": 0.3541666666666667,
+      "threshold": 2.540717124938965
+    },
+    {
+      "coverage": 0.04884318766066838,
+      "fired": 19,
+      "fired_annotated": 18,
+      "precision": 0.9473684210526315,
+      "qualifies": false,
+      "recall": 0.375,
+      "threshold": 2.4323558807373047
+    },
+    {
+      "coverage": 0.05141388174807198,
+      "fired": 20,
+      "fired_annotated": 19,
+      "precision": 0.95,
+      "qualifies": true,
+      "recall": 0.3958333333333333,
+      "threshold": 2.3686037063598633
+    },
+    {
+      "coverage": 0.05398457583547558,
+      "fired": 21,
+      "fired_annotated": 20,
+      "precision": 0.9523809523809523,
+      "qualifies": true,
+      "recall": 0.4166666666666667,
+      "threshold": 2.2730274200439453
+    },
+    {
+      "coverage": 0.056555269922879174,
+      "fired": 22,
+      "fired_annotated": 21,
+      "precision": 0.9545454545454546,
+      "qualifies": true,
+      "recall": 0.4375,
+      "threshold": 2.1293020248413086
+    },
+    {
+      "coverage": 0.05912596401028278,
+      "fired": 23,
+      "fired_annotated": 22,
+      "precision": 0.9565217391304348,
+      "qualifies": true,
+      "recall": 0.4583333333333333,
+      "threshold": 1.9822478294372559
+    },
+    {
+      "coverage": 0.061696658097686374,
+      "fired": 24,
+      "fired_annotated": 23,
+      "precision": 0.9583333333333334,
+      "qualifies": true,
+      "recall": 0.4791666666666667,
+      "threshold": 1.894763469696045
+    },
+    {
+      "coverage": 0.06426735218508997,
+      "fired": 25,
+      "fired_annotated": 24,
+      "precision": 0.96,
+      "qualifies": true,
+      "recall": 0.5,
+      "threshold": 1.8100371360778809
+    },
+    {
+      "coverage": 0.06683804627249357,
+      "fired": 26,
+      "fired_annotated": 25,
+      "precision": 0.9615384615384616,
+      "qualifies": true,
+      "recall": 0.5208333333333334,
+      "threshold": 1.391770839691162
+    },
+    {
+      "coverage": 0.06940874035989718,
+      "fired": 27,
+      "fired_annotated": 26,
+      "precision": 0.9629629629629629,
+      "qualifies": true,
+      "recall": 0.5416666666666666,
+      "threshold": 1.3516745567321777
+    },
+    {
+      "coverage": 0.07197943444730077,
+      "fired": 28,
+      "fired_annotated": 27,
+      "precision": 0.9642857142857143,
+      "qualifies": true,
+      "recall": 0.5625,
+      "threshold": 1.325047492980957
+    },
+    {
+      "coverage": 0.07455012853470437,
+      "fired": 29,
+      "fired_annotated": 28,
+      "precision": 0.9655172413793104,
+      "qualifies": true,
+      "recall": 0.5833333333333334,
+      "threshold": 1.245011329650879
+    },
+    {
+      "coverage": 0.07712082262210797,
+      "fired": 30,
+      "fired_annotated": 28,
+      "precision": 0.9333333333333333,
+      "qualifies": true,
+      "recall": 0.5833333333333334,
+      "threshold": 1.1060285568237305
+    },
+    {
+      "coverage": 0.07969151670951156,
+      "fired": 31,
+      "fired_annotated": 28,
+      "precision": 0.9032258064516129,
+      "qualifies": true,
+      "recall": 0.5833333333333334,
+      "threshold": 0.6704754829406738
+    },
+    {
+      "coverage": 0.08226221079691516,
+      "fired": 32,
+      "fired_annotated": 29,
+      "precision": 0.90625,
+      "qualifies": true,
+      "recall": 0.6041666666666666,
+      "threshold": 0.6094017028808594
+    },
+    {
+      "coverage": 0.08483290488431877,
+      "fired": 33,
+      "fired_annotated": 29,
+      "precision": 0.8787878787878788,
+      "qualifies": true,
+      "recall": 0.6041666666666666,
+      "threshold": 0.5808019638061523
+    },
+    {
+      "coverage": 0.08740359897172237,
+      "fired": 34,
+      "fired_annotated": 29,
+      "precision": 0.8529411764705882,
+      "qualifies": true,
+      "recall": 0.6041666666666666,
+      "threshold": 0.5223274230957031
+    },
+    {
+      "coverage": 0.08997429305912596,
+      "fired": 35,
+      "fired_annotated": 29,
+      "precision": 0.8285714285714286,
+      "qualifies": true,
+      "recall": 0.6041666666666666,
+      "threshold": 0.37851476669311523
+    },
+    {
+      "coverage": 0.09254498714652956,
+      "fired": 36,
+      "fired_annotated": 30,
+      "precision": 0.8333333333333334,
+      "qualifies": true,
+      "recall": 0.625,
+      "threshold": 0.32909631729125977
+    },
+    {
+      "coverage": 0.09511568123393316,
+      "fired": 37,
+      "fired_annotated": 31,
+      "precision": 0.8378378378378378,
+      "qualifies": true,
+      "recall": 0.6458333333333334,
+      "threshold": 0.2298727035522461
+    },
+    {
+      "coverage": 0.09768637532133675,
+      "fired": 38,
+      "fired_annotated": 31,
+      "precision": 0.8157894736842105,
+      "qualifies": true,
+      "recall": 0.6458333333333334,
+      "threshold": 0.1557927131652832
+    },
+    {
+      "coverage": 0.10025706940874037,
+      "fired": 39,
+      "fired_annotated": 32,
+      "precision": 0.8205128205128205,
+      "qualifies": true,
+      "recall": 0.6666666666666666,
+      "threshold": 0.14499473571777344
+    },
+    {
+      "coverage": 0.10282776349614396,
+      "fired": 40,
+      "fired_annotated": 32,
+      "precision": 0.8,
+      "qualifies": true,
+      "recall": 0.6666666666666666,
+      "threshold": 0.05317211151123047
+    },
+    {
+      "coverage": 0.10539845758354756,
+      "fired": 41,
+      "fired_annotated": 32,
+      "precision": 0.7804878048780488,
+      "qualifies": false,
+      "recall": 0.6666666666666666,
+      "threshold": 0.034252166748046875
+    },
+    {
+      "coverage": 0.10796915167095116,
+      "fired": 42,
+      "fired_annotated": 32,
+      "precision": 0.7619047619047619,
+      "qualifies": false,
+      "recall": 0.6666666666666666,
+      "threshold": -0.028795719146728516
+    },
+    {
+      "coverage": 0.11053984575835475,
+      "fired": 43,
+      "fired_annotated": 32,
+      "precision": 0.7441860465116279,
+      "qualifies": false,
+      "recall": 0.6666666666666666,
+      "threshold": -0.07185125350952148
+    },
+    {
+      "coverage": 0.11311053984575835,
+      "fired": 44,
+      "fired_annotated": 33,
+      "precision": 0.75,
+      "qualifies": false,
+      "recall": 0.6875,
+      "threshold": -0.11952614784240723
+    },
+    {
+      "coverage": 0.11568123393316196,
+      "fired": 45,
+      "fired_annotated": 33,
+      "precision": 0.7333333333333333,
+      "qualifies": false,
+      "recall": 0.6875,
+      "threshold": -0.16575121879577637
+    },
+    {
+      "coverage": 0.11825192802056556,
+      "fired": 46,
+      "fired_annotated": 34,
+      "precision": 0.7391304347826086,
+      "qualifies": false,
+      "recall": 0.7083333333333334,
+      "threshold": -0.17931461334228516
+    },
+    {
+      "coverage": 0.12082262210796915,
+      "fired": 47,
+      "fired_annotated": 34,
+      "precision": 0.723404255319149,
+      "qualifies": false,
+      "recall": 0.7083333333333334,
+      "threshold": -0.4393637180328369
+    },
+    {
+      "coverage": 0.12339331619537275,
+      "fired": 48,
+      "fired_annotated": 34,
+      "precision": 0.7083333333333334,
+      "qualifies": false,
+      "recall": 0.7083333333333334,
+      "threshold": -0.6695919036865234
+    },
+    {
+      "coverage": 0.12596401028277635,
+      "fired": 49,
+      "fired_annotated": 34,
+      "precision": 0.6938775510204082,
+      "qualifies": false,
+      "recall": 0.7083333333333334,
+      "threshold": -0.696082592010498
+    },
+    {
+      "coverage": 0.12853470437017994,
+      "fired": 50,
+      "fired_annotated": 35,
+      "precision": 0.7,
+      "qualifies": false,
+      "recall": 0.7291666666666666,
+      "threshold": -0.7386841773986816
+    },
+    {
+      "coverage": 0.13110539845758354,
+      "fired": 51,
+      "fired_annotated": 35,
+      "precision": 0.6862745098039216,
+      "qualifies": false,
+      "recall": 0.7291666666666666,
+      "threshold": -0.752655029296875
+    },
+    {
+      "coverage": 0.13367609254498714,
+      "fired": 52,
+      "fired_annotated": 35,
+      "precision": 0.6730769230769231,
+      "qualifies": false,
+      "recall": 0.7291666666666666,
+      "threshold": -0.7598257064819336
+    },
+    {
+      "coverage": 0.13624678663239073,
+      "fired": 53,
+      "fired_annotated": 36,
+      "precision": 0.6792452830188679,
+      "qualifies": false,
+      "recall": 0.75,
+      "threshold": -0.7676241397857666
+    },
+    {
+      "coverage": 0.13881748071979436,
+      "fired": 54,
+      "fired_annotated": 36,
+      "precision": 0.6666666666666666,
+      "qualifies": false,
+      "recall": 0.75,
+      "threshold": -0.9883966445922852
+    },
+    {
+      "coverage": 0.14138817480719795,
+      "fired": 55,
+      "fired_annotated": 36,
+      "precision": 0.6545454545454545,
+      "qualifies": false,
+      "recall": 0.75,
+      "threshold": -1.177947998046875
+    },
+    {
+      "coverage": 0.14395886889460155,
+      "fired": 56,
+      "fired_annotated": 36,
+      "precision": 0.6428571428571429,
+      "qualifies": false,
+      "recall": 0.75,
+      "threshold": -1.2520954608917236
+    },
+    {
+      "coverage": 0.14652956298200515,
+      "fired": 57,
+      "fired_annotated": 37,
+      "precision": 0.6491228070175439,
+      "qualifies": false,
+      "recall": 0.7708333333333334,
+      "threshold": -1.3196375370025635
+    },
+    {
+      "coverage": 0.14910025706940874,
+      "fired": 58,
+      "fired_annotated": 37,
+      "precision": 0.6379310344827587,
+      "qualifies": false,
+      "recall": 0.7708333333333334,
+      "threshold": -1.480952262878418
+    },
+    {
+      "coverage": 0.15167095115681234,
+      "fired": 59,
+      "fired_annotated": 38,
+      "precision": 0.6440677966101694,
+      "qualifies": false,
+      "recall": 0.7916666666666666,
+      "threshold": -1.5193030834197998
+    },
+    {
+      "coverage": 0.15424164524421594,
+      "fired": 60,
+      "fired_annotated": 39,
+      "precision": 0.65,
+      "qualifies": false,
+      "recall": 0.8125,
+      "threshold": -1.7530243396759033
+    },
+    {
+      "coverage": 0.15681233933161953,
+      "fired": 61,
+      "fired_annotated": 39,
+      "precision": 0.639344262295082,
+      "qualifies": false,
+      "recall": 0.8125,
+      "threshold": -1.7667179107666016
+    },
+    {
+      "coverage": 0.15938303341902313,
+      "fired": 62,
+      "fired_annotated": 39,
+      "precision": 0.6290322580645161,
+      "qualifies": false,
+      "recall": 0.8125,
+      "threshold": -1.8023390769958496
+    },
+    {
+      "coverage": 0.16195372750642673,
+      "fired": 63,
+      "fired_annotated": 40,
+      "precision": 0.6349206349206349,
+      "qualifies": false,
+      "recall": 0.8333333333333334,
+      "threshold": -1.9155383110046387
+    },
+    {
+      "coverage": 0.16452442159383032,
+      "fired": 64,
+      "fired_annotated": 40,
+      "precision": 0.625,
+      "qualifies": false,
+      "recall": 0.8333333333333334,
+      "threshold": -1.9362096786499023
+    },
+    {
+      "coverage": 0.16709511568123395,
+      "fired": 65,
+      "fired_annotated": 41,
+      "precision": 0.6307692307692307,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -1.943333387374878
+    },
+    {
+      "coverage": 0.16966580976863754,
+      "fired": 66,
+      "fired_annotated": 41,
+      "precision": 0.6212121212121212,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -1.957418441772461
+    },
+    {
+      "coverage": 0.17223650385604114,
+      "fired": 67,
+      "fired_annotated": 41,
+      "precision": 0.6119402985074627,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.001821756362915
+    },
+    {
+      "coverage": 0.17480719794344474,
+      "fired": 68,
+      "fired_annotated": 41,
+      "precision": 0.6029411764705882,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.030106544494629
+    },
+    {
+      "coverage": 0.17737789203084833,
+      "fired": 69,
+      "fired_annotated": 41,
+      "precision": 0.5942028985507246,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.03875470161438
+    },
+    {
+      "coverage": 0.17994858611825193,
+      "fired": 70,
+      "fired_annotated": 41,
+      "precision": 0.5857142857142857,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.056015968322754
+    },
+    {
+      "coverage": 0.18251928020565553,
+      "fired": 71,
+      "fired_annotated": 41,
+      "precision": 0.5774647887323944,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.072507619857788
+    },
+    {
+      "coverage": 0.18508997429305912,
+      "fired": 72,
+      "fired_annotated": 41,
+      "precision": 0.5694444444444444,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.1058430671691895
+    },
+    {
+      "coverage": 0.18766066838046272,
+      "fired": 73,
+      "fired_annotated": 41,
+      "precision": 0.5616438356164384,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.1836142539978027
+    },
+    {
+      "coverage": 0.19023136246786632,
+      "fired": 74,
+      "fired_annotated": 41,
+      "precision": 0.5540540540540541,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.2301459312438965
+    },
+    {
+      "coverage": 0.1928020565552699,
+      "fired": 75,
+      "fired_annotated": 41,
+      "precision": 0.5466666666666666,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.232578754425049
+    },
+    {
+      "coverage": 0.1953727506426735,
+      "fired": 76,
+      "fired_annotated": 41,
+      "precision": 0.5394736842105263,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.2998785972595215
+    },
+    {
+      "coverage": 0.19794344473007713,
+      "fired": 77,
+      "fired_annotated": 41,
+      "precision": 0.5324675324675324,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.3074145317077637
+    },
+    {
+      "coverage": 0.20051413881748073,
+      "fired": 78,
+      "fired_annotated": 41,
+      "precision": 0.5256410256410257,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.3261470794677734
+    },
+    {
+      "coverage": 0.20308483290488433,
+      "fired": 79,
+      "fired_annotated": 41,
+      "precision": 0.5189873417721519,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.37119460105896
+    },
+    {
+      "coverage": 0.20565552699228792,
+      "fired": 80,
+      "fired_annotated": 41,
+      "precision": 0.5125,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.387369155883789
+    },
+    {
+      "coverage": 0.20822622107969152,
+      "fired": 81,
+      "fired_annotated": 41,
+      "precision": 0.5061728395061729,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.3896782398223877
+    },
+    {
+      "coverage": 0.21079691516709512,
+      "fired": 82,
+      "fired_annotated": 41,
+      "precision": 0.5,
+      "qualifies": false,
+      "recall": 0.8541666666666666,
+      "threshold": -2.4118545055389404
+    },
+    {
+      "coverage": 0.2133676092544987,
+      "fired": 83,
+      "fired_annotated": 42,
+      "precision": 0.5060240963855421,
+      "qualifies": false,
+      "recall": 0.875,
+      "threshold": -2.4481513500213623
+    },
+    {
+      "coverage": 0.2159383033419023,
+      "fired": 84,
+      "fired_annotated": 42,
+      "precision": 0.5,
+      "qualifies": false,
+      "recall": 0.875,
+      "threshold": -2.4664058685302734
+    },
+    {
+      "coverage": 0.2185089974293059,
+      "fired": 85,
+      "fired_annotated": 42,
+      "precision": 0.49411764705882355,
+      "qualifies": false,
+      "recall": 0.875,
+      "threshold": -2.534351348876953
+    },
+    {
+      "coverage": 0.2210796915167095,
+      "fired": 86,
+      "fired_annotated": 42,
+      "precision": 0.4883720930232558,
+      "qualifies": false,
+      "recall": 0.875,
+      "threshold": -2.5357415676116943
+    },
+    {
+      "coverage": 0.2236503856041131,
+      "fired": 87,
+      "fired_annotated": 42,
+      "precision": 0.4827586206896552,
+      "qualifies": false,
+      "recall": 0.875,
+      "threshold": -2.536496877670288
+    },
+    {
+      "coverage": 0.2262210796915167,
+      "fired": 88,
+      "fired_annotated": 43,
+      "precision": 0.48863636363636365,
+      "qualifies": false,
+      "recall": 0.8958333333333334,
+      "threshold": -2.5494213104248047
+    },
+    {
+      "coverage": 0.22879177377892032,
+      "fired": 89,
+      "fired_annotated": 43,
+      "precision": 0.48314606741573035,
+      "qualifies": false,
+      "recall": 0.8958333333333334,
+      "threshold": -2.554229259490967
+    },
+    {
+      "coverage": 0.23136246786632392,
+      "fired": 90,
+      "fired_annotated": 43,
+      "precision": 0.4777777777777778,
+      "qualifies": false,
+      "recall": 0.8958333333333334,
+      "threshold": -2.587067127227783
+    },
+    {
+      "coverage": 0.23393316195372751,
+      "fired": 91,
+      "fired_annotated": 43,
+      "precision": 0.4725274725274725,
+      "qualifies": false,
+      "recall": 0.8958333333333334,
+      "threshold": -2.5968210697174072
+    },
+    {
+      "coverage": 0.2365038560411311,
+      "fired": 92,
+      "fired_annotated": 43,
+      "precision": 0.4673913043478261,
+      "qualifies": false,
+      "recall": 0.8958333333333334,
+      "threshold": -2.5998971462249756
+    },
+    {
+      "coverage": 0.2390745501285347,
+      "fired": 93,
+      "fired_annotated": 43,
+      "precision": 0.46236559139784944,
+      "qualifies": false,
+      "recall": 0.8958333333333334,
+      "threshold": -2.608119487762451
+    },
+    {
+      "coverage": 0.2416452442159383,
+      "fired": 94,
+      "fired_annotated": 44,
+      "precision": 0.46808510638297873,
+      "qualifies": false,
+      "recall": 0.9166666666666666,
+      "threshold": -2.635678291320801
+    },
+    {
+      "coverage": 0.2442159383033419,
+      "fired": 95,
+      "fired_annotated": 44,
+      "precision": 0.4631578947368421,
+      "qualifies": false,
+      "recall": 0.9166666666666666,
+      "threshold": -2.645962953567505
+    },
+    {
+      "coverage": 0.2467866323907455,
+      "fired": 96,
+      "fired_annotated": 44,
+      "precision": 0.4583333333333333,
+      "qualifies": false,
+      "recall": 0.9166666666666666,
+      "threshold": -2.764160633087158
+    },
+    {
+      "coverage": 0.2493573264781491,
+      "fired": 97,
+      "fired_annotated": 44,
+      "precision": 0.4536082474226804,
+      "qualifies": false,
+      "recall": 0.9166666666666666,
+      "threshold": -2.771568775177002
+    },
+    {
+      "coverage": 0.2519280205655527,
+      "fired": 98,
+      "fired_annotated": 44,
+      "precision": 0.4489795918367347,
+      "qualifies": false,
+      "recall": 0.9166666666666666,
+      "threshold": -2.773709297180176
+    },
+    {
+      "coverage": 0.2544987146529563,
+      "fired": 99,
+      "fired_annotated": 44,
+      "precision": 0.4444444444444444,
+      "qualifies": false,
+      "recall": 0.9166666666666666,
+      "threshold": -2.7885684967041016
+    },
+    {
+      "coverage": 0.2570694087403599,
+      "fired": 100,
+      "fired_annotated": 44,
+      "precision": 0.44,
+      "qualifies": false,
+      "recall": 0.9166666666666666,
+      "threshold": -2.7899115085601807
+    },
+    {
+      "coverage": 0.2596401028277635,
+      "fired": 101,
+      "fired_annotated": 44,
+      "precision": 0.43564356435643564,
+      "qualifies": false,
+      "recall": 0.9166666666666666,
+      "threshold": -2.790710687637329
+    },
+    {
+      "coverage": 0.2622107969151671,
+      "fired": 102,
+      "fired_annotated": 44,
+      "precision": 0.43137254901960786,
+      "qualifies": false,
+      "recall": 0.9166666666666666,
+      "threshold": -2.8112690448760986
+    },
+    {
+      "coverage": 0.2647814910025707,
+      "fired": 103,
+      "fired_annotated": 44,
+      "precision": 0.42718446601941745,
+      "qualifies": false,
+      "recall": 0.9166666666666666,
+      "threshold": -2.8192813396453857
+    },
+    {
+      "coverage": 0.26735218508997427,
+      "fired": 104,
+      "fired_annotated": 44,
+      "precision": 0.4230769230769231,
+      "qualifies": false,
+      "recall": 0.9166666666666666,
+      "threshold": -2.8486108779907227
+    },
+    {
+      "coverage": 0.2699228791773779,
+      "fired": 105,
+      "fired_annotated": 45,
+      "precision": 0.42857142857142855,
+      "qualifies": false,
+      "recall": 0.9375,
+      "threshold": -2.9128503799438477
+    },
+    {
+      "coverage": 0.27249357326478146,
+      "fired": 106,
+      "fired_annotated": 45,
+      "precision": 0.42452830188679247,
+      "qualifies": false,
+      "recall": 0.9375,
+      "threshold": -2.9839348793029785
+    },
+    {
+      "coverage": 0.2750642673521851,
+      "fired": 107,
+      "fired_annotated": 45,
+      "precision": 0.4205607476635514,
+      "qualifies": false,
+      "recall": 0.9375,
+      "threshold": -2.9987077713012695
+    },
+    {
+      "coverage": 0.2776349614395887,
+      "fired": 108,
+      "fired_annotated": 45,
+      "precision": 0.4166666666666667,
+      "qualifies": false,
+      "recall": 0.9375,
+      "threshold": -3.024869203567505
+    },
+    {
+      "coverage": 0.2802056555269923,
+      "fired": 109,
+      "fired_annotated": 45,
+      "precision": 0.41284403669724773,
+      "qualifies": false,
+      "recall": 0.9375,
+      "threshold": -3.0384840965270996
+    },
+    {
+      "coverage": 0.2827763496143959,
+      "fired": 110,
+      "fired_annotated": 45,
+      "precision": 0.4090909090909091,
+      "qualifies": false,
+      "recall": 0.9375,
+      "threshold": -3.046967029571533
+    },
+    {
+      "coverage": 0.2853470437017995,
+      "fired": 111,
+      "fired_annotated": 45,
+      "precision": 0.40540540540540543,
+      "qualifies": false,
+      "recall": 0.9375,
+      "threshold": -3.0554232597351074
+    },
+    {
+      "coverage": 0.2879177377892031,
+      "fired": 112,
+      "fired_annotated": 45,
+      "precision": 0.4017857142857143,
+      "qualifies": false,
+      "recall": 0.9375,
+      "threshold": -3.0752267837524414
+    },
+    {
+      "coverage": 0.29048843187660667,
+      "fired": 113,
+      "fired_annotated": 45,
+      "precision": 0.39823008849557523,
+      "qualifies": false,
+      "recall": 0.9375,
+      "threshold": -3.077542543411255
+    },
+    {
+      "coverage": 0.2930591259640103,
+      "fired": 114,
+      "fired_annotated": 46,
+      "precision": 0.40350877192982454,
+      "qualifies": false,
+      "recall": 0.9583333333333334,
+      "threshold": -3.1034164428710938
+    },
+    {
+      "coverage": 0.29562982005141386,
+      "fired": 115,
+      "fired_annotated": 46,
+      "precision": 0.4,
+      "qualifies": false,
+      "recall": 0.9583333333333334,
+      "threshold": -3.139597177505493
+    },
+    {
+      "coverage": 0.2982005141388175,
+      "fired": 116,
+      "fired_annotated": 46,
+      "precision": 0.39655172413793105,
+      "qualifies": false,
+      "recall": 0.9583333333333334,
+      "threshold": -3.2067041397094727
+    },
+    {
+      "coverage": 0.30077120822622105,
+      "fired": 117,
+      "fired_annotated": 46,
+      "precision": 0.39316239316239315,
+      "qualifies": false,
+      "recall": 0.9583333333333334,
+      "threshold": -3.2092771530151367
+    },
+    {
+      "coverage": 0.3033419023136247,
+      "fired": 118,
+      "fired_annotated": 46,
+      "precision": 0.3898305084745763,
+      "qualifies": false,
+      "recall": 0.9583333333333334,
+      "threshold": -3.2746710777282715
+    },
+    {
+      "coverage": 0.3059125964010283,
+      "fired": 119,
+      "fired_annotated": 46,
+      "precision": 0.3865546218487395,
+      "qualifies": false,
+      "recall": 0.9583333333333334,
+      "threshold": -3.2874627113342285
+    },
+    {
+      "coverage": 0.30848329048843187,
+      "fired": 120,
+      "fired_annotated": 46,
+      "precision": 0.38333333333333336,
+      "qualifies": false,
+      "recall": 0.9583333333333334,
+      "threshold": -3.289198398590088
+    },
+    {
+      "coverage": 0.3110539845758355,
+      "fired": 121,
+      "fired_annotated": 46,
+      "precision": 0.38016528925619836,
+      "qualifies": false,
+      "recall": 0.9583333333333334,
+      "threshold": -3.291215419769287
+    },
+    {
+      "coverage": 0.31362467866323906,
+      "fired": 122,
+      "fired_annotated": 47,
+      "precision": 0.38524590163934425,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.3001561164855957
+    },
+    {
+      "coverage": 0.3161953727506427,
+      "fired": 123,
+      "fired_annotated": 47,
+      "precision": 0.3821138211382114,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.335970878601074
+    },
+    {
+      "coverage": 0.31876606683804626,
+      "fired": 124,
+      "fired_annotated": 47,
+      "precision": 0.3790322580645161,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.346513032913208
+    },
+    {
+      "coverage": 0.3213367609254499,
+      "fired": 125,
+      "fired_annotated": 47,
+      "precision": 0.376,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.3582589626312256
+    },
+    {
+      "coverage": 0.32390745501285345,
+      "fired": 126,
+      "fired_annotated": 47,
+      "precision": 0.373015873015873,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.3682022094726562
+    },
+    {
+      "coverage": 0.3264781491002571,
+      "fired": 127,
+      "fired_annotated": 47,
+      "precision": 0.3700787401574803,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.4829626083374023
+    },
+    {
+      "coverage": 0.32904884318766064,
+      "fired": 128,
+      "fired_annotated": 47,
+      "precision": 0.3671875,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.5203583240509033
+    },
+    {
+      "coverage": 0.33161953727506427,
+      "fired": 129,
+      "fired_annotated": 47,
+      "precision": 0.3643410852713178,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.5241637229919434
+    },
+    {
+      "coverage": 0.3341902313624679,
+      "fired": 130,
+      "fired_annotated": 47,
+      "precision": 0.36153846153846153,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.5648305416107178
+    },
+    {
+      "coverage": 0.33676092544987146,
+      "fired": 131,
+      "fired_annotated": 47,
+      "precision": 0.35877862595419846,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.5776805877685547
+    },
+    {
+      "coverage": 0.3393316195372751,
+      "fired": 132,
+      "fired_annotated": 47,
+      "precision": 0.3560606060606061,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.589583396911621
+    },
+    {
+      "coverage": 0.34190231362467866,
+      "fired": 133,
+      "fired_annotated": 47,
+      "precision": 0.3533834586466165,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.631686210632324
+    },
+    {
+      "coverage": 0.3444730077120823,
+      "fired": 134,
+      "fired_annotated": 47,
+      "precision": 0.35074626865671643,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.6436052322387695
+    },
+    {
+      "coverage": 0.34704370179948585,
+      "fired": 135,
+      "fired_annotated": 47,
+      "precision": 0.34814814814814815,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.694575309753418
+    },
+    {
+      "coverage": 0.3496143958868895,
+      "fired": 136,
+      "fired_annotated": 47,
+      "precision": 0.34558823529411764,
+      "qualifies": false,
+      "recall": 0.9791666666666666,
+      "threshold": -3.702699899673462
+    },
+    {
+      "coverage": 0.35218508997429304,
+      "fired": 137,
+      "fired_annotated": 48,
+      "precision": 0.35036496350364965,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -3.7959072589874268
+    },
+    {
+      "coverage": 0.35475578406169667,
+      "fired": 138,
+      "fired_annotated": 48,
+      "precision": 0.34782608695652173,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -3.8123934268951416
+    },
+    {
+      "coverage": 0.35732647814910024,
+      "fired": 139,
+      "fired_annotated": 48,
+      "precision": 0.34532374100719426,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -3.831613063812256
+    },
+    {
+      "coverage": 0.35989717223650386,
+      "fired": 140,
+      "fired_annotated": 48,
+      "precision": 0.34285714285714286,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -3.8565030097961426
+    },
+    {
+      "coverage": 0.36246786632390743,
+      "fired": 141,
+      "fired_annotated": 48,
+      "precision": 0.3404255319148936,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -3.879894971847534
+    },
+    {
+      "coverage": 0.36503856041131105,
+      "fired": 142,
+      "fired_annotated": 48,
+      "precision": 0.3380281690140845,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -3.905743360519409
+    },
+    {
+      "coverage": 0.3676092544987147,
+      "fired": 143,
+      "fired_annotated": 48,
+      "precision": 0.3356643356643357,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -3.9442341327667236
+    },
+    {
+      "coverage": 0.37017994858611825,
+      "fired": 144,
+      "fired_annotated": 48,
+      "precision": 0.3333333333333333,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -3.9750702381134033
+    },
+    {
+      "coverage": 0.37275064267352187,
+      "fired": 145,
+      "fired_annotated": 48,
+      "precision": 0.3310344827586207,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -3.9880263805389404
+    },
+    {
+      "coverage": 0.37532133676092544,
+      "fired": 146,
+      "fired_annotated": 48,
+      "precision": 0.3287671232876712,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.0270891189575195
+    },
+    {
+      "coverage": 0.37789203084832906,
+      "fired": 147,
+      "fired_annotated": 48,
+      "precision": 0.32653061224489793,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.031274318695068
+    },
+    {
+      "coverage": 0.38046272493573263,
+      "fired": 148,
+      "fired_annotated": 48,
+      "precision": 0.32432432432432434,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.036843299865723
+    },
+    {
+      "coverage": 0.38303341902313626,
+      "fired": 149,
+      "fired_annotated": 48,
+      "precision": 0.3221476510067114,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.045724868774414
+    },
+    {
+      "coverage": 0.3856041131105398,
+      "fired": 150,
+      "fired_annotated": 48,
+      "precision": 0.32,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.102318286895752
+    },
+    {
+      "coverage": 0.38817480719794345,
+      "fired": 151,
+      "fired_annotated": 48,
+      "precision": 0.31788079470198677,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.119604110717773
+    },
+    {
+      "coverage": 0.390745501285347,
+      "fired": 152,
+      "fired_annotated": 48,
+      "precision": 0.3157894736842105,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.122441291809082
+    },
+    {
+      "coverage": 0.39331619537275064,
+      "fired": 153,
+      "fired_annotated": 48,
+      "precision": 0.3137254901960784,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.187355041503906
+    },
+    {
+      "coverage": 0.39588688946015427,
+      "fired": 154,
+      "fired_annotated": 48,
+      "precision": 0.3116883116883117,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.226456165313721
+    },
+    {
+      "coverage": 0.39845758354755784,
+      "fired": 155,
+      "fired_annotated": 48,
+      "precision": 0.3096774193548387,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.231930732727051
+    },
+    {
+      "coverage": 0.40102827763496146,
+      "fired": 156,
+      "fired_annotated": 48,
+      "precision": 0.3076923076923077,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.295168876647949
+    },
+    {
+      "coverage": 0.40359897172236503,
+      "fired": 157,
+      "fired_annotated": 48,
+      "precision": 0.3057324840764331,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.297714710235596
+    },
+    {
+      "coverage": 0.40616966580976865,
+      "fired": 158,
+      "fired_annotated": 48,
+      "precision": 0.3037974683544304,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.317766189575195
+    },
+    {
+      "coverage": 0.4087403598971722,
+      "fired": 159,
+      "fired_annotated": 48,
+      "precision": 0.3018867924528302,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.32628870010376
+    },
+    {
+      "coverage": 0.41131105398457585,
+      "fired": 160,
+      "fired_annotated": 48,
+      "precision": 0.3,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.333554267883301
+    },
+    {
+      "coverage": 0.4138817480719794,
+      "fired": 161,
+      "fired_annotated": 48,
+      "precision": 0.2981366459627329,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.379206657409668
+    },
+    {
+      "coverage": 0.41645244215938304,
+      "fired": 162,
+      "fired_annotated": 48,
+      "precision": 0.2962962962962963,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.412167072296143
+    },
+    {
+      "coverage": 0.4190231362467866,
+      "fired": 163,
+      "fired_annotated": 48,
+      "precision": 0.294478527607362,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.415788173675537
+    },
+    {
+      "coverage": 0.42159383033419023,
+      "fired": 164,
+      "fired_annotated": 48,
+      "precision": 0.2926829268292683,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.448775768280029
+    },
+    {
+      "coverage": 0.4241645244215938,
+      "fired": 165,
+      "fired_annotated": 48,
+      "precision": 0.2909090909090909,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.482199668884277
+    },
+    {
+      "coverage": 0.4267352185089974,
+      "fired": 166,
+      "fired_annotated": 48,
+      "precision": 0.2891566265060241,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.547463893890381
+    },
+    {
+      "coverage": 0.42930591259640105,
+      "fired": 167,
+      "fired_annotated": 48,
+      "precision": 0.2874251497005988,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.604405403137207
+    },
+    {
+      "coverage": 0.4318766066838046,
+      "fired": 168,
+      "fired_annotated": 48,
+      "precision": 0.2857142857142857,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.609681129455566
+    },
+    {
+      "coverage": 0.43444730077120824,
+      "fired": 169,
+      "fired_annotated": 48,
+      "precision": 0.28402366863905326,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.693840503692627
+    },
+    {
+      "coverage": 0.4370179948586118,
+      "fired": 170,
+      "fired_annotated": 48,
+      "precision": 0.2823529411764706,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.702835559844971
+    },
+    {
+      "coverage": 0.43958868894601544,
+      "fired": 171,
+      "fired_annotated": 48,
+      "precision": 0.2807017543859649,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.714816570281982
+    },
+    {
+      "coverage": 0.442159383033419,
+      "fired": 172,
+      "fired_annotated": 48,
+      "precision": 0.27906976744186046,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.75437068939209
+    },
+    {
+      "coverage": 0.44473007712082263,
+      "fired": 173,
+      "fired_annotated": 48,
+      "precision": 0.2774566473988439,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.77578067779541
+    },
+    {
+      "coverage": 0.4473007712082262,
+      "fired": 174,
+      "fired_annotated": 48,
+      "precision": 0.27586206896551724,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.7927093505859375
+    },
+    {
+      "coverage": 0.4498714652956298,
+      "fired": 175,
+      "fired_annotated": 48,
+      "precision": 0.2742857142857143,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.815667152404785
+    },
+    {
+      "coverage": 0.4524421593830334,
+      "fired": 176,
+      "fired_annotated": 48,
+      "precision": 0.2727272727272727,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.820034980773926
+    },
+    {
+      "coverage": 0.455012853470437,
+      "fired": 177,
+      "fired_annotated": 48,
+      "precision": 0.2711864406779661,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.83195161819458
+    },
+    {
+      "coverage": 0.45758354755784064,
+      "fired": 178,
+      "fired_annotated": 48,
+      "precision": 0.2696629213483146,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.843968391418457
+    },
+    {
+      "coverage": 0.4601542416452442,
+      "fired": 179,
+      "fired_annotated": 48,
+      "precision": 0.2681564245810056,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.862837791442871
+    },
+    {
+      "coverage": 0.46272493573264784,
+      "fired": 180,
+      "fired_annotated": 48,
+      "precision": 0.26666666666666666,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.867095947265625
+    },
+    {
+      "coverage": 0.4652956298200514,
+      "fired": 181,
+      "fired_annotated": 48,
+      "precision": 0.26519337016574585,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.879467487335205
+    },
+    {
+      "coverage": 0.46786632390745503,
+      "fired": 182,
+      "fired_annotated": 48,
+      "precision": 0.26373626373626374,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.881593704223633
+    },
+    {
+      "coverage": 0.4704370179948586,
+      "fired": 183,
+      "fired_annotated": 48,
+      "precision": 0.26229508196721313,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.8836870193481445
+    },
+    {
+      "coverage": 0.4730077120822622,
+      "fired": 184,
+      "fired_annotated": 48,
+      "precision": 0.2608695652173913,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.937622547149658
+    },
+    {
+      "coverage": 0.4755784061696658,
+      "fired": 185,
+      "fired_annotated": 48,
+      "precision": 0.2594594594594595,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.950119972229004
+    },
+    {
+      "coverage": 0.4781491002570694,
+      "fired": 186,
+      "fired_annotated": 48,
+      "precision": 0.25806451612903225,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.954222679138184
+    },
+    {
+      "coverage": 0.480719794344473,
+      "fired": 187,
+      "fired_annotated": 48,
+      "precision": 0.25668449197860965,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.960894584655762
+    },
+    {
+      "coverage": 0.4832904884318766,
+      "fired": 188,
+      "fired_annotated": 48,
+      "precision": 0.2553191489361702,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -4.967109680175781
+    },
+    {
+      "coverage": 0.48586118251928023,
+      "fired": 189,
+      "fired_annotated": 48,
+      "precision": 0.25396825396825395,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.041062831878662
+    },
+    {
+      "coverage": 0.4884318766066838,
+      "fired": 190,
+      "fired_annotated": 48,
+      "precision": 0.25263157894736843,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.043621063232422
+    },
+    {
+      "coverage": 0.4910025706940874,
+      "fired": 191,
+      "fired_annotated": 48,
+      "precision": 0.2513089005235602,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.064786434173584
+    },
+    {
+      "coverage": 0.493573264781491,
+      "fired": 192,
+      "fired_annotated": 48,
+      "precision": 0.25,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.073014259338379
+    },
+    {
+      "coverage": 0.4961439588688946,
+      "fired": 193,
+      "fired_annotated": 48,
+      "precision": 0.24870466321243523,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.105498313903809
+    },
+    {
+      "coverage": 0.4987146529562982,
+      "fired": 194,
+      "fired_annotated": 48,
+      "precision": 0.24742268041237114,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.120865345001221
+    },
+    {
+      "coverage": 0.5012853470437018,
+      "fired": 195,
+      "fired_annotated": 48,
+      "precision": 0.24615384615384617,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.128147602081299
+    },
+    {
+      "coverage": 0.5038560411311054,
+      "fired": 196,
+      "fired_annotated": 48,
+      "precision": 0.24489795918367346,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.143732070922852
+    },
+    {
+      "coverage": 0.506426735218509,
+      "fired": 197,
+      "fired_annotated": 48,
+      "precision": 0.2436548223350254,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.184119701385498
+    },
+    {
+      "coverage": 0.5089974293059126,
+      "fired": 198,
+      "fired_annotated": 48,
+      "precision": 0.24242424242424243,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.2171759605407715
+    },
+    {
+      "coverage": 0.5115681233933161,
+      "fired": 199,
+      "fired_annotated": 48,
+      "precision": 0.24120603015075376,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.2691650390625
+    },
+    {
+      "coverage": 0.5141388174807198,
+      "fired": 200,
+      "fired_annotated": 48,
+      "precision": 0.24,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.290137767791748
+    },
+    {
+      "coverage": 0.5167095115681234,
+      "fired": 201,
+      "fired_annotated": 48,
+      "precision": 0.23880597014925373,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.384807586669922
+    },
+    {
+      "coverage": 0.519280205655527,
+      "fired": 202,
+      "fired_annotated": 48,
+      "precision": 0.2376237623762376,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.4166765213012695
+    },
+    {
+      "coverage": 0.5218508997429306,
+      "fired": 203,
+      "fired_annotated": 48,
+      "precision": 0.23645320197044334,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.420112609863281
+    },
+    {
+      "coverage": 0.5244215938303342,
+      "fired": 204,
+      "fired_annotated": 48,
+      "precision": 0.23529411764705882,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.421095371246338
+    },
+    {
+      "coverage": 0.5269922879177378,
+      "fired": 205,
+      "fired_annotated": 48,
+      "precision": 0.23414634146341465,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.425721168518066
+    },
+    {
+      "coverage": 0.5295629820051414,
+      "fired": 206,
+      "fired_annotated": 48,
+      "precision": 0.23300970873786409,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.462926864624023
+    },
+    {
+      "coverage": 0.532133676092545,
+      "fired": 207,
+      "fired_annotated": 48,
+      "precision": 0.2318840579710145,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.496156692504883
+    },
+    {
+      "coverage": 0.5347043701799485,
+      "fired": 208,
+      "fired_annotated": 48,
+      "precision": 0.23076923076923078,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.503256797790527
+    },
+    {
+      "coverage": 0.5372750642673522,
+      "fired": 209,
+      "fired_annotated": 48,
+      "precision": 0.22966507177033493,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.522964954376221
+    },
+    {
+      "coverage": 0.5398457583547558,
+      "fired": 210,
+      "fired_annotated": 48,
+      "precision": 0.22857142857142856,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.539101600646973
+    },
+    {
+      "coverage": 0.5424164524421594,
+      "fired": 211,
+      "fired_annotated": 48,
+      "precision": 0.22748815165876776,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.544574737548828
+    },
+    {
+      "coverage": 0.5449871465295629,
+      "fired": 212,
+      "fired_annotated": 48,
+      "precision": 0.22641509433962265,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.577300548553467
+    },
+    {
+      "coverage": 0.5475578406169666,
+      "fired": 213,
+      "fired_annotated": 48,
+      "precision": 0.22535211267605634,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.593906879425049
+    },
+    {
+      "coverage": 0.5501285347043702,
+      "fired": 214,
+      "fired_annotated": 48,
+      "precision": 0.22429906542056074,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.602803707122803
+    },
+    {
+      "coverage": 0.5526992287917738,
+      "fired": 215,
+      "fired_annotated": 48,
+      "precision": 0.22325581395348837,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.618516445159912
+    },
+    {
+      "coverage": 0.5552699228791774,
+      "fired": 216,
+      "fired_annotated": 48,
+      "precision": 0.2222222222222222,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.637895584106445
+    },
+    {
+      "coverage": 0.5578406169665809,
+      "fired": 217,
+      "fired_annotated": 48,
+      "precision": 0.22119815668202766,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.638278961181641
+    },
+    {
+      "coverage": 0.5604113110539846,
+      "fired": 218,
+      "fired_annotated": 48,
+      "precision": 0.22018348623853212,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.648773670196533
+    },
+    {
+      "coverage": 0.5629820051413882,
+      "fired": 219,
+      "fired_annotated": 48,
+      "precision": 0.2191780821917808,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.6539387702941895
+    },
+    {
+      "coverage": 0.5655526992287918,
+      "fired": 220,
+      "fired_annotated": 48,
+      "precision": 0.21818181818181817,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.687623500823975
+    },
+    {
+      "coverage": 0.5681233933161953,
+      "fired": 221,
+      "fired_annotated": 48,
+      "precision": 0.2171945701357466,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.702399730682373
+    },
+    {
+      "coverage": 0.570694087403599,
+      "fired": 222,
+      "fired_annotated": 48,
+      "precision": 0.21621621621621623,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.710918426513672
+    },
+    {
+      "coverage": 0.5732647814910026,
+      "fired": 223,
+      "fired_annotated": 48,
+      "precision": 0.21524663677130046,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.736742973327637
+    },
+    {
+      "coverage": 0.5758354755784062,
+      "fired": 224,
+      "fired_annotated": 48,
+      "precision": 0.21428571428571427,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.7393364906311035
+    },
+    {
+      "coverage": 0.5784061696658098,
+      "fired": 225,
+      "fired_annotated": 48,
+      "precision": 0.21333333333333335,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.742341041564941
+    },
+    {
+      "coverage": 0.5809768637532133,
+      "fired": 226,
+      "fired_annotated": 48,
+      "precision": 0.21238938053097345,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.750255584716797
+    },
+    {
+      "coverage": 0.583547557840617,
+      "fired": 227,
+      "fired_annotated": 48,
+      "precision": 0.21145374449339208,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.769721031188965
+    },
+    {
+      "coverage": 0.5861182519280206,
+      "fired": 228,
+      "fired_annotated": 48,
+      "precision": 0.21052631578947367,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.788343906402588
+    },
+    {
+      "coverage": 0.5886889460154242,
+      "fired": 229,
+      "fired_annotated": 48,
+      "precision": 0.2096069868995633,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.842391490936279
+    },
+    {
+      "coverage": 0.5912596401028277,
+      "fired": 230,
+      "fired_annotated": 48,
+      "precision": 0.20869565217391303,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.860574245452881
+    },
+    {
+      "coverage": 0.5938303341902313,
+      "fired": 231,
+      "fired_annotated": 48,
+      "precision": 0.2077922077922078,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.86260461807251
+    },
+    {
+      "coverage": 0.596401028277635,
+      "fired": 232,
+      "fired_annotated": 48,
+      "precision": 0.20689655172413793,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.882379055023193
+    },
+    {
+      "coverage": 0.5989717223650386,
+      "fired": 233,
+      "fired_annotated": 48,
+      "precision": 0.20600858369098712,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.909419059753418
+    },
+    {
+      "coverage": 0.6015424164524421,
+      "fired": 234,
+      "fired_annotated": 48,
+      "precision": 0.20512820512820512,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.911398887634277
+    },
+    {
+      "coverage": 0.6041131105398457,
+      "fired": 235,
+      "fired_annotated": 48,
+      "precision": 0.20425531914893616,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.91603422164917
+    },
+    {
+      "coverage": 0.6066838046272494,
+      "fired": 236,
+      "fired_annotated": 48,
+      "precision": 0.2033898305084746,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.9205169677734375
+    },
+    {
+      "coverage": 0.609254498714653,
+      "fired": 237,
+      "fired_annotated": 48,
+      "precision": 0.20253164556962025,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.939335346221924
+    },
+    {
+      "coverage": 0.6118251928020566,
+      "fired": 238,
+      "fired_annotated": 48,
+      "precision": 0.20168067226890757,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.944082260131836
+    },
+    {
+      "coverage": 0.6143958868894601,
+      "fired": 239,
+      "fired_annotated": 48,
+      "precision": 0.200836820083682,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.958856582641602
+    },
+    {
+      "coverage": 0.6169665809768637,
+      "fired": 240,
+      "fired_annotated": 48,
+      "precision": 0.2,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.960138320922852
+    },
+    {
+      "coverage": 0.6195372750642674,
+      "fired": 241,
+      "fired_annotated": 48,
+      "precision": 0.1991701244813278,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.96120548248291
+    },
+    {
+      "coverage": 0.622107969151671,
+      "fired": 242,
+      "fired_annotated": 48,
+      "precision": 0.19834710743801653,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.995591163635254
+    },
+    {
+      "coverage": 0.6246786632390745,
+      "fired": 243,
+      "fired_annotated": 48,
+      "precision": 0.19753086419753085,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -5.997044563293457
+    },
+    {
+      "coverage": 0.6272493573264781,
+      "fired": 244,
+      "fired_annotated": 48,
+      "precision": 0.19672131147540983,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.004761219024658
+    },
+    {
+      "coverage": 0.6298200514138818,
+      "fired": 245,
+      "fired_annotated": 48,
+      "precision": 0.19591836734693877,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.048158645629883
+    },
+    {
+      "coverage": 0.6323907455012854,
+      "fired": 246,
+      "fired_annotated": 48,
+      "precision": 0.1951219512195122,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.11643648147583
+    },
+    {
+      "coverage": 0.6349614395886889,
+      "fired": 247,
+      "fired_annotated": 48,
+      "precision": 0.19433198380566802,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.119277000427246
+    },
+    {
+      "coverage": 0.6375321336760925,
+      "fired": 248,
+      "fired_annotated": 48,
+      "precision": 0.1935483870967742,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.1243896484375
+    },
+    {
+      "coverage": 0.6401028277634961,
+      "fired": 249,
+      "fired_annotated": 48,
+      "precision": 0.1927710843373494,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.131843566894531
+    },
+    {
+      "coverage": 0.6426735218508998,
+      "fired": 250,
+      "fired_annotated": 48,
+      "precision": 0.192,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.183762550354004
+    },
+    {
+      "coverage": 0.6452442159383034,
+      "fired": 251,
+      "fired_annotated": 48,
+      "precision": 0.19123505976095617,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.20362663269043
+    },
+    {
+      "coverage": 0.6478149100257069,
+      "fired": 252,
+      "fired_annotated": 48,
+      "precision": 0.19047619047619047,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.207880973815918
+    },
+    {
+      "coverage": 0.6503856041131105,
+      "fired": 253,
+      "fired_annotated": 48,
+      "precision": 0.18972332015810275,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.291609764099121
+    },
+    {
+      "coverage": 0.6529562982005142,
+      "fired": 254,
+      "fired_annotated": 48,
+      "precision": 0.1889763779527559,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.320955276489258
+    },
+    {
+      "coverage": 0.6555269922879178,
+      "fired": 255,
+      "fired_annotated": 48,
+      "precision": 0.18823529411764706,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.328425407409668
+    },
+    {
+      "coverage": 0.6580976863753213,
+      "fired": 256,
+      "fired_annotated": 48,
+      "precision": 0.1875,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.337374210357666
+    },
+    {
+      "coverage": 0.6606683804627249,
+      "fired": 257,
+      "fired_annotated": 48,
+      "precision": 0.1867704280155642,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.341080665588379
+    },
+    {
+      "coverage": 0.6632390745501285,
+      "fired": 258,
+      "fired_annotated": 48,
+      "precision": 0.18604651162790697,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.348916053771973
+    },
+    {
+      "coverage": 0.6658097686375322,
+      "fired": 259,
+      "fired_annotated": 48,
+      "precision": 0.18532818532818532,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.42501163482666
+    },
+    {
+      "coverage": 0.6683804627249358,
+      "fired": 260,
+      "fired_annotated": 48,
+      "precision": 0.18461538461538463,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.426329612731934
+    },
+    {
+      "coverage": 0.6709511568123393,
+      "fired": 261,
+      "fired_annotated": 48,
+      "precision": 0.1839080459770115,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.448727607727051
+    },
+    {
+      "coverage": 0.6735218508997429,
+      "fired": 262,
+      "fired_annotated": 48,
+      "precision": 0.183206106870229,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.48459529876709
+    },
+    {
+      "coverage": 0.6760925449871465,
+      "fired": 263,
+      "fired_annotated": 48,
+      "precision": 0.18250950570342206,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.496370315551758
+    },
+    {
+      "coverage": 0.6786632390745502,
+      "fired": 264,
+      "fired_annotated": 48,
+      "precision": 0.18181818181818182,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.4991044998168945
+    },
+    {
+      "coverage": 0.6812339331619537,
+      "fired": 265,
+      "fired_annotated": 48,
+      "precision": 0.1811320754716981,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.514965534210205
+    },
+    {
+      "coverage": 0.6838046272493573,
+      "fired": 266,
+      "fired_annotated": 48,
+      "precision": 0.18045112781954886,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.515999794006348
+    },
+    {
+      "coverage": 0.6863753213367609,
+      "fired": 267,
+      "fired_annotated": 48,
+      "precision": 0.1797752808988764,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.520736217498779
+    },
+    {
+      "coverage": 0.6889460154241646,
+      "fired": 268,
+      "fired_annotated": 48,
+      "precision": 0.1791044776119403,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.542859077453613
+    },
+    {
+      "coverage": 0.6915167095115681,
+      "fired": 269,
+      "fired_annotated": 48,
+      "precision": 0.17843866171003717,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.620986461639404
+    },
+    {
+      "coverage": 0.6940874035989717,
+      "fired": 270,
+      "fired_annotated": 48,
+      "precision": 0.17777777777777778,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.629804611206055
+    },
+    {
+      "coverage": 0.6966580976863753,
+      "fired": 271,
+      "fired_annotated": 48,
+      "precision": 0.17712177121771217,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.661587715148926
+    },
+    {
+      "coverage": 0.699228791773779,
+      "fired": 272,
+      "fired_annotated": 48,
+      "precision": 0.17647058823529413,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.671264171600342
+    },
+    {
+      "coverage": 0.7017994858611826,
+      "fired": 273,
+      "fired_annotated": 48,
+      "precision": 0.17582417582417584,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.67952823638916
+    },
+    {
+      "coverage": 0.7043701799485861,
+      "fired": 274,
+      "fired_annotated": 48,
+      "precision": 0.17518248175182483,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.681140899658203
+    },
+    {
+      "coverage": 0.7069408740359897,
+      "fired": 275,
+      "fired_annotated": 48,
+      "precision": 0.17454545454545456,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.746509552001953
+    },
+    {
+      "coverage": 0.7095115681233933,
+      "fired": 276,
+      "fired_annotated": 48,
+      "precision": 0.17391304347826086,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.775069236755371
+    },
+    {
+      "coverage": 0.712082262210797,
+      "fired": 277,
+      "fired_annotated": 48,
+      "precision": 0.17328519855595667,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.775543212890625
+    },
+    {
+      "coverage": 0.7146529562982005,
+      "fired": 278,
+      "fired_annotated": 48,
+      "precision": 0.17266187050359713,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.808759689331055
+    },
+    {
+      "coverage": 0.7172236503856041,
+      "fired": 279,
+      "fired_annotated": 48,
+      "precision": 0.17204301075268819,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.835528373718262
+    },
+    {
+      "coverage": 0.7197943444730077,
+      "fired": 280,
+      "fired_annotated": 48,
+      "precision": 0.17142857142857143,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.854922294616699
+    },
+    {
+      "coverage": 0.7223650385604113,
+      "fired": 281,
+      "fired_annotated": 48,
+      "precision": 0.1708185053380783,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.85532283782959
+    },
+    {
+      "coverage": 0.7249357326478149,
+      "fired": 282,
+      "fired_annotated": 48,
+      "precision": 0.1702127659574468,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.858166217803955
+    },
+    {
+      "coverage": 0.7275064267352185,
+      "fired": 283,
+      "fired_annotated": 48,
+      "precision": 0.1696113074204947,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.88347053527832
+    },
+    {
+      "coverage": 0.7300771208226221,
+      "fired": 284,
+      "fired_annotated": 48,
+      "precision": 0.16901408450704225,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.891885757446289
+    },
+    {
+      "coverage": 0.7326478149100257,
+      "fired": 285,
+      "fired_annotated": 48,
+      "precision": 0.16842105263157894,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.931293487548828
+    },
+    {
+      "coverage": 0.7352185089974294,
+      "fired": 286,
+      "fired_annotated": 48,
+      "precision": 0.16783216783216784,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.9423933029174805
+    },
+    {
+      "coverage": 0.7377892030848329,
+      "fired": 287,
+      "fired_annotated": 48,
+      "precision": 0.1672473867595819,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.9656982421875
+    },
+    {
+      "coverage": 0.7403598971722365,
+      "fired": 288,
+      "fired_annotated": 48,
+      "precision": 0.16666666666666666,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -6.989048004150391
+    },
+    {
+      "coverage": 0.7429305912596401,
+      "fired": 289,
+      "fired_annotated": 48,
+      "precision": 0.16608996539792387,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.032139778137207
+    },
+    {
+      "coverage": 0.7455012853470437,
+      "fired": 290,
+      "fired_annotated": 48,
+      "precision": 0.16551724137931034,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.084011077880859
+    },
+    {
+      "coverage": 0.7480719794344473,
+      "fired": 291,
+      "fired_annotated": 48,
+      "precision": 0.16494845360824742,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.125607013702393
+    },
+    {
+      "coverage": 0.7506426735218509,
+      "fired": 292,
+      "fired_annotated": 48,
+      "precision": 0.1643835616438356,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.156686782836914
+    },
+    {
+      "coverage": 0.7532133676092545,
+      "fired": 293,
+      "fired_annotated": 48,
+      "precision": 0.16382252559726962,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.15995979309082
+    },
+    {
+      "coverage": 0.7557840616966581,
+      "fired": 294,
+      "fired_annotated": 48,
+      "precision": 0.16326530612244897,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.193200588226318
+    },
+    {
+      "coverage": 0.7583547557840618,
+      "fired": 295,
+      "fired_annotated": 48,
+      "precision": 0.16271186440677965,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.260618209838867
+    },
+    {
+      "coverage": 0.7609254498714653,
+      "fired": 296,
+      "fired_annotated": 48,
+      "precision": 0.16216216216216217,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.292762756347656
+    },
+    {
+      "coverage": 0.7634961439588689,
+      "fired": 297,
+      "fired_annotated": 48,
+      "precision": 0.16161616161616163,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.337060928344727
+    },
+    {
+      "coverage": 0.7660668380462725,
+      "fired": 298,
+      "fired_annotated": 48,
+      "precision": 0.1610738255033557,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.337892532348633
+    },
+    {
+      "coverage": 0.7686375321336761,
+      "fired": 299,
+      "fired_annotated": 48,
+      "precision": 0.1605351170568562,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.342065811157227
+    },
+    {
+      "coverage": 0.7712082262210797,
+      "fired": 300,
+      "fired_annotated": 48,
+      "precision": 0.16,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.348316192626953
+    },
+    {
+      "coverage": 0.7737789203084833,
+      "fired": 301,
+      "fired_annotated": 48,
+      "precision": 0.15946843853820597,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.37123966217041
+    },
+    {
+      "coverage": 0.7763496143958869,
+      "fired": 302,
+      "fired_annotated": 48,
+      "precision": 0.15894039735099338,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.383262634277344
+    },
+    {
+      "coverage": 0.7789203084832905,
+      "fired": 303,
+      "fired_annotated": 48,
+      "precision": 0.15841584158415842,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.422215461730957
+    },
+    {
+      "coverage": 0.781491002570694,
+      "fired": 304,
+      "fired_annotated": 48,
+      "precision": 0.15789473684210525,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.44058084487915
+    },
+    {
+      "coverage": 0.7840616966580977,
+      "fired": 305,
+      "fired_annotated": 48,
+      "precision": 0.15737704918032788,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.455621242523193
+    },
+    {
+      "coverage": 0.7866323907455013,
+      "fired": 306,
+      "fired_annotated": 48,
+      "precision": 0.1568627450980392,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.458821773529053
+    },
+    {
+      "coverage": 0.7892030848329049,
+      "fired": 307,
+      "fired_annotated": 48,
+      "precision": 0.1563517915309446,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.472887992858887
+    },
+    {
+      "coverage": 0.7917737789203085,
+      "fired": 308,
+      "fired_annotated": 48,
+      "precision": 0.15584415584415584,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.488764762878418
+    },
+    {
+      "coverage": 0.794344473007712,
+      "fired": 309,
+      "fired_annotated": 48,
+      "precision": 0.1553398058252427,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.495809555053711
+    },
+    {
+      "coverage": 0.7969151670951157,
+      "fired": 310,
+      "fired_annotated": 48,
+      "precision": 0.15483870967741936,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.49664831161499
+    },
+    {
+      "coverage": 0.7994858611825193,
+      "fired": 311,
+      "fired_annotated": 48,
+      "precision": 0.15434083601286175,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.510915279388428
+    },
+    {
+      "coverage": 0.8020565552699229,
+      "fired": 312,
+      "fired_annotated": 48,
+      "precision": 0.15384615384615385,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.511154651641846
+    },
+    {
+      "coverage": 0.8046272493573264,
+      "fired": 313,
+      "fired_annotated": 48,
+      "precision": 0.15335463258785942,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.513317108154297
+    },
+    {
+      "coverage": 0.8071979434447301,
+      "fired": 314,
+      "fired_annotated": 48,
+      "precision": 0.15286624203821655,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.5560808181762695
+    },
+    {
+      "coverage": 0.8097686375321337,
+      "fired": 315,
+      "fired_annotated": 48,
+      "precision": 0.1523809523809524,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.573901653289795
+    },
+    {
+      "coverage": 0.8123393316195373,
+      "fired": 316,
+      "fired_annotated": 48,
+      "precision": 0.1518987341772152,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.575172424316406
+    },
+    {
+      "coverage": 0.8149100257069408,
+      "fired": 317,
+      "fired_annotated": 48,
+      "precision": 0.15141955835962145,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.576959609985352
+    },
+    {
+      "coverage": 0.8174807197943444,
+      "fired": 318,
+      "fired_annotated": 48,
+      "precision": 0.1509433962264151,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.608345985412598
+    },
+    {
+      "coverage": 0.8200514138817481,
+      "fired": 319,
+      "fired_annotated": 48,
+      "precision": 0.15047021943573669,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.630126953125
+    },
+    {
+      "coverage": 0.8226221079691517,
+      "fired": 320,
+      "fired_annotated": 48,
+      "precision": 0.15,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.638213157653809
+    },
+    {
+      "coverage": 0.8251928020565553,
+      "fired": 321,
+      "fired_annotated": 48,
+      "precision": 0.14953271028037382,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.639840126037598
+    },
+    {
+      "coverage": 0.8277634961439588,
+      "fired": 322,
+      "fired_annotated": 48,
+      "precision": 0.14906832298136646,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.6454925537109375
+    },
+    {
+      "coverage": 0.8303341902313625,
+      "fired": 323,
+      "fired_annotated": 48,
+      "precision": 0.14860681114551083,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.726512908935547
+    },
+    {
+      "coverage": 0.8329048843187661,
+      "fired": 324,
+      "fired_annotated": 48,
+      "precision": 0.14814814814814814,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.771072864532471
+    },
+    {
+      "coverage": 0.8354755784061697,
+      "fired": 325,
+      "fired_annotated": 48,
+      "precision": 0.1476923076923077,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.771620750427246
+    },
+    {
+      "coverage": 0.8380462724935732,
+      "fired": 326,
+      "fired_annotated": 48,
+      "precision": 0.147239263803681,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.79294490814209
+    },
+    {
+      "coverage": 0.8406169665809768,
+      "fired": 327,
+      "fired_annotated": 48,
+      "precision": 0.14678899082568808,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.843163967132568
+    },
+    {
+      "coverage": 0.8431876606683805,
+      "fired": 328,
+      "fired_annotated": 48,
+      "precision": 0.14634146341463414,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.868285179138184
+    },
+    {
+      "coverage": 0.8457583547557841,
+      "fired": 329,
+      "fired_annotated": 48,
+      "precision": 0.1458966565349544,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.875007629394531
+    },
+    {
+      "coverage": 0.8483290488431876,
+      "fired": 330,
+      "fired_annotated": 48,
+      "precision": 0.14545454545454545,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.881394386291504
+    },
+    {
+      "coverage": 0.8508997429305912,
+      "fired": 331,
+      "fired_annotated": 48,
+      "precision": 0.14501510574018128,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.889927864074707
+    },
+    {
+      "coverage": 0.8534704370179949,
+      "fired": 332,
+      "fired_annotated": 48,
+      "precision": 0.14457831325301204,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.92368221282959
+    },
+    {
+      "coverage": 0.8560411311053985,
+      "fired": 333,
+      "fired_annotated": 48,
+      "precision": 0.14414414414414414,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.978486061096191
+    },
+    {
+      "coverage": 0.8586118251928021,
+      "fired": 334,
+      "fired_annotated": 48,
+      "precision": 0.1437125748502994,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -7.9982805252075195
+    },
+    {
+      "coverage": 0.8611825192802056,
+      "fired": 335,
+      "fired_annotated": 48,
+      "precision": 0.14328358208955225,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.045191764831543
+    },
+    {
+      "coverage": 0.8637532133676092,
+      "fired": 336,
+      "fired_annotated": 48,
+      "precision": 0.14285714285714285,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.156545639038086
+    },
+    {
+      "coverage": 0.8663239074550129,
+      "fired": 337,
+      "fired_annotated": 48,
+      "precision": 0.142433234421365,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.16712474822998
+    },
+    {
+      "coverage": 0.8688946015424165,
+      "fired": 338,
+      "fired_annotated": 48,
+      "precision": 0.14201183431952663,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.175697326660156
+    },
+    {
+      "coverage": 0.87146529562982,
+      "fired": 339,
+      "fired_annotated": 48,
+      "precision": 0.1415929203539823,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.185184478759766
+    },
+    {
+      "coverage": 0.8740359897172236,
+      "fired": 340,
+      "fired_annotated": 48,
+      "precision": 0.1411764705882353,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.20136547088623
+    },
+    {
+      "coverage": 0.8766066838046273,
+      "fired": 341,
+      "fired_annotated": 48,
+      "precision": 0.14076246334310852,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.202994346618652
+    },
+    {
+      "coverage": 0.8791773778920309,
+      "fired": 342,
+      "fired_annotated": 48,
+      "precision": 0.14035087719298245,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.218015670776367
+    },
+    {
+      "coverage": 0.8817480719794345,
+      "fired": 343,
+      "fired_annotated": 48,
+      "precision": 0.13994169096209913,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.261259078979492
+    },
+    {
+      "coverage": 0.884318766066838,
+      "fired": 344,
+      "fired_annotated": 48,
+      "precision": 0.13953488372093023,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.273872375488281
+    },
+    {
+      "coverage": 0.8868894601542416,
+      "fired": 345,
+      "fired_annotated": 48,
+      "precision": 0.1391304347826087,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.315584182739258
+    },
+    {
+      "coverage": 0.8894601542416453,
+      "fired": 346,
+      "fired_annotated": 48,
+      "precision": 0.13872832369942195,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.356706619262695
+    },
+    {
+      "coverage": 0.8920308483290489,
+      "fired": 347,
+      "fired_annotated": 48,
+      "precision": 0.138328530259366,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.363540649414062
+    },
+    {
+      "coverage": 0.8946015424164524,
+      "fired": 348,
+      "fired_annotated": 48,
+      "precision": 0.13793103448275862,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.417569160461426
+    },
+    {
+      "coverage": 0.897172236503856,
+      "fired": 349,
+      "fired_annotated": 48,
+      "precision": 0.13753581661891118,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.418529510498047
+    },
+    {
+      "coverage": 0.8997429305912596,
+      "fired": 350,
+      "fired_annotated": 48,
+      "precision": 0.13714285714285715,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.460830688476562
+    },
+    {
+      "coverage": 0.9023136246786633,
+      "fired": 351,
+      "fired_annotated": 48,
+      "precision": 0.13675213675213677,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.529739379882812
+    },
+    {
+      "coverage": 0.9048843187660668,
+      "fired": 352,
+      "fired_annotated": 48,
+      "precision": 0.13636363636363635,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.578559875488281
+    },
+    {
+      "coverage": 0.9074550128534704,
+      "fired": 353,
+      "fired_annotated": 48,
+      "precision": 0.1359773371104816,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.582277297973633
+    },
+    {
+      "coverage": 0.910025706940874,
+      "fired": 354,
+      "fired_annotated": 48,
+      "precision": 0.13559322033898305,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.621674537658691
+    },
+    {
+      "coverage": 0.9125964010282777,
+      "fired": 355,
+      "fired_annotated": 48,
+      "precision": 0.1352112676056338,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.646174430847168
+    },
+    {
+      "coverage": 0.9151670951156813,
+      "fired": 356,
+      "fired_annotated": 48,
+      "precision": 0.1348314606741573,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.66274642944336
+    },
+    {
+      "coverage": 0.9177377892030848,
+      "fired": 357,
+      "fired_annotated": 48,
+      "precision": 0.13445378151260504,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.663585662841797
+    },
+    {
+      "coverage": 0.9203084832904884,
+      "fired": 358,
+      "fired_annotated": 48,
+      "precision": 0.1340782122905028,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.804372787475586
+    },
+    {
+      "coverage": 0.922879177377892,
+      "fired": 359,
+      "fired_annotated": 48,
+      "precision": 0.13370473537604458,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.82131576538086
+    },
+    {
+      "coverage": 0.9254498714652957,
+      "fired": 360,
+      "fired_annotated": 48,
+      "precision": 0.13333333333333333,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.86976432800293
+    },
+    {
+      "coverage": 0.9280205655526992,
+      "fired": 361,
+      "fired_annotated": 48,
+      "precision": 0.1329639889196676,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.908863067626953
+    },
+    {
+      "coverage": 0.9305912596401028,
+      "fired": 362,
+      "fired_annotated": 48,
+      "precision": 0.13259668508287292,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -8.97006607055664
+    },
+    {
+      "coverage": 0.9331619537275064,
+      "fired": 363,
+      "fired_annotated": 48,
+      "precision": 0.1322314049586777,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.012378692626953
+    },
+    {
+      "coverage": 0.9357326478149101,
+      "fired": 364,
+      "fired_annotated": 48,
+      "precision": 0.13186813186813187,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.121320724487305
+    },
+    {
+      "coverage": 0.9383033419023136,
+      "fired": 365,
+      "fired_annotated": 48,
+      "precision": 0.13150684931506848,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.155250549316406
+    },
+    {
+      "coverage": 0.9408740359897172,
+      "fired": 366,
+      "fired_annotated": 48,
+      "precision": 0.13114754098360656,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.164268493652344
+    },
+    {
+      "coverage": 0.9434447300771208,
+      "fired": 367,
+      "fired_annotated": 48,
+      "precision": 0.1307901907356948,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.218400955200195
+    },
+    {
+      "coverage": 0.9460154241645244,
+      "fired": 368,
+      "fired_annotated": 48,
+      "precision": 0.13043478260869565,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.241028785705566
+    },
+    {
+      "coverage": 0.9485861182519281,
+      "fired": 369,
+      "fired_annotated": 48,
+      "precision": 0.13008130081300814,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.281815528869629
+    },
+    {
+      "coverage": 0.9511568123393316,
+      "fired": 370,
+      "fired_annotated": 48,
+      "precision": 0.12972972972972974,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.375946044921875
+    },
+    {
+      "coverage": 0.9537275064267352,
+      "fired": 371,
+      "fired_annotated": 48,
+      "precision": 0.1293800539083558,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.405374526977539
+    },
+    {
+      "coverage": 0.9562982005141388,
+      "fired": 372,
+      "fired_annotated": 48,
+      "precision": 0.12903225806451613,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.410057067871094
+    },
+    {
+      "coverage": 0.9588688946015425,
+      "fired": 373,
+      "fired_annotated": 48,
+      "precision": 0.128686327077748,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.45875358581543
+    },
+    {
+      "coverage": 0.961439588688946,
+      "fired": 374,
+      "fired_annotated": 48,
+      "precision": 0.12834224598930483,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.459625244140625
+    },
+    {
+      "coverage": 0.9640102827763496,
+      "fired": 375,
+      "fired_annotated": 48,
+      "precision": 0.128,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.463708877563477
+    },
+    {
+      "coverage": 0.9665809768637532,
+      "fired": 376,
+      "fired_annotated": 48,
+      "precision": 0.1276595744680851,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.54426383972168
+    },
+    {
+      "coverage": 0.9691516709511568,
+      "fired": 377,
+      "fired_annotated": 48,
+      "precision": 0.1273209549071618,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.58310317993164
+    },
+    {
+      "coverage": 0.9717223650385605,
+      "fired": 378,
+      "fired_annotated": 48,
+      "precision": 0.12698412698412698,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.682880401611328
+    },
+    {
+      "coverage": 0.974293059125964,
+      "fired": 379,
+      "fired_annotated": 48,
+      "precision": 0.1266490765171504,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.76780891418457
+    },
+    {
+      "coverage": 0.9768637532133676,
+      "fired": 380,
+      "fired_annotated": 48,
+      "precision": 0.12631578947368421,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.780046463012695
+    },
+    {
+      "coverage": 0.9794344473007712,
+      "fired": 381,
+      "fired_annotated": 48,
+      "precision": 0.12598425196850394,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.797404289245605
+    },
+    {
+      "coverage": 0.9820051413881749,
+      "fired": 382,
+      "fired_annotated": 48,
+      "precision": 0.1256544502617801,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -9.809276580810547
+    },
+    {
+      "coverage": 0.9845758354755784,
+      "fired": 383,
+      "fired_annotated": 48,
+      "precision": 0.12532637075718014,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -10.003801345825195
+    },
+    {
+      "coverage": 0.987146529562982,
+      "fired": 384,
+      "fired_annotated": 48,
+      "precision": 0.125,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -10.10065746307373
+    },
+    {
+      "coverage": 0.9897172236503856,
+      "fired": 385,
+      "fired_annotated": 48,
+      "precision": 0.12467532467532468,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -10.101397514343262
+    },
+    {
+      "coverage": 0.9922879177377892,
+      "fired": 386,
+      "fired_annotated": 48,
+      "precision": 0.12435233160621761,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -10.116334915161133
+    },
+    {
+      "coverage": 0.9948586118251928,
+      "fired": 387,
+      "fired_annotated": 48,
+      "precision": 0.12403100775193798,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -10.131677627563477
+    },
+    {
+      "coverage": 0.9974293059125964,
+      "fired": 388,
+      "fired_annotated": 48,
+      "precision": 0.12371134020618557,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -10.380779266357422
+    },
+    {
+      "coverage": 1.0,
+      "fired": 389,
+      "fired_annotated": 48,
+      "precision": 0.12339331619537275,
+      "qualifies": false,
+      "recall": 1.0,
+      "threshold": -10.676005363464355
+    }
+  ],
+  "training": {
+    "annotation_positive_rows_in_taxonomy_order": [
+      2448,
+      2970,
+      860,
+      924,
+      968,
+      432
+    ],
+    "cv_folds": 3,
+    "cv_seed": 17,
+    "feature_rows": 5560,
+    "final_solver": {
+      "iteration_cap_reached": false,
+      "iterations": 311,
+      "max_gradient": 0.000023061216779751703,
+      "objective": 0.16001078486442566,
+      "regularization": 0.01
+    },
+    "line_search": "strong_wolfe",
+    "max_iter": 400,
+    "photos": 2780,
+    "regularizations": [
+      0.0001,
+      0.01,
+      1.0
+    ],
+    "selection": "macro-AUROC, strongest L2 on ties"
+  },
+  "probe_sha256": "1b1c2cfca31d2f84e0889e895e556daac1b2f88a2e96dfbe10665b9a05bda7b8",
+  "lock_sha256": "10da8d8807114be14b8175b0d44357f7cf1ec64f5a534ba0649be03202b27468",
+  "protocol_sha256": "c3968880e15d2300b69aa21e94f2e5dfb899427f543109eb8a7187fbb3e02c01"
+}
