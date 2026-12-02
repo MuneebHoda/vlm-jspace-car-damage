@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from tool.tabs import TabSpec
 
-from .evidence import dictionary_search, published, replay
+from .evidence import dictionary_search, published, replay, showcase
 
 STATIC_DIR = Path(__file__).parent / "static"
 router = APIRouter()
@@ -17,8 +17,11 @@ def index() -> FileResponse:
 
 
 @router.get("/api/evidence")
-def evidence() -> JSONResponse:
+def evidence(mode: str = "replay") -> JSONResponse:
     data = published()
+    if mode == "showcase":
+        return JSONResponse({**data, "showcase": showcase(), "cases": [], "reference": None},
+                            headers={"Cache-Control": "no-store"})
     try:
         bundle = replay()
     except (OSError, ValueError, KeyError, TypeError):

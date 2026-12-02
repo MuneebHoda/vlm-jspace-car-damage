@@ -28,6 +28,9 @@ METHODS = {
 CONTROLS = ("clean", "target_gray", "control_gray", "brightness", "blur")
 READOUT_SOURCE = RESULTS / "h100-2026-10-02"
 A8_SOURCE = RESULTS / "experiment-a8-v2"
+A10_SOURCE = RESULTS / "experiment-a10-remainder-v1/cpu-analysis-recovery-2026-11-27"
+A11_SOURCE = RESULTS / "experiment-a11-spatial-selectivity-v2"
+A12_SOURCE = RESULTS / "experiment-a12-exploratory"
 
 
 def read_json(path: Path) -> Any:
@@ -91,6 +94,50 @@ def published() -> dict[str, Any]:
             if key != "clean"
         },
         "dictionary": {"size": DICTIONARY_SHAPE[0], "width": DICTIONARY_SHAPE[1]},
+    }
+
+
+@cache
+def showcase() -> dict[str, Any]:
+    remainder = read_json(A10_SOURCE / "remainder-aggregate.json")
+    rows = {(row["stratum"], row["condition"]): row for row in remainder["tables"]
+            if row["class"] == "all"}
+    all_pairs = rows["all", "matched_j"]["pairs"]
+    eligible = rows["conditional_eligible", "matched_j"]["pairs"]
+
+    def arm(condition: str) -> dict[str, Any]:
+        full = rows["all", condition]
+        return {
+            "reported": full["target_reports"],
+            "recovered": rows["conditional_eligible", condition]["target_reports"],
+            "applied_norm": full["application"]["applied_bf16_edit_norm"]["mean"],
+        }
+
+    probe = read_json(A12_SOURCE / "probe-direct-add.json")
+    readouts = read_json(A12_SOURCE / "showcase-readouts.json")
+    return {
+        "a10": {
+            "photos": remainder["primary"]["photos"],
+            "pairs": all_pairs,
+            "eligible": eligible,
+            "natural": [arm("natural_j"), arm("natural_remainder")],
+            "matched": [arm("matched_j"), arm("matched_remainder")],
+            "delta": remainder["primary"]["mean"],
+            "interval": remainder["primary"]["ci95"],
+        },
+        "a11": read_json(A11_SOURCE / "showcase-spatial-comparison.json"),
+        "a12": {
+            "photos": probe["n_photos"],
+            "valid_omissions": probe["valid_omissions"],
+            "annotated_omissions": probe["annotated_positive_omissions"],
+            "recoveries": probe["gate"]["annotated_recoveries"],
+            "annotation_negative_additions": probe["gate"]["annotation_negative_additions"],
+            "prevalence_ap": readouts["prevalence_ap"],
+            "readouts": readouts["readouts"],
+            "metrics": {metric: [probe["paired_metrics"][metric][policy]["value"]
+                                 for policy in ("baseline", "direct_add")]
+                        for metric in ("lamp_precision", "lamp_recall", "micro_f1")},
+        },
     }
 
 

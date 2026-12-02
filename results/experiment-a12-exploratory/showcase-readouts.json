@@ -1,0 +1,51 @@
+{
+  "eligible_omissions": 391,
+  "annotated_omissions": 64,
+  "prevalence_ap": 0.1636828644501279,
+  "readouts": [
+    {
+      "method": "probe-direct-add",
+      "auroc": 0.9766819571865444,
+      "average_precision": 0.90738690183109,
+      "qualified": true,
+      "source": {
+        "commit": "1752bed21766a5e2ab838fe12534f5bb2befa016",
+        "path": "results/experiment-a12-exploratory/probe-direct-add.json",
+        "sha256": "7d9d3a24e8b00056b7b11a89968aa2c644c4dc94febbb7c6cef9038231d0a10f"
+      }
+    },
+    {
+      "method": "ordinary",
+      "auroc": 0.42904243119266056,
+      "average_precision": 0.14967364503529865,
+      "qualified": false,
+      "source": {
+        "commit": "1752bed21766a5e2ab838fe12534f5bb2befa016",
+        "path": "results/experiment-a12-exploratory/ordinary.json",
+        "sha256": "67c78882b87d63a03e20c4696bb329cdf5d90206687dc6edc92573fd112c8a5a"
+      }
+    },
+    {
+      "method": "jacobian",
+      "auroc": 0.6105217889908257,
+      "average_precision": 0.2512569232049482,
+      "qualified": false,
+      "source": {
+        "commit": "1752bed21766a5e2ab838fe12534f5bb2befa016",
+        "path": "results/experiment-a12-exploratory/jacobian.json",
+        "sha256": "a2db784fe26f8aad42ca3b2f91e2edc086a835260995bbec0de431c83f151365"
+      }
+    },
+    {
+      "method": "sparse-jspace",
+      "auroc": 0.5,
+      "average_precision": 0.1636828644501279,
+      "qualified": false,
+      "source": {
+        "commit": "1752bed21766a5e2ab838fe12534f5bb2befa016",
+        "path": "results/experiment-a12-exploratory/sparse-jspace.json",
+        "sha256": "c70cc030db05130d151a43a6c23d79febe0221421fd77f386f102334950a3f35"
+      }
+    }
+  ]
+}

@@ -5,6 +5,7 @@ const $ = (id) => document.getElementById(id);
 const stage = $("stage");
 const inspector = $("inspector");
 const studio = $("studio");
+const showcaseMode = new URLSearchParams(location.search).get("showcase") === "1";
 const scenes = [
   ["Inspect", "Inspect the vehicle", "target"],
   ["Trace", "Enter the model", "layers"],
@@ -12,7 +13,13 @@ const scenes = [
   ["Mask", "Change the evidence", "mask"],
   ["Restore", "Restore the information", "restore"],
   ["Compare", "Evaluate the consequences", "diff"],
+  ["Remainder", "Compare the component and remainder", "diff"],
+  ["Correct", "Evaluate direct output correction", "check"],
+  ["Handoff", "Continue with Alex’s neuron demonstration", "arrow"],
 ];
+const sequence = showcaseMode ? [0, 3, 1, 2, 4, 6, 7, 8] : [0, 1, 2, 3, 4, 5];
+const guidedMs = [20000, 22000, 21000, 23000, 26000, 11000, 22000, 31000, 15000];
+const idleMs = 15000;
 const conditions = {
   clean: "Original", target_gray: "Target mask", control_gray: "Matched control",
   brightness: "Brightness", blur: "Blur",
@@ -28,17 +35,20 @@ const workflow = [
   ["Normalization", "Scale the transported row to unit L2 norm."],
   ["J-Space direction", "Keep all 3,584 signed coordinates for the token. The rows form an overcomplete dictionary."],
 ];
-const state = {
-  scene: 0, caseId: "", method: "svd_k25", scope: "case", condition: "clean", mask: 0,
+const initial = {
+  scene: showcaseMode ? -1 : 0, caseId: "", method: "svd_k25", scope: "case", condition: "clean", mask: 0,
   region: "", layerIndex: 5, lens: "jacobian", readoutScope: "reference",
   study: false, step: 0, playing: false, presenting: false, manualCase: false,
+  prediction: "", revealed: false, strength: "natural", policy: "baseline", idle: false,
 };
+const state = {...initial};
 let data;
 let timer;
 let cueTimer;
 let stepTimer;
 let searchTimer;
 let tokenRequest;
+let idleTimer;
 
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
 const escape = (text) => String(text ?? "").replace(/[&<>"']/g, (char) => ({
@@ -54,6 +64,7 @@ const label = (name) => name === "lamp broken" ? "Broken lamp" : (
 const currentCase = () => data.cases.find((entry) => entry.id === state.caseId);
 const methodName = () => data.study.methods[state.method].label;
 const eyebrow = (text) => `<p class="eyebrow">${escape(text)}</p>`;
+const signedPoints = (value) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${number(Math.abs(value) * 100, 2)}`;
 
 function button(action, value, text, {style = "", on, symbol} = {}) {
   const id = `control-${action}-${value}`;
@@ -92,7 +103,7 @@ function vehicle({target, inspect = false, mask = 0, condition = "clean"} = {}) 
       <div class="vehicle-mask" aria-hidden="true"></div>
       ${inspect ? '<div class="region-focus" aria-hidden="true"></div>' : ""}
       ${pins.map(([name, [x, y]]) => `<button type="button"
-        class="region-pin ${name === currentCase()?.target ? "focal" : ""}"
+        class="region-pin ${name === (currentCase()?.target || (showcaseMode ? "lamp broken" : "")) ? "focal" : ""}"
         style="--x:${x}%;--y:${y}%" id="pin-${escape(name.replaceAll(" ", "-"))}"
         data-action="region" data-value="${escape(name)}"
         aria-label="Inspect ${escape(label(name).toLowerCase())} region"
@@ -105,7 +116,18 @@ function vehicle({target, inspect = false, mask = 0, condition = "clean"} = {}) 
 
 function inspectScene() {
   const entry = currentCase();
-  stage.innerHTML = vehicle({target: state.region || entry?.target, inspect: Boolean(state.region)});
+  stage.innerHTML = vehicle({target: state.region || entry?.target || (showcaseMode ? "lamp broken" : undefined),
+    inspect: Boolean(state.region)});
+  if (showcaseMode) {
+    inspector.innerHTML = `${eyebrow("01 / Visual inspection")}<h2>What did you notice?</h2>
+      <p>Look along the front corner. Choose the marker on the headlamp to inspect the clue.</p>
+      <div class="line-block" role="status">${state.region
+        ? `<h3>Clue located · ${escape(label(state.region))}</h3><p>A visible clue can still disappear from a generated damage report. Let’s isolate it.</p>`
+        : "<h3>Inspection pending</h3><p>Tap the orange marker on the vehicle.</p>"}</div>
+      <div class="action-row">${button("scene", 3, "Test what gets omitted", {style: "primary", symbol: "arrow"})}</div>
+      <p class="fine">Schematic overlay on an illustration, not a dataset photograph or model prediction.</p>`;
+    return;
+  }
   if (!entry) {
     inspector.innerHTML = `${eyebrow("Research replay")}<h2>Vehicle inspection</h2>
       <p>${data.replay_error ? "The configured replay export could not be read." :
@@ -152,6 +174,9 @@ function renderLayer() {
   $("layer-ticks").querySelectorAll("button").forEach((item, index) => {
     item.setAttribute("aria-pressed", index === state.layerIndex);
   });
+  stage.querySelectorAll(".decoder-stop").forEach((node, index) => {
+    node.classList.toggle("selected", index === state.layerIndex);
+  });
   const selection = layerRows().filter((row) => row.layer === layer && row.method === state.lens);
   const means = !referenceLayers();
   $("readout-values").innerHTML = `<table class="evidence-table">
@@ -175,8 +200,9 @@ function traceScene() {
       <svg class="diagram" viewBox="0 0 220 100" role="img" aria-label="Schematic path from image tokens through decoder layers">
         <path class="edge" d="M0 50H220M36 50Q63 10 99 15T182 50M36 50Q63 90 99 85T182 50"/>
         <path class="pulse" pathLength="150" d="M0 50H220"/>
-        <rect x="65" y="38" width="19" height="24" rx="3"/><rect x="101" y="35" width="19" height="30" rx="3"/>
-        <rect x="137" y="32" width="19" height="36" rx="3"/>
+        <path class="pulse pulse-secondary" pathLength="150" d="M0 50H36Q63 10 99 15T182 50H220"/>
+        ${layers.map((layer, i) => `<g class="decoder-stop" transform="translate(${19 + 182 * i / Math.max(1, layers.length - 1)} 50)">
+          <rect x="-7" y="-12" width="14" height="24" rx="3"/><text text-anchor="middle" y="27">${layer}</text></g>`).join("")}
       </svg>
       <div class="flow-node">${icon("layers")}<span>Vocabulary</span></div>
     </div>
@@ -199,7 +225,8 @@ function traceScene() {
       ${button("lens", "jacobian", "Jacobian", {on: state.lens === "jacobian"})}
     </div>
     <div id="readout-values" class="readouts" aria-live="polite"></div>
-    <p class="fine">Scores measure readability of frozen vocabulary proxies. Lower ranks place a proxy closer to the top.</p>`;
+    <p class="fine">Scores measure readability of frozen vocabulary proxies, not causal use. Lower rank is closer to the top.</p>
+    ${showcaseMode ? `<div class="action-row">${button("scene", 2, "Explore J-Space", {style: "primary", symbol: "arrow"})}</div>` : ""}`;
   renderLayer();
 }
 
@@ -227,8 +254,8 @@ async function findTokens(tokenId) {
       : "Archived L22 token selections and frozen vocabulary proxies";
     if (tokenId == null) {
       $("token-results").innerHTML = payload.entries.length
-        ? payload.entries.map((item) => button("token", item.id,
-          `${item.piece?.trim() || "(whitespace)"} · #${item.id}`)).join("")
+        ? payload.entries.map((item) => `<button type="button" class="button" id="control-token-${item.id}"
+          data-action="token" data-value="${item.id}"><span>${escape(item.piece || "(empty)")}</span><span>#${item.id}</span></button>`).join("")
         : '<p class="fine">No matching token in this index.</p>';
       $("token-count").textContent = `Showing ${payload.entries.length} of ${number(payload.matched)} matching token pieces`;
       $("token-detail").innerHTML = "";
@@ -278,10 +305,13 @@ function dictionaryScene() {
     <label class="sr-only" for="token-query">Search by token piece or ID</label>
     <div class="search-row">${icon("search")}<input type="search" id="token-query" maxlength="80"
       autocomplete="off" placeholder="Search token piece or ID"></div>
+    ${showcaseMode ? `<div class="token-suggestions segmented" aria-label="Example queries">
+      ${["lamp", "scratch", "dent"].map((piece) => button("query", piece, piece)).join("")}</div>` : ""}
     <p id="token-scope" class="fine"></p>
     <p id="token-count" class="fine" role="status">Loading token index…</p>
     <div id="token-results" class="token-results"></div>
-    <div id="token-detail" class="coordinates line-block" aria-live="polite"></div>`;
+    <div id="token-detail" class="coordinates line-block" aria-live="polite"></div>
+    ${showcaseMode ? `<div class="action-row">${button("scene", 4, "Try an intervention", {style: "primary", symbol: "arrow"})}</div>` : ""}`;
   renderWorkflow();
   findTokens();
 }
@@ -340,7 +370,9 @@ function maskScene() {
       button("condition", key, conditions[key], {on: key === state.condition})).join("")}</div>
     <div class="scrubber"><label for="mask-level">Reveal target mask</label>
       <input type="range" id="mask-level" min="0" max="100" step="1" value="${state.mask}">
-    </div><div class="line-block" id="mask-readout" aria-live="polite"></div></div>`;
+    </div><div class="line-block" id="mask-readout" aria-live="polite"></div></div>
+    ${showcaseMode ? `<p class="fine">Illustrated mask positions are schematic. The published chart values are measured; the slider does not simulate an inference.</p>
+    <div class="action-row">${button("scene", 1, "Look inside Qwen", {style: "primary", symbol: "arrow"})}</div>` : ""}`;
   renderMask();
 }
 
@@ -352,6 +384,7 @@ function methodPicker() {
 }
 
 function restorationScene() {
+  if (showcaseMode) { showcaseLab(); return; }
   const entry = currentCase();
   const study = data.study;
   const summary = study.methods[state.method];
@@ -440,39 +473,156 @@ function differenceScene() {
     <p class="fine">Unannotated reports indicate disagreement with the saved annotations.</p>`;
 }
 
-const views = [inspectScene, traceScene, dictionaryScene, maskScene, restorationScene, differenceScene];
+function entryScene() {
+  stage.innerHTML = vehicle();
+  inspector.innerHTML = `${eyebrow("UIUC × CCC · Capstone showcase")}
+    <h2>Find the damage<br>the model missed.</h2>
+    <p>Take the role of an investigator. Inspect a vehicle, trace what Qwen can read, and test which corrections actually helped.</p>
+    <div class="action-row">${button("scene", 0, "Start Investigation", {style: "primary", symbol: "arrow"})}</div>
+    <p class="fine">Qwen2.5-VL-7B · Saved research only · No inference or network service</p>`;
+}
+
+function bar(name, value, caption, tone = "warm") {
+  return `<div class="measurement ${tone}"><div><span>${escape(name)}</span><strong>${escape(caption)}</strong></div>
+    <div class="measurement-track" aria-hidden="true"><i style="--value:${value * 100}%"></i></div></div>`;
+}
+
+function showcaseLab() {
+  const {methods, photos, pairs, eligible_pairs: eligible} = data.study;
+  const options = [["native", "Native restoration"], ["svd_k25", "SVD"], ["jspace_ols_k25", "J-Space"], ["random_k25", "Random control"]];
+  const best = options.reduce((a, b) => methods[a[0]].restored >= methods[b[0]].restored ? a : b);
+  const choice = options.find(([id]) => id === state.prediction);
+  stage.innerHTML = `<div class="scene-body technical-grid showcase-readout">
+    ${eyebrow("A8 · Saved activation intervention")}<h2>Can the lost report be restored?</h2>
+    <p>On ${photos} evaluation photos, the model reported the target before masking and omitted it afterward on ${eligible} prompt pairs. Predict which edit recovers the most.</p>
+    ${state.revealed ? `<div class="measurements">${options.map(([id, name]) => bar(name, methods[id].restored / eligible,
+      `${methods[id].restored} / ${eligible}`, id === state.method ? "warm selected" : "cool")).join("")}</div>
+      <p class="fine">Recovered focal reports per eligible prompt pair, not per photograph. J-Space here is OLS K=25; the original replay also offers OMP.</p>` :
+      `<div class="math-split" aria-label="Masked input plus activation edit produces a saved output">
+        <div><strong>01</strong><small>Masked input</small></div><span>+</span>
+        <div><strong>Δ</strong><small>Localized edit</small></div><span>→</span>
+        <div><strong>?</strong><small>Saved report hidden</small></div></div>`}</div>`;
+  inspector.innerHTML = `${eyebrow(state.revealed ? "Saved aggregate outcome" : "Visitor prediction")}
+    <h2>${state.revealed ? "Replay the outcomes" : "Place your prediction"}</h2>
+    <div class="method-options segmented" aria-label="Restoration methods">${options.map(([id, name]) =>
+      button("predict", id, name, {on: (state.revealed ? state.method : state.prediction) === id})).join("")}</div>
+    ${state.revealed ? `<div class="line-block"><h3>${choice ? `You chose ${escape(choice[1])}` : "Prediction skipped"}</h3>
+      <p>${escape(best[1])} led at ${methods[best[0]].restored}/${eligible}. Select any method to inspect its saved outcome.</p>
+      <p class="fine">${methods[state.method].lost}/${pairs} assessments with this edit lost a correct non-target label reported on the clean input.</p></div>
+      <div class="action-row">${button("scene", 6, "Compare what was left", {style: "primary", symbol: "arrow"})}</div>` :
+      `<p>Native copies the full localized clean state. The three compact controls use the SVD edit norm.</p>
+      <div class="action-row">${button("reveal", "", choice ? "Reveal saved outcome" : "Skip to saved outcome", {style: "primary", symbol: "arrow"})}</div>`}`;
+}
+
+function remainderScene() {
+  const {a10, a11} = data.showcase;
+  const natural = state.strength === "natural";
+  const spatialRows = [["baseline", "Baseline"], ["sham", "Sham"], ["all_image_prototype", "All-image prototype"],
+    ["target_region_prototype", "Target-region prototype"], ["wrong_region_prototype", "Wrong-region prototype"],
+    ["target_region_random", "Target-region random"]];
+  stage.innerHTML = `<div class="scene-body technical-grid showcase-readout">
+    ${eyebrow("A10 · Saved aggregate · Donor-conditioned edit")}<h2>What was left out of J-Space?</h2>
+    <p>Split the full activation change into a J-Space component and the remainder. Compare the two with their original norms, then with strength matched.</p>
+    <div class="measurements">${a10[state.strength].map((arm, i) => `<section>${bar(i ? "Remainder" : "J-Space component", arm.recovered / a10.eligible,
+      `${arm.recovered} / ${a10.eligible} recovered`, i ? "cool" : "warm")}
+      <p class="fine">${arm.reported}/${a10.pairs} focal reports overall · mean applied BF16 L2 ${number(arm.applied_norm, 2)}</p></section>`).join("")}</div>
+    <p class="fine">${a10.photos} reused training photos, two prompts each. Recoveries count only pairs with a clean report and a masked omission.</p></div>`;
+  inspector.innerHTML = `${eyebrow("Edit strength")}<h2>${natural ? "Natural strength" : "Equal strength"}</h2>
+    <div class="segmented" aria-label="A10 strength setting">${button("strength", "natural", "Natural strength", {on: natural})}
+      ${button("strength", "matched", "Equal strength", {on: !natural})}</div>
+    <p role="status">${natural ? "The remainder is the larger edit at natural strength. Does the recovery gap survive controlling for norm?" :
+      `Both edits match the same per-pair norm target. Overall focal reporting: J-Space minus remainder ${signedPoints(a10.delta)} pp (${a10.interval.map(signedPoints).join(" to ")} pp, 95% photo-bootstrap interval). Direction uncertain.`}</p>
+    <details class="technical-detail"><summary>A11-v2 · Spatial selectivity (inconclusive)</summary>
+      <p class="fine">Separate donor-independent study. Equal-area target and wrong-region edits, ${a11.photos} annotated-positive photos, ${a11.pairs} prompt pairs per arm.</p>
+      <table class="evidence-table"><thead><tr><th scope="col">Arm</th><th scope="col">Lamp reports</th></tr></thead><tbody>${
+        spatialRows.map(([id, title]) => `<tr><td>${title}</td><td>${a11.reports[id]}/${a11.pairs}</td></tr>`).join("")}</tbody></table>
+      <p class="fine">Target minus wrong-region: ${signedPoints(a11.delta)} pp (${a11.interval.map(signedPoints).join(" to ")} pp, 95% photo-bootstrap interval). All-image edits more tokens and is not the location-matched control. The interval crosses zero.</p></details>
+    <div class="action-row">${button("scene", 7, "Evaluate direct correction", {style: "primary", symbol: "arrow"})}</div>`;
+}
+
+function correctionScene() {
+  const {a12} = data.showcase;
+  const direct = state.policy === "direct";
+  const names = ["Supervised probe", "Ordinary vocabulary proxy", "Jacobian vocabulary proxy", "Sparse J-Space · nonnegative K25"];
+  const metrics = [["lamp_precision", "Lamp precision"], ["lamp_recall", "Lamp recall"], ["micro_f1", "Multilabel micro-F1"]];
+  stage.innerHTML = `<div class="scene-body technical-grid showcase-readout">
+    ${eyebrow("A12 · Exploratory aggregate · No steering")}<h2>Detect the omission. Then correct the output.</h2>
+    <p>On the same ${a12.valid_omissions} valid baseline omissions, which readout detects a lamp that the original response left out?</p>
+    <table class="evidence-table showcase-table"><thead><tr><th scope="col">Readout</th><th scope="col">AUROC</th><th scope="col">Avg. precision</th><th scope="col">Gate qualified</th></tr></thead>
+      <tbody>${a12.readouts.map((row, i) => `<tr><th scope="row">${names[i]}</th><td class="numeric">${number(row.auroc, 4)}</td>
+      <td class="numeric">${number(row.average_precision, 4)}</td><td>${row.qualified ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table>
+    <p class="fine">AP prevalence reference: ${number(a12.prevalence_ap, 4)}. Gate qualification on calibration; readout metrics on scoring. Previously examined images, not an independent test.</p>
+    <div class="correction-result"><strong>${a12.recoveries}/${a12.annotated_omissions}</strong> annotated omissions recovered <span>·</span>
+      <strong>${a12.annotation_negative_additions}</strong> annotation-negative additions</div></div>`;
+  inspector.innerHTML = `${eyebrow("Frozen decision rule")}
+    <h2>Before vs. after</h2>
+    <div class="segmented" aria-label="A12 correction endpoint">${button("policy", "baseline", "Before · Baseline", {on: !direct})}
+      ${button("policy", "direct", "After · Direct add", {on: direct})}</div>
+    <div class="measurements policy-measurements" aria-live="polite">${metrics.map(([key, title]) => {
+      const [before, after] = a12.metrics[key];
+      return `${bar(title, direct ? after : before, percent(direct ? after : before), direct ? "warm" : "cool")}
+        <small class="fine">${percent(before)} → ${percent(after)}</small>`;
+    }).join("")}</div>
+    <p class="fine">Across ${a12.photos} scoring photos. Direct add appends a label to the saved output; it does not edit activations or rerun Qwen. Annotation-negative means not labeled, not proven absent.</p>
+    <div class="action-row">${button("scene", 8, "Continue to Alex’s demo", {style: "primary", symbol: "arrow"})}</div>`;
+}
+
+function handoffScene() {
+  stage.innerHTML = `<div class="scene-body technical-grid handoff-canvas">
+    ${eyebrow("Two models · Two scales of explanation")}<h2>From a direction to a neuron.</h2>
+    <p>J-Space Studio used saved Qwen2.5-VL-7B results to study how damage information is represented and restored. Alex’s Qwen2.5-VL-3B demonstration asks a different question: what changes when we close a specific neuron?</p>
+    <div class="handoff-models"><div><strong>7B</strong><span>J-Space · directions</span></div><span aria-hidden="true">→</span>
+      <div><strong>3B</strong><span>Neuron Explorer · units</span></div></div></div>`;
+  inspector.innerHTML = `${eyebrow("Alex’s neuron demonstration")}<h2>Continue in Neuron Tool</h2>
+    <p>Open the saved finding for the offline handoff. Use Neuron Explorer for live inference only if the local 3B model and authorized inputs are set up.</p>
+    <div class="handoff-actions"><a class="button primary" href="/tabs/results/#findings-list">${icon("arrow")} Saved 3B finding</a>
+    <a class="button" href="/tabs/neuron-explorer/">Neuron Explorer</a></div>
+    <p class="fine">The default offline launch uses a mock backend for other tabs. Its synthetic results are not real inference.</p>`;
+}
+
+const views = [inspectScene, traceScene, dictionaryScene, maskScene, restorationScene, differenceScene,
+  remainderScene, correctionScene, handoffScene];
 
 function render(animate = false) {
   const focus = document.activeElement?.id;
   clearTimeout(stepTimer);
   stage.dataset.scene = state.scene;
+  studio.toggleAttribute("data-entry", state.scene === -1);
   stage.removeAttribute("data-animate");
   if (animate) requestAnimationFrame(() => stage.setAttribute("data-animate", ""));
-  views[state.scene]();
+  (views[state.scene] || entryScene)();
   const entry = currentCase();
   let source = "Qwen2.5-VL-7B · published evidence";
   if (entry) source = `A8 engineering pilot · Closed prompt ${entry.prompt === "closed_v2" ? 2 : 1}`;
   if (state.scene === 1 || (state.scene === 3 && state.scope === "reference")) source = "October · 7B validation";
   if (state.scene === 2) source = "A6 · pinned post-block 0 → 27";
   if (state.scene === 4 && (state.study || !entry)) source = "A8 · 200-photo evaluation";
+  if (state.scene === 6) source = "A10 · Saved interventions";
+  if (state.scene === 7) source = "A12 · Saved omission scoring";
+  if (state.scene === 8) source = "7B replay → 3B neuron evidence";
   $("source-label").textContent = source;
   $("case-picker").value = state.caseId;
-  $("scene-nav").querySelectorAll("button").forEach((item, index) => {
-    if (index === state.scene) item.setAttribute("aria-current", "step");
+  const position = sequence.indexOf(state.scene);
+  $("scene-nav").querySelectorAll("button").forEach((item) => {
+    if (Number(item.dataset.value) === state.scene) item.setAttribute("aria-current", "step");
     else item.removeAttribute("aria-current");
   });
-  $("previous").disabled = state.scene === 0;
-  $("next").disabled = state.scene === scenes.length - 1;
-  $("scene-counter").textContent = `Scene ${state.scene + 1} of ${scenes.length}`;
-  if (animate) $("scene-announcement").textContent = scenes[state.scene][1];
+  $("previous").disabled = position <= 0;
+  $("next").disabled = position === sequence.length - 1;
+  $("scene-counter").textContent = position < 0 ? "Showcase ready" : `Scene ${position + 1} of ${sequence.length}`;
+  if (animate) $("scene-announcement").textContent = scenes[state.scene]?.[1] ?? "Showcase entry";
   if (focus && $(focus) !== document.activeElement) {
     ($(focus) || (animate ? stage : null))?.focus({preventScroll: true});
   }
 }
 
 function playbackStatus() {
-  $("play").innerHTML = `${icon(state.playing ? "pause" : "play")}<span>${state.playing ? "Pause" : "Play"}</span>`;
-  $("play-status").textContent = state.playing ? "Guided playback" : state.presenting ? "Paused · manual control" : "Manual navigation";
+  const title = state.playing ? "Pause" : showcaseMode ? "Play tour" : "Play";
+  $("play").innerHTML = `${icon(state.playing ? "pause" : "play")}<span>${title}</span>`;
+  $("play-status").textContent = state.idle ? (state.playing ? "Idle tour · tap to take control" : "Idle loop armed · starts in 15s")
+    : state.playing ? "Guided playback" : state.presenting ? "Paused · manual control" : "Manual navigation";
+  $("idle").textContent = `Idle loop · ${state.idle ? "On" : "Off"}`;
+  $("idle").setAttribute("aria-pressed", String(state.idle));
   studio.toggleAttribute("data-playing", state.playing);
   studio.toggleAttribute("data-paused", !state.playing && state.presenting);
 }
@@ -480,7 +630,9 @@ function playbackStatus() {
 function pause() {
   clearTimeout(timer);
   clearTimeout(cueTimer);
-  if (state.playing) clearTimeout(stepTimer);
+  clearTimeout(stepTimer);
+  clearTimeout(idleTimer);
+  state.idle = false;
   state.playing = false;
   playbackStatus();
 }
@@ -496,7 +648,7 @@ function selectCase(id) {
 }
 
 function go(scene, guided = false) {
-  if (scene < 0 || scene >= scenes.length) return;
+  if (!sequence.includes(scene)) return;
   if (!guided) pause();
   if (guided && data.cases.length && !state.manualCase) {
     if (scene === 4) selectCase("svd-gap");
@@ -509,7 +661,9 @@ function go(scene, guided = false) {
 
 function guideScene() {
   clearTimeout(cueTimer);
-  if (state.scene === 1) {
+  if (showcaseMode && state.scene === 0) {
+    cueTimer = setTimeout(() => { state.region = "lamp broken"; render(); }, 5200);
+  } else if (state.scene === 1) {
     state.layerIndex = 0;
     renderLayer();
     const nextLayer = () => {
@@ -519,7 +673,7 @@ function guideScene() {
         cueTimer = setTimeout(nextLayer, 1250);
       }
     };
-    cueTimer = setTimeout(nextLayer, 1250);
+    if (measuredLayers().length > 1) cueTimer = setTimeout(nextLayer, 1250);
   } else if (state.scene === 2) {
     startWorkflow();
   } else if (state.scene === 3) {
@@ -528,6 +682,12 @@ function guideScene() {
       state.mask = 100;
       renderMask();
     }, 2600);
+  } else if (showcaseMode && state.scene === 4 && !state.revealed) {
+    cueTimer = setTimeout(() => { state.revealed = true; render(); }, 9000);
+  } else if (showcaseMode && state.scene === 6) {
+    cueTimer = setTimeout(() => { state.strength = "matched"; render(); }, 8700);
+  } else if (showcaseMode && state.scene === 7) {
+    cueTimer = setTimeout(() => { state.policy = "direct"; render(); }, 12000);
   } else if (state.scene === 4 && currentCase() && !state.study && !state.manualCase) {
     cueTimer = setTimeout(() => {
       state.method = "jspace_ols_k25";
@@ -541,18 +701,23 @@ function guideScene() {
   }
 }
 
+function move(direction, guided = false) {
+  go(sequence[sequence.indexOf(state.scene) + direction], guided);
+}
+
 function schedule() {
   clearTimeout(timer);
   timer = setTimeout(() => {
     if (!state.playing) return;
-    if (state.scene === scenes.length - 1) {
+    if (state.scene === sequence.at(-1)) {
+      if (state.idle) { reset(true); return; }
       pause();
       $("play-status").textContent = "Guided replay complete";
       return;
     }
-    go(state.scene + 1, true);
+    move(1, true);
     schedule();
-  }, state.scene === 4 ? 15500 : 11000);
+  }, showcaseMode ? guidedMs[state.scene] : state.scene === 4 ? 15500 : 11000);
 }
 
 function presenting(present) {
@@ -573,6 +738,29 @@ function startWorkflow() {
   stepTimer = setTimeout(advance, 2400);
 }
 
+function play() {
+  if (state.scene === sequence.at(-1) && showcaseMode) reset();
+  if (!showcaseMode && state.scene === sequence.at(-1) && !state.manualCase && data.cases.length) {
+    selectCase(data.cases[0].id);
+  }
+  state.playing = true;
+  playbackStatus();
+  if (state.scene === -1 || state.scene === sequence.at(-1)) go(sequence[0], true);
+  else guideScene();
+  schedule();
+}
+
+function reset(keepIdle = false) {
+  pause();
+  clearTimeout(searchTimer);
+  tokenRequest?.abort();
+  Object.assign(state, initial, {presenting: state.presenting, idle: keepIdle});
+  selectCase(data.cases[0]?.id ?? "");
+  render(true);
+  playbackStatus();
+  if (keepIdle) idleTimer = setTimeout(play, idleMs);
+}
+
 studio.addEventListener("click", (event) => {
   const control = event.target.closest("button[data-action]");
   if (!control || !data) return;
@@ -582,6 +770,7 @@ studio.addEventListener("click", (event) => {
   if (action === "scene") { go(Number(value)); return; }
   if (action === "layer") { state.layerIndex = Number(value); renderLayer(); return; }
   if (action === "token") { findTokens(value); return; }
+  if (action === "query") { $("token-query").value = value; findTokens(); return; }
   if (action === "step") { state.step = Number(value); renderWorkflow(); return; }
   if (action === "explain") { startWorkflow(); return; }
   if (action === "region") state.region = state.region === value ? "" : value;
@@ -598,15 +787,24 @@ studio.addEventListener("click", (event) => {
     state.study = value === "study";
     if (state.study) state.method = "svd_k25";
   }
+  if (action === "predict") {
+    if (!state.revealed) state.prediction = value;
+    state.method = value;
+  }
+  if (action === "reveal") state.revealed = true;
+  if (action === "strength") state.strength = value;
+  if (action === "policy") state.policy = value;
   render();
 });
 
-studio.addEventListener("pointerdown", (event) => {
-  if (state.playing && !event.target.closest("#play")) pause();
-});
-studio.addEventListener("focusin", (event) => {
-  if (state.playing && !event.target.closest("#play")) pause();
-});
+function visitorControl(event) {
+  const activatesButton = event.type === "pointerdown" || event.key === "Enter" || event.key === " ";
+  if (activatesButton && event.target.closest?.("#play, #idle")) return;
+  if (state.playing || state.idle) pause();
+}
+
+document.addEventListener("pointerdown", visitorControl);
+document.addEventListener("keydown", visitorControl);
 studio.addEventListener("input", (event) => {
   const input = event.target;
   if (input.id === "layer-slider") {
@@ -637,18 +835,15 @@ studio.addEventListener("change", (event) => {
   if (event.target.id === "method-picker") { pause(); state.method = event.target.value; render(); }
 });
 
-$("previous").addEventListener("click", () => go(state.scene - 1));
-$("next").addEventListener("click", () => go(state.scene + 1));
+$("previous").addEventListener("click", () => move(-1));
+$("next").addEventListener("click", () => move(1));
+$("reset").addEventListener("click", () => reset());
+$("idle").addEventListener("click", () => reset(!state.idle));
 $("play").addEventListener("click", () => {
+  state.idle = false;
+  clearTimeout(idleTimer);
   if (state.playing) { pause(); return; }
-  if (state.scene === scenes.length - 1) {
-    if (!state.manualCase && data.cases.length) selectCase(data.cases[0].id);
-    go(0, true);
-  }
-  state.playing = true;
-  playbackStatus();
-  guideScene();
-  schedule();
+  play();
 });
 $("present").addEventListener("click", async () => {
   pause();
@@ -664,7 +859,7 @@ document.addEventListener("fullscreenchange", () => {
   if (document.fullscreenElement !== studio) { pause(); presenting(false); }
 });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) { pause(); clearTimeout(stepTimer); }
+  if (document.hidden) pause();
 });
 document.addEventListener("keydown", (event) => {
   if (!state.presenting || event.target.closest("input, select, textarea, [contenteditable]")) return;
@@ -674,26 +869,37 @@ document.addEventListener("keydown", (event) => {
   }
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault();
-    go(state.scene + (event.key === "ArrowRight" ? 1 : -1));
+    move(event.key === "ArrowRight" ? 1 : -1);
   }
 });
 
 async function init() {
   try {
-    const response = await fetch("api/evidence");
+    const response = await fetch(showcaseMode ? "api/evidence?mode=showcase" : "api/evidence");
     if (!response.ok) throw Error("Evidence request failed");
     data = await response.json();
-    $("scene-nav").innerHTML = scenes.map(([short, title, symbol], i) =>
-      `<button type="button" data-action="scene" data-value="${i}" aria-label="${title}">
-        ${icon(symbol)}<span>${short}</span></button>`).join("");
+    $("scene-nav").innerHTML = sequence.map((i) => {
+      const [short, title, symbol] = scenes[i];
+      return `<button id="scene-${i}" type="button" data-action="scene" data-value="${i}" aria-label="${title}">
+        ${icon(symbol)}<span>${short}</span></button>`;
+    }).join("");
     $("case-picker").innerHTML = data.cases.length ? data.cases.map((entry) =>
       `<option value="${escape(entry.id)}">${escape(entry.title)}</option>`).join("")
       : '<option value="">Published evidence</option>';
     $("case-picker").disabled = !data.cases.length;
     $("present").disabled = false;
     $("play").disabled = false;
+    if (showcaseMode) {
+      studio.dataset.showcase = "";
+      $("studio-kicker").innerHTML = "CCC <span></span> UIUC Capstone · J-Space Studio";
+      $("switch-mode").textContent = "Original replay";
+      $("switch-mode").href = "./";
+      $("reset").hidden = false;
+      $("idle").hidden = false;
+    }
     selectCase(data.cases[0]?.id ?? "");
     render();
+    playbackStatus();
   } catch (error) {
     console.error(error);
     inspector.innerHTML = '<h2>Evidence unavailable</h2><p>Reload the tab after the replay service is available.</p>';

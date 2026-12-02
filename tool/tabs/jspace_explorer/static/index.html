@@ -45,14 +45,17 @@
   <main id="studio">
     <header class="intro">
       <div>
-        <p class="eyebrow">CCC <span></span> Visual Reasoning Explorer</p>
+        <p class="eyebrow" id="studio-kicker">CCC <span></span> Visual Reasoning Explorer</p>
         <h1>Where did the information go?</h1>
         <p>Follow damage evidence from the vehicle to the model’s final assessment.</p>
       </div>
-      <button type="button" id="present" class="button present-button" disabled>
-        <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
-        <span>Presentation mode</span>
-      </button>
+      <div class="studio-actions">
+        <a id="switch-mode" class="button" href="?showcase=1">Showcase Mode</a>
+        <button type="button" id="present" class="button present-button" disabled>
+          <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
+          <span>Presentation mode</span>
+        </button>
+      </div>
     </header>
 
     <section class="workbench" aria-label="Investigation canvas">
@@ -83,6 +86,8 @@
         <span id="play-status" role="status">Manual navigation</span>
       </div>
       <div class="playback-actions">
+        <button type="button" class="button" id="idle" aria-pressed="false" hidden>Idle loop · Off</button>
+        <button type="button" class="button" id="reset" hidden>Reset</button>
         <button type="button" class="button square" id="previous" disabled aria-label="Previous scene">
           <svg class="icon" aria-hidden="true"><use href="#icon-left"/></svg>
         </button>

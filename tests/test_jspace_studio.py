@@ -18,6 +18,34 @@ def test_studio_keeps_study_denominators_and_measured_layers():
     assert sorted({row["layer"] for row in data["readouts"]}) == [0, 4, 7, 11, 15, 19, 22, 26]
 
 
+def test_showcase_uses_saved_study_counts_with_the_correct_denominators():
+    showcase = evidence.showcase()
+    a10 = showcase["a10"]
+    assert (a10["pairs"], a10["eligible"]) == (400, 53)
+    assert [r["recovered"] for r in a10["natural"]] == [1, 33]
+    assert [r["recovered"] for r in a10["matched"]] == [14, 18]
+    assert [r["reported"] for r in a10["matched"]] == [165, 160]
+    assert a10["interval"] == [-0.015, 0.04]
+
+    a11 = showcase["a11"]
+    assert a11["target_reports"] == 6 and a11["wrong_reports"] == 5
+    assert a11["pairs"] == 16 and a11["photos"] == 8
+    assert a11["interval"] == [-0.1875, 0.3125]
+
+    a12 = showcase["a12"]
+    assert (a12["photos"], a12["valid_omissions"], a12["annotated_omissions"]) == (405, 391, 64)
+    assert (a12["recoveries"], a12["annotation_negative_additions"]) == (47, 11)
+    assert [row["auroc"] for row in a12["readouts"]] == pytest.approx(
+        [0.9767, 0.4290, 0.6105, 0.5000], abs=0.0001
+    )
+    assert [row["average_precision"] for row in a12["readouts"]] == pytest.approx(
+        [0.9074, 0.1497, 0.2513, 0.1637], abs=0.0001
+    )
+    assert a12["metrics"]["micro_f1"] == pytest.approx([0.6798, 0.7263], abs=0.0001)
+    assert a12["metrics"]["lamp_precision"] == pytest.approx([13 / 14, 60 / 72])
+    assert a12["metrics"]["lamp_recall"] == pytest.approx([13 / 77, 60 / 77])
+
+
 def test_studio_rejects_cross_checkpoint_replays_and_supports_missing_local_data(
     tmp_path, monkeypatch
 ):
