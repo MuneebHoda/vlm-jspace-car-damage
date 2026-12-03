@@ -3,6 +3,25 @@ const {test} = require('node:test');
 const math = require('../tool/tabs/jspace_explorer/static/lab-math.js');
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} != ${expected}`);
 
+test('overcomplete dictionary admits distinct exact supports', () => {
+  const one = math.ambiguity(0), two = math.ambiguity(1), three = math.ambiguity(2);
+  assert.deepEqual([one, two, three].map(d => d.support), [1, 2, 3]);
+  for (const result of [one, two, three]) {
+    assert.deepEqual(result.approx, [1, 1]);
+    assert.equal(result.relative, 0);
+  }
+});
+
+test('the best planar approximation retains an irreducible orthogonal component', () => {
+  const trial = math.planarFit([1, -1, 1.5], [-0.5, 0.75, 0.25]);
+  close(trial.residual[2], 1.5);
+  assert.ok(trial.error > trial.floor);
+  const best = math.planarFit([1, -1, 1.5], [1, -1, 0]);
+  assert.deepEqual(best.residual, [0, 0, 1.5]);
+  close(best.error, 1.5);
+  close(math.planarFit([1, -1, 0], [1, -1, 0]).error, 0);
+});
+
 test('asymmetric Jacobian: rows are outputs, columns are inputs', () => {
   assert.deepEqual(math.transform([2, 1], false), [5, -1]);
   assert.deepEqual(math.jacobian([2, 1], false), [[2, 1], [-1, 1]]);

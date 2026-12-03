@@ -40,15 +40,17 @@ package download or inference backend:
 
 ```bash
 PYTHONPATH=src MODEL_BACKEND=mock-remote HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
-  .venv/bin/python -m uvicorn tool.app:app --host 127.0.0.1 --port 8768
+  .venv/bin/python -m uvicorn tool.app:app --host 127.0.0.1 --port 8769
 ```
 
-Open `http://127.0.0.1:8768/tabs/jspace-explorer/?exhibit=1` and select
-**Presentation mode**. **Play tour** runs about one minute in the Laboratory
-and about 90 seconds in Vehicle Intelligence. Try the riddle, nudge a Jacobian
-column, build a lamp direction, then carry it into reconstruction. In Vehicle
-Intelligence, use the eight-stage pipeline and investigation map to compare
-controls and reveal A2–A12 outcomes. A12 compares the baseline and frozen
+Open `http://127.0.0.1:8769/tabs/jspace-explorer/?exhibit=1` and select
+**Presentation mode**. **Play tour** runs about 73 seconds in the Laboratory
+and 96 seconds in Vehicle Intelligence. Try the riddle, nudge a Jacobian
+column, build a lamp direction, then carry it into reconstruction. Use the
+**Span Lab** to compare exact decompositions and rotate a 3D toy span.
+In Vehicle Intelligence, follow the eight X-ray stages or start **Find the
+Missing Damage** for a prediction-and-debrief mission using A8 evidence.
+The investigation map still covers A2–A12. A12 compares the baseline and frozen
 direct-add policy. **Reset** clears visitor state in the selected destination;
 **Idle loop** repeats that destination’s tour until someone interacts.
 

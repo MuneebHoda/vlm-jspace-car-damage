@@ -48,6 +48,19 @@ const JSpaceMath = (() => {
     }));
     return best;
   };
-  return {dot, norm, apply, transform, jacobian, meanJacobian, perturb, direction, reconstruct, sparseFit};
+  const ambiguity = (index) => {
+    const target = [1, 1];
+    const atoms = [[1, 0], [0, 1], [1, 1]];
+    const coefficients = [[0, 0, 1], [1, 1, 0], [1.5, 1.5, -.5]][index];
+    return {target, atoms, coefficients, support: coefficients.filter(Boolean).length,
+      ...reconstruct(target, atoms, coefficients)};
+  };
+  const planarFit = ([x, y, z], [a, b, c]) => {
+    const approx = [a + c, b + c, 0];
+    const residual = [x - approx[0], y - approx[1], z];
+    return {approx, residual, error: Math.hypot(...residual), floor: Math.abs(z)};
+  };
+  return {dot, norm, apply, transform, jacobian, meanJacobian, perturb, direction, reconstruct, sparseFit,
+    ambiguity, planarFit};
 })();
 if (typeof module !== 'undefined') module.exports = JSpaceMath;

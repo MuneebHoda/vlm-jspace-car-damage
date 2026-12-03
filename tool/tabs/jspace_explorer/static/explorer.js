@@ -27,6 +27,8 @@ const scenes = [
   ["Challenges", "Explore the evidence atlas", "target"],
   ["Pipeline", "Inspect the Vehicle Intelligence pipeline", "layers"],
   ["Limits", "What J-Space can and cannot explain", "diff"],
+  ["Span Lab", "Explore ambiguity and missing dimensions", "layers"],
+  ["Mission", "Find the Missing Damage", "target"],
 ];
 const exhibitSequences = {quick: [9,10,11,12,0,7,8], lab: [9,10,11,12,2,0,3,1,4,6,7,8], research: [13,3,1,2,4,6,7,8]};
 const quickMs = {9:7000,10:10000,11:9000,12:10000,0:9000,7:12000,8:5000};
@@ -107,11 +109,11 @@ function responseDetails(entries) {
     </details>` : "";
 }
 
-function vehicle({target, inspect = false, mask = 0, condition = "clean"} = {}) {
+function vehicle({target, inspect = false, mask = 0, condition = "clean", allPins = false} = {}) {
   const [,, bounds] = regions[target] ?? regions["lamp broken"];
-  const drawPins = target && state.scene === 0;
+  const drawPins = allPins || target && state.scene === 0;
   const pins = drawPins ? Object.entries(regions).filter(([name]) =>
-    name === target || currentCase()?.annotation.includes(name)
+    allPins || name === target || currentCase()?.annotation.includes(name)
   ) : [];
   return `<figure class="vehicle-view" data-condition="${condition}" style="--region:${bounds};--mask:${mask / 100}">
     <span class="figure-tag">Illustrative vehicle</span>
@@ -624,7 +626,7 @@ function handoffScene() {
 }
 
 const views = [inspectScene, traceScene, dictionaryScene, maskScene, restorationScene, differenceScene,
-  remainderScene, correctionScene, handoffScene, riddleScene, jacobianScene, directionScene, vectorsScene, evidenceScene, pipelineScene, limitsScene];
+  remainderScene, correctionScene, handoffScene, riddleScene, jacobianScene, directionScene, vectorsScene, evidenceScene, pipelineScene, limitsScene, dictionaryLimitsScene, missionScene];
 
 function renderNavigation() {
   $("scene-nav").innerHTML = sequence.map(i => {
@@ -682,6 +684,8 @@ function render(animate = false) {
   if (state.scene === 13) source = "A2–A12 · Separate published cohorts";
   if (state.scene === 14) source = "Qwen2.5-VL-7B · Research pipeline";
   if (state.scene === 15) source = "A6 / A8 / A12 · Interpretation";
+  if (state.scene === 16) source = "Calculated teaching demonstration · no model trace";
+  if (state.scene === 17) source = "A8 · Visitor investigation";
   $("source-label").textContent = source;
   $("case-picker").value = state.caseId;
   const position = sequence.indexOf(state.scene);
@@ -754,6 +758,8 @@ function guideScene() {
     render();
     const scan = () => { lab.pipeStage += 1; render(); if (lab.pipeStage < 7) cueTimer = setTimeout(scan, 1550); };
     cueTimer = setTimeout(scan, 1550);
+  } else if (dualExhibit && state.scene === 16) {
+    cueTimer = setTimeout(() => { lab.spanMode='plane'; render(); }, 4400);
   } else if (dualExhibit && state.scene === 13) {
     lab.challenge = 'a3';
     render();
@@ -882,6 +888,7 @@ studio.addEventListener("click", (event) => {
   const control = event.target.closest("button[data-action]");
   if (!control || !data) return;
   const {action, value} = control.dataset;
+  if (dualExhibit && (spanAction(action,value) || xrayAction(action,value) || missionAction(action,value))) return;
   if (action === 'pipe') { lab.pipeStage = Number(value); render(); return; }
   if (action === 'pipe-load') { loadPipelineCases(); return; }
   if (exhibition && labAction(action, value)) return;
@@ -952,6 +959,7 @@ document.addEventListener("pointerdown", visitorControl);
 document.addEventListener("keydown", visitorControl);
 studio.addEventListener("input", (event) => {
   const input = event.target;
+  if (dualExhibit && (spanInput(input) || xrayInput(input))) { if (state.playing || state.idle) pause(); return; }
   if (exhibition && labInput(input)) { if (state.playing || state.idle) pause(); return; }
   if (input.id === "layer-slider") {
     pause();
@@ -973,6 +981,7 @@ studio.addEventListener("input", (event) => {
 });
 studio.addEventListener("change", (event) => {
   if (event.target.id === 'pipeline-case-picker') { lab.pipeCase = event.target.value; render(); return; }
+  if (event.target.id === 'mission-case') { lab.mission.source=event.target.value; render(); return; }
   if (event.target.id === "exhibit-mode") { setExhibitMode(event.target.value); go(sequence[0]); return; }
   if (event.target.id === "case-picker") {
     pause();

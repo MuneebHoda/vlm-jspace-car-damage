@@ -1,11 +1,11 @@
 /* Two destinations, one Studio player. All motion here is schematic. */
 const destinationTracks = {
-  lab: [9, 10, 11, 12, 2, 15],
-  vehicle: [14, 0, 3, 1, 13, 4, 6, 7, 8],
+  lab: [9, 10, 11, 12, 16, 2, 15],
+  vehicle: [14, 0, 3, 1, 13, 4, 6, 7, 17, 8],
 };
 const destinationDwell = {
-  lab: {9: 7500, 10: 11500, 11: 13000, 12: 12500, 2: 10500, 15: 7500},
-  vehicle: {14: 13000, 0: 6000, 3: 6500, 1: 11000, 13: 8500, 4: 12500, 6: 11500, 7: 13500, 8: 6000},
+  lab: {9: 7500, 10: 11500, 11: 13000, 12: 12500, 16: 10500, 2: 10500, 15: 7500},
+  vehicle: {14: 13000, 0: 6000, 3: 6500, 1: 11000, 13: 8500, 4: 12500, 6: 11500, 7: 13500, 17: 7000, 8: 6000},
 };
 const destinationNames = {lab:'J-Space Laboratory',vehicle:'Vehicle Intelligence'};
 const exhibitPath = name => name === 'landing' ? '?exhibit=1' : `?exhibit=${name}`;
@@ -34,8 +34,8 @@ const pipelineStages = [
   ['Qwen decoder','03','Mix visual and text context','Qwen2.5-VL-7B passes its multimodal sequence through decoder blocks. The opening pipeline does not show live attention or activations.','Visual + prompt tokens','Residual-stream states',1,'Inspect recorded layers','a2'],
   ['Activation capture','04','Record the state at a fixed site','The saved studies select sites and positions before scoring. A8 edits mapped visual positions; A12 reads a separately defined layer-22 site.','Pinned model and token positions','Saved state or clean–masked difference',13,'Investigate capture locations','a5'],
   ['Internal readouts','05','Ask what is readable','Ordinary and Jacobian-transported vocabulary proxies measure readability. The supervised A12 probe is a separate readout; neither type proves causal use.','Recorded states','Frozen proxy scores or probe scores',1,'Open the measured layer trace','a12'],
-  ['Reconstruction & edit','06','Build an edit, then test its effect','A8 compares native copy, SVD, J-Space and random controls. A10 separates the component from the remainder. A11-v2 uses a reusable direction; location selectivity was inconclusive.','Clean–masked change or reusable direction','Intervention and recorded output',4,'Open the intervention lab','a8'],
-  ['Generated assessment','07','Read the actual saved response','This step displays generated labels only when available in the saved replay. A12’s direct-add policy appends a label to a saved assessment; it does not generate a new answer.','Original or edited activation path','Generated damage labels',7,'Compare saved assessment policies','a12'],
+  ['Reconstruction','06','Separate the component from the remainder','A10 tests both pieces of the native change. It does not assume the remainder is orthogonal. A8 separately compares native copy, SVD, J-Space and random controls.','Clean–masked activation change','J-Space component and remainder',6,'Open the measured decomposition','a10'],
+  ['Intervention','07','Apply a recorded edit, then inspect the output','These Qwen labels are saved responses to activation interventions, not new inference. A11-v2’s separate spatial-selectivity comparison was inconclusive.','Masked input and edit at selected visual positions','Generated damage assessment',4,'Open the intervention lab','a8'],
   ['Evaluation','08','Compare with annotations and controls','A12 evaluates precision, recall and multilabel micro-F1 on 405 scoring photographs. A missing annotation is not proof that damage was absent.','Saved outputs + evaluation annotations','Aggregate reporting and recovery metrics',7,'Open correction evidence','a12'],
 ];
 
@@ -44,11 +44,11 @@ function pipelineScene() {
   const [name,,headline,explain,input,output,dest,cta,study] = pipelineStages[i];
   const selected = lab.pipeCases?.find(c => c.id === lab.pipeCase);
   const currentPrompt = selected?.prompt === 'closed_v2' ? 'Closed prompt 2' : 'Closed prompt 1';
-  const example = selected && [0,1,3,5,6].includes(i) ?
+  const example = selected && [0,1,3,6].includes(i) ?
     `<div class="pipeline-case" role="status"><b>${escape(selected.title)} · A8 pilot · ${currentPrompt}</b>${
     i===0 ? `<div>Annotated damage: ${chips(selected.annotation)}<p>The source photograph is not displayed.</p></div>` :
     i===1||i===3 ? `<p>${number(selected.token_positions)} mapped visual positions edited; mask area ${percent(selected.mask_fraction)}. No numerical state or tokenizer trace for this case is shown.</p>` :
-    `<div>Original: ${chips(selected.outputs.clean.labels)}</div><div>Target masked: ${chips(selected.outputs.masked.labels)}</div>${i===5 ? `<div>Native restoration: ${chips(selected.outputs.native?.labels)}</div>` : ''}`}</div>` :
+    `<p>One recorded A8 prompt pair. The selected method’s saved labels are shown above.</p>`}</div>` :
     `<div class="pipeline-case"><b>${selected ? 'Separate cohort / no linked case record' : 'Schematic, not a recorded trajectory'}</b><p>${selected ? 'This stage does not show measurements from the selected A8 prompt pair. Follow the published evidence separately.' : 'Explore saved aggregates or opt in to a saved A8 prompt pair below.'}</p></div>`;
   const metrics = [
     '4,000 dataset images, not one experimental cohort',
@@ -56,16 +56,19 @@ function pipelineScene() {
     'Eight recorded readout layers; no interpolation',
     'A2: full-prefix copy restored 35/36 at block 0 and 0/36 at block 19',
     `A12: ${number(data.showcase.a12.valid_omissions)} eligible omissions compared across four readouts`,
+    `A10: ${number(data.showcase.a10.eligible)} eligible restoration pairs`,
     `A8: ${number(data.study.eligible_pairs)} eligible restoration pairs`,
-    'Original and masked responses are separate generated outputs',
     `A12 direct add: ${data.showcase.a12.recoveries}/${data.showcase.a12.annotated_omissions} annotation-positive omissions recovered`,
   ];
   stage.innerHTML = `<section class="scene-body pipeline-canvas" data-motion="${exhibitMotionPaused ? 'paused' : 'playing'}">${labTitle('Vehicle Intelligence / research pipeline','From pixels to an assessment.','Select a stage to inspect what goes in, what comes out, and which saved experiment tests it.')}
     <div class="pipeline-rail" aria-label="Pipeline stages">${pipelineStages.map(([label],index)=>`<button type="button" id="pipe-${index}" data-action="pipe" data-value="${index}" aria-pressed="${index===i}"><span>${String(index+1).padStart(2,'0')}</span>${icon(['target','layers','layers','mask','book','restore','diff','check'][index])}<b>${label}</b></button>`).join('')}</div>
-    <div class="pipeline-display"><img src="static/vehicle.webp" alt="Illustrated vehicle, not a dataset photograph" width="1672" height="941"><div><span>STAGE ${String(i+1).padStart(2,'0')} / 08</span><h3>${name}</h3><p>${metrics[i]}</p></div></div>${example}</section>`;
+    <div class="xray-label"><span>STAGE ${String(i+1).padStart(2,'0')} / 08 · ${name}</span><p>${metrics[i]}</p></div>
+    <div class="pipeline-xray" data-xray-stage="${i}">${xrayPanel(i,selected)}</div>${example}</section>`;
   inspector.innerHTML = `${eyebrow('Pipeline X-ray')}<h2>${headline}</h2><p>${explain}</p>
     <dl class="pipeline-io"><dt>INPUT</dt><dd>${input}</dd><dt>OUTPUT</dt><dd>${output}</dd></dl>
+    ${xrayControls(i)}
     <div class="action-row">${button('scene',dest,cta,{style:'primary',symbol:'arrow'})}${button('challenge-jump',study,'Related experiment')}</div>
+    ${labNext(17,'Start Find the Missing Damage')}
     <details class="technical-detail"><summary>Technical detail and provenance</summary><p class="fine">Schematic diagram, pinned Qwen2.5-VL-7B research revision <span class="hashes">${escape(data.revision)}</span>. Probe, readout and intervention results are not measurements along a single trajectory.</p><a href="report/${study}" target="_blank" rel="noopener">Read the published source</a></details>
     <div id="pipeline-replay">${lab.pipeCases?.length ? `<label for="pipeline-case-picker">Saved A8 prompt pair</label><select id="pipeline-case-picker"><option value="">Aggregate only</option>${lab.pipeCases.map(c=>`<option value="${escape(c.id)}" ${c.id===lab.pipeCase?'selected':''}>${escape(c.title)}</option>`).join('')}</select>` : button('pipe-load','','Load available saved case')}
     <p class="fine" id="pipeline-status" role="status">${escape(lab.pipeMessage ?? 'Local replay only. No live model or dataset photo.')}</p></div>`;

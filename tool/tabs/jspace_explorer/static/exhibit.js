@@ -140,7 +140,7 @@ function vectorsScene() {
     ${labRange('lab-k','Max active directions K (auto)',lab.k,0,2,1)}
     <div class="segmented">${button('lab-fit','manual','Manual',{on:!lab.fit})}${button('lab-fit','auto','Auto sparse fit',{on:lab.fit})}</div>
     <p class="fine">Auto-fit minimizes L2 residual over every support of size ≤ K with signed least squares. More directions can improve this toy fit without improving model behavior.</p>
-    ${labNext(2,'Explore measured token directions')}`;
+    ${dualExhibit ? labNext(16,'Try the dictionary experiments') : ''}${labNext(2,'Explore measured token directions')}`;
   updateVectors();
 }
 
