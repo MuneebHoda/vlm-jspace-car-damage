@@ -8,7 +8,6 @@ scale" for a finding like neuron 9379's crack->dent fix.
 
 from __future__ import annotations
 
-import random
 from dataclasses import asdict
 from pathlib import Path
 
@@ -17,15 +16,12 @@ from fastapi.responses import FileResponse, JSONResponse
 
 from tool.datasets import DEFAULT_DATASET, import_local_folder, list_datasets
 from tool.model_backend import (
-    BATCH_RANDOM_SEED,
     CLASSES,
     DEFAULT_LAYER,
     INTERMEDIATE_SIZE,
-    N_RANDOM_DRAWS,
     LocalQwenBackend,
     ModelBusyError,
     model_busy_guard,
-    sample_random_neuron_ids,
 )
 from tool.neuron_sets import list_neuron_sets, save_neuron_set
 from tool.tabs import TabSpec
@@ -56,10 +52,7 @@ def _parse_int(value: object, default: int) -> int | None:
 def _clean_neuron_ids(raw: list) -> list[int] | None:
     """Dedupes and range-checks neuron IDs from a request body. Returns
     None if any ID is out of range -- a negative ID silently wraps to a
-    different neuron under the ablation hook's tensor indexing, and a
-    duplicate ID would make the random control close fewer neurons than
-    the real set, breaking the same-size-control guarantee the whole
-    method depends on.
+    different neuron under the ablation hook's tensor indexing.
     """
     ids = sorted({int(n) for n in raw})
     if any(n < 0 or n >= INTERMEDIATE_SIZE for n in ids):
@@ -135,13 +128,16 @@ async def create_neuron_set(request: Request) -> JSONResponse:
 
 @router.post("/api/batch-accuracy")
 async def batch_accuracy(request: Request) -> JSONResponse:
-    """Runs the given neuron set (plus a same-size random control) against a
-    sample of EVERY class, on EVERY sampled image regardless of whether
-    baseline already predicts it correctly -- unlike tab 1's /api/batch/start,
-    which only scores images baseline already gets right. This tool exists
-    specifically to also catch a baseline-wrong-becomes-right fix (e.g.
-    neuron 9379 on crack images the untouched model already calls dent),
-    so it can't skip those images the way tab 1 does.
+    """Runs the given neuron set against a sample of EVERY class, on EVERY
+    sampled image regardless of whether baseline already predicts it
+    correctly -- unlike tab 1's /api/batch/start, which only scores images
+    baseline already gets right. This tool exists specifically to also
+    catch a baseline-wrong-becomes-right fix (e.g. neuron 9379 on crack
+    images the untouched model already calls dent), so it can't skip those
+    images the way tab 1 does. No random-neuron control here: causality is
+    already established (tab 1's own random control, and the overnight
+    390-image validation), so this tool doesn't re-pay 3x the model calls
+    per image to re-prove it every run.
     """
     payload = await request.json()
     layer = _parse_int(payload.get("layer"), DEFAULT_LAYER)
@@ -173,21 +169,17 @@ def _compute_batch_accuracy(
     backend, neuron_ids: list[int], sample_size: int
 ) -> tuple[dict[str, dict[str, float | int | None]], dict[str, float | int | None]]:
     closed = {DEFAULT_LAYER: neuron_ids}
-    exclude = set(neuron_ids)
-    rng = random.Random(BATCH_RANDOM_SEED)
 
     classes: dict[str, dict[str, float | int | None]] = {}
     total_n = 0
     total_before = 0
     total_after = 0
-    total_random = 0
 
     for cls in CLASSES:
         identities = DEFAULT_DATASET.pool_for_class(cls, sample_size)
         n = len(identities)
         n_before = 0
         n_after = 0
-        n_random = 0
 
         for identity in identities:
             image = DEFAULT_DATASET.load_image(identity)
@@ -201,38 +193,27 @@ def _compute_batch_accuracy(
             if max(after_logprobs, key=lambda c: after_logprobs[c]) == cls:
                 n_after += 1
 
-            for _ in range(N_RANDOM_DRAWS):
-                random_set = sample_random_neuron_ids(rng, exclude, len(neuron_ids))
-                random_logprobs = backend.predict_prepared(prepared, closed_neurons={DEFAULT_LAYER: random_set})
-                if max(random_logprobs, key=lambda c: random_logprobs[c]) == cls:
-                    n_random += 1
-
         if n == 0:
-            classes[cls] = {
-                "sample_size": 0, "accuracy_before": None, "accuracy_after": None, "random_control_accuracy": None,
-            }
+            classes[cls] = {"sample_size": 0, "accuracy_before": None, "accuracy_after": None}
             continue
 
         classes[cls] = {
             "sample_size": n,
             "accuracy_before": n_before / n,
             "accuracy_after": n_after / n,
-            "random_control_accuracy": n_random / (n * N_RANDOM_DRAWS),
         }
         total_n += n
         total_before += n_before
         total_after += n_after
-        total_random += n_random
 
     overall = (
         {
             "total_images": total_n,
             "accuracy_before": total_before / total_n,
             "accuracy_after": total_after / total_n,
-            "random_control_accuracy": total_random / (total_n * N_RANDOM_DRAWS),
         }
         if total_n > 0
-        else {"total_images": 0, "accuracy_before": None, "accuracy_after": None, "random_control_accuracy": None}
+        else {"total_images": 0, "accuracy_before": None, "accuracy_after": None}
     )
 
     return classes, overall

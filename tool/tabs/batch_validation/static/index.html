@@ -94,7 +94,6 @@
   .bars-legend .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
   .bars-legend .swatch.before { background: var(--state-baseline); }
   .bars-legend .swatch.after { background: var(--state-ablated); }
-  .bars-legend .swatch.random { background: var(--muted); }
 
   .class-bar-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
   .class-bar-row + .class-bar-row { border-top: 1px solid var(--border); }
@@ -105,7 +104,6 @@
   .class-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s cubic-bezier(.3,.8,.4,1); }
   .class-bar-fill.before { background: var(--state-baseline); box-shadow: 0 0 8px rgba(201, 206, 219, 0.4); }
   .class-bar-fill.after { background: var(--state-ablated); box-shadow: 0 0 8px rgba(192, 132, 252, 0.5); }
-  .class-bar-fill.random { background: var(--muted); }
   .class-bar-row .vals { width: 180px; text-align: right; font-size: 10.5px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; line-height: 1.7; }
 
   .save-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
@@ -200,7 +198,7 @@
   <div class="step" id="step-3" data-visible="false" data-done="false">
     <div class="step-header">
       <span class="step-badge">3</span>
-      <span class="step-title">Accuracy, before vs. after vs. a random control</span>
+      <span class="step-title">Accuracy, before vs. after</span>
       <span class="status-pill" id="run-status"><span class="dot"></span><span>idle</span></span>
     </div>
     <div class="step-body">
@@ -209,7 +207,6 @@
         <div class="bars-legend">
           <span><span class="swatch before"></span>before</span>
           <span><span class="swatch after"></span>after closing</span>
-          <span><span class="swatch random"></span>random control</span>
         </div>
         <div id="class-bars"></div>
 
@@ -337,29 +334,27 @@ function pct(v) {
 
 function renderResults(body) {
   const rows = Object.entries(body.classes).map(([cls, c]) => {
-    const b = c.accuracy_before ?? 0, a = c.accuracy_after ?? 0, r = c.random_control_accuracy ?? 0;
+    const b = c.accuracy_before ?? 0, a = c.accuracy_after ?? 0;
     return `
     <div class="class-bar-row">
       <span class="name">${cls}</span>
       <div class="bar-pair">
         <div class="class-bar-track"><div class="class-bar-fill before" style="width:${b * 100}%"></div></div>
         <div class="class-bar-track"><div class="class-bar-fill after" style="width:${a * 100}%"></div></div>
-        <div class="class-bar-track"><div class="class-bar-fill random" style="width:${r * 100}%"></div></div>
       </div>
-      <span class="vals">n=${c.sample_size}<br>${pct(c.accuracy_before)} &rarr; ${pct(c.accuracy_after)}<br>random ${pct(c.random_control_accuracy)}</span>
+      <span class="vals">n=${c.sample_size}<br>${pct(c.accuracy_before)} &rarr; ${pct(c.accuracy_after)}</span>
     </div>`;
   }).join('');
   const o = body.overall;
-  const ob = o.accuracy_before ?? 0, oa = o.accuracy_after ?? 0, or_ = o.random_control_accuracy ?? 0;
+  const ob = o.accuracy_before ?? 0, oa = o.accuracy_after ?? 0;
   const overallRow = `
     <div class="class-bar-row overall">
       <span class="name">Overall</span>
       <div class="bar-pair">
         <div class="class-bar-track"><div class="class-bar-fill before" style="width:${ob * 100}%"></div></div>
         <div class="class-bar-track"><div class="class-bar-fill after" style="width:${oa * 100}%"></div></div>
-        <div class="class-bar-track"><div class="class-bar-fill random" style="width:${or_ * 100}%"></div></div>
       </div>
-      <span class="vals">n=${o.total_images}<br>${pct(o.accuracy_before)} &rarr; ${pct(o.accuracy_after)}<br>random ${pct(o.random_control_accuracy)}</span>
+      <span class="vals">n=${o.total_images}<br>${pct(o.accuracy_before)} &rarr; ${pct(o.accuracy_after)}</span>
     </div>`;
   classBarsEl.innerHTML = rows + overallRow;
 }
