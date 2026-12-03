@@ -1,0 +1,4382 @@
+{
+  "audit_location": "Independent CPU replay on the original GPU guest, saved before evaluation admission; archive verified locally.",
+  "behavior": [
+    {
+      "both_prompt_reports": 12,
+      "both_prompt_wilson95": [
+        0.3142742581957335,
+        0.6857257418042665
+      ],
+      "by_class": {
+        "dent": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0625,
+                0.5
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -5.128272533416748,
+                1.6025810584425881
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -1.4320979714393616,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.625,
+                1.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.875,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "lamp broken": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.1875
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0625,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": null,
+              "mean": null,
+              "photos": 0
+            },
+            "margin": {
+              "ci95": [
+                -5.633374474942684,
+                -2.1094709768891344
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -3.618238627910614,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.4375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.1875,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "scratch": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.4375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.1875,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -4.381012944877147,
+                -2.074400310218335
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -3.168142795562744,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.25,
+                0.875
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.5625,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        }
+      },
+      "condition": "clean",
+      "conditional_eligible_pairs": 12,
+      "conditional_restoration": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 1,
+        "photos": 7
+      },
+      "metrics": {
+        "annotation_exact": {
+          "ci95": [
+            0.0625,
+            0.2916666666666667
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.16666666666666666,
+          "photos": 24
+        },
+        "applied_norm": {
+          "ci95": null,
+          "mean": null,
+          "photos": 0
+        },
+        "clean_agreement": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1.0,
+          "photos": 24
+        },
+        "invalid_or_missing": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 24
+        },
+        "margin": {
+          "ci95": [
+            -4.233062083522479,
+            -1.4333342482646318
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": -2.7394931316375732,
+          "photos": 24
+        },
+        "non_target_added": {
+          "ci95": [
+            0.125,
+            0.5208333333333334
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.3125,
+          "photos": 24
+        },
+        "non_target_lost": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 24
+        },
+        "target_report": {
+          "ci95": [
+            0.3541666666666667,
+            0.7291666666666666
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.5416666666666666,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "statuses": {
+        "completed": 48
+      }
+    },
+    {
+      "both_prompt_reports": 7,
+      "both_prompt_wilson95": [
+        0.14914648196960875,
+        0.49167693664496637
+      ],
+      "by_class": {
+        "dent": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.1875
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0625,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -5.2423254832625386,
+                1.049572229385376
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -1.8647916316986084,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0625,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.1875,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.5,
+                1.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.75,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "lamp broken": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": null,
+              "mean": null,
+              "photos": 0
+            },
+            "margin": {
+              "ci95": [
+                -8.858139616250991,
+                -4.779593648016454
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -6.700762212276459,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0625,
+                0.4375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "scratch": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -6.518079259991646,
+                -3.056668105721474
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -4.678858458995819,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        }
+      },
+      "condition": "masked",
+      "conditional_eligible_pairs": 12,
+      "conditional_restoration": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0,
+        "photos": 7
+      },
+      "metrics": {
+        "annotation_exact": {
+          "ci95": [
+            0.0,
+            0.16666666666666666
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0625,
+          "photos": 24
+        },
+        "applied_norm": {
+          "ci95": null,
+          "mean": null,
+          "photos": 0
+        },
+        "clean_agreement": {
+          "ci95": [
+            0.3333333333333333,
+            0.6875
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.5,
+          "photos": 24
+        },
+        "invalid_or_missing": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 24
+        },
+        "margin": {
+          "ci95": [
+            -6.093760056793689,
+            -2.864370716114841
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": -4.414804100990295,
+          "photos": 24
+        },
+        "non_target_added": {
+          "ci95": [
+            0.041666666666666664,
+            0.2708333333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.14583333333333334,
+          "photos": 24
+        },
+        "non_target_lost": {
+          "ci95": [
+            0.0625,
+            0.25
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.14583333333333334,
+          "photos": 24
+        },
+        "target_report": {
+          "ci95": [
+            0.125,
+            0.4583333333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.2916666666666667,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "statuses": {
+        "completed": 48
+      }
+    },
+    {
+      "both_prompt_reports": 7,
+      "both_prompt_wilson95": [
+        0.14914648196960875,
+        0.49167693664496637
+      ],
+      "by_class": {
+        "dent": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.1875
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0625,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -5.2423254832625386,
+                1.049572229385376
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -1.8647916316986084,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0625,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.1875,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.5,
+                1.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.75,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "lamp broken": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": null,
+              "mean": null,
+              "photos": 0
+            },
+            "margin": {
+              "ci95": [
+                -8.858139616250991,
+                -4.779593648016454
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -6.700762212276459,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0625,
+                0.4375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "scratch": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -6.518079259991646,
+                -3.056668105721474
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -4.678858458995819,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        }
+      },
+      "condition": "sham",
+      "conditional_eligible_pairs": 12,
+      "conditional_restoration": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0,
+        "photos": 7
+      },
+      "metrics": {
+        "annotation_exact": {
+          "ci95": [
+            0.0,
+            0.16666666666666666
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0625,
+          "photos": 24
+        },
+        "applied_norm": {
+          "ci95": null,
+          "mean": null,
+          "photos": 0
+        },
+        "clean_agreement": {
+          "ci95": [
+            0.3333333333333333,
+            0.6875
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.5,
+          "photos": 24
+        },
+        "invalid_or_missing": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 24
+        },
+        "margin": {
+          "ci95": [
+            -6.093760056793689,
+            -2.864370716114841
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": -4.414804100990295,
+          "photos": 24
+        },
+        "non_target_added": {
+          "ci95": [
+            0.041666666666666664,
+            0.2708333333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.14583333333333334,
+          "photos": 24
+        },
+        "non_target_lost": {
+          "ci95": [
+            0.0625,
+            0.25
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.14583333333333334,
+          "photos": 24
+        },
+        "target_report": {
+          "ci95": [
+            0.125,
+            0.4583333333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.2916666666666667,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "statuses": {
+        "completed": 48
+      }
+    },
+    {
+      "both_prompt_reports": 11,
+      "both_prompt_wilson95": [
+        0.2789133373121099,
+        0.6492513464108051
+      ],
+      "by_class": {
+        "dent": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0625,
+                0.4375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -4.866219699382782,
+                1.653972566127777
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -1.29930579662323,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.1875
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0625,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.625,
+                1.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.875,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "lamp broken": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.1875
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0625,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": null,
+              "mean": null,
+              "photos": 0
+            },
+            "margin": {
+              "ci95": [
+                -5.755806267261505,
+                -2.236869716644287
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -3.74015349149704,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.1875,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "scratch": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0625,
+                0.5
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -4.499954517185688,
+                -2.0767079517245297
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -3.221921384334564,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.1875,
+                0.8125
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.5,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        }
+      },
+      "condition": "native",
+      "conditional_eligible_pairs": 12,
+      "conditional_restoration": {
+        "ci95": [
+          0.5,
+          1.0
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.7857142857142857,
+        "photos": 7
+      },
+      "metrics": {
+        "annotation_exact": {
+          "ci95": [
+            0.08333333333333333,
+            0.2916666666666667
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.1875,
+          "photos": 24
+        },
+        "applied_norm": {
+          "ci95": [
+            534.1237328499703,
+            745.12422379975
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 636.7774953587278,
+          "photos": 24
+        },
+        "clean_agreement": {
+          "ci95": [
+            0.6458333333333334,
+            0.8958333333333334
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.7708333333333334,
+          "photos": 24
+        },
+        "invalid_or_missing": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 24
+        },
+        "margin": {
+          "ci95": [
+            -4.211227623621623,
+            -1.4734009191393858
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": -2.753793557484945,
+          "photos": 24
+        },
+        "non_target_added": {
+          "ci95": [
+            0.08333333333333333,
+            0.4583333333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.25,
+          "photos": 24
+        },
+        "non_target_lost": {
+          "ci95": [
+            0.020833333333333332,
+            0.16666666666666666
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.08333333333333333,
+          "photos": 24
+        },
+        "target_report": {
+          "ci95": [
+            0.3125,
+            0.6875
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.5,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "statuses": {
+        "completed": 48
+      }
+    },
+    {
+      "both_prompt_reports": 9,
+      "both_prompt_wilson95": [
+        0.21159367559548778,
+        0.5729003755732572
+      ],
+      "by_class": {
+        "dent": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0625,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.1875,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -4.784160268306732,
+                1.5070411637425412
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -1.2222814559936523,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0625,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.1875,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.625,
+                1.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.875,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "lamp broken": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.1875
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0625,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": null,
+              "mean": null,
+              "photos": 0
+            },
+            "margin": {
+              "ci95": [
+                -5.658107310533524,
+                -1.9589114978909505
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -3.6775436997413635,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.3125
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.3125
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "scratch": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0625,
+                0.5
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -5.311453758180141,
+                -2.420341314375401
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -3.661406099796295,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.125,
+                0.6875
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.375,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        }
+      },
+      "condition": "svd_k25",
+      "conditional_eligible_pairs": 12,
+      "conditional_restoration": {
+        "ci95": [
+          0.42857142857142855,
+          0.9285714285714286
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.7142857142857143,
+        "photos": 7
+      },
+      "metrics": {
+        "annotation_exact": {
+          "ci95": [
+            0.0625,
+            0.2708333333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.16666666666666666,
+          "photos": 24
+        },
+        "applied_norm": {
+          "ci95": [
+            371.8591644186874,
+            515.3415522139031
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 440.8118054427249,
+          "photos": 24
+        },
+        "clean_agreement": {
+          "ci95": [
+            0.5208333333333334,
+            0.7921874999999972
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.6666666666666666,
+          "photos": 24
+        },
+        "invalid_or_missing": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 24
+        },
+        "margin": {
+          "ci95": [
+            -4.313340642054876,
+            -1.5236117521921795
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": -2.8537437518437705,
+          "photos": 24
+        },
+        "non_target_added": {
+          "ci95": [
+            0.10364583333333337,
+            0.4375
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.25,
+          "photos": 24
+        },
+        "non_target_lost": {
+          "ci95": [
+            0.041666666666666664,
+            0.1875
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.10416666666666667,
+          "photos": 24
+        },
+        "target_report": {
+          "ci95": [
+            0.2708333333333333,
+            0.6458333333333334
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.4583333333333333,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "statuses": {
+        "completed": 48
+      }
+    },
+    {
+      "both_prompt_reports": 7,
+      "both_prompt_wilson95": [
+        0.14914648196960875,
+        0.49167693664496637
+      ],
+      "by_class": {
+        "dent": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.1875
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0625,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -5.107942199707031,
+                1.1215081572532641
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -1.7861080765724182,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0625,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.1875,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.5,
+                1.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.75,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "lamp broken": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": null,
+              "mean": null,
+              "photos": 0
+            },
+            "margin": {
+              "ci95": [
+                -7.161036656796933,
+                -3.8696962073445342
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -5.381606161594391,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0625,
+                0.4375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "scratch": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -6.591996309161186,
+                -3.1263922825455666
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -4.769623637199402,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        }
+      },
+      "condition": "ordinary_k25",
+      "conditional_eligible_pairs": 12,
+      "conditional_restoration": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0,
+        "photos": 7
+      },
+      "metrics": {
+        "annotation_exact": {
+          "ci95": [
+            0.0,
+            0.16666666666666666
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0625,
+          "photos": 24
+        },
+        "applied_norm": {
+          "ci95": [
+            371.8591526913754,
+            515.3415459338535
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 440.81179955077965,
+          "photos": 24
+        },
+        "clean_agreement": {
+          "ci95": [
+            0.375,
+            0.7088541666666639
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.5416666666666666,
+          "photos": 24
+        },
+        "invalid_or_missing": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 24
+        },
+        "margin": {
+          "ci95": [
+            -5.504612563550472,
+            -2.549306976795197
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": -3.9791126251220703,
+          "photos": 24
+        },
+        "non_target_added": {
+          "ci95": [
+            0.041666666666666664,
+            0.2708333333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.14583333333333334,
+          "photos": 24
+        },
+        "non_target_lost": {
+          "ci95": [
+            0.0625,
+            0.25
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.14583333333333334,
+          "photos": 24
+        },
+        "target_report": {
+          "ci95": [
+            0.125,
+            0.4583333333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.2916666666666667,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "statuses": {
+        "completed": 48
+      }
+    },
+    {
+      "both_prompt_reports": 9,
+      "both_prompt_wilson95": [
+        0.21159367559548778,
+        0.5729003755732572
+      ],
+      "by_class": {
+        "dent": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.125,
+                0.625
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.375,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -4.6361401483416556,
+                1.7517951384186743
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -0.9286309480667114,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.3125
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.625,
+                1.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.875,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "lamp broken": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": null,
+              "mean": null,
+              "photos": 0
+            },
+            "margin": {
+              "ci95": [
+                -7.134846329689026,
+                -4.011412084102631
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -5.518571853637695,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.125,
+                0.5625
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.3125,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "scratch": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0625,
+                0.5
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -4.5090450048446655,
+                -2.333146867156029
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -3.3836031556129456,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.125,
+                0.6875
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.375,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        }
+      },
+      "condition": "jspace_omp_k10",
+      "conditional_eligible_pairs": 12,
+      "conditional_restoration": {
+        "ci95": [
+          0.14285714285714285,
+          0.8571428571428571
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.5,
+        "photos": 7
+      },
+      "metrics": {
+        "annotation_exact": {
+          "ci95": [
+            0.08333333333333333,
+            0.3541666666666667
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.20833333333333334,
+          "photos": 24
+        },
+        "applied_norm": {
+          "ci95": [
+            371.8591675561666,
+            515.3415531039084
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 440.8118056976982,
+          "photos": 24
+        },
+        "clean_agreement": {
+          "ci95": [
+            0.3958333333333333,
+            0.7291666666666666
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.5625,
+          "photos": 24
+        },
+        "invalid_or_missing": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 24
+        },
+        "margin": {
+          "ci95": [
+            -4.827096582452456,
+            -1.9135782465338707
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": -3.276935319105784,
+          "photos": 24
+        },
+        "non_target_added": {
+          "ci95": [
+            0.041666666666666664,
+            0.2708333333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.14583333333333334,
+          "photos": 24
+        },
+        "non_target_lost": {
+          "ci95": [
+            0.0625,
+            0.2708333333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.14583333333333334,
+          "photos": 24
+        },
+        "target_report": {
+          "ci95": [
+            0.22916666666666666,
+            0.6041666666666666
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.4166666666666667,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "statuses": {
+        "completed": 48
+      }
+    },
+    {
+      "both_prompt_reports": 8,
+      "both_prompt_wilson95": [
+        0.1797219032729775,
+        0.5329368316186824
+      ],
+      "by_class": {
+        "dent": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0625,
+                0.5
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -4.567119880020618,
+                1.8601013720035526
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -0.8798372745513916,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.3125
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.625,
+                1.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.875,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "lamp broken": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": null,
+              "mean": null,
+              "photos": 0
+            },
+            "margin": {
+              "ci95": [
+                -6.608054935932159,
+                -3.6898961126804357
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -5.034208655357361,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0625,
+                0.4375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "scratch": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0625,
+                0.5
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -4.668828414380551,
+                -2.2523784041404724
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -3.445549249649048,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.125,
+                0.5625
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.3125,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        }
+      },
+      "condition": "jspace_omp_k25",
+      "conditional_eligible_pairs": 12,
+      "conditional_restoration": {
+        "ci95": [
+          0.14285714285714285,
+          0.7857142857142857
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.42857142857142855,
+        "photos": 7
+      },
+      "metrics": {
+        "annotation_exact": {
+          "ci95": [
+            0.0625,
+            0.2916666666666667
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.16666666666666666,
+          "photos": 24
+        },
+        "applied_norm": {
+          "ci95": [
+            371.8591698735957,
+            515.3415446205098
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 440.8117799704114,
+          "photos": 24
+        },
+        "clean_agreement": {
+          "ci95": [
+            0.4375,
+            0.7708333333333334
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.6041666666666666,
+          "photos": 24
+        },
+        "invalid_or_missing": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 24
+        },
+        "margin": {
+          "ci95": [
+            -4.586188304920991,
+            -1.7815679306785295
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": -3.1198650598526,
+          "photos": 24
+        },
+        "non_target_added": {
+          "ci95": [
+            0.0625,
+            0.2916666666666667
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.16666666666666666,
+          "photos": 24
+        },
+        "non_target_lost": {
+          "ci95": [
+            0.041666666666666664,
+            0.20833333333333334
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.125,
+          "photos": 24
+        },
+        "target_report": {
+          "ci95": [
+            0.20833333333333334,
+            0.5833333333333334
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.3958333333333333,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "statuses": {
+        "completed": 48
+      }
+    },
+    {
+      "both_prompt_reports": 9,
+      "both_prompt_wilson95": [
+        0.21159367559548778,
+        0.5729003755732572
+      ],
+      "by_class": {
+        "dent": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.4375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.1875,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -4.6505200788378716,
+                1.5175866484642027
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -1.1568924188613892,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0625,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.1875,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.625,
+                1.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.875,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "lamp broken": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": null,
+              "mean": null,
+              "photos": 0
+            },
+            "margin": {
+              "ci95": [
+                -6.977558682858944,
+                -3.789383530616761
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -5.392916023731232,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.125,
+                0.5625
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.3125,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "scratch": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -5.071301519870758,
+                -2.577829176187516
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -3.760027825832367,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.625
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        }
+      },
+      "condition": "jspace_ols_k10",
+      "conditional_eligible_pairs": 12,
+      "conditional_restoration": {
+        "ci95": [
+          0.0,
+          0.7142857142857143
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.2857142857142857,
+        "photos": 7
+      },
+      "metrics": {
+        "annotation_exact": {
+          "ci95": [
+            0.0,
+            0.22916666666666666
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.10416666666666667,
+          "photos": 24
+        },
+        "applied_norm": {
+          "ci95": [
+            371.8591498163103,
+            515.3415340844665
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 440.8117855000337,
+          "photos": 24
+        },
+        "clean_agreement": {
+          "ci95": [
+            0.4166666666666667,
+            0.75
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.5833333333333334,
+          "photos": 24
+        },
+        "invalid_or_missing": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 24
+        },
+        "margin": {
+          "ci95": [
+            -4.924298222362996,
+            -2.0482850695649786
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": -3.436612089474996,
+          "photos": 24
+        },
+        "non_target_added": {
+          "ci95": [
+            0.041666666666666664,
+            0.22916666666666666
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.125,
+          "photos": 24
+        },
+        "non_target_lost": {
+          "ci95": [
+            0.0625,
+            0.2916666666666667
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.16666666666666666,
+          "photos": 24
+        },
+        "target_report": {
+          "ci95": [
+            0.16666666666666666,
+            0.5833333333333334
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.375,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "statuses": {
+        "completed": 48
+      }
+    },
+    {
+      "both_prompt_reports": 9,
+      "both_prompt_wilson95": [
+        0.21159367559548778,
+        0.5729003755732572
+      ],
+      "by_class": {
+        "dent": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.5
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -4.232687421143055,
+                1.977915403246877
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -0.5951244831085205,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.3125
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.625,
+                1.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.875,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "lamp broken": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": null,
+              "mean": null,
+              "photos": 0
+            },
+            "margin": {
+              "ci95": [
+                -5.939073039591312,
+                -3.3501834407448774
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -4.55926239490509,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0625,
+                0.4375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "scratch": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -5.591401994228363,
+                -2.422478634119034
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -3.8971879482269287,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.625
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        }
+      },
+      "condition": "jspace_ols_k25",
+      "conditional_eligible_pairs": 12,
+      "conditional_restoration": {
+        "ci95": [
+          0.0,
+          0.7142857142857143
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.2857142857142857,
+        "photos": 7
+      },
+      "metrics": {
+        "annotation_exact": {
+          "ci95": [
+            0.020833333333333332,
+            0.25
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.125,
+          "photos": 24
+        },
+        "applied_norm": {
+          "ci95": [
+            371.85916536515026,
+            515.3415781944859
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 440.8118405694908,
+          "photos": 24
+        },
+        "clean_agreement": {
+          "ci95": [
+            0.4166666666666667,
+            0.75
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.5833333333333334,
+          "photos": 24
+        },
+        "invalid_or_missing": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 24
+        },
+        "margin": {
+          "ci95": [
+            -4.528411207099756,
+            -1.6433022057016693
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": -3.0171916087468467,
+          "photos": 24
+        },
+        "non_target_added": {
+          "ci95": [
+            0.041666666666666664,
+            0.2708333333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.14583333333333334,
+          "photos": 24
+        },
+        "non_target_lost": {
+          "ci95": [
+            0.041666666666666664,
+            0.20833333333333334
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.125,
+          "photos": 24
+        },
+        "target_report": {
+          "ci95": [
+            0.16666666666666666,
+            0.5833333333333334
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.375,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "statuses": {
+        "completed": 48
+      }
+    },
+    {
+      "both_prompt_reports": 7,
+      "both_prompt_wilson95": [
+        0.14914648196960875,
+        0.49167693664496637
+      ],
+      "by_class": {
+        "dent": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.1875
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0625,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -5.216652992367744,
+                1.1283145546913147
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -1.8425195813179016,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0625,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.1875,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.5,
+                1.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.75,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "lamp broken": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": null,
+              "mean": null,
+              "photos": 0
+            },
+            "margin": {
+              "ci95": [
+                -8.63275408744812,
+                -4.527326804399491
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -6.4542447328567505,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0625,
+                0.4375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.25,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        },
+        "scratch": {
+          "metrics": {
+            "annotation_exact": {
+              "ci95": [
+                0.0,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            },
+            "lamp_annotation_negative_report": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "margin": {
+              "ci95": [
+                -6.4767051711678505,
+                -3.1270719170570374
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": -4.689100801944733,
+              "photos": 8
+            },
+            "non_target_lost": {
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.0,
+              "photos": 8
+            },
+            "target_report": {
+              "ci95": [
+                0.0,
+                0.375
+              ],
+              "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+              "mean": 0.125,
+              "photos": 8
+            }
+          },
+          "planned_photos": 8
+        }
+      },
+      "condition": "random_k25",
+      "conditional_eligible_pairs": 12,
+      "conditional_restoration": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0,
+        "photos": 7
+      },
+      "metrics": {
+        "annotation_exact": {
+          "ci95": [
+            0.0,
+            0.16666666666666666
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0625,
+          "photos": 24
+        },
+        "applied_norm": {
+          "ci95": [
+            371.85917477764065,
+            515.3415552712227
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 440.81181002973995,
+          "photos": 24
+        },
+        "clean_agreement": {
+          "ci95": [
+            0.3333333333333333,
+            0.7083333333333334
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.5208333333333334,
+          "photos": 24
+        },
+        "invalid_or_missing": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 24
+        },
+        "margin": {
+          "ci95": [
+            -5.987839421629905,
+            -2.791972786684831
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": -4.328621705373128,
+          "photos": 24
+        },
+        "non_target_added": {
+          "ci95": [
+            0.020833333333333332,
+            0.25
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.125,
+          "photos": 24
+        },
+        "non_target_lost": {
+          "ci95": [
+            0.0625,
+            0.25
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.14583333333333334,
+          "photos": 24
+        },
+        "target_report": {
+          "ci95": [
+            0.125,
+            0.4583333333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.2916666666666667,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "statuses": {
+        "completed": 48
+      }
+    }
+  ],
+  "class_counts": {
+    "dent": 8,
+    "lamp broken": 8,
+    "scratch": 8
+  },
+  "conditional_eligible_photos_by_class": {
+    "dent": 1,
+    "lamp broken": 2,
+    "scratch": 4
+  },
+  "continuous_missing_policy": "explicit available complete-photo descriptions; full primary estimate null if any photo missing",
+  "expected_logical_cells": 624,
+  "geometry": [
+    {
+      "by_class": {
+        "dent": {
+          "ci95": [
+            0.7894305746621204,
+            0.831843242727697
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.8114151682518801,
+          "photos": 8
+        },
+        "lamp broken": {
+          "ci95": [
+            0.7241645032375008,
+            0.7747374057753837
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.7508771096111876,
+          "photos": 8
+        },
+        "scratch": {
+          "ci95": [
+            0.8283541765915033,
+            0.8472871525862349
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.837688699399751,
+          "photos": 8
+        }
+      },
+      "by_prompt": {
+        "closed_v1": {
+          "ci95": [
+            0.7805238651925986,
+            0.8172418773422826
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.7999936590876062,
+          "photos": 24
+        },
+        "closed_v2": {
+          "ci95": [
+            0.780403823444632,
+            0.8178789066349499
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.7999936590876062,
+          "photos": 24
+        }
+      },
+      "error_distribution": {
+        "photos": 24,
+        "quantiles_0_25_50_75_100": [
+          0.6767419384333065,
+          0.7647773289161245,
+          0.8148702097599904,
+          0.8340093511905751,
+          0.8600516617575931
+        ]
+      },
+      "k": 10,
+      "method": "svd",
+      "metrics": {
+        "applied_cosine": {
+          "ci95": [
+            0.5729833904393394,
+            0.6190414281845501
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.59526046261073,
+          "photos": 24
+        },
+        "applied_matrix_rank": {
+          "ci95": [
+            92.62083333333334,
+            178.25104166666665
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 131.58333333333334,
+          "photos": 24
+        },
+        "applied_relative_error": {
+          "ci95": [
+            0.7810251856333384,
+            0.8170540295937789
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.799994367160423,
+          "photos": 24
+        },
+        "applied_retained_energy": {
+          "ci95": [
+            0.3310763681039811,
+            0.3871318703813294
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.3578466628575482,
+          "photos": 24
+        },
+        "coefficient_fraction": {
+          "ci95": [
+            0.0027901785714285715,
+            0.0027901785714285715
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0027901785714285715,
+          "photos": 24
+        },
+        "coefficient_slots": {
+          "ci95": [
+            926.2083333333334,
+            1782.5104166666665
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1315.8333333333333,
+          "photos": 24
+        },
+        "condition_number": {
+          "ci95": [
+            1.0000000000000007,
+            1.0000000000000007
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1.0000000000000007,
+          "photos": 24
+        },
+        "cosine": {
+          "ci95": [
+            0.5729823974262123,
+            0.6190393247318027
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.5952615915876018,
+          "photos": 24
+        },
+        "effective_span_rank": {
+          "ci95": [
+            10.0,
+            10.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 10.0,
+          "photos": 24
+        },
+        "maximum_atom_coherence": {
+          "ci95": [
+            4.96564594998361e-17,
+            4.96564594998361e-17
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 4.96564594998361e-17,
+          "photos": 24
+        },
+        "mean_svd25_atom_alignment": {
+          "ci95": [
+            1.0000000000000002,
+            1.0000000000000002
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1.0000000000000002,
+          "photos": 24
+        },
+        "reconstruction_rank": {
+          "ci95": [
+            10.0,
+            10.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 10.0,
+          "photos": 24
+        },
+        "relative_error": {
+          "ci95": [
+            0.7810251027414814,
+            0.8170527756838171
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.7999936590876062,
+          "photos": 24
+        },
+        "retained_energy": {
+          "ci95": [
+            0.33107362606813756,
+            0.38713233198669716
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.3578441618918949,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "support_stability": {
+        "between_photo_jaccard": 1.0,
+        "interpretation": "descriptive dependent pair comparisons, not independent samples",
+        "within_photo_prompt_jaccard": 1.0
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "ci95": [
+            0.7026902511639311,
+            0.7441691244821411
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.7254805024949843,
+          "photos": 8
+        },
+        "lamp broken": {
+          "ci95": [
+            0.6428732396023872,
+            0.6829767225063907
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.6652599275537882,
+          "photos": 8
+        },
+        "scratch": {
+          "ci95": [
+            0.7461325632482187,
+            0.7681111674429202
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.7572725671753783,
+          "photos": 8
+        }
+      },
+      "by_prompt": {
+        "closed_v1": {
+          "ci95": [
+            0.6959666733818604,
+            0.7339999832121862
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.7160043324080503,
+          "photos": 24
+        },
+        "closed_v2": {
+          "ci95": [
+            0.6980068969077785,
+            0.7330275048376474
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.7160043324080503,
+          "photos": 24
+        }
+      },
+      "error_distribution": {
+        "photos": 24,
+        "quantiles_0_25_50_75_100": [
+          0.598261956835127,
+          0.6737736043184666,
+          0.7328208217714329,
+          0.7493228689895094,
+          0.7781978070840451
+        ]
+      },
+      "k": 25,
+      "method": "svd",
+      "metrics": {
+        "applied_cosine": {
+          "ci95": [
+            0.6775727859144927,
+            0.7120888549767018
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.6950725179003334,
+          "photos": 24
+        },
+        "applied_matrix_rank": {
+          "ci95": [
+            94.82916666666667,
+            173.08333333333334
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 131.58333333333334,
+          "photos": 24
+        },
+        "applied_relative_error": {
+          "ci95": [
+            0.6987647338498058,
+            0.7334896267386725
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.7160039178227097,
+          "photos": 24
+        },
+        "applied_retained_energy": {
+          "ci95": [
+            0.4606520079695801,
+            0.5094022370929414
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.48522493501995184,
+          "photos": 24
+        },
+        "coefficient_fraction": {
+          "ci95": [
+            0.006975446428571429,
+            0.006975446428571429
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.006975446428571429,
+          "photos": 24
+        },
+        "coefficient_slots": {
+          "ci95": [
+            2370.729166666667,
+            4327.083333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 3289.5833333333335,
+          "photos": 24
+        },
+        "condition_number": {
+          "ci95": [
+            1.0000000000000009,
+            1.0000000000000009
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1.0000000000000009,
+          "photos": 24
+        },
+        "cosine": {
+          "ci95": [
+            0.677573953132693,
+            0.7120887975091504
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.6950720894733314,
+          "photos": 24
+        },
+        "effective_span_rank": {
+          "ci95": [
+            25.0,
+            25.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 25.0,
+          "photos": 24
+        },
+        "maximum_atom_coherence": {
+          "ci95": [
+            8.673617379884035e-17,
+            8.673617379884035e-17
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 8.673617379884035e-17,
+          "photos": 24
+        },
+        "mean_svd25_atom_alignment": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1.0,
+          "photos": 24
+        },
+        "reconstruction_rank": {
+          "ci95": [
+            23.75,
+            25.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 24.5,
+          "photos": 24
+        },
+        "relative_error": {
+          "ci95": [
+            0.6987653256722285,
+            0.7334922365686611
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.7160043324080503,
+          "photos": 24
+        },
+        "retained_energy": {
+          "ci95": [
+            0.46064679707536776,
+            0.5093997042075323
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.4852216339537856,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "support_stability": {
+        "between_photo_jaccard": 1.0,
+        "interpretation": "descriptive dependent pair comparisons, not independent samples",
+        "within_photo_prompt_jaccard": 1.0
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "ci95": [
+            0.9932582446295873,
+            0.9941585285121829
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9936975695257577,
+          "photos": 8
+        },
+        "lamp broken": {
+          "ci95": [
+            0.9921334809206747,
+            0.9927755788194005
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.992449566785263,
+          "photos": 8
+        },
+        "scratch": {
+          "ci95": [
+            0.9919934424487381,
+            0.9937208308945958
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9928733835090808,
+          "photos": 8
+        }
+      },
+      "by_prompt": {
+        "closed_v1": {
+          "ci95": [
+            0.992607185463542,
+            0.9934152525544512
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9930068399400338,
+          "photos": 24
+        },
+        "closed_v2": {
+          "ci95": [
+            0.9925921754870504,
+            0.9933964657684443
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9930068399400338,
+          "photos": 24
+        }
+      },
+      "error_distribution": {
+        "photos": 24,
+        "quantiles_0_25_50_75_100": [
+          0.9905084007904926,
+          0.9922938806529196,
+          0.9931833201339633,
+          0.9935958227514954,
+          0.9949685396659715
+        ]
+      },
+      "k": 10,
+      "method": "ordinary",
+      "metrics": {
+        "applied_cosine": {
+          "ci95": [
+            0.11441374351927487,
+            0.1210780206995033
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.11774858783660196,
+          "photos": 24
+        },
+        "applied_matrix_rank": {
+          "ci95": [
+            92.79166666666667,
+            175.08749999999998
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 131.58333333333334,
+          "photos": 24
+        },
+        "applied_relative_error": {
+          "ci95": [
+            0.9926020080477721,
+            0.9934015070015872
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.993007492555099,
+          "photos": 24
+        },
+        "applied_retained_energy": {
+          "ci95": [
+            0.01315540143535664,
+            0.014742567959472066
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.013938458152899576,
+          "photos": 24
+        },
+        "coefficient_fraction": {
+          "ci95": [
+            0.0027901785714285715,
+            0.0027901785714285715
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0027901785714285715,
+          "photos": 24
+        },
+        "coefficient_slots": {
+          "ci95": [
+            927.9166666666666,
+            1750.8749999999998
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1315.8333333333333,
+          "photos": 24
+        },
+        "condition_number": {
+          "ci95": [
+            1.6024385610976333,
+            1.7108120437404586
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1.6570164901642424,
+          "photos": 24
+        },
+        "cosine": {
+          "ci95": [
+            0.11443932896047024,
+            0.12106721346745225
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.11775410839425143,
+          "photos": 24
+        },
+        "effective_span_rank": {
+          "ci95": [
+            10.0,
+            10.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 10.0,
+          "photos": 24
+        },
+        "maximum_atom_coherence": {
+          "ci95": [
+            0.21354594451012537,
+            0.2572310132187021
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.23510845804782934,
+          "photos": 24
+        },
+        "mean_svd25_atom_alignment": {
+          "ci95": [
+            0.011695932092238369,
+            0.012412312207363685
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.012048177869385085,
+          "photos": 24
+        },
+        "reconstruction_rank": {
+          "ci95": [
+            10.0,
+            10.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 10.0,
+          "photos": 24
+        },
+        "relative_error": {
+          "ci95": [
+            0.9926019594272214,
+            0.9934013511460157
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9930068399400338,
+          "photos": 24
+        },
+        "retained_energy": {
+          "ci95": [
+            0.013153282129025522,
+            0.014740371373469948
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.013936410783259528,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "support_stability": {
+        "between_photo_jaccard": 0.018618227865771275,
+        "interpretation": "descriptive dependent pair comparisons, not independent samples",
+        "within_photo_prompt_jaccard": 1.0
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "ci95": [
+            0.9850240981627836,
+            0.9870748578605489
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9860641694472478,
+          "photos": 8
+        },
+        "lamp broken": {
+          "ci95": [
+            0.9822629871648509,
+            0.9841239474470022
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9831959399752124,
+          "photos": 8
+        },
+        "scratch": {
+          "ci95": [
+            0.9818696756387036,
+            0.986057813569426
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9841884233374218,
+          "photos": 8
+        }
+      },
+      "by_prompt": {
+        "closed_v1": {
+          "ci95": [
+            0.9834963891821388,
+            0.9854140777039002
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.984482844253294,
+          "photos": 24
+        },
+        "closed_v2": {
+          "ci95": [
+            0.9834849818959647,
+            0.9854072412783527
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.984482844253294,
+          "photos": 24
+        }
+      },
+      "error_distribution": {
+        "photos": 24,
+        "quantiles_0_25_50_75_100": [
+          0.9779124856999751,
+          0.9831657254647438,
+          0.984889308343676,
+          0.9860438807599419,
+          0.9887987580980605
+        ]
+      },
+      "k": 25,
+      "method": "ordinary",
+      "metrics": {
+        "applied_cosine": {
+          "ci95": [
+            0.16954806148760632,
+            0.18061751942393992
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.17493913170536332,
+          "photos": 24
+        },
+        "applied_matrix_rank": {
+          "ci95": [
+            94.28958333333334,
+            172.4177083333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 131.58333333333334,
+          "photos": 24
+        },
+        "applied_relative_error": {
+          "ci95": [
+            0.9834241660338081,
+            0.985462421946447
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9844822680541794,
+          "photos": 24
+        },
+        "applied_retained_energy": {
+          "ci95": [
+            0.028865810192216738,
+            0.03286325905718278
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.03079003971729608,
+          "photos": 24
+        },
+        "coefficient_fraction": {
+          "ci95": [
+            0.006975446428571429,
+            0.006975446428571429
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.006975446428571429,
+          "photos": 24
+        },
+        "coefficient_slots": {
+          "ci95": [
+            2357.239583333333,
+            4310.442708333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 3289.5833333333335,
+          "photos": 24
+        },
+        "condition_number": {
+          "ci95": [
+            2.172095607691698,
+            2.287552669547641
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 2.2286035687120487,
+          "photos": 24
+        },
+        "cosine": {
+          "ci95": [
+            0.1695464967389966,
+            0.1805963462742716
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.17493722579379162,
+          "photos": 24
+        },
+        "effective_span_rank": {
+          "ci95": [
+            25.0,
+            25.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 25.0,
+          "photos": 24
+        },
+        "maximum_atom_coherence": {
+          "ci95": [
+            0.24370455371463753,
+            0.28261526801275255
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.2626615298082196,
+          "photos": 24
+        },
+        "mean_svd25_atom_alignment": {
+          "ci95": [
+            0.011075202223386378,
+            0.011505014204703207
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.011297096787836709,
+          "photos": 24
+        },
+        "reconstruction_rank": {
+          "ci95": [
+            23.625,
+            25.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 24.5,
+          "photos": 24
+        },
+        "relative_error": {
+          "ci95": [
+            0.9834283736226012,
+            0.9854608020416361
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.984482844253294,
+          "photos": 24
+        },
+        "retained_energy": {
+          "ci95": [
+            0.028863458544916572,
+            0.032860161167758264
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.030787454640778103,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "support_stability": {
+        "between_photo_jaccard": 0.020346944204145956,
+        "interpretation": "descriptive dependent pair comparisons, not independent samples",
+        "within_photo_prompt_jaccard": 1.0
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "ci95": [
+            0.9860013308451855,
+            0.9876888545087174
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.986876812001507,
+          "photos": 8
+        },
+        "lamp broken": {
+          "ci95": [
+            0.9818494602904876,
+            0.9841095286917065
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9830493704772472,
+          "photos": 8
+        },
+        "scratch": {
+          "ci95": [
+            0.983622873009609,
+            0.987325365027178
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9854814301923537,
+          "photos": 8
+        }
+      },
+      "by_prompt": {
+        "closed_v1": {
+          "ci95": [
+            0.9841510231689315,
+            0.9860782750818085
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9851358708903692,
+          "photos": 24
+        },
+        "closed_v2": {
+          "ci95": [
+            0.9841451364890053,
+            0.9861266766278413
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9851358708903692,
+          "photos": 24
+        }
+      },
+      "error_distribution": {
+        "photos": 24,
+        "quantiles_0_25_50_75_100": [
+          0.9803316078221467,
+          0.9835920660199272,
+          0.9852187438946469,
+          0.9868407196859509,
+          0.9896706313522468
+        ]
+      },
+      "k": 10,
+      "method": "jspace_omp",
+      "metrics": {
+        "applied_cosine": {
+          "ci95": [
+            0.16545599840045033,
+            0.17660863121821926
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.17115782980040023,
+          "photos": 24
+        },
+        "applied_matrix_rank": {
+          "ci95": [
+            94.28958333333334,
+            174.50208333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 131.58333333333334,
+          "photos": 24
+        },
+        "applied_relative_error": {
+          "ci95": [
+            0.9842023626064659,
+            0.9861376736898455
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9851364254002342,
+          "photos": 24
+        },
+        "applied_retained_energy": {
+          "ci95": [
+            0.027528862848619388,
+            0.03134798536410316
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.029503271774395504,
+          "photos": 24
+        },
+        "coefficient_fraction": {
+          "ci95": [
+            0.0027901785714285715,
+            0.0027901785714285715
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0027901785714285715,
+          "photos": 24
+        },
+        "coefficient_slots": {
+          "ci95": [
+            942.8958333333333,
+            1745.0208333333333
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1315.8333333333333,
+          "photos": 24
+        },
+        "condition_number": {
+          "ci95": [
+            5.7522170831721295,
+            6.128794613094817
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 5.937106999102825,
+          "photos": 24
+        },
+        "cosine": {
+          "ci95": [
+            0.1654650649229008,
+            0.17661230619131763
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.1711605621136152,
+          "photos": 24
+        },
+        "effective_span_rank": {
+          "ci95": [
+            10.0,
+            10.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 10.0,
+          "photos": 24
+        },
+        "maximum_atom_coherence": {
+          "ci95": [
+            0.7508475270301933,
+            0.7713833815308514
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.7612844751189467,
+          "photos": 24
+        },
+        "mean_svd25_atom_alignment": {
+          "ci95": [
+            0.02655813824374459,
+            0.027977073405091164
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.027299345631016606,
+          "photos": 24
+        },
+        "reconstruction_rank": {
+          "ci95": [
+            10.0,
+            10.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 10.0,
+          "photos": 24
+        },
+        "relative_error": {
+          "ci95": [
+            0.9841998253500539,
+            0.9861373222912724
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9851358708903692,
+          "photos": 24
+        },
+        "retained_energy": {
+          "ci95": [
+            0.027526819581355787,
+            0.03134651106889167
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.02950106905732117,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "support_stability": {
+        "between_photo_jaccard": 0.02711689176051809,
+        "interpretation": "descriptive dependent pair comparisons, not independent samples",
+        "within_photo_prompt_jaccard": 1.0
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "ci95": [
+            0.9714574729726643,
+            0.9751488212616808
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9732872266749576,
+          "photos": 8
+        },
+        "lamp broken": {
+          "ci95": [
+            0.9639128146540346,
+            0.9684954439557351
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9663102278529976,
+          "photos": 8
+        },
+        "scratch": {
+          "ci95": [
+            0.9670810938756325,
+            0.9740801244043346
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9707129110147479,
+          "photos": 8
+        }
+      },
+      "by_prompt": {
+        "closed_v1": {
+          "ci95": [
+            0.9682607892574129,
+            0.9719638527257415
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.970103455180901,
+          "photos": 24
+        },
+        "closed_v2": {
+          "ci95": [
+            0.9682092189962935,
+            0.9719639102813973
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.970103455180901,
+          "photos": 24
+        }
+      },
+      "error_distribution": {
+        "photos": 24,
+        "quantiles_0_25_50_75_100": [
+          0.9600484592342878,
+          0.9665949007165582,
+          0.9701873078165516,
+          0.973429318382846,
+          0.9778327065594518
+        ]
+      },
+      "k": 25,
+      "method": "jspace_omp",
+      "metrics": {
+        "applied_cosine": {
+          "ci95": [
+            0.23419023879500503,
+            0.24945022936975741
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.2419218271775161,
+          "photos": 24
+        },
+        "applied_matrix_rank": {
+          "ci95": [
+            94.5,
+            171.16666666666666
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 131.58333333333334,
+          "photos": 24
+        },
+        "applied_relative_error": {
+          "ci95": [
+            0.9682176504683497,
+            0.9720162679411601
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.970102414595937,
+          "photos": 24
+        },
+        "applied_retained_energy": {
+          "ci95": [
+            0.05516742907411086,
+            0.06253941926576236
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.058879483920505966,
+          "photos": 24
+        },
+        "coefficient_fraction": {
+          "ci95": [
+            0.006975446428571429,
+            0.006975446428571429
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.006975446428571429,
+          "photos": 24
+        },
+        "coefficient_slots": {
+          "ci95": [
+            2362.5,
+            4279.166666666667
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 3289.5833333333335,
+          "photos": 24
+        },
+        "condition_number": {
+          "ci95": [
+            11.57301044487795,
+            12.003056355925397
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 11.782559523135912,
+          "photos": 24
+        },
+        "cosine": {
+          "ci95": [
+            0.2341819552582926,
+            0.24944629238475793
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.2419172881078006,
+          "photos": 24
+        },
+        "effective_span_rank": {
+          "ci95": [
+            25.0,
+            25.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 25.0,
+          "photos": 24
+        },
+        "maximum_atom_coherence": {
+          "ci95": [
+            0.8019324050378585,
+            0.8177431975181425
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.8095839413119454,
+          "photos": 24
+        },
+        "mean_svd25_atom_alignment": {
+          "ci95": [
+            0.025310490476231236,
+            0.026017820266413225
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.025668767110651684,
+          "photos": 24
+        },
+        "reconstruction_rank": {
+          "ci95": [
+            23.625,
+            25.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 24.5,
+          "photos": 24
+        },
+        "relative_error": {
+          "ci95": [
+            0.9682182130329716,
+            0.9720190775360746
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.970103455180901,
+          "photos": 24
+        },
+        "retained_energy": {
+          "ci95": [
+            0.055163575312155856,
+            0.06253791274633497
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.05887707677596287,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "support_stability": {
+        "between_photo_jaccard": 0.032905570282342665,
+        "interpretation": "descriptive dependent pair comparisons, not independent samples",
+        "within_photo_prompt_jaccard": 1.0
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "ci95": [
+            0.9833787799234076,
+            0.9857990178410274
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9845594670390712,
+          "photos": 8
+        },
+        "lamp broken": {
+          "ci95": [
+            0.9781421256987086,
+            0.980842681239805
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9795486569778917,
+          "photos": 8
+        },
+        "scratch": {
+          "ci95": [
+            0.9803918523064508,
+            0.9842795257205568
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9823245556617853,
+          "photos": 8
+        }
+      },
+      "by_prompt": {
+        "closed_v1": {
+          "ci95": [
+            0.9809291663180731,
+            0.98329157461895
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9821442265595828,
+          "photos": 24
+        },
+        "closed_v2": {
+          "ci95": [
+            0.9808729266073518,
+            0.9832840508705075
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9821442265595828,
+          "photos": 24
+        }
+      },
+      "error_distribution": {
+        "photos": 24,
+        "quantiles_0_25_50_75_100": [
+          0.9762145719484776,
+          0.9804259861382913,
+          0.9821903724327914,
+          0.984496436390971,
+          0.9876545298011536
+        ]
+      },
+      "k": 10,
+      "method": "jspace_ols",
+      "metrics": {
+        "applied_cosine": {
+          "ci95": [
+            0.18090000632539263,
+            0.19383457454320885
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.18740728362138825,
+          "photos": 24
+        },
+        "applied_matrix_rank": {
+          "ci95": [
+            93.37395833333333,
+            174.375
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 131.58333333333334,
+          "photos": 24
+        },
+        "applied_relative_error": {
+          "ci95": [
+            0.9809219042461012,
+            0.9833687305860963
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9821465200144146,
+          "photos": 24
+        },
+        "applied_retained_energy": {
+          "ci95": [
+            0.03298214885948574,
+            0.037787118124700154
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.035384475703731884,
+          "photos": 24
+        },
+        "coefficient_fraction": {
+          "ci95": [
+            0.0027901785714285715,
+            0.0027901785714285715
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0027901785714285715,
+          "photos": 24
+        },
+        "coefficient_slots": {
+          "ci95": [
+            933.7395833333334,
+            1743.75
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1315.8333333333333,
+          "photos": 24
+        },
+        "condition_number": {
+          "ci95": [
+            9.554747219496067,
+            10.557504118073664
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 10.059358081376871,
+          "photos": 24
+        },
+        "cosine": {
+          "ci95": [
+            0.1809160066402764,
+            0.19383717025170646
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.1874199832433866,
+          "photos": 24
+        },
+        "effective_span_rank": {
+          "ci95": [
+            10.0,
+            10.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 10.0,
+          "photos": 24
+        },
+        "maximum_atom_coherence": {
+          "ci95": [
+            0.8856983845550207,
+            0.9067642218661724
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.8963813133547351,
+          "photos": 24
+        },
+        "mean_svd25_atom_alignment": {
+          "ci95": [
+            0.02675898612150867,
+            0.02783343957382343
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.02729378976806501,
+          "photos": 24
+        },
+        "reconstruction_rank": {
+          "ci95": [
+            10.0,
+            10.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 10.0,
+          "photos": 24
+        },
+        "relative_error": {
+          "ci95": [
+            0.9809197766819364,
+            0.9833678137395618
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9821442265595828,
+          "photos": 24
+        },
+        "retained_energy": {
+          "ci95": [
+            0.03298027603880015,
+            0.03778642215242145
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.035383404759452966,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "support_stability": {
+        "between_photo_jaccard": 0.013030765319094837,
+        "interpretation": "descriptive dependent pair comparisons, not independent samples",
+        "within_photo_prompt_jaccard": 1.0
+      }
+    },
+    {
+      "by_class": {
+        "dent": {
+          "ci95": [
+            0.9655810016387036,
+            0.970015536832101
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9677519193121833,
+          "photos": 8
+        },
+        "lamp broken": {
+          "ci95": [
+            0.9566299202388988,
+            0.9623367178969457
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9595325228705592,
+          "photos": 8
+        },
+        "scratch": {
+          "ci95": [
+            0.9593518457558179,
+            0.9673339615511711
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9635975890568669,
+          "photos": 8
+        }
+      },
+      "by_prompt": {
+        "closed_v1": {
+          "ci95": [
+            0.9613429761786924,
+            0.965827803268431
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9636273437465365,
+          "photos": 24
+        },
+        "closed_v2": {
+          "ci95": [
+            0.9614122773318914,
+            0.9658501095235714
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9636273437465365,
+          "photos": 24
+        }
+      },
+      "error_distribution": {
+        "photos": 24,
+        "quantiles_0_25_50_75_100": [
+          0.9519636053434966,
+          0.9600565964927514,
+          0.9632375289375762,
+          0.9683424294068391,
+          0.9731955989994212
+        ]
+      },
+      "k": 25,
+      "method": "jspace_ols",
+      "metrics": {
+        "applied_cosine": {
+          "ci95": [
+            0.2582058542708432,
+            0.274333046893676
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.2664016194261629,
+          "photos": 24
+        },
+        "applied_matrix_rank": {
+          "ci95": [
+            93.03958333333334,
+            174.54479166666664
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 131.58333333333334,
+          "photos": 24
+        },
+        "applied_relative_error": {
+          "ci95": [
+            0.9614079320234897,
+            0.9659074995901741
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9636284999781543,
+          "photos": 24
+        },
+        "applied_retained_energy": {
+          "ci95": [
+            0.06700386331483235,
+            0.07566554110678919
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.07139264079975478,
+          "photos": 24
+        },
+        "coefficient_fraction": {
+          "ci95": [
+            0.006975446428571429,
+            0.006975446428571429
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.006975446428571429,
+          "photos": 24
+        },
+        "coefficient_slots": {
+          "ci95": [
+            2325.989583333333,
+            4363.619791666667
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 3289.5833333333335,
+          "photos": 24
+        },
+        "condition_number": {
+          "ci95": [
+            19.350206937472294,
+            20.92660477080069
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 20.156753030701516,
+          "photos": 24
+        },
+        "cosine": {
+          "ci95": [
+            0.2582163945244161,
+            0.274345208327702
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.266406385814375,
+          "photos": 24
+        },
+        "effective_span_rank": {
+          "ci95": [
+            25.0,
+            25.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 25.0,
+          "photos": 24
+        },
+        "maximum_atom_coherence": {
+          "ci95": [
+            0.9182633113463982,
+            0.9294610713341209
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9241153318230485,
+          "photos": 24
+        },
+        "mean_svd25_atom_alignment": {
+          "ci95": [
+            0.02546121987825155,
+            0.026238032214770578
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.025827464335393825,
+          "photos": 24
+        },
+        "reconstruction_rank": {
+          "ci95": [
+            23.625,
+            25.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 24.5,
+          "photos": 24
+        },
+        "relative_error": {
+          "ci95": [
+            0.9614068990438682,
+            0.9659063019262204
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.9636273437465365,
+          "photos": 24
+        },
+        "retained_energy": {
+          "ci95": [
+            0.06700055083673426,
+            0.0756630457527665
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.07138989044392373,
+          "photos": 24
+        }
+      },
+      "planned_photos": 24,
+      "support_stability": {
+        "between_photo_jaccard": 0.0073946553644584564,
+        "interpretation": "descriptive dependent pair comparisons, not independent samples",
+        "within_photo_prompt_jaccard": 1.0
+      }
+    }
+  ],
+  "independent_audit": {
+    "actual_edits_checked": 432,
+    "all_other_components": "all signed coefficients/geometry replayed; greedy selection spot-audited",
+    "component_payloads_checked": 384,
+    "exhaustive_greedy_sequences_checked": 6,
+    "greedy_coverage": "first cohort photo per focal class, first prompt, OMP/OLS K25; all atoms/steps",
+    "independent_replay_passed": true,
+    "limitation": "saved native states/log-likelihoods are not new CPU model forward computations",
+    "missing_cells": 0,
+    "no_model_inference": true,
+    "pairs_checked": 48,
+    "planned_photos": 24,
+    "protected_hook_calls_checked": 7483,
+    "stage": "pilot",
+    "statuses": {
+      "completed": 624
+    },
+    "test_data_accessed": false
+  },
+  "initially_omitted_photo_counts": {
+    "dent": 1,
+    "lamp broken": 7,
+    "scratch": 4
+  },
+  "interpretation": "oracle annotation-localized restoration; not donor-independent steering or confirmed reasoning workspace",
+  "lamp_annotation_negative_photos": 16,
+  "minimum_conditional_lamp_coverage_met": false,
+  "minimum_primary_coverage_met": null,
+  "missing_policy": "all planned cells retained; failed/invalid/unavailable/missing do not count as reports",
+  "multilabel_counts": {
+    "2": 17,
+    "3": 6,
+    "4": 1
+  },
+  "multiple_comparisons": "one primary geometry contrast; every other comparison descriptive exploratory",
+  "new_jacobian_fit": false,
+  "planned_photos": 24,
+  "planned_prompt_pairs": 48,
+  "primary": {
+    "ci95": [
+      0.0058839638449265435,
+      0.007140353702006573
+    ],
+    "full_cohort_estimate": true,
+    "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+    "mean": 0.006476111434364574,
+    "missing_photos": 0,
+    "photos": 24,
+    "planned_photos": 24,
+    "positive_means": "OLS lower unscaled relative error than original OMP",
+    "scientific_status": "engineering only"
+  },
+  "recorded_cells": 624,
+  "secondary_paired_target_reporting_ols_minus_omp25": {
+    "ci95": [
+      -0.10416666666666667,
+      0.041666666666666664
+    ],
+    "full_cohort_estimate": true,
+    "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+    "mean": -0.020833333333333332,
+    "missing_photos": 0,
+    "photos": 24,
+    "planned_photos": 24
+  },
+  "stage": "pilot",
+  "test_used": false,
+  "timing": [
+    {
+      "focal_class": "lamp broken",
+      "pairs": 16,
+      "peak_vram_bytes": 21202434048,
+      "seconds_per_pair": {
+        "photos": 16,
+        "quantiles_0_25_50_75_100": [
+          14.198232480000001,
+          16.188470307500083,
+          19.666081667500066,
+          21.15082733875002,
+          28.573335001000004
+        ]
+      }
+    },
+    {
+      "focal_class": "dent",
+      "pairs": 16,
+      "peak_vram_bytes": 21202434048,
+      "seconds_per_pair": {
+        "photos": 16,
+        "quantiles_0_25_50_75_100": [
+          15.48580660599987,
+          17.9452396449999,
+          18.90436015699987,
+          20.473783820250162,
+          23.283893232000196
+        ]
+      }
+    },
+    {
+      "focal_class": "scratch",
+      "pairs": 16,
+      "peak_vram_bytes": 21202434048,
+      "seconds_per_pair": {
+        "photos": 16,
+        "quantiles_0_25_50_75_100": [
+          13.915600205000146,
+          14.964397535500495,
+          18.604738477000183,
+          19.148163741750466,
+          32.83743781399994
+        ]
+      }
+    }
+  ],
+  "uncertainty_unit": "photo, prompts averaged within photo; 2000 seeded paired photo bootstrap"
+}

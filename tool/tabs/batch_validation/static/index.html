@@ -257,6 +257,24 @@ const saveAuthorInput = document.getElementById('save-author');
 const saveNote = document.getElementById('save-note');
 
 let savedSets = [];
+let lastResult = null;
+let lastResultIsExample = false;
+
+// Switching tabs is a full page navigation (each tab is its own static
+// page), which would otherwise wipe the result off screen. sessionStorage
+// survives that -- cleared only when the tab/window closes.
+const STORAGE_KEY = 'batch-validation-state-v1';
+function saveState() {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+      datasetValue: datasetSelect.value,
+      setValue: setSelect.value,
+      idsValue: idsInput.value,
+      sampleSizeValue: sampleSizeInput.value,
+      lastResult, lastResultIsExample,
+    }));
+  } catch (_) { /* storage full/unavailable -- state just won't survive a tab switch */ }
+}
 
 function setStatus(el, text, kind) {
   el.className = 'status-pill' + (kind ? ' ' + kind : '');
@@ -386,9 +404,12 @@ async function onRun() {
     }
     const data = await res.json();
     renderResults(data);
+    lastResult = data;
+    lastResultIsExample = false;
     setStatus(runStatus, 'done', 'done');
     setStatus(step2Status, 'done', 'done');
     document.getElementById('step-2').dataset.done = 'true';
+    saveState();
   } catch (err) {
     classBarsEl.innerHTML = `<p class="empty"></p>`;
     classBarsEl.querySelector('.empty').textContent = `request failed: ${err.message}`;
@@ -430,9 +451,12 @@ async function onLoadExample() {
       `<code>${EXAMPLE_RESULT_FILENAME}</code> in the Results tab for the raw file.`;
     exampleBannerEl.style.display = 'block';
     renderResults(data);
+    lastResult = data;
+    lastResultIsExample = true;
     setStatus(runStatus, 'loaded (recording)', 'done');
     setStatus(step2Status, 'done', 'done');
     document.getElementById('step-2').dataset.done = 'true';
+    saveState();
   } catch (err) {
     classBarsEl.innerHTML = `<p class="empty"></p>`;
     classBarsEl.querySelector('.empty').textContent = `request failed: ${err.message}`;
@@ -440,6 +464,34 @@ async function onLoadExample() {
   } finally {
     loadExampleBtn.disabled = false;
   }
+}
+
+// Rebuilds step 2/3's selections and result from a saved snapshot.
+function restoreState(saved) {
+  if (saved.idsValue) idsInput.value = saved.idsValue;
+  if (saved.sampleSizeValue) sampleSizeInput.value = saved.sampleSizeValue;
+  if (saved.setValue && Array.from(setSelect.options).some(o => o.value === saved.setValue)) {
+    setSelect.value = saved.setValue;
+    onSelectSet();
+  }
+  lastResult = saved.lastResult || null;
+  lastResultIsExample = !!saved.lastResultIsExample;
+  if (!lastResult) return;
+
+  setStepVisible(step3, true);
+  if (lastResultIsExample) {
+    exampleBannerEl.innerHTML =
+      `<b>Pre-recorded result.</b> Neuron ${(lastResult.neuron_ids || []).join(', ')} ` +
+      `(layer ${lastResult.layer}), 390 images. See ` +
+      `<code>${EXAMPLE_RESULT_FILENAME}</code> in the Results tab for the raw file.`;
+    exampleBannerEl.style.display = 'block';
+  } else {
+    exampleBannerEl.style.display = 'none';
+  }
+  renderResults(lastResult);
+  setStatus(runStatus, lastResultIsExample ? 'loaded (recording)' : 'done', 'done');
+  setStatus(step2Status, 'done', 'done');
+  document.getElementById('step-2').dataset.done = 'true';
 }
 
 async function onSave() {
@@ -524,13 +576,28 @@ importToggleBtn.addEventListener('click', () => {
   importForm.style.display = importForm.style.display === 'none' ? 'flex' : 'none';
 });
 importBtn.addEventListener('click', onImport);
-datasetSelect.addEventListener('change', onSelectDataset);
-setSelect.addEventListener('change', onSelectSet);
+datasetSelect.addEventListener('change', () => { onSelectDataset(); saveState(); });
+setSelect.addEventListener('change', () => { onSelectSet(); saveState(); });
+idsInput.addEventListener('input', saveState);
+sampleSizeInput.addEventListener('input', saveState);
 runBtn.addEventListener('click', onRun);
 loadExampleBtn.addEventListener('click', onLoadExample);
 saveBtn.addEventListener('click', onSave);
-loadDatasets();
-loadNeuronSets();
+
+async function init() {
+  await Promise.all([loadDatasets(), loadNeuronSets()]);
+  const raw = sessionStorage.getItem(STORAGE_KEY);
+  if (!raw) return;
+  try {
+    const saved = JSON.parse(raw);
+    if (saved.datasetValue && Array.from(datasetSelect.options).some(o => o.value === saved.datasetValue)) {
+      datasetSelect.value = saved.datasetValue;
+      onSelectDataset();
+    }
+    restoreState(saved);
+  } catch (_) { /* corrupt or old-shape saved state -- ignore and start fresh */ }
+}
+init();
 </script>
 <script src="/static/nav.js" defer></script>
 <script src="/static/model-switcher.js" defer></script>

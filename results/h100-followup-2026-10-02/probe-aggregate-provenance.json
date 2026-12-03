@@ -1,0 +1,17 @@
+{
+  "blank_scope": "original labels evaluated against OOD blank activations; content sensitivity, not blank accuracy",
+  "csv_sha256": {
+    "probe-macro-readability.csv": "2943fad3120d6e184589bb8b6d97554680eb5ac31c3aa5c5b4faeae288f22d15",
+    "probe-readability.csv": "d6239a497c2327c0b3f50919e1129dd8d794298a7f76fef857b27a6bdab3ecfe"
+  },
+  "multiplicity": "descriptive exploratory; maps and class endpoints are not predeclared primary contrasts",
+  "omission_scope": "closed-set exact-input omitted positives against parse-success true negatives; label-free omissions unavailable",
+  "protocol_sha256": "82e8904a644991668868ba81a509fff8053fb32c734ae8f2ffe71a3e0eb114f2",
+  "row_counts": {
+    "probe-macro-readability.csv": 64,
+    "probe-readability.csv": 384
+  },
+  "scope": "aggregate metrics only; no image identifiers, paths, pixels or tensors",
+  "solver_scope": "all32real final fits reached frozen80iterationcap; numerical convergence not certified",
+  "source_metrics_sha256": "9ca19c9f1233ef7b34017dfe31899bb1495f11adf3bbf7afee0cc8cc1d58d002"
+}

@@ -1,0 +1,102 @@
+{
+  "groups": [
+    {
+      "family": "closed_set",
+      "fits": {
+        "400": {
+          "iteration_cap_reached": false,
+          "iterations": 94,
+          "max_gradient": 2.275166116305627e-05,
+          "objective": 0.22041785717010498
+        },
+        "80": {
+          "iteration_cap_reached": true,
+          "iterations": 80,
+          "max_gradient": 0.0007788467919453979,
+          "objective": 0.2204890251159668
+        }
+      },
+      "layer": 22,
+      "n_train_images": 2780,
+      "n_train_inputs": 5560,
+      "position": "image_pooled",
+      "selected_l2_frozen": 1.0,
+      "training_logit_max_absolute_change": 0.38472461700439453,
+      "training_logit_mean_absolute_change": 0.07052764296531677
+    },
+    {
+      "family": "closed_set",
+      "fits": {
+        "400": {
+          "iteration_cap_reached": false,
+          "iterations": 316,
+          "max_gradient": 2.4053591914707795e-05,
+          "objective": 0.1600107103586197
+        },
+        "80": {
+          "iteration_cap_reached": true,
+          "iterations": 80,
+          "max_gradient": 0.0006892266101203859,
+          "objective": 0.16204038262367249
+        }
+      },
+      "layer": 22,
+      "n_train_images": 2780,
+      "n_train_inputs": 5560,
+      "position": "pre_generation",
+      "selected_l2_frozen": 0.01,
+      "training_logit_max_absolute_change": 11.249372482299805,
+      "training_logit_mean_absolute_change": 0.9292082190513611
+    },
+    {
+      "family": "label_free",
+      "fits": {
+        "400": {
+          "iteration_cap_reached": false,
+          "iterations": 94,
+          "max_gradient": 2.2580730728805065e-05,
+          "objective": 0.22041772305965424
+        },
+        "80": {
+          "iteration_cap_reached": true,
+          "iterations": 80,
+          "max_gradient": 0.0007626822916790843,
+          "objective": 0.22048984467983246
+        }
+      },
+      "layer": 22,
+      "n_train_images": 2780,
+      "n_train_inputs": 5560,
+      "position": "image_pooled",
+      "selected_l2_frozen": 1.0,
+      "training_logit_max_absolute_change": 0.4384431838989258,
+      "training_logit_mean_absolute_change": 0.07641855627298355
+    },
+    {
+      "family": "label_free",
+      "fits": {
+        "400": {
+          "iteration_cap_reached": false,
+          "iterations": 322,
+          "max_gradient": 2.052630588877946e-05,
+          "objective": 0.15325668454170227
+        },
+        "80": {
+          "iteration_cap_reached": true,
+          "iterations": 80,
+          "max_gradient": 0.0007859596516937017,
+          "objective": 0.15581710636615753
+        }
+      },
+      "layer": 22,
+      "n_train_images": 2780,
+      "n_train_inputs": 5560,
+      "position": "pre_generation",
+      "selected_l2_frozen": 0.01,
+      "training_logit_max_absolute_change": 13.31323528289795,
+      "training_logit_mean_absolute_change": 1.249652624130249
+    }
+  ],
+  "scope": "training-only numerical audit; no validation scores or labels enter optimization decisions",
+  "source_80_protocol_sha256": "82e8904a644991668868ba81a509fff8053fb32c734ae8f2ffe71a3e0eb114f2"
+}

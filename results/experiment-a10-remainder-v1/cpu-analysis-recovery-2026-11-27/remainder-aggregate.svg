@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="321" viewBox="0 0 840 321">
+<rect width="100%" height="100%" fill="white"/>
+<text x="16" y="25" font-family="sans-serif" font-size="16">All-photo focal reporting; photo-bootstrap 95% intervals</text>
+<text x="16" y="58" font-family="sans-serif" font-size="13">matched_j</text>
+<rect x="230" y="46" width="206.250" height="16" fill="#2563eb"/>
+<path d="M402.500,54 H470.000" stroke="black" stroke-width="2"/>
+<text x="750" y="58" font-family="sans-serif" font-size="13">41.2%</text>
+<text x="16" y="90" font-family="sans-serif" font-size="13">matched_remainder</text>
+<rect x="230" y="78" width="200.000" height="16" fill="#2563eb"/>
+<path d="M398.750,86 H463.750" stroke="black" stroke-width="2"/>
+<text x="750" y="90" font-family="sans-serif" font-size="13">40.0%</text>
+<text x="16" y="122" font-family="sans-serif" font-size="13">natural_j</text>
+<rect x="230" y="110" width="176.250" height="16" fill="#2563eb"/>
+<path d="M375.000,118 H438.781" stroke="black" stroke-width="2"/>
+<text x="750" y="122" font-family="sans-serif" font-size="13">35.2%</text>
+<text x="16" y="154" font-family="sans-serif" font-size="13">natural_remainder</text>
+<rect x="230" y="142" width="216.250" height="16" fill="#2563eb"/>
+<path d="M413.750,150 H478.750" stroke="black" stroke-width="2"/>
+<text x="750" y="154" font-family="sans-serif" font-size="13">43.2%</text>
+<text x="16" y="186" font-family="sans-serif" font-size="13">matched_full</text>
+<rect x="230" y="174" width="217.500" height="16" fill="#2563eb"/>
+<path d="M413.750,182 H480.031" stroke="black" stroke-width="2"/>
+<text x="750" y="186" font-family="sans-serif" font-size="13">43.5%</text>
+<text x="16" y="218" font-family="sans-serif" font-size="13">native</text>
+<rect x="230" y="206" width="230.000" height="16" fill="#2563eb"/>
+<path d="M428.750,214 H492.500" stroke="black" stroke-width="2"/>
+<text x="750" y="218" font-family="sans-serif" font-size="13">46.0%</text>
+<text x="16" y="250" font-family="sans-serif" font-size="13">clean</text>
+<rect x="230" y="238" width="231.250" height="16" fill="#2563eb"/>
+<path d="M430.000,246 H493.781" stroke="black" stroke-width="2"/>
+<text x="750" y="250" font-family="sans-serif" font-size="13">46.2%</text>
+<text x="16" y="282" font-family="sans-serif" font-size="13">masked</text>
+<rect x="230" y="270" width="173.750" height="16" fill="#2563eb"/>
+<path d="M372.500,278 H436.250" stroke="black" stroke-width="2"/>
+<text x="750" y="282" font-family="sans-serif" font-size="13">34.8%</text>
+</svg>

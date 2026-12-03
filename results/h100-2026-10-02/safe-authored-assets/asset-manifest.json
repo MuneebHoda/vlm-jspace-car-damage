@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-10-01T23:36:14.116128+00:00",
+  "asset_id": "project-authored-vehicle-illustration",
+  "purpose": "Recorded live engineering workbench input only after queue completion",
+  "origin": "Original project-authored native SVG; local browser rasterization",
+  "author": "Created by Codex for Muneeb Hoda\u2019s Chicago Capstone Project",
+  "license": "Apache-2.0",
+  "external_image_assets": [],
+  "cardd_pixels_used": false,
+  "research_data": false,
+  "split": "authored_engineering",
+  "labels": null,
+  "classification_ground_truth": null,
+  "intended_visual_elements": "Blue vehicle with red drawn scratch-style panel marks; not an accuracy annotation",
+  "rasterization": {
+    "tool": "Playwright CLI / local Chromium screenshot",
+    "viewport_css_pixels": [
+      900,
+      560
+    ],
+    "output_pixels": [
+      900,
+      560
+    ],
+    "source": "project-authored-vehicle.svg",
+    "preview": "preview.html",
+    "external_requests_required": false
+  },
+  "geometry": {
+    "width": 900,
+    "height": 560,
+    "mode": "RGB"
+  },
+  "files": [
+    {
+      "name": "project-authored-vehicle.svg",
+      "sha256": "154577ab775939150045555d46ac09061d74d825aae606d229927d09074a29dd",
+      "size_bytes": 5000
+    },
+    {
+      "name": "project-authored-vehicle.png",
+      "sha256": "620f402611945c526bc6c7d08ebfa2122fa9d1f0e04b7f3545cd2eba2b7dbfb2",
+      "size_bytes": 90262
+    },
+    {
+      "name": "preview.html",
+      "sha256": "51d781ea017afdeceef0dfee204b0a199f795ad7af40cb43d16d3afcbed61d5c",
+      "size_bytes": 396
+    },
+    {
+      "name": "LICENSE.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size_bytes": 11357
+    },
+    {
+      "name": "NOTICE.txt",
+      "sha256": "bf0717a4a393c7e7aeffb96f936a222c33c16759a45c3b6b126b308f9ac8b72d",
+      "size_bytes": 465
+    },
+    {
+      "name": "README.txt",
+      "sha256": "a4dd06cfc81b5e9f9ca8edd2ecf34980835dd24bba70fe1424218bad064339e0",
+      "size_bytes": 1010
+    }
+  ],
+  "visual_qa": {
+    "status": "passed",
+    "caption": "Illustration, engineering input, not research data, no classification target",
+    "blue_vehicle_visible": true,
+    "red_panel_marks_visible": true,
+    "svg_and_png_complete_without_clipping": true
+  },
+  "gpu_inference_performed": false
+}

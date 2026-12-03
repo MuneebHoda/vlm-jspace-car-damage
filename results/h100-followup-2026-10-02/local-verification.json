@@ -1,0 +1,26 @@
+{
+  "checked_at_utc": "2026-10-02T06:59:04.681378+00:00",
+  "code_revision": "aff8c9ac4d1dd9ca261704e0ec4b171739c5c3b4",
+  "code_dirty": false,
+  "python": "3.11.15",
+  "cpu_tests": {
+    "passed": 236,
+    "failed": 0,
+    "seconds": 19.11
+  },
+  "ruff_format_files": 95,
+  "ruff_check": "passed",
+  "mypy_source_files": 41,
+  "mypy": "passed",
+  "uv_lock_check": "passed",
+  "gpu_training_qa": "four real train-image/prompt pairs passed; archived separately",
+  "scope": "local regression checks; scientific experiments use real CarDD on pinned7B/H100",
+  "tracked_file_policy": {
+    "status": "passed",
+    "files_checked": 303
+  },
+  "diff_check": {
+    "status": "passed",
+    "scope": "CSV-aware whitespace check of all tracked changes except native Matplotlib SVG path whitespace; original SVG bytes/checksums preserved"
+  }
+}

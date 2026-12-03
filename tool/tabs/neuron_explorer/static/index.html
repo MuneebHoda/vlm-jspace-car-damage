@@ -440,8 +440,31 @@ const steps = {};
 let currentIdentity = null;
 let currentNeurons = [];       // [{id, delta, role}]
 let currentBaseline = null;    // step 1's baseline logprobs
+let currentStableComparison = null; // step 1's {overlap_count, stable_count, jaccard}
 let closedIds = new Set();
 let baselineExplanation = null; // from step 1, neurons intact -- the reference point 2/2c explanations compare against
+let history2b = [];    // every "Close selected & measure" run: [{result, baselineText}]
+let rounds2cData = []; // every auto-flip round, in order: [{result}]
+let batchData = null;  // last "Run on this class" result
+
+// Switching tabs is a full page navigation (each tab is its own static
+// page, not an SPA route), which would otherwise wipe every result on
+// screen. sessionStorage survives that -- cleared only when the tab/window
+// closes, not on navigating away and back.
+const STORAGE_KEY = 'neuron-explorer-state-v1';
+function saveState() {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+      classValue: classSelect.value,
+      imageValue: imageSelect.value,
+      topkValue: topkSelect.value,
+      batchSizeValue: batchSizeSelect.value,
+      currentIdentity, currentNeurons, currentBaseline, currentStableComparison,
+      baselineExplanation, closedIds: Array.from(closedIds),
+      history2b, rounds2cData, batchData,
+    }));
+  } catch (_) { /* storage full/unavailable -- state just won't survive a tab switch */ }
+}
 
 function setStatus(el, text, kind) {
   el.className = 'status-pill' + (kind ? ' ' + kind : '');
@@ -698,6 +721,70 @@ function onToggleNeuron(id) {
   if (closedIds.has(id)) closedIds.delete(id); else closedIds.add(id);
   renderNeurons();
   renderClosedChips();
+  saveState();
+}
+
+// Rebuilds everything on screen from a saved snapshot -- same render calls
+// each step's own success handler uses, just fed saved data instead of a
+// fresh job result.
+function restoreState(saved) {
+  currentIdentity = saved.currentIdentity;
+  currentNeurons = saved.currentNeurons || [];
+  currentBaseline = saved.currentBaseline;
+  currentStableComparison = saved.currentStableComparison;
+  baselineExplanation = saved.baselineExplanation;
+  closedIds = new Set(saved.closedIds || []);
+  history2b = saved.history2b || [];
+  rounds2cData = saved.rounds2cData || [];
+  batchData = saved.batchData || null;
+
+  if (saved.topkValue) topkSelect.value = saved.topkValue;
+  if (saved.batchSizeValue) batchSizeSelect.value = saved.batchSizeValue;
+
+  if (!currentBaseline) return; // only dropdown choices were saved, nothing ran yet
+
+  step1ResultEl.style.display = 'flex';
+  const predicted = topClass(currentBaseline);
+  step1AnswerBadgeEl.innerHTML = `Model's answer: <span class="cls">${predicted}</span>`;
+  photoResult1El.src = `/tabs/neuron-explorer/api/photo?identity=${encodeURIComponent(currentIdentity)}`;
+  renderSingleBars(classBarsStep1El, currentBaseline);
+  if (currentStableComparison) {
+    stableStatEl.innerHTML = `
+      <span class="item">Live top-${currentNeurons.length} vs. stable list: <b>${currentStableComparison.overlap_count}/${currentStableComparison.stable_count}</b> overlap</span>
+      <span class="item">Jaccard: <b>${currentStableComparison.jaccard}</b></span>
+    `;
+  }
+  baselineExplanationBoxEl.innerHTML = baselineExplanation
+    ? `<div class="quote-box"><span class="label">Baseline self-explanation (neurons intact)</span>${baselineExplanation}</div>`
+    : '';
+  renderNeurons();
+  renderClosedChips();
+  pickNeuronsPanelEl.style.display = 'block';
+  setStepDone('1', true);
+  setStatus(steps['1'].status, 'done', 'done');
+  setStepVisible('2b', true);
+  setStepVisible('2c', true);
+  setStepVisible('3', true);
+  setStatus(steps['2c'].status, currentNeurons.some(n => n.role === 'supportive') ? 'ready' : 'no supportive neurons to sweep', null);
+
+  history2b.forEach(h => appendMeasureCard(measureHistory2bEl, h.result, h.baselineText));
+  if (history2b.length) {
+    setStepDone('2b', true);
+    setStatus(steps['2b'].status, 'done', 'done');
+  }
+
+  rounds2cData.forEach((h, idx) => appendMeasureCard(rounds2cEl, h.result, baselineExplanation, `Round ${idx + 1} — closed: `));
+  if (rounds2cData.length) {
+    const lastRound = rounds2cData[rounds2cData.length - 1].result;
+    setStepDone('2c', true);
+    setStatus(steps['2c'].status, lastRound.flipped ? `flipped at round ${rounds2cData.length}` : 'never flipped', 'done');
+  }
+
+  if (batchData) {
+    renderBatchResults(batchData);
+    setStepDone('3', true);
+    setStatus(steps['3'].status, 'done', 'done');
+  }
 }
 
 // ---- Step 1: find & match ----
@@ -707,6 +794,9 @@ async function onRank() {
   currentIdentity = identity;
   closedIds = new Set();
   baselineExplanation = null;
+  history2b = [];
+  rounds2cData = [];
+  batchData = null;
   batchResultsEl.innerHTML = '';
   baselineExplanationBoxEl.innerHTML = '';
   step1ResultEl.style.display = 'none';
@@ -727,6 +817,7 @@ async function onRank() {
     );
     currentNeurons = data.neurons;
     currentBaseline = data.baseline;
+    currentStableComparison = data.stable_comparison;
     baselineExplanation = data.baseline_explanation;
     step1ResultEl.style.display = 'flex';
     const predicted = topClass(currentBaseline);
@@ -748,6 +839,7 @@ async function onRank() {
     setStepVisible('2c', true);
     setStepVisible('3', true);
     setStatus(steps['2c'].status, currentNeurons.some(n => n.role === 'supportive') ? 'ready' : 'no supportive neurons to sweep', null);
+    saveState();
   } catch (err) {
     setStatus(steps['1'].status, err.cancelled ? 'cancelled' : err.message, err.cancelled ? null : 'error');
   } finally {
@@ -833,8 +925,10 @@ async function onCloseSelected() {
       { logEl: document.getElementById('log-2b'), cancelBtn: closeSelectedCancelBtn },
     );
     appendMeasureCard(measureHistory2bEl, result, baselineExplanation);
+    history2b.push({ result, baselineText: baselineExplanation });
     setStepDone('2b', true);
     setStatus(steps['2b'].status, 'done', 'done');
+    saveState();
   } catch (err) {
     setStatus(steps['2b'].status, err.cancelled ? 'cancelled' : err.message, err.cancelled ? null : 'error');
   } finally {
@@ -863,6 +957,8 @@ async function onAutoFlip() {
         onPartial: (partial) => {
           round += 1;
           appendMeasureCard(rounds2cEl, partial, baselineExplanation, `Round ${round} — closed: `);
+          rounds2cData.push({ result: partial });
+          saveState();
         },
       },
     );
@@ -877,6 +973,34 @@ async function onAutoFlip() {
 }
 
 // ---- Step 4: apply to a sample of the class (job) ----
+function renderBatchResults(data) {
+  const targetedPct = data.targeted.n_testable ? Math.round((data.targeted.n_flipped / data.targeted.n_testable) * 100) : 0;
+  const randomPct = data.random_control.n_draws ? Math.round((data.random_control.n_flipped / data.random_control.n_draws) * 100) : 0;
+  const rows = data.per_image.map(img => {
+    if (!img.baseline_correct) {
+      return `<div class="batch-row"><span class="flip-tag no">skip</span>${img.identity} &mdash; baseline wasn't ${classSelect.value}</div>`;
+    }
+    return `<div class="batch-row"><span class="flip-tag ${img.flipped ? 'yes' : 'no'}">${img.flipped ? 'flipped' : 'held'}</span>${img.identity} &rarr; ${img.after_top_class} &middot; random control ${img.random_control_flips}/${img.random_control_draws}</div>`;
+  }).join('');
+  batchResultsEl.innerHTML = `
+    <div class="stat-row">
+      <div class="stat-card targeted">
+        <div class="num">${data.targeted.n_flipped} / ${data.targeted.n_testable}</div>
+        <div class="cap">flipped with these neurons closed (${targetedPct}%)</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">${data.random_control.n_flipped} / ${data.random_control.n_draws}</div>
+        <div class="cap">flipped with a same-size random set (${randomPct}%)</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">${data.n_baseline_correct} / ${data.sample_size}</div>
+        <div class="cap">sampled images already correct at baseline (pool of ${data.pool_total} total)</div>
+      </div>
+    </div>
+    <div class="batch-rows">${rows}</div>
+  `;
+}
+
 async function onRunBatch() {
   if (!currentIdentity || closedIds.size === 0) return;
   batchBtn.disabled = true;
@@ -888,33 +1012,11 @@ async function onRunBatch() {
       { damage_class: classSelect.value, neuron_ids: Array.from(closedIds), sample_size: Number(batchSizeSelect.value) },
       { logEl: document.getElementById('log-3'), cancelBtn: batchCancelBtn },
     );
-    const targetedPct = data.targeted.n_testable ? Math.round((data.targeted.n_flipped / data.targeted.n_testable) * 100) : 0;
-    const randomPct = data.random_control.n_draws ? Math.round((data.random_control.n_flipped / data.random_control.n_draws) * 100) : 0;
-    const rows = data.per_image.map(img => {
-      if (!img.baseline_correct) {
-        return `<div class="batch-row"><span class="flip-tag no">skip</span>${img.identity} &mdash; baseline wasn't ${classSelect.value}</div>`;
-      }
-      return `<div class="batch-row"><span class="flip-tag ${img.flipped ? 'yes' : 'no'}">${img.flipped ? 'flipped' : 'held'}</span>${img.identity} &rarr; ${img.after_top_class} &middot; random control ${img.random_control_flips}/${img.random_control_draws}</div>`;
-    }).join('');
-    batchResultsEl.innerHTML = `
-      <div class="stat-row">
-        <div class="stat-card targeted">
-          <div class="num">${data.targeted.n_flipped} / ${data.targeted.n_testable}</div>
-          <div class="cap">flipped with these neurons closed (${targetedPct}%)</div>
-        </div>
-        <div class="stat-card">
-          <div class="num">${data.random_control.n_flipped} / ${data.random_control.n_draws}</div>
-          <div class="cap">flipped with a same-size random set (${randomPct}%)</div>
-        </div>
-        <div class="stat-card">
-          <div class="num">${data.n_baseline_correct} / ${data.sample_size}</div>
-          <div class="cap">sampled images already correct at baseline (pool of ${data.pool_total} total)</div>
-        </div>
-      </div>
-      <div class="batch-rows">${rows}</div>
-    `;
+    batchData = data;
+    renderBatchResults(data);
     setStepDone('3', true);
     setStatus(steps['3'].status, 'done', 'done');
+    saveState();
   } catch (err) {
     setStatus(steps['3'].status, err.cancelled ? 'cancelled' : err.message, err.cancelled ? null : 'error');
   } finally {
@@ -922,13 +1024,33 @@ async function onRunBatch() {
   }
 }
 
-classSelect.addEventListener('change', loadImages);
-imageSelect.addEventListener('change', loadPhotoPreview);
+classSelect.addEventListener('change', async () => { await loadImages(); saveState(); });
+imageSelect.addEventListener('change', () => { loadPhotoPreview(); saveState(); });
+topkSelect.addEventListener('change', saveState);
+batchSizeSelect.addEventListener('change', saveState);
 rankBtn.addEventListener('click', onRank);
 closeSelectedBtn.addEventListener('click', onCloseSelected);
 autoFlipBtn.addEventListener('click', onAutoFlip);
 batchBtn.addEventListener('click', onRunBatch);
-loadClasses();
+
+async function init() {
+  await loadClasses();
+  const raw = sessionStorage.getItem(STORAGE_KEY);
+  if (!raw) return;
+  try {
+    const saved = JSON.parse(raw);
+    if (saved.classValue && Array.from(classSelect.options).some(o => o.value === saved.classValue)) {
+      classSelect.value = saved.classValue;
+      await loadImages();
+    }
+    if (saved.imageValue && Array.from(imageSelect.options).some(o => o.value === saved.imageValue)) {
+      imageSelect.value = saved.imageValue;
+      loadPhotoPreview();
+    }
+    restoreState(saved);
+  } catch (_) { /* corrupt or old-shape saved state -- ignore and start fresh */ }
+}
+init();
 </script>
 <script src="/static/nav.js" defer></script>
 <script src="/static/model-switcher.js" defer></script>

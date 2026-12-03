@@ -1,0 +1,75 @@
+/* Field instruments: eight focused diagrams, two physical math exhibits, one mission. */
+#studio[data-destination=lab] .scene-nav { grid-template-columns: repeat(7,minmax(0,1fr)) !important; }
+#studio[data-destination=vehicle] .scene-nav { grid-template-columns: repeat(10,minmax(0,1fr)) !important; }
+.xray-label { display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap; padding:9px 0; border-top:1px solid #385068; }
+.xray-label span { color:#ffba8e; font:650 .77rem var(--studio-mono); text-transform:uppercase; }
+.xray-label p { margin:0; color:#baccdf; font-size:.85rem; }
+.xray-art { min-height:clamp(245px,31vh,365px); background:#142337; border:1px solid #35506d; animation:field-reveal .27s ease-out both; }
+@keyframes field-reveal { from { opacity:.5; transform:translateY(4px); } }
+.xray-art > svg { width:100%; display:block; max-height:38vh; }
+.xray-art > svg text { fill:#c1d4e8; font:650 15px var(--studio-mono); }
+.xray-caption { color:#b9cee1; font-size:.81rem; margin:0; padding:10px 15px; }
+.xray-vehicle { position:relative; }
+.xray-vehicle .vehicle-view { min-height:0; height:clamp(220px,32vh,365px); margin:0; }
+.xray-vehicle .vehicle-inner,.mission-evidence .vehicle-inner { width:min(100%,clamp(390px,56.8vh,650px)); }
+.xray-vehicle .vehicle-view figcaption { display:none; }
+.token-reveal { opacity:var(--tokenized); transition:opacity .11s linear; }
+.token-cell { fill:#26486a; stroke:#a9d2f0; }
+.xray-plane path { fill:#3c6f9859; stroke:#5f8eb7; stroke-width:1.5; }
+.xray-plane.plane-active path { fill:#e6764080; stroke:#ffd2b5; stroke-width:2.5; }
+.xray-plane.plane-active text { fill:#ffc9a4; }
+.state-art { display:flex; flex-direction:column; justify-content:center; padding:16px; }
+.state-header { display:flex; align-items:center; flex-wrap:wrap; gap:12px; font-family:var(--studio-mono); }
+.state-header span { color:#a3bed9; font-size:.78rem; }
+.state-header strong { color:#ffc49d; font-size:clamp(1.1rem,2vw,1.75rem); }
+.state-strip { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); margin:14px 0 10px; }
+.state-strip div { display:grid; place-items:center; min-height:48px; border:1px solid #4c6884; color:#cde0f2; font:650 clamp(.76rem,1.6vw,1.25rem) var(--studio-mono); }
+.state-strip .state-selected { background:#433024; color:#ffbd98; border-color:#f8a977; }
+.state-magnify { font:700 clamp(2.6rem,5.7vw,4.8rem)/1 var(--studio-mono); color:#edf3fb; }
+.state-magnify small { display:block; margin-top:7px; font:500 .8rem var(--studio-mono); color:#bad0e4; }
+.state-art .xray-caption,.measured-art .xray-caption { padding:11px 0 0; }
+.measured-art { padding:clamp(14px,2vw,28px); }
+.measured-art h3 { font-size:clamp(1.45rem,2.85vw,2.75rem); letter-spacing:-.045em; margin:5px 0 15px; }
+.measured-art .measurement-track i { animation:evidence-fill .42s ease-out both; }
+.xray-split,.edit-strip { display:flex; align-items:center; flex-wrap:wrap; gap:10px 18px; margin:14px 0 19px; }
+.xray-split strong { font:650 2.6rem var(--studio-mono); color:#b9ddff; }
+.xray-split strong:last-child { color:#ffbb91; }
+.xray-split small { display:block; font:600 .75rem var(--studio-mono); }
+.edit-strip { padding:12px 0; border-block:1px solid #47627e; font:650 .76rem var(--studio-mono); color:#c5d7e8; }
+.edit-strip b { color:#ffc09a; }
+.edit-reports,.mission-assess { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.edit-reports h3,.mission-assess h3 { margin-top:8px; font-size:1rem; letter-spacing:0; }
+.span-canvas { background:#eef2ee; }
+.span-svg { width:100%; max-height: min(46vh,580px); display:block; margin-top:18px; background:#f8faf7; border:1px solid #bfcdd3; }
+.span-svg .span-grid { stroke:#9fb5c3; stroke-width:1; fill:none; opacity:.65; }
+.span-svg text { fill:#2b495e; font:600 15px var(--studio-mono); }
+.span-result p { font-size:1.02rem; }
+.span-legend { display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:12px; }
+.span-legend span { color:var(--legend); font:650 .83rem var(--studio-mono); }
+.span-choices { display:flex; flex-direction:column; gap:6px; align-items:start; }
+.mission-canvas { min-height:100%; background:#101925; }
+.mission-canvas > h2 { font-size:clamp(2rem,4vw,4.4rem); letter-spacing:-.06em; line-height:.98; margin:10px 0 18px; }
+.mission-steps { display:flex; flex-wrap:wrap; gap:5px 13px; list-style:none; padding:10px 0; border-block:1px solid #405773; color:#a9bed5; font:650 .8rem var(--studio-mono); }
+.mission-steps [aria-current] { color:#ffb580; }
+.mission-source { color:#a3bfd9; font-size:.87rem; }
+.mission-evidence { animation:field-reveal .27s ease-out both; }
+.mission-evidence .vehicle-view { margin:0; min-height:0; height:clamp(205px,32vh,370px); }
+.mission-evidence .vehicle-view img { object-fit:contain; }
+.mission-focus { display:flex; flex-direction:column; justify-content:center; min-height:clamp(190px,30vh,380px); gap:8px; padding-block:20px; border-bottom:1px solid #415c75; }
+.mission-focus span,.mission-debrief span { color:#ffb580; font:650 .73rem var(--studio-mono); }
+.mission-focus strong,.mission-debrief strong { font-size:clamp(1.35rem,3.4vw,3.35rem); letter-spacing:-.055em; line-height:1.06; }
+.mission-focus svg { margin:10px 0; color:#ffb580; }
+.mission-debrief { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-block:24px; }
+.mission-debrief div { border-top:2px solid #ffad7c; display:grid; gap:12px; padding-top:15px; }
+.mission-debrief p { margin:0; color:#b9cfe3; }
+.mission-evidence[data-mission-step="3"] .measurements { max-width:54rem; margin-block:23px; }
+.mission-note { padding-block:10px; color:#d4e3f1; }
+#mission-case { display:block; width:100%; margin-block:6px; }
+@media(max-width:860px) {
+  #studio[data-destination] .scene-nav { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  .mission-debrief { grid-template-columns:1fr; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .xray-art,.mission-evidence,.measured-art .measurement-track i { animation:none; }
+  .token-reveal { transition:none; }
+}

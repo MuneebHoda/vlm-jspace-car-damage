@@ -1,0 +1,6 @@
+Project-authored vehicle illustration
+Original native SVG created by Codex for Muneeb Hoda’s Chicago Capstone Project on 2026-10-01.
+No external imagery, traced dataset pixels, downloaded fonts or stock art were used.
+Licensed under the Apache License, Version 2.0, matching the project license.
+PNG rasterization is derived solely from the authored SVG using the local browser.
+Engineering demonstration input; not research data; no classification ground truth.
