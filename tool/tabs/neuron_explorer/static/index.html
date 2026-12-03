@@ -146,6 +146,25 @@
   details.collapsible[open] summary::before { transform: rotate(90deg); }
   details.collapsible .collapsible-body { padding: 0 16px 14px; max-height: 360px; overflow-y: auto; }
 
+  /* One of these per "Close selected & measure" run -- every run is kept,
+     newest at the bottom, so picking a different neuron set and running
+     again never loses the previous result (see the batch-note above the
+     button). */
+  .measure-card {
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel);
+    box-shadow: var(--shadow); margin-top: 14px;
+  }
+  .measure-card summary {
+    cursor: pointer; padding: 14px 18px; list-style: none; user-select: none;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .measure-card summary::-webkit-details-marker { display: none; }
+  .measure-card summary::before { content: "\25B8"; color: var(--muted); transition: transform 0.15s ease; flex-shrink: 0; }
+  .measure-card[open] summary::before { transform: rotate(90deg); }
+  .measure-card summary .measure-card-neurons { font-size: 12px; font-family: "IBM Plex Mono", monospace; color: var(--muted); }
+  .measure-card summary .flip-badge { margin-top: 0; }
+  .measure-card-body { padding: 0 18px 18px; }
+
   .neuron-row {
     display: flex; align-items: center; gap: 12px; padding: 10px 10px; border-radius: 9px;
     cursor: pointer; transition: background 0.1s ease;
@@ -211,13 +230,6 @@
   .result-panel.compact .class-bar-row { padding: 6px 0; }
   .result-panel.compact .class-bar-row .name { width: 72px; font-size: 11.5px; }
   .result-panel.compact .class-bar-row .vals { width: 56px; font-size: 10px; }
-
-  .round-card {
-    border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 10px; background: var(--panel-2);
-  }
-  .round-card .round-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; }
-  .round-card .round-vals { font-size: 11.5px; color: var(--muted); margin-top: 6px; font-family: "IBM Plex Mono", monospace; }
-  .round-card .round-explain { font-size: 12px; color: var(--text); margin-top: 6px; font-style: italic; }
 
   .empty { color: var(--muted); font-size: 13px; padding: 4px 2px; }
 
@@ -327,24 +339,11 @@
     </div>
     <div class="step-body">
       <div class="panel">
-        <p class="batch-note">Full check on exactly the neurons picked above: all 6 classes' probabilities before/after, whether the forced-choice answer flips, and the model's self-explanation regenerated with those neurons closed.</p>
+        <p class="batch-note">Full check on exactly the neurons picked above: all 6 classes' probabilities before/after, whether the forced-choice answer flips, and the model's self-explanation regenerated with those neurons closed. Every run is kept below, not just the latest -- pick a different set of neurons and run again to compare.</p>
         <button class="primary" id="close-selected-btn">Close selected &amp; measure</button>
         <button class="cancel" id="close-selected-cancel-btn">Cancel</button>
-        <div class="layout" id="result-2b" style="margin-top:16px; display:none;">
-          <div class="list-panel">
-            <div class="flip-badge" id="flip-badge-2b"></div>
-            <div id="explanations-2b"></div>
-          </div>
-          <div class="panel result-panel compact">
-            <h3>All 6 classes</h3>
-            <div class="bars-legend">
-              <span><span class="swatch baseline"></span>baseline</span>
-              <span><span class="swatch ablated"></span>after closing</span>
-            </div>
-            <div id="class-bars-2b"></div>
-          </div>
-        </div>
         <div class="job-log" id="log-2b"></div>
+        <div id="measure-history-2b"></div>
       </div>
     </div>
   </div>
@@ -408,7 +407,6 @@ const step1AnswerBadgeEl = document.getElementById('step1-answer-badge');
 const photoResult1El = document.getElementById('photo-result-1');
 const pickNeuronsPanelEl = document.getElementById('pick-neurons-panel');
 
-const classBarsEl = document.getElementById('class-bars-2b');
 const neuronListEl = document.getElementById('neuron-list');
 const chipGridEl = document.getElementById('chip-grid');
 const closedChipsEl = document.getElementById('closed-chips');
@@ -416,9 +414,7 @@ const baselineExplanationBoxEl = document.getElementById('baseline-explanation-b
 
 const closeSelectedBtn = document.getElementById('close-selected-btn');
 const closeSelectedCancelBtn = document.getElementById('close-selected-cancel-btn');
-const result2bEl = document.getElementById('result-2b');
-const flipBadge2bEl = document.getElementById('flip-badge-2b');
-const explanations2bEl = document.getElementById('explanations-2b');
+const measureHistory2bEl = document.getElementById('measure-history-2b');
 
 const autoFlipBtn = document.getElementById('auto-flip-btn');
 const autoFlipCancelBtn = document.getElementById('auto-flip-cancel-btn');
@@ -614,10 +610,10 @@ function renderSingleBars(el, logprobs) {
   }).join('');
 }
 
-function renderClassBars(baseline, ablated) {
+function renderClassBars(el, baseline, ablated) {
   const predictedClass = Object.entries(ablated).sort((a, b) => b[1] - a[1])[0][0];
   const order = Object.keys(baseline);
-  classBarsEl.innerHTML = order.map(cls => {
+  el.innerHTML = order.map(cls => {
     const bPct = logprobToPct(baseline[cls]);
     const aPct = logprobToPct(ablated[cls]);
     return `
@@ -665,12 +661,14 @@ function renderNeurons() {
   });
 }
 
+// Only toggles the button/status for the CURRENT selection -- never hides
+// step 2b or step 4 themselves, so deselecting every neuron (e.g. to pick
+// a different set) never hides results from runs already done. Visibility
+// of those steps is set once, when step 1 finishes (see onRank).
 function renderClosedChips() {
   const hasClosed = closedIds.size > 0;
   closeSelectedBtn.disabled = !hasClosed;
   batchBtn.disabled = !hasClosed;
-  setStepVisible('2b', hasClosed);
-  setStepVisible('3', hasClosed);
   setStatus(steps['2b'].status, hasClosed ? 'ready' : 'waiting for a selection', null);
   setStatus(steps['3'].status, hasClosed ? 'ready' : 'waiting for a selection', null);
   if (!hasClosed) {
@@ -703,9 +701,7 @@ async function onRank() {
   batchResultsEl.innerHTML = '';
   baselineExplanationBoxEl.innerHTML = '';
   step1ResultEl.style.display = 'none';
-  result2bEl.style.display = 'none';
-  explanations2bEl.innerHTML = '';
-  classBarsEl.innerHTML = '';
+  measureHistory2bEl.innerHTML = '';
   rounds2cEl.innerHTML = '';
   pickNeuronsPanelEl.style.display = 'none';
   setStepDone('1', false);
@@ -739,7 +735,9 @@ async function onRank() {
     pickNeuronsPanelEl.style.display = 'block';
     setStepDone('1', true);
     setStatus(steps['1'].status, 'done', 'done');
+    setStepVisible('2b', true);
     setStepVisible('2c', true);
+    setStepVisible('3', true);
     setStatus(steps['2c'].status, currentNeurons.some(n => n.role === 'supportive') ? 'ready' : 'no supportive neurons to sweep', null);
   } catch (err) {
     setStatus(steps['1'].status, err.cancelled ? 'cancelled' : err.message, err.cancelled ? null : 'error');
@@ -767,23 +765,64 @@ function renderExplanationDiff(el, baselineText, ablatedText) {
   `;
 }
 
+// Builds one self-contained card for a single "Close selected & measure"
+// run and appends it to `container` -- never overwrites a previous run's
+// card. Collapses every existing card first so the page doesn't grow into
+// a wall of open panels; the new one opens by default since it's the one
+// just run.
+function appendMeasureCard(container, result, baselineText, labelPrefix = 'Closed: ') {
+  container.querySelectorAll('details.measure-card[open]').forEach(d => { d.open = false; });
+
+  const details = document.createElement('details');
+  details.className = 'measure-card';
+  details.open = true;
+
+  const summary = document.createElement('summary');
+  const neuronsLabel = document.createElement('span');
+  neuronsLabel.className = 'measure-card-neurons';
+  neuronsLabel.textContent = `${labelPrefix}${result.neuron_ids.join(', ')}`;
+  const badge = document.createElement('span');
+  renderFlipBadge(badge, result);
+  summary.appendChild(neuronsLabel);
+  summary.appendChild(badge);
+  details.appendChild(summary);
+
+  const body = document.createElement('div');
+  body.className = 'measure-card-body layout';
+  const listPanel = document.createElement('div');
+  listPanel.className = 'list-panel';
+  renderExplanationDiff(listPanel, baselineText, result.ablated_explanation);
+
+  const resultPanel = document.createElement('div');
+  resultPanel.className = 'panel result-panel compact';
+  resultPanel.innerHTML = `
+    <h3>All 6 classes</h3>
+    <div class="bars-legend">
+      <span><span class="swatch baseline"></span>baseline</span>
+      <span><span class="swatch ablated"></span>after closing</span>
+    </div>
+    <div class="measure-card-bars"></div>
+  `;
+  renderClassBars(resultPanel.querySelector('.measure-card-bars'), result.baseline_logprobs, result.ablated_logprobs);
+
+  body.appendChild(listPanel);
+  body.appendChild(resultPanel);
+  details.appendChild(body);
+  container.appendChild(details);
+  details.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
 async function onCloseSelected() {
   if (closedIds.size === 0) return;
   closeSelectedBtn.disabled = true;
   setStatus(steps['2b'].status, 'running', 'running');
-  result2bEl.style.display = 'none';
-  explanations2bEl.innerHTML = '';
-  classBarsEl.innerHTML = '';
   try {
     const result = await runJob(
       '/tabs/neuron-explorer/api/close-selected/start',
       { identity: currentIdentity, neuron_ids: Array.from(closedIds) },
       { logEl: document.getElementById('log-2b'), cancelBtn: closeSelectedCancelBtn },
     );
-    result2bEl.style.display = 'flex';
-    renderFlipBadge(flipBadge2bEl, result);
-    renderExplanationDiff(explanations2bEl, baselineExplanation, result.ablated_explanation);
-    renderClassBars(result.baseline_logprobs, result.ablated_logprobs);
+    appendMeasureCard(measureHistory2bEl, result, baselineExplanation);
     setStepDone('2b', true);
     setStatus(steps['2b'].status, 'done', 'done');
   } catch (err) {
@@ -813,14 +852,7 @@ async function onAutoFlip() {
         cancelBtn: autoFlipCancelBtn,
         onPartial: (partial) => {
           round += 1;
-          const card = document.createElement('div');
-          card.className = 'round-card';
-          card.innerHTML = `
-            <div class="round-head"><span>Round ${round}: closing ${partial.neuron_ids.length} neuron(s)</span><span>${partial.flipped ? '✓ flipped' : 'held'}</span></div>
-            <div class="round-vals">${partial.baseline_top_class} (${partial.baseline_logprobs[partial.baseline_top_class].toFixed(3)}) &rarr; ${partial.ablated_top_class} (${partial.ablated_logprobs[partial.ablated_top_class].toFixed(3)})</div>
-            <div class="round-explain">"${partial.ablated_explanation}"</div>
-          `;
-          rounds2cEl.appendChild(card);
+          appendMeasureCard(rounds2cEl, partial, baselineExplanation, `Round ${round} — closed: `);
         },
       },
     );
