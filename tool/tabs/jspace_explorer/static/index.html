@@ -20,6 +20,7 @@
   <script src="static/dictionary-limits.js" defer></script>
   <script src="static/mission.js" defer></script>
   <script src="static/explorer.js" defer></script>
+  <script src="/static/nav.js" defer></script>
 </head>
 <body>
   <svg aria-hidden="true" class="icon-library" xmlns="http://www.w3.org/2000/svg">
@@ -43,12 +44,7 @@
 
   <nav class="tool-nav studio-nav" aria-label="Neuron Tool">
     <a href="/" class="tool-brand">Neuron Tool</a>
-    <div class="studio-nav-links">
-      <a href="/tabs/neuron-explorer/" class="nav-link">Neuron Explorer</a>
-      <a href="/tabs/batch-validation/" class="nav-link">Batch Validation</a>
-      <a href="/tabs/results/" class="nav-link">Results</a>
-      <a href="/tabs/jspace-explorer/" class="nav-link active" aria-current="page">J-Space Studio</a>
-    </div>
+    <div id="nav-root" class="nav-links studio-nav-links"></div>
     <span class="model-tag"><i></i> 7B research replay</span>
   </nav>
 
