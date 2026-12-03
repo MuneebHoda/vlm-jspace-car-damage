@@ -71,6 +71,7 @@
   .finding-row .title { font-size: 15px; font-weight: 700; color: var(--text); }
   .finding-row .desc { font-size: 14px; font-weight: 500; color: var(--text); margin: 6px 0 14px; line-height: 1.55; max-width: 720px; }
   .finding-row .chart { margin: 4px 0 14px; max-width: 640px; }
+  .finding-row .actions { margin: 0 0 14px; }
   .finding-row .evidence { display: flex; flex-wrap: wrap; gap: 6px; }
 
   /* ---- reused straight from batch_validation's own chart, so a finding's
@@ -246,6 +247,8 @@ async function loadFindings() {
     desc.textContent = f.description;
     const chart = document.createElement('div');
     chart.className = 'chart';
+    const actions = document.createElement('div');
+    actions.className = 'actions';
     const evidence = document.createElement('div');
     evidence.className = 'evidence';
     for (const file of f.evidence_files) {
@@ -259,9 +262,9 @@ async function loadFindings() {
     const byline = document.createElement('div');
     byline.className = 'byline';
     byline.textContent = `by ${f.author || 'unknown'}`;
-    row.append(title, desc, chart, evidence, byline);
+    row.append(title, desc, chart, actions, evidence, byline);
     findingsListEl.appendChild(row);
-    loadFindingChart(f, chart);
+    loadFindingChart(f, chart, actions);
   }
 }
 
@@ -269,7 +272,11 @@ async function loadFindings() {
 // batch_validation's before/after accuracy result, render it with the
 // exact same bar chart that tab already uses -- a probability change
 // shows as the chart it came from, not as numbers retyped into prose.
-async function loadFindingChart(finding, chartEl) {
+// Either shape also gets a "Continue" button: the whole point of saving
+// a run here is to be able to pick the experiment back up later, not
+// just read a frozen snapshot of it.
+async function loadFindingChart(finding, chartEl, actionsEl) {
+  let chartRendered = false;
   for (const file of finding.evidence_files) {
     let body;
     try {
@@ -280,10 +287,34 @@ async function loadFindingChart(finding, chartEl) {
     } catch (_) {
       continue;
     }
-    if (!body || !body.classes || !body.overall || typeof body.overall.accuracy_before !== 'number') continue;
-    renderAccuracyChart(chartEl, body);
-    return;
+    if (!body) continue;
+
+    if (!chartRendered && body.classes && body.overall && typeof body.overall.accuracy_before === 'number') {
+      renderAccuracyChart(chartEl, body);
+      chartRendered = true;
+      if (Array.isArray(body.neuron_ids)) {
+        renderContinueButton(actionsEl, 'batch-validation', {
+          idsValue: body.neuron_ids.join(', '), lastResult: body, lastResultIsExample: false,
+        });
+      }
+    }
+    if (body._source_tab === 'neuron-explorer' && body.snapshot) {
+      renderContinueButton(actionsEl, 'neuron-explorer', body.snapshot);
+    }
   }
+}
+
+function renderContinueButton(actionsEl, tab, snapshot) {
+  if (!actionsEl || actionsEl.querySelector('button')) return; // one per row is enough
+  const storageKey = tab === 'neuron-explorer' ? 'neuron-explorer-state-v1' : 'batch-validation-state-v1';
+  const btn = document.createElement('button');
+  btn.className = 'secondary';
+  btn.textContent = tab === 'neuron-explorer' ? 'Continue in Neuron Explorer' : 'Continue in Batch Validation';
+  btn.addEventListener('click', () => {
+    try { sessionStorage.setItem(storageKey, JSON.stringify(snapshot)); } catch (_) { /* storage full/unavailable */ }
+    location.href = `/tabs/${tab}/`;
+  });
+  actionsEl.appendChild(btn);
 }
 
 function pct(v) {

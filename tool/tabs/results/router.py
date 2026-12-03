@@ -14,7 +14,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, JSONResponse
 
 from tool.confirmed_findings import list_confirmed_findings, save_confirmed_finding
-from tool.results import list_results, read_result
+from tool.results import list_results, read_result, save_result
 from tool.tabs import TabSpec
 
 router = APIRouter()
@@ -37,6 +37,22 @@ def get_result_detail(filename: str) -> JSONResponse:
     if data is None:
         return JSONResponse({"error": f"no readable result file named {filename!r}"}, status_code=404)
     return JSONResponse({"filename": filename, "data": data})
+
+
+@router.post("/api/results")
+async def create_result(request: Request) -> JSONResponse:
+    """Lets another tab (Neuron Explorer, Batch Validation) turn a live
+    run into a file here, so it can immediately be referenced as a
+    confirmed finding's evidence -- same storage, no separate "draft"
+    state to go stale.
+    """
+    payload = await request.json()
+    data = payload.get("data")
+    if not isinstance(data, dict):
+        return JSONResponse({"error": "data must be an object"}, status_code=400)
+    filename_hint = str(payload.get("filename_hint") or "result")
+    filename = save_result(data, filename_hint)
+    return JSONResponse({"filename": filename})
 
 
 @router.get("/api/confirmed-findings")

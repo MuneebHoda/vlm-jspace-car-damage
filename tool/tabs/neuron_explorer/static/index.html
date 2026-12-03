@@ -86,6 +86,33 @@
   button.cancel:hover:not(:disabled) { border-color: #ff8080; color: #ff8080; }
   button.cancel:disabled { opacity: 0.5; cursor: default; }
 
+  button.secondary {
+    font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--text);
+    background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: 8px;
+    padding: 8px 16px; cursor: pointer;
+  }
+  button.secondary:hover:not(:disabled) { border-color: var(--orange); }
+  button.secondary:disabled { opacity: 0.5; cursor: default; }
+
+  /* Save-to-Results: lives in the page head since it captures the whole
+     run so far (step 1 through whatever's been run below), not any one
+     card -- same snapshot shape sessionStorage already uses for
+     tab-switch persistence, just handed to the Results tab to keep. */
+  .save-to-results .save-form {
+    display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 12px;
+  }
+  .save-to-results input[type=text] {
+    font-family: inherit; font-size: 13.5px; font-weight: 500; color: var(--text);
+    padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px;
+    background: var(--panel-2); transition: border-color 0.15s ease;
+  }
+  .save-to-results input[type=text]:hover { border-color: var(--orange); }
+  .save-to-results input[type=text]:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(242, 103, 34, 0.18); }
+  .save-to-results .field { display: flex; flex-direction: column; gap: 6px; }
+  .save-to-results .field.grow { flex: 1 1 260px; }
+  .save-to-results .field label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .save-note { font-size: 12px; color: var(--good); margin-top: 10px; }
+
   .layout { display: flex; gap: 20px; align-items: flex-start; }
 
   .panel {
@@ -274,6 +301,25 @@
   <div class="page-head">
     <h1>Neuron Explorer</h1>
     <p class="sub">Four steps. Find a photo's most influential neurons. Close the ones you pick and see what changes. Auto-sweep until the answer flips. Run that fix on a sample of the whole class.</p>
+    <div class="save-to-results" id="save-to-results" style="display:none; margin-top:14px;">
+      <button class="secondary" id="save-to-results-toggle">Save to Results</button>
+      <div class="save-form" id="save-to-results-form" style="display:none;">
+        <div class="field grow">
+          <label for="str-title">Title</label>
+          <input type="text" id="str-title" placeholder="e.g. neuron 9379 fixes crack misread as dent">
+        </div>
+        <div class="field grow">
+          <label for="str-desc">What's the finding, in 1-2 sentences</label>
+          <input type="text" id="str-desc" placeholder="the causal story in plain language">
+        </div>
+        <div class="field">
+          <label for="str-author">Your name</label>
+          <input type="text" id="str-author" placeholder="alex">
+        </div>
+        <button class="primary" id="str-confirm-btn">Save</button>
+      </div>
+      <p class="save-note" id="str-note" style="display:none"></p>
+    </div>
   </div>
 
   <div class="step" id="step-1" data-visible="true" data-done="false">
@@ -429,6 +475,15 @@ const batchCancelBtn = document.getElementById('batch-cancel-btn');
 const batchSizeSelect = document.getElementById('batch-size');
 const batchResultsEl = document.getElementById('batch-results');
 
+const saveToResultsEl = document.getElementById('save-to-results');
+const saveToResultsToggle = document.getElementById('save-to-results-toggle');
+const saveToResultsForm = document.getElementById('save-to-results-form');
+const strTitleInput = document.getElementById('str-title');
+const strDescInput = document.getElementById('str-desc');
+const strAuthorInput = document.getElementById('str-author');
+const strConfirmBtn = document.getElementById('str-confirm-btn');
+const strNoteEl = document.getElementById('str-note');
+
 const steps = {};
 ['1', '2b', '2c', '3'].forEach(id => {
   steps[id] = {
@@ -452,17 +507,20 @@ let batchData = null;  // last "Run on this class" result
 // screen. sessionStorage survives that -- cleared only when the tab/window
 // closes, not on navigating away and back.
 const STORAGE_KEY = 'neuron-explorer-state-v1';
+function buildSnapshot() {
+  return {
+    classValue: classSelect.value,
+    imageValue: imageSelect.value,
+    topkValue: topkSelect.value,
+    batchSizeValue: batchSizeSelect.value,
+    currentIdentity, currentNeurons, currentBaseline, currentStableComparison,
+    baselineExplanation, closedIds: Array.from(closedIds),
+    history2b, rounds2cData, batchData,
+  };
+}
 function saveState() {
   try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-      classValue: classSelect.value,
-      imageValue: imageSelect.value,
-      topkValue: topkSelect.value,
-      batchSizeValue: batchSizeSelect.value,
-      currentIdentity, currentNeurons, currentBaseline, currentStableComparison,
-      baselineExplanation, closedIds: Array.from(closedIds),
-      history2b, rounds2cData, batchData,
-    }));
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(buildSnapshot()));
   } catch (_) { /* storage full/unavailable -- state just won't survive a tab switch */ }
 }
 
@@ -766,6 +824,7 @@ function restoreState(saved) {
   setStepVisible('2c', true);
   setStepVisible('3', true);
   setStatus(steps['2c'].status, currentNeurons.some(n => n.role === 'supportive') ? 'ready' : 'no supportive neurons to sweep', null);
+  saveToResultsEl.style.display = 'block';
 
   history2b.forEach(h => appendMeasureCard(measureHistory2bEl, h.result, h.baselineText));
   if (history2b.length) {
@@ -839,6 +898,7 @@ async function onRank() {
     setStepVisible('2c', true);
     setStepVisible('3', true);
     setStatus(steps['2c'].status, currentNeurons.some(n => n.role === 'supportive') ? 'ready' : 'no supportive neurons to sweep', null);
+    saveToResultsEl.style.display = 'block';
     saveState();
   } catch (err) {
     setStatus(steps['1'].status, err.cancelled ? 'cancelled' : err.message, err.cancelled ? null : 'error');
@@ -1024,6 +1084,67 @@ async function onRunBatch() {
   }
 }
 
+// ---- Save to Results: hands the whole run so far to the Results tab as
+// a new evidence file, then as a confirmed finding pointing at it. The
+// snapshot is exactly what sessionStorage already holds for tab-switch
+// persistence, so "Continue experimenting" from Results can later just
+// drop it back into sessionStorage and open this page.
+async function onSaveToResults() {
+  const title = strTitleInput.value.trim();
+  if (!title) {
+    alert('Give it a title first.');
+    return;
+  }
+  strConfirmBtn.disabled = true;
+  strNoteEl.style.display = 'none';
+  try {
+    const snapshot = buildSnapshot();
+    const lastRun = history2b[history2b.length - 1] || null;
+    const lastRound = rounds2cData[rounds2cData.length - 1] || null;
+    const summary = {
+      damage_class: classSelect.value,
+      identity: currentIdentity,
+      closed_neuron_ids: Array.from(closedIds),
+      layer: 34,
+      flipped: (lastRun && lastRun.result.flipped) || (lastRound && lastRound.result.flipped) || false,
+    };
+    const saveRes = await fetch('/tabs/results/api/results', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        data: { _source_tab: 'neuron-explorer', summary, snapshot },
+        filename_hint: `explorer-${currentIdentity}-${Date.now()}`,
+      }),
+    });
+    const saveData = await saveRes.json();
+    if (!saveRes.ok || saveData.error) throw new Error(saveData.error || `save failed (HTTP ${saveRes.status})`);
+
+    const findingRes = await fetch('/tabs/results/api/confirmed-findings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title, description: strDescInput.value.trim(),
+        evidence_files: [saveData.filename], author: strAuthorInput.value.trim(),
+      }),
+    });
+    const findingData = await findingRes.json();
+    if (!findingRes.ok || findingData.error) throw new Error(findingData.error || `save failed (HTTP ${findingRes.status})`);
+
+    strNoteEl.textContent = `Saved to Results as "${findingData.finding.title}".`;
+    strNoteEl.style.color = 'var(--good)';
+    strNoteEl.style.display = 'block';
+    strTitleInput.value = '';
+    strDescInput.value = '';
+    saveToResultsForm.style.display = 'none';
+  } catch (err) {
+    strNoteEl.textContent = `save failed: ${err.message}`;
+    strNoteEl.style.color = '#ff8080';
+    strNoteEl.style.display = 'block';
+  } finally {
+    strConfirmBtn.disabled = false;
+  }
+}
+
 classSelect.addEventListener('change', async () => { await loadImages(); saveState(); });
 imageSelect.addEventListener('change', () => { loadPhotoPreview(); saveState(); });
 topkSelect.addEventListener('change', saveState);
@@ -1032,6 +1153,10 @@ rankBtn.addEventListener('click', onRank);
 closeSelectedBtn.addEventListener('click', onCloseSelected);
 autoFlipBtn.addEventListener('click', onAutoFlip);
 batchBtn.addEventListener('click', onRunBatch);
+saveToResultsToggle.addEventListener('click', () => {
+  saveToResultsForm.style.display = saveToResultsForm.style.display === 'none' ? 'flex' : 'none';
+});
+strConfirmBtn.addEventListener('click', onSaveToResults);
 
 async function init() {
   await loadClasses();

@@ -7,11 +7,14 @@ browsing results costs no local compute. See the Results tab.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
 RESULTS_DIR = Path(__file__).parent.parent / "members" / "alex_wu" / "experiments" / "results"
+
+_FILENAME_COLLAPSE = re.compile(r"[^a-z0-9]+")
 
 # Top-level keys worth surfacing in the list view as a one-line teaser.
 # Deliberately excludes big arrays (records/results/classes/per_image/...)
@@ -75,3 +78,23 @@ def read_result(filename: str, directory: Path = RESULTS_DIR) -> dict | None:
         return json.loads(path.read_text())
     except (json.JSONDecodeError, UnicodeDecodeError, OSError):
         return None
+
+
+def save_result(data: dict, filename_hint: str, directory: Path = RESULTS_DIR) -> str:
+    """Writes `data` as a new JSON file in `directory`, named from
+    `filename_hint` (slugified, with a numeric suffix if that name is
+    already taken). Returns the filename actually used, so the caller can
+    immediately point a confirmed finding's evidence_files at it -- this
+    is how Neuron Explorer and Batch Validation's "Save to Results"
+    buttons turn a live run into a file list_results()/read_result() can
+    already see, with no new read path needed.
+    """
+    directory.mkdir(parents=True, exist_ok=True)
+    base = _FILENAME_COLLAPSE.sub("-", filename_hint.lower()).strip("-") or "result"
+    filename = f"{base}.json"
+    suffix = 2
+    while (directory / filename).exists():
+        filename = f"{base}-{suffix}.json"
+        suffix += 1
+    (directory / filename).write_text(json.dumps(data, indent=2))
+    return filename
