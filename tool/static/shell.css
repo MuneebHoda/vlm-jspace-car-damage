@@ -51,7 +51,12 @@ body {
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 0 28px;
+  /* Centers the same way J-Space Studio's content column does, instead of
+     hugging the browser's actual left/right edges -- on a wide screen the
+     bar now floats over the same centered column every page's content
+     already sits in, rather than spanning edge to edge while the content
+     underneath it is narrower. */
+  padding-inline: max(28px, calc((100vw - 1400px) / 2));
   background: rgba(10, 12, 17, 0.85);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
