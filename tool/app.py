@@ -126,7 +126,7 @@ def shell() -> str:
 <head>
 <meta charset="utf-8">
 <title>Neuron Tool</title>
-<link rel="stylesheet" href="/static/shell.css">
+<link rel="stylesheet" href="/static/shell.css?v=2">
 <style>
   main {{ max-width: 760px; margin: 0 auto; padding: 56px 24px; }}
   .eyebrow {{ font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--orange-text); text-transform: uppercase; margin: 0 0 8px; }}
@@ -158,7 +158,7 @@ def shell() -> str:
   <p class="lead">Each tab is its own self-contained feature. See <code>docs/neuron-tool-architecture.md</code> for how to add one.</p>
   {tab_cards}
 </main>
-<script src="/static/nav.js" defer></script>
+<script src="/static/nav.js?v=2" defer></script>
 <script src="/static/model-switcher.js" defer></script>
 </body>
 </html>"""
