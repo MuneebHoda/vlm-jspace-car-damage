@@ -130,6 +130,13 @@
     font-size: 11.5px; font-weight: 600; color: var(--orange-text); background: var(--orange-soft);
     border: 1px solid rgba(242, 103, 34, 0.3); border-radius: 999px; padding: 3px 10px;
   }
+  .chip.inhibitory { color: var(--blue); background: rgba(91, 157, 255, 0.12); border-color: rgba(91, 157, 255, 0.4); }
+
+  /* colors neuron IDs in a "Closed: 123, 456" summary line by the same
+     supportive/inhibitory split as the chip grid above, instead of one
+     flat muted color for every ID regardless of direction. */
+  .measure-card-neurons .role-id.supportive { color: var(--orange-text); }
+  .measure-card-neurons .role-id.inhibitory { color: var(--blue); }
 
   .stable-stat { display: flex; gap: 22px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); flex-wrap: wrap; }
   .stable-stat .item { font-size: 12px; color: var(--muted); }
@@ -259,17 +266,14 @@
 <body>
 <nav class="tool-nav">
   <span class="tool-brand">Neuron Tool</span>
-  <a href="/" class="nav-link">Overview</a>
-  <a href="/tabs/neuron-explorer/" class="nav-link active">Neuron Explorer</a>
-  <a href="/tabs/batch-validation/" class="nav-link">Batch Validation</a>
-  <a href="/tabs/results/" class="nav-link">Results</a>
+  <div id="nav-root" class="nav-links"></div>
   <div id="model-switcher-root" class="model-switcher"></div>
 </nav>
 
 <main>
   <div class="page-head">
     <h1>Neuron Explorer</h1>
-    <p class="sub">Four steps: (1) rank a photo's neurons, check them against the pre-verified stable list, and get the model's own unprimed baseline explanation -- all in one pass; (2) close the ones you pick and measure the real effect; (3) auto-sweep to find the smallest set that flips the answer; (4) apply that set to a sample of the whole class.</p>
+    <p class="sub">Four steps. Find a photo's most influential neurons. Close the ones you pick and see what changes. Auto-sweep until the answer flips. Run that fix on a sample of the whole class.</p>
   </div>
 
   <div class="step" id="step-1" data-visible="true" data-done="false">
@@ -318,7 +322,7 @@
       <div class="job-log" id="log-1"></div>
       <div class="panel" id="pick-neurons-panel" style="margin-top:16px; display:none;">
         <h3>Pick neurons to close</h3>
-        <p class="batch-note">Promote/suppress direction already comes from the solo-ablation test above -- picking here is just marking which ones to close, no new model call, either list updates the other instantly. Nothing runs on the model until you press "Close selected &amp; measure" in step 2.</p>
+        <p class="batch-note">Promote/suppress direction comes from the solo-ablation test above. Picking here just marks which ones to close. Either list updates the other instantly, and no model call runs until you press "Close selected &amp; measure."</p>
         <div class="chip-grid" id="chip-grid" style="margin-bottom:16px;"></div>
         <details class="collapsible" id="neuron-details">
           <summary>Full numeric data (click id/role/&Delta; per neuron)</summary>
@@ -339,7 +343,7 @@
     </div>
     <div class="step-body">
       <div class="panel">
-        <p class="batch-note">Full check on exactly the neurons picked above: all 6 classes' probabilities before/after, whether the forced-choice answer flips, and the model's self-explanation regenerated with those neurons closed. Every run is kept below, not just the latest -- pick a different set of neurons and run again to compare.</p>
+        <p class="batch-note">Full check on exactly the neurons picked above: all 6 classes' probabilities before/after, whether the forced-choice answer flips, and the model's self-explanation regenerated with those neurons closed. Every run is kept below. Pick a different set of neurons and run again to compare.</p>
         <button class="primary" id="close-selected-btn">Close selected &amp; measure</button>
         <button class="cancel" id="close-selected-cancel-btn">Cancel</button>
         <div class="job-log" id="log-2b"></div>
@@ -373,7 +377,7 @@
     </div>
     <div class="step-body">
       <div class="panel">
-        <p class="batch-note">Runs the closed neurons above across a sample of the class, only on images the untouched model already gets right, with an automatic same-size random-neuron control for comparison. Same methodology as scratch_confusion_neuron_probe.py, just a smaller sample.</p>
+        <p class="batch-note">Runs the closed neurons above across a sample of the class, only on images the untouched model already gets right, with an automatic same-size random-neuron control for comparison.</p>
         <div class="batch-controls">
           <div class="field">
             <label for="batch-size">Sample size</label>
@@ -632,6 +636,11 @@ function maxAbsDelta() {
   return Math.max(...currentNeurons.map(n => Math.abs(n.delta)), 0.001);
 }
 
+function roleOf(id) {
+  const n = currentNeurons.find(n => n.id === id);
+  return n ? n.role : 'supportive';
+}
+
 // ---- the two linked selection surfaces: detailed list + simple chip grid ----
 function renderNeurons() {
   const maxDelta = maxAbsDelta();
@@ -676,7 +685,7 @@ function renderClosedChips() {
     return;
   }
   closedChipsEl.style.display = 'flex';
-  const chips = Array.from(closedIds).map(id => `<span class="chip">neuron ${id}</span>`).join('');
+  const chips = Array.from(closedIds).map(id => `<span class="chip ${roleOf(id)}">neuron ${id}</span>`).join('');
   closedChipsEl.innerHTML = `<span class="caption">Closed neurons</span>${chips}`;
 }
 
@@ -780,7 +789,8 @@ function appendMeasureCard(container, result, baselineText, labelPrefix = 'Close
   const summary = document.createElement('summary');
   const neuronsLabel = document.createElement('span');
   neuronsLabel.className = 'measure-card-neurons';
-  neuronsLabel.textContent = `${labelPrefix}${result.neuron_ids.join(', ')}`;
+  const idsHtml = result.neuron_ids.map(id => `<span class="role-id ${roleOf(id)}">${id}</span>`).join(', ');
+  neuronsLabel.innerHTML = `${escapeHtml(labelPrefix)}${idsHtml}`;
   const badge = document.createElement('span');
   renderFlipBadge(badge, result);
   summary.appendChild(neuronsLabel);
@@ -920,6 +930,7 @@ autoFlipBtn.addEventListener('click', onAutoFlip);
 batchBtn.addEventListener('click', onRunBatch);
 loadClasses();
 </script>
+<script src="/static/nav.js" defer></script>
 <script src="/static/model-switcher.js" defer></script>
 </body>
 </html>

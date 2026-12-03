@@ -1,7 +1,7 @@
 {
   "slug": "closing-neuron-9379-fixes-crack-misread-as-dent",
   "title": "Closing neuron 9379 fixes crack misread as dent",
-  "description": "Neuron 9379 (layer 34) is a causal lever for the crack-to-dent confusion. On the per-image probe (23 testable crack-as-dent misclassifications), closing it alone fixed 20/23 under the dent-supportive framing and 21/23 under the crack-inhibitory framing (crossover_k=1 in both cases, no random control in that pass). Validated at scale on the full 390-image confusion-matrix set (65 images per class, before = that set's own predictions, after = same images with neuron 9379 closed): overall accuracy moved from 68.5% to 73.8% (+5.3pp). Per class: crack 44.6% -> 90.8% (+46.2pp), dent 83.1% -> 80.0% (-3.1pp), glass shatter 100% -> 100% (0), lamp broken 10.8% -> 9.2% (-1.5pp), scratch 78.5% -> 70.8% (-7.7pp), tire flat 93.8% -> 92.3% (-1.5pp). So closing 9379 does cost some accuracy elsewhere (scratch and dent take the biggest hits), but the crack recovery outweighs all of it combined, for a net overall gain.",
+  "description": "Neuron 9379 (layer 34) is a causal lever for the crack-to-dent confusion. Closing it alone fixes most crack images the model misreads as dent, at a small accuracy cost on scratch and dent. Full per-image numbers are in the probe file; the chart below is the 390-image validation.",
   "evidence_files": [
     "crack_dent_fix_probe_results.json",
     "batch_accuracy_overnight_results.json"

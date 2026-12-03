@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <title>Batch Validation</title>
 <link rel="stylesheet" href="/static/shell.css">
-<script src="https://cdn.tailwindcss.com/3.4.13"></script>
 <style>
   :root { --state-baseline: #c9cedb; --state-ablated: #c084fc; }
 
@@ -114,17 +113,14 @@
 <body>
 <nav class="tool-nav">
   <span class="tool-brand">Neuron Tool</span>
-  <a href="/" class="nav-link">Overview</a>
-  <a href="/tabs/neuron-explorer/" class="nav-link">Neuron Explorer</a>
-  <a href="/tabs/batch-validation/" class="nav-link active">Batch Validation</a>
-  <a href="/tabs/results/" class="nav-link">Results</a>
+  <div id="nav-root" class="nav-links"></div>
   <div id="model-switcher-root" class="model-switcher"></div>
 </nav>
 
 <main>
   <div class="page-head">
     <h1>Batch Validation</h1>
-    <p class="sub">Pick a neuron set someone found meaningful, or type your own neuron IDs, and see what closing them does to accuracy across a sample of all 6 classes &mdash; not just one photo (that's Neuron Explorer) and not just one class's flip rate. Every sampled image counts, whether the untouched model already gets it right or not, so this also shows a fix, not only a break.</p>
+    <p class="sub">Pick a neuron set someone found meaningful, or type your own neuron IDs, then see what closing them does to accuracy across a sample of all 6 classes.</p>
   </div>
 
   <div class="step" id="step-1" data-visible="true" data-done="false">
@@ -186,7 +182,7 @@
         </div>
         <p class="set-desc" id="set-desc" style="display:none"></p>
         <p class="set-meta" id="set-meta" style="display:none"></p>
-        <p class="layer-note">Only layer 34 is runnable today &mdash; every set is applied there regardless of its saved layer.</p>
+        <p class="layer-note">Only layer 34 is runnable today. Every set is applied there regardless of its saved layer.</p>
         <p class="layer-note">
           Short on time to run this live?
           <button class="secondary" id="load-example-btn" style="margin-left:6px;">Load a real recorded result (neuron 9379, 390 images)</button>
@@ -429,8 +425,8 @@ async function onLoadExample() {
     const { data } = await res.json();
     idsInput.value = (data.neuron_ids || []).join(', ');
     exampleBannerEl.innerHTML =
-      `<b>Real recorded result, not a live run.</b> Neuron ${(data.neuron_ids || []).join(', ')} ` +
-      `(layer ${data.layer}), the full 390-image set run overnight on Colab &mdash; see ` +
+      `<b>Pre-recorded result.</b> Neuron ${(data.neuron_ids || []).join(', ')} ` +
+      `(layer ${data.layer}), 390 images. See ` +
       `<code>${EXAMPLE_RESULT_FILENAME}</code> in the Results tab for the raw file.`;
     exampleBannerEl.style.display = 'block';
     renderResults(data);
@@ -536,6 +532,7 @@ saveBtn.addEventListener('click', onSave);
 loadDatasets();
 loadNeuronSets();
 </script>
+<script src="/static/nav.js" defer></script>
 <script src="/static/model-switcher.js" defer></script>
 </body>
 </html>

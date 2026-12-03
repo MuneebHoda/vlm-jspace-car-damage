@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <title>Results</title>
 <link rel="stylesheet" href="/static/shell.css">
-<script src="https://cdn.tailwindcss.com/3.4.13"></script>
 <style>
+  /* same baseline/ablated pair as batch_validation, so a finding's reused
+     chart reads identically to where that chart came from */
+  :root { --state-baseline: #c9cedb; --state-ablated: #c084fc; }
+
   main { max-width: 1040px; margin: 0 auto; padding: 36px 28px 72px; }
 
   .page-head { margin-bottom: 28px; }
@@ -65,9 +68,27 @@
 
   .finding-row { padding: 14px 2px; }
   .finding-row + .finding-row { border-top: 1px solid var(--border); }
-  .finding-row .title { font-size: 13.5px; font-weight: 700; color: var(--text); }
-  .finding-row .desc { font-size: 12.5px; color: var(--muted); margin: 4px 0 8px; line-height: 1.5; }
+  .finding-row .title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .finding-row .desc { font-size: 14px; font-weight: 500; color: var(--text); margin: 6px 0 14px; line-height: 1.55; max-width: 720px; }
+  .finding-row .chart { margin: 4px 0 14px; max-width: 640px; }
   .finding-row .evidence { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* ---- reused straight from batch_validation's own chart, so a finding's
+     before/after numbers show as the same bars instead of flat prose ---- */
+  .bars-legend { display: flex; gap: 18px; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .bars-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .bars-legend .swatch { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+  .bars-legend .swatch.before { background: var(--state-baseline); }
+  .bars-legend .swatch.after { background: var(--state-ablated); }
+  .class-bar-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+  .class-bar-row.overall { padding-top: 10px; margin-top: 4px; border-top: 1px solid var(--border); }
+  .class-bar-row .name { width: 92px; font-size: 11.5px; font-weight: 600; flex-shrink: 0; text-transform: capitalize; color: var(--muted); }
+  .bar-pair { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .class-bar-track { height: 7px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; }
+  .class-bar-fill { height: 100%; border-radius: 999px; }
+  .class-bar-fill.before { background: var(--state-baseline); }
+  .class-bar-fill.after { background: var(--state-ablated); box-shadow: 0 0 6px rgba(192, 132, 252, 0.4); }
+  .class-bar-row .vals { width: 150px; text-align: right; font-size: 10px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; line-height: 1.6; }
   .chip { font-size: 11px; font-weight: 600; color: var(--orange-text); background: var(--orange-soft);
     border: 1px solid rgba(242, 103, 34, 0.3); border-radius: 999px; padding: 3px 10px;
     font-family: "IBM Plex Mono", monospace; }
@@ -84,17 +105,14 @@
 <body>
 <nav class="tool-nav">
   <span class="tool-brand">Neuron Tool</span>
-  <a href="/" class="nav-link">Overview</a>
-  <a href="/tabs/neuron-explorer/" class="nav-link">Neuron Explorer</a>
-  <a href="/tabs/batch-validation/" class="nav-link">Batch Validation</a>
-  <a href="/tabs/results/" class="nav-link active">Results</a>
+  <div id="nav-root" class="nav-links"></div>
   <div id="model-switcher-root" class="model-switcher"></div>
 </nav>
 
 <main>
   <div class="page-head">
     <h1>Results</h1>
-    <p class="sub">Every result file already written under <code>experiments/results/</code>, and the findings with a real evidence chain worth flagging as confirmed. Reads what's already on disk &mdash; nothing here runs the model.</p>
+    <p class="sub">Every result file already written under <code>experiments/results/</code>, and the findings with a real evidence chain worth flagging as confirmed. Reads what's already on disk. Nothing here runs the model.</p>
   </div>
 
   <div class="panel">
@@ -106,8 +124,8 @@
         <input type="text" id="finding-title" placeholder="e.g. crack -> dent confusion, fixed by neuron 9379">
       </div>
       <div class="field">
-        <label for="finding-desc">What's the finding, and what backs it</label>
-        <textarea id="finding-desc" placeholder="free text"></textarea>
+        <label for="finding-desc">What's the finding, in 1-2 sentences</label>
+        <textarea id="finding-desc" placeholder="the causal story in plain language. a before/after chart renders automatically if an evidence file below has one"></textarea>
       </div>
       <div class="field">
         <label>Evidence files</label>
@@ -226,6 +244,8 @@ async function loadFindings() {
     const desc = document.createElement('div');
     desc.className = 'desc';
     desc.textContent = f.description;
+    const chart = document.createElement('div');
+    chart.className = 'chart';
     const evidence = document.createElement('div');
     evidence.className = 'evidence';
     for (const file of f.evidence_files) {
@@ -239,9 +259,64 @@ async function loadFindings() {
     const byline = document.createElement('div');
     byline.className = 'byline';
     byline.textContent = `by ${f.author || 'unknown'}`;
-    row.append(title, desc, evidence, byline);
+    row.append(title, desc, chart, evidence, byline);
     findingsListEl.appendChild(row);
+    loadFindingChart(f, chart);
   }
+}
+
+// If any of a finding's own evidence files happens to be shaped like
+// batch_validation's before/after accuracy result, render it with the
+// exact same bar chart that tab already uses -- a probability change
+// shows as the chart it came from, not as numbers retyped into prose.
+async function loadFindingChart(finding, chartEl) {
+  for (const file of finding.evidence_files) {
+    let body;
+    try {
+      const res = await fetch(`/tabs/results/api/results/${encodeURIComponent(file)}`);
+      const payload = await res.json();
+      if (payload.error) continue;
+      body = payload.data;
+    } catch (_) {
+      continue;
+    }
+    if (!body || !body.classes || !body.overall || typeof body.overall.accuracy_before !== 'number') continue;
+    renderAccuracyChart(chartEl, body);
+    return;
+  }
+}
+
+function pct(v) {
+  return v === null || v === undefined ? '&mdash;' : (v * 100).toFixed(1) + '%';
+}
+
+function renderAccuracyChart(el, body) {
+  const rows = Object.entries(body.classes).map(([cls, c]) => {
+    const b = c.accuracy_before ?? 0, a = c.accuracy_after ?? 0;
+    const n = c.sample_size ?? (Array.isArray(c.per_image) ? c.per_image.length : undefined);
+    return `
+    <div class="class-bar-row">
+      <span class="name">${cls}</span>
+      <div class="bar-pair">
+        <div class="class-bar-track"><div class="class-bar-fill before" style="width:${b * 100}%"></div></div>
+        <div class="class-bar-track"><div class="class-bar-fill after" style="width:${a * 100}%"></div></div>
+      </div>
+      <span class="vals">${n !== undefined ? `n=${n}<br>` : ''}${pct(c.accuracy_before)} &rarr; ${pct(c.accuracy_after)}</span>
+    </div>`;
+  }).join('');
+  const o = body.overall;
+  const overallRow = `
+    <div class="class-bar-row overall">
+      <span class="name">Overall</span>
+      <div class="bar-pair">
+        <div class="class-bar-track"><div class="class-bar-fill before" style="width:${(o.accuracy_before ?? 0) * 100}%"></div></div>
+        <div class="class-bar-track"><div class="class-bar-fill after" style="width:${(o.accuracy_after ?? 0) * 100}%"></div></div>
+      </div>
+      <span class="vals">n=${o.total_images}<br>${pct(o.accuracy_before)} &rarr; ${pct(o.accuracy_after)}</span>
+    </div>`;
+  el.innerHTML = `
+    <div class="bars-legend"><span><span class="swatch before"></span>before</span><span><span class="swatch after"></span>after</span></div>
+    ${rows}${overallRow}`;
 }
 
 async function onSaveFinding() {
@@ -286,6 +361,7 @@ findingSaveBtn.addEventListener('click', onSaveFinding);
 loadResults();
 loadFindings();
 </script>
+<script src="/static/nav.js" defer></script>
 <script src="/static/model-switcher.js" defer></script>
 </body>
 </html>

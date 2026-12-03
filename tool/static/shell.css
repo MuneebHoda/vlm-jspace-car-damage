@@ -28,6 +28,14 @@ html, body {
   min-height: 100%;
 }
 
+html {
+  /* Reserves the scrollbar's width on every page, even a short one that
+     has no scrollbar of its own -- without this, switching from a tall
+     page (scrollbar visible) to a short one (no scrollbar) shifts the
+     whole page, nav included, sideways by the scrollbar's width. */
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: "IBM Plex Sans", system-ui, sans-serif;
   background: var(--bg);
@@ -73,6 +81,12 @@ body {
   background: var(--orange);
   box-shadow: 0 0 12px rgba(242, 103, 34, 0.7);
   display: inline-block;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
 
 .nav-link {

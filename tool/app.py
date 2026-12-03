@@ -75,6 +75,16 @@ for tab in _tabs:
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="shared-static")
 
 
+@app.get("/api/tabs")
+def api_tabs() -> JSONResponse:
+    # Single source of truth for the top nav -- every page's nav.js fetches
+    # this instead of each static/index.html hardcoding its own copy of the
+    # link list, which is what let the nav drift (different order, missing
+    # links, a teammate's merged-in tab never added anywhere) in the first
+    # place. Adding a tab under tool/tabs/ is enough; no page needs editing.
+    return JSONResponse({"tabs": [{"slug": tab.slug, "title": tab.title} for tab in _tabs]})
+
+
 @app.get("/api/backend-info")
 def backend_info(request: Request) -> JSONResponse:
     return JSONResponse({
@@ -100,7 +110,6 @@ async def switch_backend(request: Request) -> JSONResponse:
 
 @app.get("/", response_class=HTMLResponse)
 def shell() -> str:
-    nav_links = "".join(f'<a href="/tabs/{tab.slug}/" class="nav-link">{tab.title}</a>' for tab in _tabs)
     tab_cards = "".join(
         f"""<a href="/tabs/{tab.slug}/" class="tab-card">
               <span class="tab-card-icon"></span>
@@ -140,7 +149,7 @@ def shell() -> str:
 <body>
 <nav class="tool-nav">
   <span class="tool-brand">Neuron Tool</span>
-  {nav_links}
+  <div id="nav-root" class="nav-links"></div>
   <div id="model-switcher-root" class="model-switcher"></div>
 </nav>
 <main>
@@ -149,6 +158,7 @@ def shell() -> str:
   <p class="lead">Each tab is its own self-contained feature. See <code>docs/neuron-tool-architecture.md</code> for how to add one.</p>
   {tab_cards}
 </main>
+<script src="/static/nav.js" defer></script>
 <script src="/static/model-switcher.js" defer></script>
 </body>
 </html>"""
