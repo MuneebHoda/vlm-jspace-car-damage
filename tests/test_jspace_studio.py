@@ -20,6 +20,10 @@ def test_studio_keeps_study_denominators_and_measured_layers():
 
 def test_showcase_uses_saved_study_counts_with_the_correct_denominators():
     showcase = evidence.showcase()
+    mask = showcase["mask_matched"]
+    assert mask["n_images"] == 134
+    assert mask["delta"] == pytest.approx(-0.22201492537313433)
+    assert mask["interval"] == pytest.approx([-0.2966417910447761, -0.14738805970149255])
     a10 = showcase["a10"]
     assert (a10["pairs"], a10["eligible"]) == (400, 53)
     assert [r["recovered"] for r in a10["natural"]] == [1, 33]
@@ -78,3 +82,23 @@ def test_studio_coordinate_selection_keeps_original_indices_and_signs(monkeypatc
     entry = evidence.dictionary_search("", 7)["entries"][0]
     assert entry["coordinates"][:2] == [[1, -0.75], [0, 0.25]]
     assert "row" not in entry
+
+
+def test_dictionary_comparison_is_full_width_and_has_provenance(monkeypatch):
+    torch = pytest.importorskip("torch")
+    rows = torch.zeros(2, 3584)
+    rows[0, :16] = 1
+    rows[1, 8:24] = -1
+    monkeypatch.setenv("JSPACE_STUDIO_DICTIONARY", "fixture.pt")
+    monkeypatch.setenv("JSPACE_STUDIO_TOKENIZER_SNAPSHOT", "fixture")
+    monkeypatch.setattr(evidence, "saved_dictionary", lambda *_: (rows, {
+        7: {"piece": " first", "row": 0}, 9: {"piece": " second", "row": 1},
+    }))
+    result = evidence.dictionary_compare(7, 9)
+    assert result["cosine"] == pytest.approx(-0.5)
+    assert result["provenance"]["width"] == 3584
+    assert result["provenance"]["source_block"] == 0
+    assert result["provenance"]["revision"] == evidence.REVISION
+    assert any(a == 1 and b == -1 for _, a, b, _, _ in result["coordinates"])
+    monkeypatch.delenv("JSPACE_STUDIO_DICTIONARY")
+    assert evidence.dictionary_compare(7, 9) == {"full": False}

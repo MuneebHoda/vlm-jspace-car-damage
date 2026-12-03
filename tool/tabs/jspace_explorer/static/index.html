@@ -8,7 +8,11 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2314171f'/%3E%3Cpath d='m5 9 7-4 7 4-7 4zm0 4 7 4 7-4m-14 4 7 4 7-4' fill='none' stroke='%23ff995e' stroke-width='1.7'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/shell.css">
   <link rel="stylesheet" href="static/explorer.css">
+  <link rel="stylesheet" href="static/exhibit.css">
   <link rel="preload" href="static/vehicle.webp" as="image">
+  <script src="static/lab-math.js" defer></script>
+  <script src="static/exhibit.js" defer></script>
+  <script src="static/exhibit-evidence.js" defer></script>
   <script src="static/explorer.js" defer></script>
 </head>
 <body>
@@ -46,7 +50,7 @@
     <header class="intro">
       <div>
         <p class="eyebrow" id="studio-kicker">CCC <span></span> Visual Reasoning Explorer</p>
-        <h1>Where did the information go?</h1>
+        <h1 id="studio-title">Where did the information go?</h1>
         <p>Follow damage evidence from the vehicle to the model’s final assessment.</p>
       </div>
       <div class="studio-actions">
@@ -86,6 +90,12 @@
         <span id="play-status" role="status">Manual navigation</span>
       </div>
       <div class="playback-actions">
+        <button type="button" class="button" id="home" hidden>Home</button>
+        <select id="exhibit-mode" aria-label="Exhibition mode" hidden>
+          <option value="quick">Quick experience</option>
+          <option value="lab">Interactive laboratory</option>
+          <option value="research">Research evidence</option>
+        </select>
         <button type="button" class="button" id="idle" aria-pressed="false" hidden>Idle loop · Off</button>
         <button type="button" class="button" id="reset" hidden>Reset</button>
         <button type="button" class="button square" id="previous" disabled aria-label="Previous scene">

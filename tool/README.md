@@ -22,6 +22,32 @@ Qwen2.5-VL-7B evidence directly from disk. It works with either backend selectio
 To run Alex's live 3B tabs, also install `--group qwen`, configure `CARDD_ROOT`
 and start with `MODEL_BACKEND=local`.
 
+### Offline exhibition
+
+From a checkout with the web dependencies already installed, run without a
+package download or inference backend:
+
+```bash
+PYTHONPATH=src MODEL_BACKEND=mock-remote HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+  .venv/bin/python -m uvicorn tool.app:app --host 127.0.0.1 --port 8767
+```
+
+Open `http://127.0.0.1:8767/tabs/jspace-explorer/?showcase=1` and select
+**Presentation mode**. **Play tour** runs the 62-second Quick Experience. For a
+visitor-led demo, start with the riddle, nudge a Jacobian column, build a lamp
+direction, fit the reconstruction, then compare A12's saved baseline and frozen
+direct-add policy. The Research Evidence mode has prediction and reveal controls
+for A2–A12 and offline source reports. **Reset** restores the opening and clears
+visitor state; **Idle loop** repeats the quick tour until someone interacts.
+
+The teaching computations run in the browser. A12 does not use private per-image
+scores in the exhibit; only the verified endpoints and locked threshold are shown.
+Audited A6 files, when configured as below, enable measured coordinates and
+full-width cosine comparison. The exhibit and its saved 3B handoff use local
+resources; Alex's existing tabs are separate and unchanged. Do not present mock
+responses as inference. The classic fallback is `?showcase=1&classic=1`; the
+original replay is the same URL without a query string.
+
 ### Local case replay
 
 Point these arguments at the verified A8 pilot checkpoint archive and the

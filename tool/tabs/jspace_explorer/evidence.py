@@ -115,7 +115,10 @@ def showcase() -> dict[str, Any]:
 
     probe = read_json(A12_SOURCE / "probe-direct-add.json")
     readouts = read_json(A12_SOURCE / "showcase-readouts.json")
+    mask = read_json(RESULTS / "h100-followup-2026-10-02/region-reporting-cohort-audit.json")["cohorts"][
+        "matched_validation_134"]["target_minus_control_averaged_fills_and_prompts"]
     return {
+        "mask_matched": {"n_images": mask["n_images"], "delta": mask["mean"], "interval": mask["ci95"]},
         "a10": {
             "photos": remainder["primary"]["photos"],
             "pairs": all_pairs,
@@ -132,6 +135,7 @@ def showcase() -> dict[str, Any]:
             "annotated_omissions": probe["annotated_positive_omissions"],
             "recoveries": probe["gate"]["annotated_recoveries"],
             "annotation_negative_additions": probe["gate"]["annotation_negative_additions"],
+            "threshold": probe["gate"]["threshold"],
             "prevalence_ap": readouts["prevalence_ap"],
             "readouts": readouts["readouts"],
             "metrics": {metric: [probe["paired_metrics"][metric][policy]["value"]
@@ -195,14 +199,16 @@ def saved_dictionary(path: Path, tokenizer_snapshot: Path) -> tuple[Any, dict[in
     }
 
 
-def dictionary_search(query: str, token_id: int | None) -> dict[str, Any]:
+def configured_dictionary() -> tuple[Any, dict[int, Any]]:
     dictionary_path = os.environ.get("JSPACE_STUDIO_DICTIONARY")
     tokenizer_path = os.environ.get("JSPACE_STUDIO_TOKENIZER_SNAPSHOT")
-    dictionary = None
     if dictionary_path and tokenizer_path:
-        dictionary, tokens = saved_dictionary(Path(dictionary_path), Path(tokenizer_path))
-    else:
-        tokens = published_tokens()
+        return saved_dictionary(Path(dictionary_path), Path(tokenizer_path))
+    return None, published_tokens()
+
+
+def dictionary_search(query: str, token_id: int | None) -> dict[str, Any]:
+    dictionary, tokens = configured_dictionary()
     query = query.strip().casefold()
     if token_id is not None:
         if token_id not in tokens:
@@ -230,3 +236,22 @@ def dictionary_search(query: str, token_id: int | None) -> dict[str, Any]:
         coordinates = row.abs().topk(14).indices.tolist()
         entries[0]["coordinates"] = [[index, float(row[index])] for index in coordinates]
     return {"entries": entries, "matched": len(matches), "full": dictionary is not None}
+
+
+def dictionary_compare(left: int, right: int) -> dict[str, Any]:
+    dictionary, tokens = configured_dictionary()
+    if dictionary is None:
+        return {"full": False}
+    a, b = (dictionary[tokens[token_id]["row"]].double() for token_id in (left, right))
+    denom = (a.norm() * b.norm()).item()
+    largest = [row.abs().topk(10).indices.tolist() for row in (a, b)]
+    coordinates = sorted(set(largest[0]) | set(largest[1]),
+                         key=lambda i: (-max(abs(float(a[i])), abs(float(b[i]))), i))
+    return {
+        "full": True,
+        "cosine": (a @ b).item() / denom if denom else None,
+        "coordinates": [[i, float(a[i]), float(b[i]), i in largest[0], i in largest[1]] for i in coordinates],
+        "provenance": {"source": "A6 full-width J-Space", "sha256": DICTIONARY_SHA256,
+                       "revision": REVISION, "source_block": 0, "target_block": 27,
+                       "width": DICTIONARY_SHAPE[1]},
+    }

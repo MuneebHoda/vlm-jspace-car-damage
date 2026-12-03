@@ -1,4 +1,4 @@
-// All scores and predictions come from saved evidence. Scene controls only change the view.
+// Measured scenes use saved evidence; separate teaching scenes use local math.
 "use strict";
 
 const $ = (id) => document.getElementById(id);
@@ -6,6 +6,7 @@ const stage = $("stage");
 const inspector = $("inspector");
 const studio = $("studio");
 const showcaseMode = new URLSearchParams(location.search).get("showcase") === "1";
+const exhibition = showcaseMode && new URLSearchParams(location.search).get("classic") !== "1";
 const scenes = [
   ["Inspect", "Inspect the vehicle", "target"],
   ["Trace", "Enter the model", "layers"],
@@ -16,8 +17,17 @@ const scenes = [
   ["Remainder", "Compare the component and remainder", "diff"],
   ["Correct", "Evaluate direct output correction", "check"],
   ["Handoff", "Continue with Alex’s neuron demonstration", "arrow"],
+  ["Riddle", "What animal barks?", "play"],
+  ["Jacobian", "Explore the Jacobian", "layers"],
+  ["Build", "Build a direction for a word", "book"],
+  ["Vectors", "Reconstruct an activation", "restore"],
+  ["Challenges", "Explore the evidence atlas", "target"],
 ];
-const sequence = showcaseMode ? [0, 3, 1, 2, 4, 6, 7, 8] : [0, 1, 2, 3, 4, 5];
+const exhibitSequences = {quick: [9,10,11,12,0,7,8], lab: [9,10,11,12,2,0,3,1,4,6,7,8], research: [13,3,1,2,4,6,7,8]};
+const quickMs = {9:7000,10:10000,11:9000,12:10000,0:9000,7:12000,8:5000};
+const labMs = {9:9000,10:15000,11:12000,12:14000,13:18000};
+let exhibitMode = "quick";
+let sequence = exhibition ? exhibitSequences.quick : showcaseMode ? [0, 3, 1, 2, 4, 6, 7, 8] : [0, 1, 2, 3, 4, 5];
 const guidedMs = [20000, 22000, 21000, 23000, 26000, 11000, 22000, 31000, 15000];
 const idleMs = 15000;
 const conditions = {
@@ -202,7 +212,8 @@ function traceScene() {
         <path class="pulse" pathLength="150" d="M0 50H220"/>
         <path class="pulse pulse-secondary" pathLength="150" d="M0 50H36Q63 10 99 15T182 50H220"/>
         ${layers.map((layer, i) => `<g class="decoder-stop" transform="translate(${19 + 182 * i / Math.max(1, layers.length - 1)} 50)">
-          <rect x="-7" y="-12" width="14" height="24" rx="3"/><text text-anchor="middle" y="27">${layer}</text></g>`).join("")}
+          ${exhibition ? `<path d="M-8-16L8-26V16L-8 26Z"/><text text-anchor="middle" y="38">${layer}</text>` :
+            `<rect x="-7" y="-12" width="14" height="24" rx="3"/><text text-anchor="middle" y="27">${layer}</text>`}</g>`).join("")}
       </svg>
       <div class="flow-node">${icon("layers")}<span>Vocabulary</span></div>
     </div>
@@ -226,6 +237,7 @@ function traceScene() {
     </div>
     <div id="readout-values" class="readouts" aria-live="polite"></div>
     <p class="fine">Scores measure readability of frozen vocabulary proxies, not causal use. Lower rank is closer to the top.</p>
+    ${exhibition ? `<details class="technical-detail"><summary>Measurement details</summary><p class="fine">The moving tokens and translucent decoder planes are schematic. Scores are readouts, not generated answers. ${reference ? "This is a saved reference at the fixed pre-generation position." : "Means and median ranks summarize positive images in the cohort, not one photo’s trajectory."} <a href="report/jlens" target="_blank" rel="noopener">J-Lens contract</a></p></details>` : ""}
     ${showcaseMode ? `<div class="action-row">${button("scene", 2, "Explore J-Space", {style: "primary", symbol: "arrow"})}</div>` : ""}`;
   renderLayer();
 }
@@ -274,11 +286,13 @@ function showToken(token) {
     ${coordinates ? `<p class="fine">Largest signed coordinates by magnitude</p>
       <canvas id="coordinate-chart" width="740" height="230" aria-label="Signed direction coordinates. Exact values follow." role="img"></canvas>
       <details><summary>Coordinate values</summary><dl>${coordinates.map(([i, v]) =>
-        `<div><dt>Coordinate ${i}</dt><dd>${number(v, 8)}</dd></div>`).join("")}</dl></details>` :
+        `<div><dt>Coordinate ${i}</dt><dd>${number(v, 8)}</dd></div>`).join("")}</dl></details>
+      ${exhibition ? button("compare-token", token.id, "Add to comparison") : ""}` :
       `<p class="fine">${token.occurrences == null ? "Frozen concept proxy" :
         `Selected in ${number(token.occurrences)} of 1,200 saved L22 J100 states`}.
         The signed-coordinate view requires the audited A6 dictionary.</p>`}`;
   if (!coordinates) return;
+  if (exhibition) lab.selectedToken = {id: token.id, piece: token.piece};
   const canvas = $("coordinate-chart");
   const ctx = canvas.getContext("2d");
   const {width, height} = canvas;
@@ -311,9 +325,17 @@ function dictionaryScene() {
     <p id="token-count" class="fine" role="status">Loading token index…</p>
     <div id="token-results" class="token-results"></div>
     <div id="token-detail" class="coordinates line-block" aria-live="polite"></div>
+    ${exhibition ? `<div id="dictionary-pair" class="fine"></div><div id="dictionary-comparison" aria-live="polite"></div>` : ""}
     ${showcaseMode ? `<div class="action-row">${button("scene", 4, "Try an intervention", {style: "primary", symbol: "arrow"})}</div>` : ""}`;
   renderWorkflow();
   findTokens();
+  if (exhibition) renderDictionaryPair();
+}
+
+function renderDictionaryPair() {
+  const pair = lab.pair ?? [];
+  $("dictionary-pair").textContent = pair.length ? `Selected: ${pair.map(t => `${t.piece} (#${t.id})`).join(" + ")}${pair.length === 1 ? " · choose another token" : ""}` : "Signed coordinates and full-width comparison require an audited local A6 dictionary.";
+  if (pair.length === 2) showDictionaryComparison();
 }
 
 function maskEvidence() {
@@ -372,6 +394,7 @@ function maskScene() {
       <input type="range" id="mask-level" min="0" max="100" step="1" value="${state.mask}">
     </div><div class="line-block" id="mask-readout" aria-live="polite"></div></div>
     ${showcaseMode ? `<p class="fine">Illustrated mask positions are schematic. The published chart values are measured; the slider does not simulate an inference.</p>
+    ${exhibition ? button("challenge-jump", "mask", "Predict the effect of masking") : ""}
     <div class="action-row">${button("scene", 1, "Look inside Qwen", {style: "primary", symbol: "arrow"})}</div>` : ""}`;
   renderMask();
 }
@@ -474,6 +497,7 @@ function differenceScene() {
 }
 
 function entryScene() {
+  if (exhibition) { exhibitEntry(); return; }
   stage.innerHTML = vehicle();
   inspector.innerHTML = `${eyebrow("UIUC × CCC · Capstone showcase")}
     <h2>Find the damage<br>the model missed.</h2>
@@ -545,25 +569,27 @@ function correctionScene() {
   const direct = state.policy === "direct";
   const names = ["Supervised probe", "Ordinary vocabulary proxy", "Jacobian vocabulary proxy", "Sparse J-Space · nonnegative K25"];
   const metrics = [["lamp_precision", "Lamp precision"], ["lamp_recall", "Lamp recall"], ["micro_f1", "Multilabel micro-F1"]];
-  stage.innerHTML = `<div class="scene-body technical-grid showcase-readout">
+  stage.innerHTML = `<div class="scene-body technical-grid showcase-readout correction-canvas">
     ${eyebrow("A12 · Exploratory aggregate · No steering")}<h2>Detect the omission. Then correct the output.</h2>
     <p>On the same ${a12.valid_omissions} valid baseline omissions, which readout detects a lamp that the original response left out?</p>
     <table class="evidence-table showcase-table"><thead><tr><th scope="col">Readout</th><th scope="col">AUROC</th><th scope="col">Avg. precision</th><th scope="col">Gate qualified</th></tr></thead>
       <tbody>${a12.readouts.map((row, i) => `<tr><th scope="row">${names[i]}</th><td class="numeric">${number(row.auroc, 4)}</td>
       <td class="numeric">${number(row.average_precision, 4)}</td><td>${row.qualified ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table>
     <p class="fine">AP prevalence reference: ${number(a12.prevalence_ap, 4)}. Gate qualification on calibration; readout metrics on scoring. Previously examined images, not an independent test.</p>
-    <div class="correction-result"><strong>${a12.recoveries}/${a12.annotated_omissions}</strong> annotated omissions recovered <span>·</span>
-      <strong>${a12.annotation_negative_additions}</strong> annotation-negative additions</div></div>`;
+    <div class="correction-result"><strong>${direct ? a12.recoveries : 0}/${a12.annotated_omissions}</strong> annotated omissions recovered by this policy <span>·</span>
+      <strong>${direct ? a12.annotation_negative_additions : 0}</strong> annotation-negative additions</div>
+    ${!direct ? `<p class="fine">Frozen direct-add endpoint: ${a12.recoveries}/${a12.annotated_omissions} recoveries and ${a12.annotation_negative_additions} annotation-negative additions.</p>` : ""}</div>`;
   inspector.innerHTML = `${eyebrow("Frozen decision rule")}
     <h2>Before vs. after</h2>
-    <div class="segmented" aria-label="A12 correction endpoint">${button("policy", "baseline", "Before · Baseline", {on: !direct})}
-      ${button("policy", "direct", "After · Direct add", {on: direct})}</div>
+    <div class="segmented" aria-label="A12 correction endpoint">${button("policy", "baseline", exhibition ? "Original Qwen assessment" : "Before · Baseline", {on: !direct})}
+      ${button("policy", "direct", exhibition ? "Probe-guided correction" : "After · Direct add", {on: direct})}</div>
     <div class="measurements policy-measurements" aria-live="polite">${metrics.map(([key, title]) => {
       const [before, after] = a12.metrics[key];
       return `${bar(title, direct ? after : before, percent(direct ? after : before), direct ? "warm" : "cool")}
         <small class="fine">${percent(before)} → ${percent(after)}</small>`;
     }).join("")}</div>
     <p class="fine">Across ${a12.photos} scoring photos. Direct add appends a label to the saved output; it does not edit activations or rerun Qwen. Annotation-negative means not labeled, not proven absent.</p>
+    ${exhibition ? `<details><summary>Frozen threshold and provenance</summary><p class="fine">Supervised gate: ${number(a12.threshold, 6)}. Set on calibration and applied unchanged to previously examined scoring images. The layer-22 readout dictionary is not A6’s post-block-0 dictionary. <a href="report/a12" target="_blank" rel="noopener">Published aggregate</a></p></details>` : ""}
     <div class="action-row">${button("scene", 8, "Continue to Alex’s demo", {style: "primary", symbol: "arrow"})}</div>`;
 }
 
@@ -575,13 +601,30 @@ function handoffScene() {
       <div><strong>3B</strong><span>Neuron Explorer · units</span></div></div></div>`;
   inspector.innerHTML = `${eyebrow("Alex’s neuron demonstration")}<h2>Continue in Neuron Tool</h2>
     <p>Open the saved finding for the offline handoff. Use Neuron Explorer for live inference only if the local 3B model and authorized inputs are set up.</p>
-    <div class="handoff-actions"><a class="button primary" href="/tabs/results/#findings-list">${icon("arrow")} Saved 3B finding</a>
+    ${exhibition ? `<details class="technical-detail"><summary>What happened when Alex closed neuron 9379?</summary>
+      <p class="fine">On the saved 390-image validation, overall accuracy moved from 68.5% to 73.8%, and crack accuracy from 44.6% to 90.8%. Some other classes got worse. This is Alex’s distinct Qwen2.5-VL-3B experiment, not a 7B result.</p></details>` : ""}
+    <div class="handoff-actions"><a class="button primary" href="${exhibition ? "report/alex" : "/tabs/results/#findings-list"}" ${exhibition ? 'target="_blank" rel="noopener"' : ""}>${icon("arrow")} Saved 3B finding</a>
     <a class="button" href="/tabs/neuron-explorer/">Neuron Explorer</a></div>
     <p class="fine">The default offline launch uses a mock backend for other tabs. Its synthetic results are not real inference.</p>`;
 }
 
 const views = [inspectScene, traceScene, dictionaryScene, maskScene, restorationScene, differenceScene,
-  remainderScene, correctionScene, handoffScene];
+  remainderScene, correctionScene, handoffScene, riddleScene, jacobianScene, directionScene, vectorsScene, evidenceScene];
+
+function renderNavigation() {
+  $("scene-nav").innerHTML = sequence.map(i => {
+    const [short, title, symbol] = scenes[i];
+    return `<button id="scene-${i}" type="button" data-action="scene" data-value="${i}" aria-label="${title}">${icon(symbol)}<span>${short}</span></button>`;
+  }).join("");
+  if (exhibition) $("exhibit-mode").value = exhibitMode;
+}
+
+function setExhibitMode(mode) {
+  exhibitMode = mode;
+  sequence = exhibitSequences[mode];
+  studio.dataset.exhibitMode = mode;
+  renderNavigation();
+}
 
 function render(animate = false) {
   const focus = document.activeElement?.id;
@@ -600,6 +643,8 @@ function render(animate = false) {
   if (state.scene === 6) source = "A10 · Saved interventions";
   if (state.scene === 7) source = "A12 · Saved omission scoring";
   if (state.scene === 8) source = "7B replay → 3B neuron evidence";
+  if (state.scene >= 9 && state.scene <= 12) source = "Teaching model · calculated locally";
+  if (state.scene === 13) source = "A2–A12 · Separate published cohorts";
   $("source-label").textContent = source;
   $("case-picker").value = state.caseId;
   const position = sequence.indexOf(state.scene);
@@ -648,7 +693,12 @@ function selectCase(id) {
 }
 
 function go(scene, guided = false) {
-  if (!sequence.includes(scene)) return;
+  if (!sequence.includes(scene)) {
+    if (!exhibition) return;
+    const mode = ["lab", "research"].find(key => exhibitSequences[key].includes(scene));
+    if (!mode) return;
+    setExhibitMode(mode);
+  }
   if (!guided) pause();
   if (guided && data.cases.length && !state.manualCase) {
     if (scene === 4) selectCase("svd-gap");
@@ -656,13 +706,22 @@ function go(scene, guided = false) {
   }
   state.scene = scene;
   render(true);
+  if (exhibition) { stage.scrollTop = 0; inspector.scrollTop = 0; }
   if (guided && state.playing) guideScene();
 }
 
 function guideScene() {
   clearTimeout(cueTimer);
-  if (showcaseMode && state.scene === 0) {
-    cueTimer = setTimeout(() => { state.region = "lamp broken"; render(); }, 5200);
+  if (exhibition && state.scene === 9) {
+    cueTimer = setTimeout(() => { lab.answer="dog"; render(); }, 2500);
+  } else if (exhibition && state.scene === 10) {
+    cueTimer = setTimeout(() => { lab.column=1; lab.h=[1,1.25]; render(); }, 3600);
+  } else if (exhibition && state.scene === 11) {
+    cueTimer = setTimeout(() => { lab.built=true; render(); }, 2300);
+  } else if (exhibition && state.scene === 12) {
+    cueTimer = setTimeout(() => { lab.fit=true; lab.k=2; render(); }, 4100);
+  } else if (showcaseMode && state.scene === 0) {
+    cueTimer = setTimeout(() => { state.region = "lamp broken"; render(); }, exhibition ? 2800 : 5200);
   } else if (state.scene === 1) {
     state.layerIndex = 0;
     renderLayer();
@@ -687,7 +746,7 @@ function guideScene() {
   } else if (showcaseMode && state.scene === 6) {
     cueTimer = setTimeout(() => { state.strength = "matched"; render(); }, 8700);
   } else if (showcaseMode && state.scene === 7) {
-    cueTimer = setTimeout(() => { state.policy = "direct"; render(); }, 12000);
+    cueTimer = setTimeout(() => { state.policy = "direct"; render(); }, exhibition && exhibitMode === "quick" ? 5000 : 12000);
   } else if (state.scene === 4 && currentCase() && !state.study && !state.manualCase) {
     cueTimer = setTimeout(() => {
       state.method = "jspace_ols_k25";
@@ -717,7 +776,8 @@ function schedule() {
     }
     move(1, true);
     schedule();
-  }, showcaseMode ? guidedMs[state.scene] : state.scene === 4 ? 15500 : 11000);
+  }, exhibition && exhibitMode === "quick" ? quickMs[state.scene] :
+    showcaseMode ? (labMs[state.scene] ?? guidedMs[state.scene]) : state.scene === 4 ? 15500 : 11000);
 }
 
 function presenting(present) {
@@ -755,6 +815,7 @@ function reset(keepIdle = false) {
   clearTimeout(searchTimer);
   tokenRequest?.abort();
   Object.assign(state, initial, {presenting: state.presenting, idle: keepIdle});
+  if (exhibition) { lab = newLabState(); exhibitMotionPaused = false; setExhibitMode("quick"); }
   selectCase(data.cases[0]?.id ?? "");
   render(true);
   playbackStatus();
@@ -765,11 +826,22 @@ studio.addEventListener("click", (event) => {
   const control = event.target.closest("button[data-action]");
   if (!control || !data) return;
   const {action, value} = control.dataset;
+  if (exhibition && labAction(action, value)) return;
+  if (action === "exhibit-mode") { setExhibitMode(value); go(sequence[0]); return; }
+  if (action === "challenge") { lab.challenge=value; render(); return; }
+  if (action === "challenge-jump") { lab.challenge=value; go(13); return; }
+  if (action === "challenge-guess") { if (!lab.opened[lab.challenge]) lab.guesses[lab.challenge]=value; render(); return; }
+  if (action === "challenge-open") { lab.opened[lab.challenge]=true; render(); return; }
+  if (action === "compare-token" && lab.selectedToken?.id === Number(value)) {
+    lab.pair = [...(lab.pair ?? []).filter(t => t.id !== Number(value)), lab.selectedToken].slice(-2);
+    renderDictionaryPair();
+    return;
+  }
   pause();
   clearTimeout(stepTimer);
   if (action === "scene") { go(Number(value)); return; }
   if (action === "layer") { state.layerIndex = Number(value); renderLayer(); return; }
-  if (action === "token") { findTokens(value); return; }
+  if (action === "token") { clearTimeout(searchTimer); findTokens(value); return; }
   if (action === "query") { $("token-query").value = value; findTokens(); return; }
   if (action === "step") { state.step = Number(value); renderWorkflow(); return; }
   if (action === "explain") { startWorkflow(); return; }
@@ -798,6 +870,10 @@ studio.addEventListener("click", (event) => {
 });
 
 function visitorControl(event) {
+  if (exhibition && state.scene === -1) {
+    exhibitMotionPaused = true;
+    stage.querySelector(".attract")?.setAttribute("data-motion", "paused");
+  }
   const activatesButton = event.type === "pointerdown" || event.key === "Enter" || event.key === " ";
   if (activatesButton && event.target.closest?.("#play, #idle")) return;
   if (state.playing || state.idle) pause();
@@ -807,6 +883,7 @@ document.addEventListener("pointerdown", visitorControl);
 document.addEventListener("keydown", visitorControl);
 studio.addEventListener("input", (event) => {
   const input = event.target;
+  if (exhibition && labInput(input)) { if (state.playing || state.idle) pause(); return; }
   if (input.id === "layer-slider") {
     pause();
     state.layerIndex = Number(input.value);
@@ -826,6 +903,7 @@ studio.addEventListener("input", (event) => {
   }
 });
 studio.addEventListener("change", (event) => {
+  if (event.target.id === "exhibit-mode") { setExhibitMode(event.target.value); go(sequence[0]); return; }
   if (event.target.id === "case-picker") {
     pause();
     state.manualCase = true;
@@ -834,10 +912,22 @@ studio.addEventListener("change", (event) => {
   }
   if (event.target.id === "method-picker") { pause(); state.method = event.target.value; render(); }
 });
+studio.addEventListener("submit", event => {
+  if (event.target.id !== "riddle-form") return;
+  event.preventDefault();
+  lab.answer = $("riddle-answer").value.trim().toLowerCase();
+  updateRiddle();
+});
 
 $("previous").addEventListener("click", () => move(-1));
 $("next").addEventListener("click", () => move(1));
 $("reset").addEventListener("click", () => reset());
+$("home").addEventListener("click", () => {
+  pause();
+  state.scene = -1;
+  exhibitMotionPaused = false;
+  render(true);
+});
 $("idle").addEventListener("click", () => reset(!state.idle));
 $("play").addEventListener("click", () => {
   state.idle = false;
@@ -853,6 +943,10 @@ $("present").addEventListener("click", async () => {
     return;
   }
   presenting(true);
+  if (exhibition && state.scene === -1) {
+    exhibitMotionPaused = false;
+    stage.querySelector(".attract")?.setAttribute("data-motion", "playing");
+  }
   try { await studio.requestFullscreen?.(); } catch { /* The fixed layout also works in an embed. */ }
 });
 document.addEventListener("fullscreenchange", () => {
@@ -878,11 +972,7 @@ async function init() {
     const response = await fetch(showcaseMode ? "api/evidence?mode=showcase" : "api/evidence");
     if (!response.ok) throw Error("Evidence request failed");
     data = await response.json();
-    $("scene-nav").innerHTML = sequence.map((i) => {
-      const [short, title, symbol] = scenes[i];
-      return `<button id="scene-${i}" type="button" data-action="scene" data-value="${i}" aria-label="${title}">
-        ${icon(symbol)}<span>${short}</span></button>`;
-    }).join("");
+    renderNavigation();
     $("case-picker").innerHTML = data.cases.length ? data.cases.map((entry) =>
       `<option value="${escape(entry.id)}">${escape(entry.title)}</option>`).join("")
       : '<option value="">Published evidence</option>';
@@ -896,6 +986,15 @@ async function init() {
       $("switch-mode").href = "./";
       $("reset").hidden = false;
       $("idle").hidden = false;
+    }
+    if (exhibition) {
+      studio.dataset.exhibition = "";
+      studio.dataset.exhibitMode = "quick";
+      $("studio-title").textContent = "Read the signals.";
+      $("switch-mode").textContent = "Classic showcase";
+      $("switch-mode").href = "?showcase=1&classic=1";
+      $("home").hidden = false;
+      $("exhibit-mode").hidden = false;
     }
     selectCase(data.cases[0]?.id ?? "");
     render();
