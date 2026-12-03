@@ -18,15 +18,17 @@ const JSpaceMath = (() => {
   };
   const direction = (row, gain, matrix) => {
     const weighted = row.map((v, i) => v * gain[i]);
-    const transported = [0, 1].map(j => weighted[0] * matrix[0][j] + weighted[1] * matrix[1][j]);
+    const products = [0, 1].map(j => weighted.map((weight, i) => weight * matrix[i][j]));
+    const transported = products.map(([a, b]) => a + b);
     const length = norm(transported);
-    return {weighted, transported, length, unit: transported.map(v => length ? v / length : 0)};
+    return {weighted, products, transported, length, unit: transported.map(v => length ? v / length : 0)};
   };
   const reconstruct = (target, atoms, coefficients) => {
     const approx = [0, 1].map(i => atoms.reduce((sum, atom, j) => sum + atom[i] * coefficients[j], 0));
     const residual = target.map((v, i) => v - approx[i]);
-    const relative = norm(residual) / norm(target);
-    return {approx, residual, relative, explained: 1 - relative**2};
+    const targetLength = norm(target);
+    const relative = targetLength ? norm(residual) / targetLength : null;
+    return {approx, residual, relative, explained: relative === null ? null : 1 - relative**2};
   };
   // Exhaustively fit every independent support of size <= K. In two dimensions,
   // dependent pairs add no span beyond the tested singletons.

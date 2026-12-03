@@ -24,29 +24,42 @@ and start with `MODEL_BACKEND=local`.
 
 ### Offline exhibition
 
+The **Inside Artificial Intelligence** landing is at
+`/tabs/jspace-explorer/?exhibit=1` on the same Neuron Tool server. Choose the
+**J-Space Laboratory** (`?exhibit=lab`) or **Vehicle Intelligence**
+(`?exhibit=vehicle`). Each has its own scene navigation, Play tour, Idle loop
+and Reset. Home returns to the animated landing and the top navigation switches
+destinations directly without exiting fullscreen. Vehicle Intelligence starts
+in aggregate mode; **Load available saved case** opt-in uses the original
+verified replay configuration. A8 case evidence only appears where that prompt
+pair has a saved record. The measured dictionary comparison is A6-only, with
+an archive-index fallback when no audited local dictionary is configured.
+
 From a checkout with the web dependencies already installed, run without a
 package download or inference backend:
 
 ```bash
 PYTHONPATH=src MODEL_BACKEND=mock-remote HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
-  .venv/bin/python -m uvicorn tool.app:app --host 127.0.0.1 --port 8767
+  .venv/bin/python -m uvicorn tool.app:app --host 127.0.0.1 --port 8768
 ```
 
-Open `http://127.0.0.1:8767/tabs/jspace-explorer/?showcase=1` and select
-**Presentation mode**. **Play tour** runs the 62-second Quick Experience. For a
-visitor-led demo, start with the riddle, nudge a Jacobian column, build a lamp
-direction, fit the reconstruction, then compare A12's saved baseline and frozen
-direct-add policy. The Research Evidence mode has prediction and reveal controls
-for A2–A12 and offline source reports. **Reset** restores the opening and clears
-visitor state; **Idle loop** repeats the quick tour until someone interacts.
+Open `http://127.0.0.1:8768/tabs/jspace-explorer/?exhibit=1` and select
+**Presentation mode**. **Play tour** runs about one minute in the Laboratory
+and about 90 seconds in Vehicle Intelligence. Try the riddle, nudge a Jacobian
+column, build a lamp direction, then carry it into reconstruction. In Vehicle
+Intelligence, use the eight-stage pipeline and investigation map to compare
+controls and reveal A2–A12 outcomes. A12 compares the baseline and frozen
+direct-add policy. **Reset** clears visitor state in the selected destination;
+**Idle loop** repeats that destination’s tour until someone interacts.
 
 The teaching computations run in the browser. A12 does not use private per-image
 scores in the exhibit; only the verified endpoints and locked threshold are shown.
 Audited A6 files, when configured as below, enable measured coordinates and
 full-width cosine comparison. The exhibit and its saved 3B handoff use local
 resources; Alex's existing tabs are separate and unchanged. Do not present mock
-responses as inference. The classic fallback is `?showcase=1&classic=1`; the
-original replay is the same URL without a query string.
+responses as inference. The previous showcase is `?showcase=1`, the classic
+fallback is `?showcase=1&classic=1`, and the original replay is the same URL
+without a query string.
 
 ### Local case replay
 

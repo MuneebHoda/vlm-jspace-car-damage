@@ -29,37 +29,70 @@ function challengeOutcome(id, fallback) {
   return fallback;
 }
 
+const questionGroups = [
+  ['Detecting omitted information', ['mask']],
+  ['Finding important layers and visual tokens', ['a2','a3','a4']],
+  ['Localizing the useful activation change', ['a5']],
+  ['Comparing SVD with compact J-Space', ['a6','a8','a9']],
+  ['Investigating the component and remainder', ['a10']],
+  ['Testing spatial selectivity', ['a7','a11']],
+  ['Evidence-guided direct correction', ['a12']],
+];
+const studySetups = {
+  mask: ['Original input','Mask focal damage','Matched-region control','Compare reports'],
+  a2: ['Masked baseline','Copy the clean prefix at block 0 or 19','Compare recoveries'],
+  a3: ['Masked baseline','Copy image, non-image, or all prefix tokens at block 0','Compare recoveries'],
+  a4: ['Masked baseline','Expand the block-0 copy beyond image tokens','Compare with full prefix'],
+  a5: ['Clean donor','Map damage region','Copy target or other region','Count recoveries'],
+  a6: ['Clean − masked state','Vary compact budget K','Compare with native and sham'],
+  a8: ['Clean − masked state','Compare compact K=25 edits','Norm-matched controls','Evaluate recovery'],
+  a9: ['Vary positions used for J-Space fitting','Reconstruct the activation change','Compare retained energy with frozen SVD'],
+  a10: ['Activation change','J-Space component + remainder','Original or equal norms','Compare reports'],
+  a7: ['Fixed training prototype','Broadcast over prepared image tokens','Compare sham and norm-matched random edits'],
+  a11: ['Reusable direction','Target or wrong region','Equal area','Paired interval'],
+  a12: ['Saved omission','Frozen probe threshold','Append label (no steering)','Recompute metrics'],
+};
+
 function evidenceScene() {
   const id = lab.challenge;
   const [title,question,options,result,note] = exhibitChallenges[id];
-  stage.innerHTML = `<div class="scene-body lab-night evidence-exhibit">${labTitle('Evidence atlas · saved Qwen2.5-VL-7B studies','Test your intuition.','Choose a study, make a prediction, and compare the saved result with its control.')}
-    <div class="study-rail" aria-label="Study selector">${Object.entries(exhibitChallenges).map(([key,[name]])=>button('challenge',key,`${key.toUpperCase()} · ${name}`,{on:id===key})).join('')}</div>
+  const group = questionGroups.find(([,keys]) => keys.includes(id));
+  stage.innerHTML = `<div class="scene-body lab-night evidence-exhibit">${labTitle('Evidence atlas · saved Qwen2.5-VL-7B studies',dualExhibit ? 'The investigation map.' : 'Test your intuition.','Choose a question, make a prediction, and compare the saved result with its control.')}
+    ${dualExhibit ? `<div class="investigation-groups" aria-label="Scientific questions">${questionGroups.map(([name,keys])=>button('question-group',keys[0],name,{on:keys.includes(id)})).join('')}</div>` : ''}
+    <div class="study-rail" aria-label="Study selector">${(dualExhibit ? group[1] : Object.keys(exhibitChallenges)).map(key=>button('challenge',key,`${key === 'mask' ? 'October' : key.toUpperCase()} · ${exhibitChallenges[key][0]}`,{on:id===key})).join('')}</div>
+    ${dualExhibit ? `<div class="investigation-setup" aria-label="Experimental setup">${studySetups[id].join(icon('arrow'))}</div>` : ''}
     <div class="challenge-result" aria-live="polite">${lab.opened[id] ? `<span>${id.toUpperCase()} / SAVED RESULT</span><strong>${challengeOutcome(id,result)}</strong><p>${note}</p>` : `<span>${id.toUpperCase()} / CHALLENGE</span><strong>${question}</strong><p>Make a prediction before revealing the recorded result.</p>`}</div></div>`;
   inspector.innerHTML = `${eyebrow(id.toUpperCase()+' / '+title)}<h2>${question}</h2><div class="segmented">${options.map(option=>button('challenge-guess',option,option,{on:lab.guesses[id]===option})).join('')}</div>
     ${lab.opened[id] ? `<p class="fine">Your prediction: ${escape(lab.guesses[id] || 'skipped')}</p>` : button('challenge-open','',lab.guesses[id] ? 'Reveal saved result' : 'Skip to saved result',{style:'primary'})}
     ${id==='a10' && lab.opened[id] ? `<div class="segmented">${button('strength','natural','Natural strength',{on:state.strength==='natural'})}${button('strength','matched','Equal strength',{on:state.strength==='matched'})}</div>`:''}
-    <p class="evidence-source"><a class="button" href="report/${id}" target="_blank" rel="noopener">Published source</a> <a class="button" href="report/jlens" target="_blank" rel="noopener">J-Lens contract</a></p>
+    ${dualExhibit ? `<details class="technical-detail"><summary>Technical details and source</summary><p class="fine">Each study keeps its own photos, prompts, eligibility rules and control comparison.</p><a class="button" href="report/${id}" target="_blank" rel="noopener">Published source</a> <a class="button" href="report/jlens" target="_blank" rel="noopener">J-Lens contract</a></details>` : `<p class="evidence-source"><a class="button" href="report/${id}" target="_blank" rel="noopener">Published source</a> <a class="button" href="report/jlens" target="_blank" rel="noopener">J-Lens contract</a></p>`}
     ${id==='a8' ? labNext(4,'Open intervention comparison') : id==='a10'||id==='a11' ? labNext(6,'Open component and region comparison') : id==='a12' ? labNext(7,'Compare correction metrics') : ''}`;
 }
 
 async function showDictionaryComparison() {
   const output = $('dictionary-comparison');
-  if (!output || lab.pair?.length !== 2) return;
+  if (!output || (lab.pair?.length ?? 0) < 2) return;
   const requested = lab.pair;
   output.textContent = 'Calculating full-width cosine…';
   try {
-    const params = new URLSearchParams({left:requested[0].id,right:requested[1].id});
-    const response = await fetch(`api/dictionary/compare?${params}`);
-    if (!response.ok) throw Error('Unavailable');
-    const result = await response.json();
+    const [head, ...rest] = requested;
+    const comparisons = await Promise.all(rest.map(async token => {
+      const params = new URLSearchParams({left:head.id,right:token.id});
+      const response = await fetch(`api/dictionary/compare?${params}`);
+      if (!response.ok) throw Error('Unavailable');
+      return {token, result: await response.json()};
+    }));
     if (output !== $('dictionary-comparison') || requested !== lab.pair) return;
-    if (!result.full) { output.textContent = 'The archived token index contains no vectors.'; return; }
-    const p = result.provenance;
-    const bound = Math.max(1e-12,...result.coordinates.flatMap(([,a,b])=>[Math.abs(a),Math.abs(b)]));
-    const strip = (v, cls) => `<span class="coordinate-strip ${cls}" aria-hidden="true"><i style="--size:${Math.abs(v)/bound*50}%;--left:${v<0 ? 50-Math.abs(v)/bound*50 : 50}%"></i></span>`;
-    output.innerHTML = `<h3>Full-width cosine · ${result.cosine==null ? 'undefined' : val(result.cosine,5)}</h3><p class="fine">${escape(p.source)} · post-block ${p.source_block} → ${p.target_block} · ${number(p.width)} dimensions</p>
+    if (comparisons.some(({result})=>!result.full)) { output.textContent = 'The archived token index contains no vectors.'; return; }
+    const p = comparisons[0].result.provenance;
+    if (dualExhibit) comparisons.sort((a,b) => (b.result.cosine ?? -2) - (a.result.cosine ?? -2));
+    output.innerHTML = `${dualExhibit ? `<h3>Nearest in your tray to ${escape(head.piece)} (#${head.id})</h3><p class="fine">Ranking only the tokens you selected. Cosine is not an output probability.</p>` : ''}<p class="fine">${escape(p.source)} · post-block ${p.source_block} → ${p.target_block} · ${number(p.width)} dimensions</p>
       <details><summary>Exact revision and dictionary hash</summary><p class="hashes fine">Revision: ${escape(p.revision)}<br>SHA-256: ${escape(p.sha256)}</p></details>
-      <details open><summary>Largest signed coordinates</summary><table class="evidence-table"><thead><tr><th>Index</th><th>${escape(requested[0].piece)}</th><th>${escape(requested[1].piece)}</th></tr></thead><tbody>${result.coordinates.map(([i,a,b,topA,topB])=>`<tr><td>${i}${topA&&topB?' · shared':''}</td><td>${strip(a,'first')}${val(a,5)}</td><td>${strip(b,'second')}${val(b,5)}</td></tr>`).join('')}</tbody></table></details>`;
+      ${comparisons.map(({token,result},k) => {
+        const bound = Math.max(1e-12,...result.coordinates.flatMap(([,a,b])=>[Math.abs(a),Math.abs(b)]));
+        const strip = (v, cls) => `<span class="coordinate-strip ${cls}" aria-hidden="true"><i style="--size:${Math.abs(v)/bound*50}%;--left:${v<0 ? 50-Math.abs(v)/bound*50 : 50}%"></i></span>`;
+        return `<details ${k===0?'open':''}><summary>${escape(token.piece)} (#${token.id}) · full-width cosine ${result.cosine==null ? 'undefined' : val(result.cosine,5)}</summary><table class="evidence-table"><thead><tr><th>Index</th><th>${escape(head.piece)}</th><th>${escape(token.piece)}</th></tr></thead><tbody>${result.coordinates.map(([i,a,b,topA,topB])=>`<tr><td>${i}${topA&&topB?' · shared':''}</td><td>${strip(a,'first')}${val(a,5)}</td><td>${strip(b,'second')}${val(b,5)}</td></tr>`).join('')}</tbody></table></details>`;
+      }).join('')}`;
   } catch {
     if (output === $('dictionary-comparison') && requested === lab.pair) output.textContent = 'Could not compare the audited directions.';
   }

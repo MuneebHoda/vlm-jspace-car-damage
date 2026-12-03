@@ -5,8 +5,11 @@ const $ = (id) => document.getElementById(id);
 const stage = $("stage");
 const inspector = $("inspector");
 const studio = $("studio");
-const showcaseMode = new URLSearchParams(location.search).get("showcase") === "1";
-const exhibition = showcaseMode && new URLSearchParams(location.search).get("classic") !== "1";
+const params = new URLSearchParams(location.search);
+const dualExhibit = ["1", "lab", "vehicle"].includes(params.get("exhibit"));
+let destination = ['lab','vehicle'].includes(params.get('exhibit')) ? params.get('exhibit') : 'landing';
+const showcaseMode = dualExhibit || params.get("showcase") === "1";
+const exhibition = showcaseMode && (dualExhibit || params.get("classic") !== "1");
 const scenes = [
   ["Inspect", "Inspect the vehicle", "target"],
   ["Trace", "Enter the model", "layers"],
@@ -22,12 +25,15 @@ const scenes = [
   ["Build", "Build a direction for a word", "book"],
   ["Vectors", "Reconstruct an activation", "restore"],
   ["Challenges", "Explore the evidence atlas", "target"],
+  ["Pipeline", "Inspect the Vehicle Intelligence pipeline", "layers"],
+  ["Limits", "What J-Space can and cannot explain", "diff"],
 ];
 const exhibitSequences = {quick: [9,10,11,12,0,7,8], lab: [9,10,11,12,2,0,3,1,4,6,7,8], research: [13,3,1,2,4,6,7,8]};
 const quickMs = {9:7000,10:10000,11:9000,12:10000,0:9000,7:12000,8:5000};
 const labMs = {9:9000,10:15000,11:12000,12:14000,13:18000};
 let exhibitMode = "quick";
 let sequence = exhibition ? exhibitSequences.quick : showcaseMode ? [0, 3, 1, 2, 4, 6, 7, 8] : [0, 1, 2, 3, 4, 5];
+if (dualExhibit) sequence = destinationTracks[destination] ?? [];
 const guidedMs = [20000, 22000, 21000, 23000, 26000, 11000, 22000, 31000, 15000];
 const idleMs = 15000;
 const conditions = {
@@ -59,6 +65,7 @@ let stepTimer;
 let searchTimer;
 let tokenRequest;
 let idleTimer;
+let doorwayTimer;
 
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
 const escape = (text) => String(text ?? "").replace(/[&<>"']/g, (char) => ({
@@ -238,7 +245,7 @@ function traceScene() {
     <div id="readout-values" class="readouts" aria-live="polite"></div>
     <p class="fine">Scores measure readability of frozen vocabulary proxies, not causal use. Lower rank is closer to the top.</p>
     ${exhibition ? `<details class="technical-detail"><summary>Measurement details</summary><p class="fine">The moving tokens and translucent decoder planes are schematic. Scores are readouts, not generated answers. ${reference ? "This is a saved reference at the fixed pre-generation position." : "Means and median ranks summarize positive images in the cohort, not one photo’s trajectory."} <a href="report/jlens" target="_blank" rel="noopener">J-Lens contract</a></p></details>` : ""}
-    ${showcaseMode ? `<div class="action-row">${button("scene", 2, "Explore J-Space", {style: "primary", symbol: "arrow"})}</div>` : ""}`;
+    ${dualExhibit ? `<div class="action-row">${button("scene", 13, "Open the investigation map", {style: "primary", symbol: "arrow"})}</div>` : showcaseMode ? `<div class="action-row">${button("scene", 2, "Explore J-Space", {style: "primary", symbol: "arrow"})}</div>` : ""}`;
   renderLayer();
 }
 
@@ -308,13 +315,14 @@ function showToken(token) {
 
 function dictionaryScene() {
   stage.innerHTML = `<div class="scene-body technical-grid">
-    ${eyebrow("Audited 7B dictionary")}<h2>J-Space Dictionary</h2>
+    ${eyebrow("Audited 7B dictionary")}<h2>${dualExhibit ? "Vocabulary observatory" : "J-Space Dictionary"}</h2>
     <div class="big-number dictionary-number">${number(data.dictionary.size)}</div>
     <p>Eligible vocabulary-linked directions · ${number(data.dictionary.width)} coordinates per direction</p>
     <div class="process" id="workflow">${workflow.map(([title], i) =>
       button("step", i, title, {on: state.step === i})).join("")}</div>
     <p id="workflow-description" role="status"></p>
-    ${button("explain", "", "How it works", {symbol: "play"})}</div>`;
+    ${button("explain", "", "How it works", {symbol: "play"})}
+    ${dualExhibit ? '<section id="dictionary-comparison" aria-live="polite"></section>' : ''}</div>`;
   inspector.innerHTML = `${eyebrow("Vocabulary search")}<h2>Explore token directions</h2>
     <label class="sr-only" for="token-query">Search by token piece or ID</label>
     <div class="search-row">${icon("search")}<input type="search" id="token-query" maxlength="80"
@@ -325,8 +333,8 @@ function dictionaryScene() {
     <p id="token-count" class="fine" role="status">Loading token index…</p>
     <div id="token-results" class="token-results"></div>
     <div id="token-detail" class="coordinates line-block" aria-live="polite"></div>
-    ${exhibition ? `<div id="dictionary-pair" class="fine"></div><div id="dictionary-comparison" aria-live="polite"></div>` : ""}
-    ${showcaseMode ? `<div class="action-row">${button("scene", 4, "Try an intervention", {style: "primary", symbol: "arrow"})}</div>` : ""}`;
+    ${exhibition ? `<div id="dictionary-pair" class="fine"></div>${dualExhibit ? '' : '<div id="dictionary-comparison" aria-live="polite"></div>'}` : ""}
+    ${showcaseMode ? `<div class="action-row">${button("scene", dualExhibit ? 15 : 4, dualExhibit ? "What can J-Space tell us?" : "Try an intervention", {style: "primary", symbol: "arrow"})}</div>` : ""}`;
   renderWorkflow();
   findTokens();
   if (exhibition) renderDictionaryPair();
@@ -335,6 +343,12 @@ function dictionaryScene() {
 function renderDictionaryPair() {
   const pair = lab.pair ?? [];
   $("dictionary-pair").textContent = pair.length ? `Selected: ${pair.map(t => `${t.piece} (#${t.id})`).join(" + ")}${pair.length === 1 ? " · choose another token" : ""}` : "Signed coordinates and full-width comparison require an audited local A6 dictionary.";
+  if (dualExhibit) {
+    if (pair.length) $("dictionary-pair").insertAdjacentHTML('beforeend', `<div class="action-row">${button('clear-tray','','Clear comparison')}</div>`);
+    if (pair.length >= 2) showDictionaryComparison();
+    else $("dictionary-comparison").innerHTML = '<p class="fine">Add up to four measured A6 directions to compare signed coordinates and rank them by similarity to the first. The archive-only index cannot compute cosine.</p>';
+    return;
+  }
   if (pair.length === 2) showDictionaryComparison();
 }
 
@@ -497,6 +511,7 @@ function differenceScene() {
 }
 
 function entryScene() {
+  if (dualExhibit) { destinationLanding(); return; }
   if (exhibition) { exhibitEntry(); return; }
   stage.innerHTML = vehicle();
   inspector.innerHTML = `${eyebrow("UIUC × CCC · Capstone showcase")}
@@ -609,7 +624,7 @@ function handoffScene() {
 }
 
 const views = [inspectScene, traceScene, dictionaryScene, maskScene, restorationScene, differenceScene,
-  remainderScene, correctionScene, handoffScene, riddleScene, jacobianScene, directionScene, vectorsScene, evidenceScene];
+  remainderScene, correctionScene, handoffScene, riddleScene, jacobianScene, directionScene, vectorsScene, evidenceScene, pipelineScene, limitsScene];
 
 function renderNavigation() {
   $("scene-nav").innerHTML = sequence.map(i => {
@@ -624,6 +639,26 @@ function setExhibitMode(mode) {
   sequence = exhibitSequences[mode];
   studio.dataset.exhibitMode = mode;
   renderNavigation();
+}
+
+function setDestination(name, push = true) {
+  if (!data || !dualExhibit || !['landing', 'lab', 'vehicle'].includes(name)) return;
+  destination = name;
+  sequence = destinationTracks[name] ?? [];
+  studio.dataset.destination = name;
+  document.title = `${destinationNames[name] ?? 'Inside Artificial Intelligence'} — CCC × UIUC`;
+  $("studio-title").textContent = destinationNames[name] ?? 'Inside Artificial Intelligence — CCC × UIUC';
+  const other = name === 'vehicle' ? 'lab' : 'vehicle';
+  const link = $("destination-switch");
+  link.hidden = name === 'landing';
+  link.dataset.destination = other;
+  link.href = exhibitPath(other);
+  link.textContent = `Switch to ${destinationNames[other]}`;
+  $("play").disabled = !sequence.length;
+  for (const id of ['play','idle','previous','next','home']) $(id).hidden = !sequence.length;
+  if (push && location.search !== exhibitPath(name)) history.pushState(null, '', exhibitPath(name));
+  reset();
+  stage.focus({preventScroll:true});
 }
 
 function render(animate = false) {
@@ -645,6 +680,8 @@ function render(animate = false) {
   if (state.scene === 8) source = "7B replay → 3B neuron evidence";
   if (state.scene >= 9 && state.scene <= 12) source = "Teaching model · calculated locally";
   if (state.scene === 13) source = "A2–A12 · Separate published cohorts";
+  if (state.scene === 14) source = "Qwen2.5-VL-7B · Research pipeline";
+  if (state.scene === 15) source = "A6 / A8 / A12 · Interpretation";
   $("source-label").textContent = source;
   $("case-picker").value = state.caseId;
   const position = sequence.indexOf(state.scene);
@@ -653,7 +690,7 @@ function render(animate = false) {
     else item.removeAttribute("aria-current");
   });
   $("previous").disabled = position <= 0;
-  $("next").disabled = position === sequence.length - 1;
+  $("next").disabled = !sequence.length || position === sequence.length - 1;
   $("scene-counter").textContent = position < 0 ? "Showcase ready" : `Scene ${position + 1} of ${sequence.length}`;
   if (animate) $("scene-announcement").textContent = scenes[state.scene]?.[1] ?? "Showcase entry";
   if (focus && $(focus) !== document.activeElement) {
@@ -694,7 +731,7 @@ function selectCase(id) {
 
 function go(scene, guided = false) {
   if (!sequence.includes(scene)) {
-    if (!exhibition) return;
+    if (!exhibition || dualExhibit) return;
     const mode = ["lab", "research"].find(key => exhibitSequences[key].includes(scene));
     if (!mode) return;
     setExhibitMode(mode);
@@ -712,7 +749,16 @@ function go(scene, guided = false) {
 
 function guideScene() {
   clearTimeout(cueTimer);
-  if (exhibition && state.scene === 9) {
+  if (dualExhibit && state.scene === 14) {
+    lab.pipeStage = 0;
+    render();
+    const scan = () => { lab.pipeStage += 1; render(); if (lab.pipeStage < 7) cueTimer = setTimeout(scan, 1550); };
+    cueTimer = setTimeout(scan, 1550);
+  } else if (dualExhibit && state.scene === 13) {
+    lab.challenge = 'a3';
+    render();
+    cueTimer = setTimeout(() => { lab.opened.a3 = true; render(); }, 3600);
+  } else if (exhibition && state.scene === 9) {
     cueTimer = setTimeout(() => { lab.answer="dog"; render(); }, 2500);
   } else if (exhibition && state.scene === 10) {
     cueTimer = setTimeout(() => { lab.column=1; lab.h=[1,1.25]; render(); }, 3600);
@@ -746,7 +792,7 @@ function guideScene() {
   } else if (showcaseMode && state.scene === 6) {
     cueTimer = setTimeout(() => { state.strength = "matched"; render(); }, 8700);
   } else if (showcaseMode && state.scene === 7) {
-    cueTimer = setTimeout(() => { state.policy = "direct"; render(); }, exhibition && exhibitMode === "quick" ? 5000 : 12000);
+    cueTimer = setTimeout(() => { state.policy = "direct"; render(); }, dualExhibit || exhibition && exhibitMode === "quick" ? 5000 : 12000);
   } else if (state.scene === 4 && currentCase() && !state.study && !state.manualCase) {
     cueTimer = setTimeout(() => {
       state.method = "jspace_ols_k25";
@@ -776,7 +822,7 @@ function schedule() {
     }
     move(1, true);
     schedule();
-  }, exhibition && exhibitMode === "quick" ? quickMs[state.scene] :
+  }, dualExhibit ? destinationDwell[destination][state.scene] : exhibition && exhibitMode === "quick" ? quickMs[state.scene] :
     showcaseMode ? (labMs[state.scene] ?? guidedMs[state.scene]) : state.scene === 4 ? 15500 : 11000);
 }
 
@@ -799,6 +845,7 @@ function startWorkflow() {
 }
 
 function play() {
+  if (!sequence.length) return;
   if (state.scene === sequence.at(-1) && showcaseMode) reset();
   if (!showcaseMode && state.scene === sequence.at(-1) && !state.manualCase && data.cases.length) {
     selectCase(data.cases[0].id);
@@ -814,8 +861,11 @@ function reset(keepIdle = false) {
   pause();
   clearTimeout(searchTimer);
   tokenRequest?.abort();
+  clearTimeout(doorwayTimer);
   Object.assign(state, initial, {presenting: state.presenting, idle: keepIdle});
-  if (exhibition) { lab = newLabState(); exhibitMotionPaused = false; setExhibitMode("quick"); }
+  if (exhibition) { lab = newLabState(); exhibitMotionPaused = false; }
+  if (dualExhibit) { state.scene = sequence[0] ?? -1; renderNavigation(); }
+  else if (exhibition) setExhibitMode("quick");
   selectCase(data.cases[0]?.id ?? "");
   render(true);
   playbackStatus();
@@ -823,20 +873,29 @@ function reset(keepIdle = false) {
 }
 
 studio.addEventListener("click", (event) => {
+  const door = event.target.closest('a[data-destination]');
+  if (dualExhibit && door && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    setDestination(door.dataset.destination);
+    return;
+  }
   const control = event.target.closest("button[data-action]");
   if (!control || !data) return;
   const {action, value} = control.dataset;
+  if (action === 'pipe') { lab.pipeStage = Number(value); render(); return; }
+  if (action === 'pipe-load') { loadPipelineCases(); return; }
   if (exhibition && labAction(action, value)) return;
   if (action === "exhibit-mode") { setExhibitMode(value); go(sequence[0]); return; }
-  if (action === "challenge") { lab.challenge=value; render(); return; }
+  if (action === "challenge" || action === "question-group") { lab.challenge=value; render(); return; }
   if (action === "challenge-jump") { lab.challenge=value; go(13); return; }
   if (action === "challenge-guess") { if (!lab.opened[lab.challenge]) lab.guesses[lab.challenge]=value; render(); return; }
   if (action === "challenge-open") { lab.opened[lab.challenge]=true; render(); return; }
   if (action === "compare-token" && lab.selectedToken?.id === Number(value)) {
-    lab.pair = [...(lab.pair ?? []).filter(t => t.id !== Number(value)), lab.selectedToken].slice(-2);
+    lab.pair = [...(lab.pair ?? []).filter(t => t.id !== Number(value)), lab.selectedToken].slice(dualExhibit ? -4 : -2);
     renderDictionaryPair();
     return;
   }
+  if (action === 'clear-tray') { lab.pair = []; renderDictionaryPair(); return; }
   pause();
   clearTimeout(stepTimer);
   if (action === "scene") { go(Number(value)); return; }
@@ -870,6 +929,16 @@ studio.addEventListener("click", (event) => {
 });
 
 function visitorControl(event) {
+  if (dualExhibit && destination === 'landing') {
+    exhibitMotionPaused = true;
+    stage.querySelector('.exhibit-doorway')?.setAttribute('data-motion','paused');
+    clearTimeout(doorwayTimer);
+    doorwayTimer = setTimeout(() => {
+      if (destination !== 'landing' || document.hidden) return;
+      exhibitMotionPaused = false;
+      stage.querySelector('.exhibit-doorway')?.setAttribute('data-motion','playing');
+    }, idleMs);
+  }
   if (exhibition && state.scene === -1) {
     exhibitMotionPaused = true;
     stage.querySelector(".attract")?.setAttribute("data-motion", "paused");
@@ -903,6 +972,7 @@ studio.addEventListener("input", (event) => {
   }
 });
 studio.addEventListener("change", (event) => {
+  if (event.target.id === 'pipeline-case-picker') { lab.pipeCase = event.target.value; render(); return; }
   if (event.target.id === "exhibit-mode") { setExhibitMode(event.target.value); go(sequence[0]); return; }
   if (event.target.id === "case-picker") {
     pause();
@@ -923,12 +993,18 @@ $("previous").addEventListener("click", () => move(-1));
 $("next").addEventListener("click", () => move(1));
 $("reset").addEventListener("click", () => reset());
 $("home").addEventListener("click", () => {
+  if (dualExhibit) { setDestination('landing'); return; }
   pause();
   state.scene = -1;
   exhibitMotionPaused = false;
   render(true);
 });
 $("idle").addEventListener("click", () => reset(!state.idle));
+window.addEventListener('popstate', () => {
+  if (!dualExhibit) return;
+  const name = new URLSearchParams(location.search).get('exhibit');
+  setDestination(['lab','vehicle'].includes(name) ? name : 'landing', false);
+});
 $("play").addEventListener("click", () => {
   state.idle = false;
   clearTimeout(idleTimer);
@@ -996,9 +1072,16 @@ async function init() {
       $("home").hidden = false;
       $("exhibit-mode").hidden = false;
     }
-    selectCase(data.cases[0]?.id ?? "");
-    render();
-    playbackStatus();
+    if (dualExhibit) {
+      $("switch-mode").textContent = 'Showcase fallback';
+      $("switch-mode").href = '?showcase=1';
+      $("exhibit-mode").hidden = true;
+      setDestination(destination, false);
+    } else {
+      selectCase(data.cases[0]?.id ?? "");
+      render();
+      playbackStatus();
+    }
   } catch (error) {
     console.error(error);
     inspector.innerHTML = '<h2>Evidence unavailable</h2><p>Reload the tab after the replay service is available.</p>';

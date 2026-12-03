@@ -24,6 +24,7 @@ test('nonlinear finite differences approach local analytic derivatives; contexts
 test('a direction multiplies output gain before left-multiplying the transport and normalizes last', () => {
   const d = math.direction([2, 1], [1, 3], [[2, 1], [-1, 1]]);
   assert.deepEqual(d.weighted, [2, 3]);
+  assert.deepEqual(d.products, [[4, -3], [2, 3]]);
   assert.deepEqual(d.transported, [1, 5]);
   close(Math.hypot(...d.unit), 1);
   close(d.unit[0], 1 / Math.sqrt(26));
@@ -41,4 +42,7 @@ test('exact toy sparse fitting uses signed coefficients and leaves no residual f
   assert.deepEqual(split.residual, [0, 0]);
   assert.equal(split.explained, 1);
   assert.equal(math.reconstruct(y, atoms, [8, 0, 0]).explained < 0, true);
+  assert.deepEqual(math.reconstruct([0, 0], atoms, two), {
+    approx: [2, -1], residual: [-2, 1], relative: null, explained: null,
+  });
 });

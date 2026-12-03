@@ -6,7 +6,8 @@ const labColors = ['#bb470d', '#235da4', '#327967'];
 const labNames = ['lamp', 'scratch', 'crack'];
 const labTarget = [1.7, -0.65];
 const newLabState = () => ({h: [1, 0.5], curved: false, column: 0, row: 0, delta: .25, averages: false,
-  word: 'dog', built: false, coeff: [.6, 0, 0], fit: false, k: 1, turn: 0, selected: 0, answer: '', challenge: 'a2', guesses: {}, opened: {}});
+  word: 'dog', built: false, productColumn: 0, coeff: [.6, 0, 0, 0], target: [...labTarget], vectorGuess: '',
+  fit: false, k: 1, turn: 0, selected: 0, answer: '', challenge: 'a2', guesses: {}, opened: {}});
 let lab = newLabState();
 let exhibitMotionPaused = false;
 
@@ -102,6 +103,13 @@ function updateJacobian() {
 
 function directionScene() {
   const row = labWords[lab.word], mean = JSpaceMath.meanJacobian(labContexts,lab.curved), d = JSpaceMath.direction(row,labGain,mean);
+  const col = lab.productColumn;
+  const breakdown = !dualExhibit || !lab.built ? '' : `<section class="transport-work" aria-label="Coordinate products">
+    <h3>One transported coordinate is one dot product</h3>
+    <div class="segmented">${[0,1].map(i => button('lab-product',i,`Earlier coordinate h${i ? '₂' : '₁'}`,{on:i===col})).join('')}</div>
+    <table class="lab-matrix"><thead><tr><th scope="col">Later coordinate</th><th scope="col">Gain-adjusted weight</th><th scope="col">Mean sensitivity</th><th scope="col">Product</th></tr></thead><tbody>
+      ${[0,1].map(i=>`<tr><th scope="row">z${i ? '₂' : '₁'}</th><td>${val(d.weighted[i],3)}</td><td>${val(mean[i][col],3)}</td><td class="selected-column">${val(d.products[col][i],3)}</td></tr>`).join('')}</tbody></table>
+    <p id="product-result">Sum ${d.products[col].map(x=>val(x,3)).join(' + ')} = <b>${val(d.transported[col],3)}</b> → divided by <b>${val(d.length,4)}</b> = <b>${val(d.unit[col],4)}</b>.</p></section>`;
   stage.innerHTML = `<div class="scene-body lab-paper">${labTitle('03 / Vocabulary transport · 2D teaching model','Build a direction for a word.','The vocabulary already exists. Move its readout row backward through a sensitivity map to get an earlier-layer reference direction.')}
     <ol class="direction-build ${lab.built ? 'built' : ''}">${[
       ['01', 'Take the existing output row', `w = ${tuple(row)}`],
@@ -109,19 +117,25 @@ function directionScene() {
       ['03', 'Multiply by the context mean', `(w ⊙ g) J̄ = ${tuple(d.transported,3)}`],
       ['04', 'Normalize to unit L2 length', `d = ${tuple(d.unit,4)} · divide by ${val(d.length,4)}`],
     ].map(([i,title,value],j) => `<li style="--j:${j}"><span>${i}</span><div><b>${title}</b><output>${lab.built ? value : (j === 0 ? value : '—')}</output></div></li>`).join('')}</ol>
+    ${breakdown}
     <p class="fine">The learned gain rescales weights; it is not the full input-dependent RMSNorm. Negative atom coordinates are not fitted coefficients.</p></div>`;
   inspector.innerHTML = `${eyebrow('Select a toy vocabulary row')}<h2>Make it measurable.</h2><div class="segmented">${Object.keys(labWords).map(w => button('lab-word',w,w,{on:lab.word===w})).join('')}</div>
     ${button('lab-build','','Build Direction',{style:'primary',symbol:'arrow'})}
     <div class="line-block"><h3>Measured scale · A6</h3><p>151,651 eligible token entries × 3,584 coordinates. Four clean fitting contexts, Qwen2.5-VL-7B post-block 0 → 27, before final normalization.</p>
-    <p class="fine">A12 used a separate layer-22 dictionary. This example is a two-dimensional teaching calculation, not a plot of an audited atom.</p></div>${labNext(12,'Reconstruct an activation')}
+    <p class="fine">A12 used a separate layer-22 dictionary. This example is a two-dimensional teaching calculation, not a plot of an audited atom.</p></div>
+    ${lab.built && dualExhibit ? `<div class="action-row">${button('lab-carry','','Use this direction in reconstruction',{style:'primary'})}</div>` : labNext(12,'Reconstruct an activation')}
     ${labNext(2,'Search the measured dictionary')}`;
 }
 
 function vectorsScene() {
+  const names = dualExhibit ? [...labNames,'dog'] : labNames;
   stage.innerHTML = `<div class="scene-body lab-paper vector-lab">${labTitle('04 / Sparse reconstruction · 2D teaching model','What did the dictionary miss?','Build an activation from a few word-linked directions. The red arrow is what remains unexplained.')}
     <div id="vector-plot"></div><div id="vector-stats"></div></div>`;
-  inspector.innerHTML = `${eyebrow('Select and weight directions')}<h2>Construct a fit.</h2><div class="segmented">${labNames.map((w,i)=>button('lab-atom',i,w,{on:lab.selected===i})).join('')}</div>
-    ${labNames.map((w,i) => labRange(`lab-c${i}`,`${w} coefficient`,lab.coeff[i],-3,3,.05)).join('')}
+  inspector.innerHTML = `${eyebrow('Select and weight directions')}<h2>Construct a fit.</h2><div class="segmented">${names.map((w,i)=>button('lab-atom',i,w,{on:lab.selected===i})).join('')}</div>
+    ${dualExhibit ? `${labRange('lab-t0','Target activity h₁',lab.target[0],-2,2,.05)}${labRange('lab-t1','Target activity h₂',lab.target[1],-2,2,.05)}
+      ${button('lab-target','','Use activity from Jacobian')}
+      <details class="vector-challenge"><summary>Challenge: can one direction match the target?</summary><div class="segmented">${['Yes','No'].map(g=>button('lab-vector-guess',g,g,{on:lab.vectorGuess===g})).join('')}</div><p id="vector-challenge-result" class="fine" role="status"></p></details>` : ''}
+    ${names.map((w,i) => labRange(`lab-c${i}`,`${w} coefficient`,lab.coeff[i],-3,3,.05)).join('')}
     ${labRange('lab-turn','Rotate the coordinate plane',lab.turn,-180,180,5)}
     ${labRange('lab-k','Max active directions K (auto)',lab.k,0,2,1)}
     <div class="segmented">${button('lab-fit','manual','Manual',{on:!lab.fit})}${button('lab-fit','auto','Auto sparse fit',{on:lab.fit})}</div>
@@ -131,17 +145,20 @@ function vectorsScene() {
 }
 
 function updateVectors() {
+  const names = dualExhibit ? [...labNames,'dog'] : labNames;
+  const target = dualExhibit ? lab.target : labTarget;
   const mean = JSpaceMath.meanJacobian(labContexts,lab.curved);
-  const atoms = labNames.map(w => JSpaceMath.direction(labWords[w],labGain,mean).unit);
-  const auto = JSpaceMath.sparseFit(labTarget,atoms,lab.k);
-  const manualError = JSpaceMath.reconstruct(labTarget, atoms, lab.coeff).relative;
-  const autoError = JSpaceMath.reconstruct(labTarget, atoms, auto).relative;
-  const coeff = lab.fit ? auto : lab.coeff;
-  const fit = JSpaceMath.reconstruct(labTarget,atoms,coeff);
+  const atoms = names.map(w => JSpaceMath.direction(labWords[w],labGain,mean).unit);
+  const auto = JSpaceMath.sparseFit(target,atoms,lab.k);
+  const manual = lab.coeff.slice(0,names.length);
+  const manualError = JSpaceMath.reconstruct(target, atoms, manual).relative;
+  const autoError = JSpaceMath.reconstruct(target, atoms, auto).relative;
+  const coeff = lab.fit ? auto : manual;
+  const fit = JSpaceMath.reconstruct(target,atoms,coeff);
   const angle = lab.turn*Math.PI/180, c=Math.cos(angle), s=Math.sin(angle);
   let partial = [0,0];
   const cumulative = atoms.map((a,i) => (partial = partial.map((v,j)=>v+coeff[i]*a[j])));
-  const extent = Math.max(1.95, ...cumulative.map(v=>JSpaceMath.norm(v)*1.08));
+  const extent = Math.max(1.95, JSpaceMath.norm(target)*1.08, ...cumulative.map(v=>JSpaceMath.norm(v)*1.08));
   const pt = ([x,y]) => [310+(x*c-y*s)*142/extent,160-(x*s+y*c)*142/extent];
   const origin = [0,0];
   const arrow = (from,to,color,weight,dash='') => {
@@ -150,17 +167,23 @@ function updateVectors() {
     return `<path d="M${x} ${y}L${u} ${v}" stroke="${color}" stroke-width="${weight}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><path d="M${u} ${v}l${-9*Math.cos(a-.46)} ${-9*Math.sin(a-.46)}m${9*Math.cos(a-.46)} ${9*Math.sin(a-.46)}l${-9*Math.cos(a+.46)} ${-9*Math.sin(a+.46)}" fill="none" stroke="${color}" stroke-width="${weight}"/>`;
   };
   let sum = origin;
-  const adds = atoms.map((a,i) => { const next=sum.map((v,j)=>v+coeff[i]*a[j]); const line=arrow(sum,next,labColors[i],2,'4 3'); sum=next; return line; });
+  const color = i => labColors[i] ?? '#6b5691';
+  const adds = atoms.map((a,i) => { const next=sum.map((v,j)=>v+coeff[i]*a[j]); const line=arrow(sum,next,color(i),2,'4 3'); sum=next; return line; });
   $('vector-plot').innerHTML = `<svg viewBox="0 0 620 320" role="img" aria-label="Rotatable schematic. Shows target, sum of weighted directions, and the residual from sum to target.">
     <defs><pattern id="vector-grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" fill="none" stroke="#d6dce0"/></pattern></defs><rect width="620" height="320" fill="url(#vector-grid)"/>
     ${arrow([-extent,0],[extent,0],'#8899a7',1)}${arrow([0,-extent],[0,extent],'#8899a7',1)}
-    ${atoms.map((a,i) => arrow(origin,a,labColors[i],lab.selected===i ? 4 : 2)).join('')}${adds.join('')}
-    ${arrow(origin,labTarget,'#152e49',4)}${arrow(origin,fit.approx,'#096257',3)}${arrow(fit.approx,labTarget,'#ab3545',3,'6 4')}
-    </svg><div class="vector-key"><span>● Target ${tuple(labTarget)}</span><span>● Reconstruction ${tuple(fit.approx)}</span><span>● Remainder ${tuple(fit.residual)}</span></div>`;
-  const a = atoms[lab.selected], dot = JSpaceMath.dot(labTarget,a);
-  $('vector-stats').innerHTML = `<p><b>${labNames[lab.selected]} · target dot product</b> ${val(dot,3)} · <b>cosine</b> ${val(dot/(JSpaceMath.norm(a)*JSpaceMath.norm(labTarget)),3)}
-    <br><b>${lab.fit ? 'Auto' : 'Manual'} coefficients</b> ${tuple(coeff,3)} · <b>relative error</b> ${percent(fit.relative,1)} · <b>explained energy</b> ${percent(fit.explained,1)}</p>
-    <p class="fine">Manual error ${percent(manualError,1)} · auto at K≤${lab.k}: ${percent(autoError,1)}. Relative error = ‖target − sum‖₂ / ‖target‖₂. Explained energy = 1 − relative error² (can be negative). This is not the 3,584-dimensional representation.</p>`;
+    ${atoms.map((a,i) => arrow(origin,a,color(i),lab.selected===i ? 4 : 2)).join('')}${adds.join('')}
+    ${arrow(origin,target,'#152e49',4)}${arrow(origin,fit.approx,'#096257',3)}${arrow(fit.approx,target,'#ab3545',4,'6 4')}
+    </svg><div class="vector-key"><span>● Target ${tuple(target)}</span><span>● Reconstruction ${tuple(fit.approx)}</span><span>● Remainder ${tuple(fit.residual)}</span></div>`;
+  const a = atoms[lab.selected], dot = JSpaceMath.dot(target,a), length = JSpaceMath.norm(target);
+  const rate = v => v === null ? 'undefined (zero target)' : percent(v,1);
+  $('vector-stats').innerHTML = `<p><b>${names[lab.selected]} · target dot product</b> ${val(dot,3)} · <b>cosine</b> ${length ? val(dot/(JSpaceMath.norm(a)*length),3) : 'undefined (zero target)'}
+    <br><b>${lab.fit ? 'Auto' : 'Manual'} coefficients</b> ${tuple(coeff,3)} · <b>relative error</b> ${rate(fit.relative)} · <b>explained energy</b> ${rate(fit.explained)}</p>
+    <p class="fine">Manual error ${rate(manualError)} · auto at K≤${lab.k}: ${rate(autoError)}. Relative error = ‖target − sum‖₂ / ‖target‖₂. Explained energy = 1 − relative error² (can be negative). This is not the 3,584-dimensional representation.</p>`;
+  if (dualExhibit && lab.vectorGuess) {
+    const one = JSpaceMath.reconstruct(target, atoms, JSpaceMath.sparseFit(target, atoms, 1));
+    $('vector-challenge-result').textContent = `You chose ${lab.vectorGuess}. ${length ? `Best one-direction residual norm: ${val(JSpaceMath.norm(one.residual),4)}. ${JSpaceMath.norm(one.residual) < 1e-9 ? 'It matches within numerical tolerance.' : 'One direction is not enough for this target.'}` : 'The zero target needs no direction.'}`;
+  }
   inspector.querySelectorAll('[data-action="lab-fit"]').forEach(b => b.setAttribute('aria-pressed',(b.dataset.value==='auto')===lab.fit));
 }
 
@@ -172,6 +195,21 @@ function labAction(action, value) {
   if (action === 'lab-average') lab.averages = !lab.averages;
   if (action === 'lab-word') { lab.word = value; lab.built = false; }
   if (action === 'lab-build') lab.built = true;
+  if (action === 'lab-product') lab.productColumn = Number(value);
+  if (action === 'lab-target') { lab.target = [...lab.h]; lab.vectorGuess = ''; }
+  if (action === 'lab-carry') {
+    lab.selected = [...labNames,'dog'].indexOf(lab.word);
+    lab.coeff = lab.coeff.map((_,i) => i === lab.selected ? 1 : 0);
+    lab.fit = false;
+    go(12);
+    return true;
+  }
+  if (action === 'lab-vector-guess') {
+    lab.vectorGuess = value;
+    inspector.querySelectorAll('[data-action="lab-vector-guess"]').forEach(b => b.setAttribute('aria-pressed',b.dataset.value===value));
+    updateVectors();
+    return true;
+  }
   if (action === 'lab-fit') lab.fit = value === 'auto';
   if (action === 'lab-atom') lab.selected = Number(value);
   render();
@@ -184,6 +222,7 @@ function labInput(input) {
   $(`out-${input.id}`).value = val(v);
   if (input.id === 'lab-h1' || input.id === 'lab-h2') { lab.h[input.id.endsWith('1') ? 0 : 1] = v; updateJacobian(); }
   if (input.id === 'lab-delta') { lab.delta=v; updateJacobian(); }
+  if (input.id === 'lab-t0' || input.id === 'lab-t1') { lab.target[Number(input.id.at(-1))]=v; updateVectors(); }
   if (input.id.startsWith('lab-c')) { const i=Number(input.id.at(-1)); lab.coeff[i]=v; lab.selected=i; lab.fit=false; updateVectors(); inspector.querySelectorAll('[data-action="lab-atom"]').forEach(b => b.setAttribute('aria-pressed',Number(b.dataset.value)===i)); }
   if (input.id === 'lab-turn') { lab.turn=v; updateVectors(); }
   if (input.id === 'lab-k') { lab.k=v; updateVectors(); }

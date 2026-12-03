@@ -9,10 +9,12 @@
   <link rel="stylesheet" href="/static/shell.css">
   <link rel="stylesheet" href="static/explorer.css">
   <link rel="stylesheet" href="static/exhibit.css">
+  <link rel="stylesheet" href="static/destinations.css">
   <link rel="preload" href="static/vehicle.webp" as="image">
   <script src="static/lab-math.js" defer></script>
   <script src="static/exhibit.js" defer></script>
   <script src="static/exhibit-evidence.js" defer></script>
+  <script src="static/destinations.js" defer></script>
   <script src="static/explorer.js" defer></script>
 </head>
 <body>
@@ -54,7 +56,8 @@
         <p>Follow damage evidence from the vehicle to the model’s final assessment.</p>
       </div>
       <div class="studio-actions">
-        <a id="switch-mode" class="button" href="?showcase=1">Showcase Mode</a>
+        <a id="destination-switch" class="button" hidden></a>
+        <a id="switch-mode" class="button" href="?exhibit=1">Exhibition</a>
         <button type="button" id="present" class="button present-button" disabled>
           <svg class="icon" aria-hidden="true"><use href="#icon-expand"/></svg>
           <span>Presentation mode</span>
