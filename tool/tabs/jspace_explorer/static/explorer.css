@@ -23,7 +23,10 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.studio-nav { padding-inline: max(24px, calc((100vw - 1400px) / 2)); }
+/* No padding-inline override here -- this used to grow past 28px on any
+   screen wider than 1400 CSS px, so the nav bar's left/right edges sat in
+   a different place on this tab than on every other one. The shared
+   28px from shell.css's .tool-nav applies here same as everywhere else. */
 .studio-nav .tool-brand { text-decoration: none; white-space: nowrap; }
 .studio-nav-links { display: flex; align-items: center; gap: 2px; }
 .model-tag, .source-label, .eyebrow, .playback-meta, .figure-tag {
