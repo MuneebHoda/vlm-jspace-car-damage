@@ -1,0 +1,145 @@
+@font-face {
+  font-family: "Capstone Barlow";
+  src: url("cover/Barlow-Regular.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Capstone Barlow";
+  src: url("cover/Barlow-Bold.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+
+.stage > .capstone-cover,
+.stage[data-animate] > .capstone-cover {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: size;
+  color: #f7fbfe;
+  background: #081b38 url("cover/capstone-network.webp") center / cover;
+  font-family: "Capstone Barlow", Arial, sans-serif;
+  animation: none;
+}
+.capstone-cover-car {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #081e31 url("cover/capstone-car.webp") center / cover;
+}
+.capstone-cover-brand {
+  position: absolute;
+  top: 7.4%;
+  left: 5.2%;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+}
+.capstone-cover-brand img { width: 8.4cqw; height: auto; }
+.capstone-cover-brand span {
+  font-size: max(12px, 1.55cqw);
+  letter-spacing: .025em;
+}
+.capstone-cover #capstone-heading { margin: 0; color: inherit; font: inherit; }
+.capstone-title-lines,
+.capstone-title-word { position: absolute; left: 5.2%; }
+.capstone-title-lines {
+  top: 26%;
+  color: #e2edf5;
+  font-size: max(16px, min(3.1cqw, 5.45cqh));
+  line-height: 1.25;
+}
+.capstone-title-lines > span { display: block; }
+.cover-word { display: inline-block; }
+.capstone-title-word {
+  top: 58%;
+  transform: translateY(-50%);
+  font-size: min(11.2cqw, 20cqh);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -.055em;
+  white-space: nowrap;
+}
+.capstone-paper {
+  position: absolute;
+  left: 5.2%;
+  right: 5.2%;
+  bottom: 6%;
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  border-top: 1px solid #91c5e0;
+  padding: 1.7cqh 1.4cqw 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.capstone-paper img { width: 3.1cqw; height: auto; }
+.capstone-paper p { margin: 0; }
+.capstone-paper-source {
+  color: #a2e6ff;
+  font-size: max(12px, 1.4cqw);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+.capstone-paper-title {
+  padding-block: .43cqh;
+  font-size: max(17px, 2.3cqw);
+  font-weight: 700;
+  line-height: 1.14;
+}
+.capstone-paper-byline { color: #d6e4ec; font-size: max(13px, 1.48cqw); }
+
+.capstone-cover[data-frame="credit"] .cover-word,
+.capstone-cover[data-frame="credit"] .capstone-cover-car,
+.capstone-cover[data-frame="credit"] .capstone-cover-brand span { opacity: 0; }
+.capstone-cover[data-frame="credit"] .capstone-title-word {
+  top: 47%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.capstone-cover[data-frame="credit"] .capstone-paper { opacity: 1; visibility: visible; }
+
+/* The title stays readable until the click releases its words in reading order. */
+@media (prefers-reduced-motion: no-preference) {
+  .capstone-cover.play-drop .cover-word {
+    animation: capstone-title-drop .60s var(--drop-delay) cubic-bezier(.43,.02,.88,.56) both;
+  }
+  .capstone-cover.play-drop .capstone-cover-brand span { animation: capstone-fade-out .42s both; }
+  .capstone-cover.play-drop .capstone-cover-car { animation: capstone-fade-out .52s .70s both; }
+  .capstone-cover.play-drop .capstone-title-word {
+    animation: capstone-title-settle .58s .83s cubic-bezier(.25,.74,.22,1) both;
+  }
+  .capstone-cover.play-drop .capstone-paper { animation: capstone-paper-in .35s 1.6s both; }
+}
+@keyframes capstone-title-drop {
+  0% { opacity: 1; transform: translateY(0); }
+  62% { opacity: .86; }
+  100% { opacity: 0; transform: translateY(80cqh) rotate(var(--tilt)); }
+}
+@keyframes capstone-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes capstone-title-settle {
+  from { top: 58%; left: 5.2%; transform: translateY(-50%); }
+  to { top: 47%; left: 50%; transform: translate(-50%, -50%); }
+}
+@keyframes capstone-paper-in { from { opacity: 0; } to { opacity: 1; } }
+
+@container (max-aspect-ratio: 1/1) {
+  .capstone-cover-car { background-position: 38% center; }
+  .capstone-cover-brand img { width: 14cqw; }
+  .capstone-title-lines { top: 34%; font-size: 5cqw; }
+  .capstone-title-word { font-size: 17cqw; }
+  .capstone-paper img { width: 5cqw; }
+}
+
+.capstone-cover .cover-presenter {
+  position: absolute;
+  bottom: 8%;
+  left: 5.2%;
+  margin: 0;
+  font-size: max(16px, 1.6cqw);
+  color: #d1dfec;
+}
+.capstone-cover[data-frame="credit"] .cover-presenter { visibility: hidden; }

@@ -1,0 +1,44 @@
+/* The aggregate recovery result in the capstone talk. */
+.lamp-outcome {
+  box-sizing: border-box; min-height: 100%;
+  padding: clamp(24px, 4.7vmin, 68px) clamp(24px, 5.2vw, 108px);
+  display: flex; flex-direction: column; justify-content: center; gap: clamp(16px,4.3vh,52px);
+  color: #eef5f8; background: #10283b;
+}
+#stage .lamp-outcome .story-eyebrow {
+  margin: 0 0 1rem; color: #f4ad77; letter-spacing: .15em; text-transform: uppercase;
+  font: 700 clamp(.75rem, 1.04vw, 1.2rem)/1.2 "Capstone Barlow", sans-serif;
+}
+#stage .lamp-outcome h2 {
+  margin: 0; font: 700 clamp(2.8rem, 5.35vw, 7rem)/.99 "Capstone Barlow", sans-serif;
+  letter-spacing: -.045em; text-wrap: balance;
+}
+.outcome-proof > div > p { font-size: clamp(1.15rem, 1.9vw, 2.3rem); line-height: 1.32; }
+.outcome-proof { display: grid; grid-template-columns: 1.25fr 1fr; gap: 4vw; align-items: center; }
+.outcome-number { display: block; color: #ffbc7b; font-size: clamp(5rem,11.8vw,13.5rem); letter-spacing: -.065em; line-height: .86; }
+.outcome-proof > div > p { max-width: 30ch; margin: .65em 0 0; }
+.omission-figure { margin: 0; }
+.omission-grid { display: grid; grid-template-columns: repeat(8,1fr); gap: clamp(3px,.37vw,8px); width: min(100%,32vh,340px); }
+.omission-grid i { aspect-ratio: 1; border-radius: 50%; border: 1px solid #8eaaba; }
+.omission-grid i.found { border-color: #ffb979; background: #ffb979; }
+.omission-figure figcaption { display: flex; align-items: center; gap: .45em; color: #dae7ee; font-size: clamp(.77rem,1.15vw,1.3rem); margin-top: .65em; }
+.omission-figure figcaption i { border: 1px solid #8eaaba; width: .68em; height: .68em; border-radius: 50%; }
+.omission-figure figcaption i:first-child { background: #ffb979; border-color: #ffb979; }
+.omission-figure figcaption i:nth-child(2) { margin-left: .65em; }
+.lamp-outcome footer { padding-top: .7em; border-top: 1px solid #4f6978; }
+.lamp-outcome footer > p { margin: 0; color: #dbe5ed; font-size: clamp(1.05rem,1.65vw,1.8rem); }
+.lamp-outcome details { margin-top: .5em; max-width: 75ch; }
+.lamp-outcome summary, .lamp-outcome a { color: #a8d6e9; }
+.lamp-outcome details p { margin: .5em 0; }
+
+.lamp-outcome footer b { color: #ffbc7b; }
+@media (prefers-reduced-motion: no-preference) {
+  .omission-grid i.found { animation: report-reveal .32s calc(var(--column) * .055s) both; }
+  @keyframes report-reveal { from { opacity: .05; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+@media(max-width: 720px) {
+  #stage .lamp-outcome h2 { font-size: clamp(2.1rem,8.7vw,3.8rem); }
+  .outcome-proof { grid-template-columns: 1fr .85fr; gap: 1.2rem; }
+  .omission-figure figcaption { display: grid; grid-template-columns: auto 1fr; gap: .3em .45em; }
+  .omission-figure figcaption i:nth-child(2) { margin-left: 0; }
+}

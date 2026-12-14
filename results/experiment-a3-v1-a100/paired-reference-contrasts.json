@@ -1,0 +1,64 @@
+[
+  {
+    "scope": "image",
+    "stage": "P",
+    "eligible_pairs": 34,
+    "original_images": 24,
+    "outcome_counts": {
+      "both_recovered": 29,
+      "full_prefix_only": 4,
+      "neither": 1
+    },
+    "mean_within_image_recovery_difference": -0.125,
+    "median_within_image_recovery_difference": 0.0
+  },
+  {
+    "scope": "non_image",
+    "stage": "P",
+    "eligible_pairs": 34,
+    "original_images": 24,
+    "outcome_counts": {
+      "full_prefix_only": 33,
+      "neither": 1
+    },
+    "mean_within_image_recovery_difference": -0.9791666666666666,
+    "median_within_image_recovery_difference": -1.0
+  },
+  {
+    "scope": "user_text",
+    "stage": "S",
+    "eligible_pairs": 34,
+    "original_images": 24,
+    "outcome_counts": {
+      "full_prefix_only": 33,
+      "neither": 1
+    },
+    "mean_within_image_recovery_difference": -0.9791666666666666,
+    "median_within_image_recovery_difference": -1.0
+  },
+  {
+    "scope": "assistant_prefix",
+    "stage": "S",
+    "eligible_pairs": 34,
+    "original_images": 24,
+    "outcome_counts": {
+      "full_prefix_only": 33,
+      "neither": 1
+    },
+    "mean_within_image_recovery_difference": -0.9791666666666666,
+    "median_within_image_recovery_difference": -1.0
+  },
+  {
+    "scope": "image_assistant_prefix",
+    "stage": "S",
+    "eligible_pairs": 34,
+    "original_images": 24,
+    "outcome_counts": {
+      "both_recovered": 31,
+      "full_prefix_only": 2,
+      "scope_only": 1
+    },
+    "mean_within_image_recovery_difference": -0.0625,
+    "median_within_image_recovery_difference": 0.0
+  }
+]

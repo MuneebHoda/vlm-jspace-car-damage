@@ -1,11 +1,11 @@
 /* Two destinations, one Studio player. All motion here is schematic. */
 const destinationTracks = {
   lab: [9, 10, 11, 12, 16, 2, 15],
-  vehicle: [14, 0, 3, 1, 13, 4, 6, 7, 17, 8],
+  vehicle: [14, 0, 3, 6, 7, 17, 8],
 };
 const destinationDwell = {
   lab: {9: 7500, 10: 11500, 11: 13000, 12: 12500, 16: 10500, 2: 10500, 15: 7500},
-  vehicle: {14: 13000, 0: 6000, 3: 6500, 1: 11000, 13: 8500, 4: 12500, 6: 11500, 7: 13500, 17: 7000, 8: 6000},
+  vehicle: {14: 13000, 0: 6000, 3: 6500, 6: 11500, 7: 13500, 17: 7000, 8: 6000},
 };
 const destinationNames = {lab:'J-Space Laboratory',vehicle:'Vehicle Intelligence'};
 const exhibitPath = name => name === 'landing' ? '?exhibit=1' : `?exhibit=${name}`;
@@ -22,26 +22,26 @@ function destinationLanding() {
         <text x="392" y="44">h</text><text x="257" y="148">Σ cᵢdᵢ</text><text x="316" y="103">r</text></svg>
         <span class="door-index">01 / MATHEMATICS</span><strong>J-Space Laboratory</strong><span>Build a word direction. Reconstruct an activation.</span><span class="door-cta">Enter Laboratory ${icon('arrow')}</span></a>
       <a class="exhibit-door door-vehicle" href="${exhibitPath('vehicle')}" data-destination="vehicle"><img src="static/vehicle.webp" alt="" width="1672" height="941"><span class="vehicle-scan" aria-hidden="true"></span>
-        <span class="door-index">02 / APPLIED RESEARCH</span><strong>Vehicle Intelligence</strong><span>Trace a damage report. Test a correction.</span><span class="door-cta">Investigate Vehicle ${icon('arrow')}</span></a>
+        <span class="door-index">02 / APPLIED RESEARCH</span><strong>Vehicle Intelligence</strong><span>Follow a missing headlamp from photo to report.</span><span class="door-cta">Investigate Vehicle ${icon('arrow')}</span></a>
     </div><footer><span>OFFLINE SCIENCE EXHIBIT</span><span>QWEN2.5-VL-7B / CARDD</span></footer>
   </section>`;
   inspector.innerHTML = '';
 }
 
 const pipelineStages = [
-  ['CarDD input','02','A photograph and a damage-assessment prompt','CarDD contains 4,000 annotated car-damage images overall. Each study uses its own cohort. The vehicle illustration is not a CarDD photograph.','CarDD case + fixed prompt','Selected photo and evaluation labels',0,'Inspect the vehicle','mask'],
-  ['Visual tokens','01','Turn the image into visual positions','The processor maps the photo onto a visual grid. A2–A5 distinguish visual tokens, other tokens and mapped damage regions.','Image and processor grid','Mapped visual-token positions',13,'Investigate position and layer','a3'],
-  ['Qwen decoder','03','Mix visual and text context','Qwen2.5-VL-7B passes its multimodal sequence through decoder blocks. The opening pipeline does not show live attention or activations.','Visual + prompt tokens','Residual-stream states',1,'Inspect recorded layers','a2'],
-  ['Activation capture','04','Record the state at a fixed site','The saved studies select sites and positions before scoring. A8 edits mapped visual positions; A12 reads a separately defined layer-22 site.','Pinned model and token positions','Saved state or clean–masked difference',13,'Investigate capture locations','a5'],
-  ['Internal readouts','05','Ask what is readable','Ordinary and Jacobian-transported vocabulary proxies measure readability. The supervised A12 probe is a separate readout; neither type proves causal use.','Recorded states','Frozen proxy scores or probe scores',1,'Open the measured layer trace','a12'],
-  ['Reconstruction','06','Separate the component from the remainder','A10 tests both pieces of the native change. It does not assume the remainder is orthogonal. A8 separately compares native copy, SVD, J-Space and random controls.','Clean–masked activation change','J-Space component and remainder',6,'Open the measured decomposition','a10'],
-  ['Intervention','07','Apply a recorded edit, then inspect the output','These Qwen labels are saved responses to activation interventions, not new inference. A11-v2’s separate spatial-selectivity comparison was inconclusive.','Masked input and edit at selected visual positions','Generated damage assessment',4,'Open the intervention lab','a8'],
-  ['Evaluation','08','Compare with annotations and controls','A12 evaluates precision, recall and multilabel micro-F1 on 405 scoring photographs. A missing annotation is not proof that damage was absent.','Saved outputs + evaluation annotations','Aggregate reporting and recovery metrics',7,'Open correction evidence','a12'],
+  ['CarDD input', 'Start with the photograph.', 'A vehicle photo and a question go into Qwen. Inspect the illustrated headlamp to follow the damage through the assessment.', 'Photo and question', 'Damage assessment task', 'scene', 0, 'Inspect the vehicle', 'report/mask'],
+  ['Visual tokens', 'A photo becomes a grid.', 'Reveal the grid to see how a model can work with locations in an image. Several tiles can cover the same headlamp.', 'Image', 'Visual positions', 'pipe', 2, 'Follow the image through the layers', 'report/a3'],
+  ['Qwen decoder', 'Follow the broken-lamp signal.', 'Choose a measured layer. The marker shows where we read the model. The caption shows how the vocabulary rank for broken lamps changed across the validation photos.', 'Visual and text positions', 'Internal activity', 'pipe', 3, 'Inspect an internal state', 'api/evidence?mode=showcase'],
+  ['Activation capture', 'Pause inside one layer.', 'At one position we save a vector of values. Select a slot to see how a coordinate belongs to that vector.', 'One layer and position', 'A saved vector', 'pipe', 4, 'Read the saved activity', 'report/a5'],
+  ['Internal readouts', 'Can a readout flag a missing lamp?', 'A vocabulary readout and a trained detector provide different ways to look for lamp evidence in the saved activity.', 'Internal activity', 'Lamp evidence score', 'scene', 7, 'See how the report changes', 'report/a12'],
+  ['Reconstruction', 'What did the word directions capture?', 'Covering the damage changes the internal signal. We can separate the part captured by word directions from the remainder.', 'Clean and masked activity', 'Word-linked part and remainder', 'scene', 6, 'Compare the two parts', 'report/a10'],
+  ['Intervention', 'Change the signal and read the report.', 'Choose a saved edit and compare the reported damage. A locally loaded case shows the original and edited labels for that example.', 'A masked input and a recorded edit', 'A saved damage assessment', 'scene', 17, 'Investigate a missing label', 'report/a8'],
+  ['Evaluation', 'Which reports deserve another look?', 'Compare the original reports with a rule that adds a lamp label. An added label can help an assessor find a missed lamp or send them to inspect an uncertain case.', 'Saved reports and annotations', 'A comparison for the reviewer', 'scene', 7, 'Compare the reports', 'report/a12'],
 ];
 
 function pipelineScene() {
   const i = lab.pipeStage ?? 0;
-  const [name,,headline,explain,input,output,dest,cta,study] = pipelineStages[i];
+  const [name, headline, explain, input, output, action, dest, cta, source] = pipelineStages[i];
   const selected = lab.pipeCases?.find(c => c.id === lab.pipeCase);
   const currentPrompt = selected?.prompt === 'closed_v2' ? 'Closed prompt 2' : 'Closed prompt 1';
   const example = selected && [0,1,3,6].includes(i) ?
@@ -62,14 +62,13 @@ function pipelineScene() {
   ];
   stage.innerHTML = `<section class="scene-body pipeline-canvas" data-motion="${exhibitMotionPaused ? 'paused' : 'playing'}">${labTitle('Vehicle Intelligence / research pipeline','From pixels to an assessment.','Select a stage to inspect what goes in, what comes out, and which saved experiment tests it.')}
     <div class="pipeline-rail" aria-label="Pipeline stages">${pipelineStages.map(([label],index)=>`<button type="button" id="pipe-${index}" data-action="pipe" data-value="${index}" aria-pressed="${index===i}"><span>${String(index+1).padStart(2,'0')}</span>${icon(['target','layers','layers','mask','book','restore','diff','check'][index])}<b>${label}</b></button>`).join('')}</div>
-    <div class="xray-label"><span>STAGE ${String(i+1).padStart(2,'0')} / 08 · ${name}</span><p>${metrics[i]}</p></div>
+    <div class="xray-label"><span>${name}</span></div>
     <div class="pipeline-xray" data-xray-stage="${i}">${xrayPanel(i,selected)}</div>${example}</section>`;
   inspector.innerHTML = `${eyebrow('Pipeline X-ray')}<h2>${headline}</h2><p>${explain}</p>
     <dl class="pipeline-io"><dt>INPUT</dt><dd>${input}</dd><dt>OUTPUT</dt><dd>${output}</dd></dl>
     ${xrayControls(i)}
-    <div class="action-row">${button('scene',dest,cta,{style:'primary',symbol:'arrow'})}${button('challenge-jump',study,'Related experiment')}</div>
-    ${labNext(17,'Start Find the Missing Damage')}
-    <details class="technical-detail"><summary>Technical detail and provenance</summary><p class="fine">Schematic diagram, pinned Qwen2.5-VL-7B research revision <span class="hashes">${escape(data.revision)}</span>. Probe, readout and intervention results are not measurements along a single trajectory.</p><a href="report/${study}" target="_blank" rel="noopener">Read the published source</a></details>
+    <div class="action-row">${button(action,dest,cta,{style:'primary',symbol:'arrow'})}</div>
+    <details class="technical-detail"><summary>Technical detail and provenance</summary><p>${metrics[i]}</p><p class="fine">Schematic diagram, pinned Qwen2.5-VL-7B research revision <span class="hashes">${escape(data.revision)}</span>. Probe, readout and intervention results are not measurements along a single trajectory.</p><a href="${source}" target="_blank" rel="noopener">Read the published source</a></details>
     <div id="pipeline-replay">${lab.pipeCases?.length ? `<label for="pipeline-case-picker">Saved A8 prompt pair</label><select id="pipeline-case-picker"><option value="">Aggregate only</option>${lab.pipeCases.map(c=>`<option value="${escape(c.id)}" ${c.id===lab.pipeCase?'selected':''}>${escape(c.title)}</option>`).join('')}</select>` : button('pipe-load','','Load available saved case')}
     <p class="fine" id="pipeline-status" role="status">${escape(lab.pipeMessage ?? 'Local replay only. No live model or dataset photo.')}</p></div>`;
 }

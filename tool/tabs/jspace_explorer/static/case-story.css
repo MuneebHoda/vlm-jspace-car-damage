@@ -1,0 +1,146 @@
+#stage .case-story {
+  --case-amber: #ffc188;
+  --case-light: #c9dbe4;
+  --case-paper: #f6f3ea;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0,1.15fr) minmax(0,.92fr);
+  align-items: center;
+  gap: clamp(25px,4.4vw,94px);
+  min-height: 100%;
+  padding: clamp(20px,4.5vh,60px) clamp(24px,4.9vw,100px);
+  background: linear-gradient(112deg,#102d42,#0c2032 69%,#101f2c);
+  color: #f2f4ed;
+  font-family: "Capstone Barlow",sans-serif;
+}
+.case-story .case-photo { margin: 0; width: 100%; }
+.case-mount {
+  position: relative; isolation: isolate;
+  width: min(100%,calc(73vh * var(--case-ratio)));
+  aspect-ratio: var(--case-ratio);
+  margin-inline: auto;
+  background: #101b23;
+  box-shadow: 0 16px 40px #04101d42;
+}
+.case-mount img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#stage .case-photo figcaption {
+  width: min(100%,calc(73vh * var(--case-ratio)));
+  margin: .75em auto 0;
+  color: #bad0df;
+  font: 500 clamp(.75rem,1.1vw,1.2rem)/1.35 "Capstone Barlow",sans-serif;
+  letter-spacing: .03em;
+}
+.case-boxes { position: absolute; inset: 0; pointer-events: none; }
+.case-box {
+  box-sizing: border-box; position: absolute;
+  border: clamp(2px,.15vw,3px) solid #bcf2eb;
+  opacity: 0;
+  color: #122d39;
+}
+.case-box > span {
+  position: absolute; bottom: 100%; left: -2px;
+  padding: .09em .38em .14em; white-space: nowrap;
+  background: #bcf2eb;
+  font: 700 clamp(.7rem,.98vw,1.12rem)/1.1 "Capstone Barlow",sans-serif;
+}
+.case-box[data-label="lamp broken"] { border-color: var(--case-amber); }
+.case-box[data-label="lamp broken"] > span { background: var(--case-amber); }
+.case-box[data-label="scratch"] > span { bottom: auto; top: 100%; left: auto; right: -2px; }
+.case-story[data-case-view="reference"] .case-box,
+.case-story[data-case-view="output"][data-lamp-found="true"] .case-box[data-label="lamp broken"],
+.case-story[data-case-view="close"][data-reference-open="true"] .case-box[data-label="lamp broken"] { opacity: 1; }
+#stage .case-kicker, #stage .case-label-title {
+  font: 700 clamp(.74rem,1.02vw,1.15rem)/1.2 "Capstone Barlow",sans-serif;
+  letter-spacing: .135em; text-transform: uppercase;
+}
+#stage .case-kicker { margin: 0 0 .82em; color: var(--case-amber); }
+.case-kicker [data-case-anchor] { display: inline-block; text-transform: none; font-size: 1.16em; letter-spacing: -.015em; }
+#stage .case-copy h2 {
+  margin: 0;
+  color: #f4f4ee;
+  font: 700 clamp(2.65rem,4.9vw,6.3rem)/1.01 "Capstone Barlow",sans-serif;
+  letter-spacing: -.045em; text-wrap: balance;
+}
+#stage .case-description, #stage .case-task > p:last-child, #stage .case-finding {
+  font: 400 clamp(1.08rem,1.65vw,2rem)/1.3 "Capstone Barlow",sans-serif;
+}
+#stage .case-description { margin: .85em 0 0; max-width: 35ch; color: var(--case-light); }
+#stage .case-task, #stage .case-reference {
+  border-top: 1px solid #617e8b; margin-top: clamp(1rem,2.7vh,2.1rem); padding-top: .8em;
+}
+#stage .case-label-title { margin: 0 0 .47em; color: #aec7d5; }
+#stage .case-task > p:last-child { margin: 0; color: #f0f2ea; }
+.case-story .case-labels {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: .1em .28em;
+  margin: 0; padding: 0; list-style: none;
+  font: 600 clamp(1.22rem,2.3vw,2.7rem)/1.15 "Capstone Barlow",sans-serif;
+  letter-spacing: -.02em;
+}
+.case-labels li { padding: 0; margin: 0; }
+.case-labels li:not(:last-child)::after { content: ','; }
+.case-story[data-case-view="reference"] .case-reference-labels li[data-label="lamp broken"],
+.case-story[data-lamp-found="true"] .case-reference-labels li[data-label="lamp broken"] {
+  color: var(--case-amber);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.case-story .case-document, .case-review-flag {
+  margin-top: clamp(.8rem,2vh,1.7rem);
+  padding: clamp(12px,1.7vw,28px) clamp(14px,1.7vw,30px);
+  background: var(--case-paper);
+  border-left: 4px solid #9db7bd;
+  color: #173345;
+}
+#stage .case-document .case-label-title { color: #47636d; }
+#stage .case-finding {
+  margin: .7em 0 .4em; min-height: 2.6em;
+  color: var(--case-amber); max-width: 35ch;
+}
+.case-vocabulary summary, .case-review-flag button {
+  font: 600 clamp(.9rem,1.15vw,1.38rem)/1.2 "Capstone Barlow",sans-serif; cursor: pointer;
+  text-decoration: underline; text-underline-offset: .22em;
+}
+.case-vocabulary summary { color: #d0e0e8; width: fit-content; }
+.case-vocabulary .cut-lexicon { margin-top: .65em; max-width: none; }
+.case-vocabulary .cut-token-result { margin-top: .55em; }
+.case-vocabulary .cut-tokens { min-height: 0; font-size: clamp(1.3rem,2vw,2.4rem); }
+.case-vocabulary .cut-token-label { font: 400 clamp(.88rem,1.12vw,1.3rem)/1.3 "Capstone Barlow",sans-serif; }
+.case-vocabulary .cut-phrases button { font-size: clamp(.9rem,1.1vw,1.3rem); }
+.case-review-flag { background: #e7d6b7; border-color: #dda666; }
+#stage .case-review-flag .case-label-title { color: #70431f; }
+.case-review-flag strong {
+  font: 700 clamp(1.2rem,1.95vw,2.4rem)/1.12 "Capstone Barlow",sans-serif;
+  letter-spacing: -.015em;
+}
+#stage .case-review-flag > p:not(.case-label-title) {
+  margin: .48em 0; color: #294353;
+  font: 400 clamp(1rem,1.35vw,1.5rem)/1.27 "Capstone Barlow",sans-serif;
+}
+.case-review-flag button { display: block; padding: .25em 0; border: 0; background: none; color: #213f50; }
+.case-story :is(button,summary):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .case-box { transition: opacity .38s ease; }
+  .case-story[data-case-view="reference"] .case-box { transition-delay: calc(var(--box-order) * .07s); }
+  .case-story[data-lamp-found="true"] .case-finding { animation: case-word-arrives .4s ease both; }
+  @keyframes case-word-arrives { from { opacity: 0; } to { opacity: 1; } }
+}
+@media (max-width: 730px) {
+  #stage .case-story {
+    grid-template-columns: minmax(0,1fr); align-content: start;
+    gap: clamp(.65rem,1.8dvh,1rem); padding: clamp(1rem,4.1dvh,2.6rem) clamp(15px,5vw,35px) .95rem;
+  }
+  .case-mount, #stage .case-photo figcaption { width: min(100%,calc(30dvh * var(--case-ratio))); }
+  #stage .case-photo figcaption { margin-top: .3em; }
+  #stage .case-copy h2 { font-size: clamp(1.88rem,7.9vw,3rem); }
+  #stage .case-kicker { margin-bottom: .46em; }
+  #stage .case-description { margin-top: .5em; }
+  #stage .case-task, #stage .case-reference { margin-top: .66em; padding-top: .44em; }
+  .case-story .case-document, .case-review-flag { margin-top: .58em; padding: .54em .75em; }
+  #stage .case-finding { margin: .45em 0 .24em; min-height: 2.6em; }
+  .case-vocabulary[open] .cut-lexicon { margin: .4em 0; }
+}
+@media (max-height: 570px) and (min-width: 731px) {
+  #stage .case-story { padding-block: .7rem; }
+  #stage .case-copy h2 { font-size: 2.45rem; }
+  #stage .case-finding { min-height: 1.3em; }
+}

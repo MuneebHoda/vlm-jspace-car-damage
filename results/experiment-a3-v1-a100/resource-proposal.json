@@ -1,0 +1,28 @@
+{
+  "study": "experiment-a3-token-scope-v1-a100",
+  "status": "approval_pending_no_reservation",
+  "site": "CHI@UC",
+  "hardware": "A100 80GB PCIe",
+  "physical_host_gpu_count": 4,
+  "visible_gpu_count": 1,
+  "execution_queues": 1,
+  "maximum_reservation_hours": 4,
+  "maximum_allocated_physical_gpu_device_hours": 16,
+  "expected_active_single_gpu_hours": [
+    1,
+    2
+  ],
+  "maximum_active_single_gpu_hours": 4,
+  "inherited_benchmark_seconds_per_cell": 4.1539816188571415,
+  "worst_case_post_gate_cell_equivalents": 1280,
+  "forecast_buffer": 1.25,
+  "inherited_buffered_forecast_seconds": 6646.370590171427,
+  "forecast_excludes": "New measured engineering gate, provisioning/model download and backup retrieval. Must rebenchmark and fit the actual approved lease deadline.",
+  "reserve_disk_bytes": 2147483648,
+  "release_early_after_verified_backup": true,
+  "prior_approval_reusable": false,
+  "a3_approval_received": false,
+  "a3_lease_created": false,
+  "a3_instance_created": false,
+  "reason_for_approval": "User A3 instructions: Before creating another Chameleon reservation, present the intended resource, duration and expected consumption for approval."
+}

@@ -1,0 +1,15 @@
+{
+  "study": "experiment-a5-cpu-validation-v1",
+  "checked_at_utc": "2026-10-23T04:53:22.556892+00:00",
+  "cpu_tests_passed": 401,
+  "new_a5_test_cases": 41,
+  "ruff_lint": "passed",
+  "strict_mypy_including_new_scripts": "passed",
+  "official_processor_mapping_checks": "passed",
+  "licensed_private_overlay_photographs_reviewed": 2,
+  "fresh_photographs_opened": 0,
+  "gpu_inference_run": false,
+  "a5_reservation_created": false,
+  "no_a5_recovery_claim": true,
+  "mapping_implementation_sha256": "f6b1cabcc7e7ab45c8a58ed3e8692eae6778e48b62a3efcde1a876586d4ac004"
+}

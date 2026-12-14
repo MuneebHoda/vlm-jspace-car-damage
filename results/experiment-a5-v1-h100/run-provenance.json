@@ -1,0 +1,52 @@
+{
+  "study": "experiment-a5-spatial-restoration-v1-h100",
+  "status": "completed_saved_state_audit_passed_human_review_pending",
+  "gpu_producer_commit": "c60618110f8450ff00fde0f6555c1dea50b0a9a5",
+  "report_serialization_fix_commit": "3ae4fff67109b4d952958709b5b84ff44073dd8d",
+  "gpu_science_execution_completed": true,
+  "original_job_returncode": 1,
+  "original_job_error": "post-run report rejected JSON tuple/list representation of processor mean/std",
+  "report_regenerated_on_cpu_without_new_inference": true,
+  "science_elapsed_seconds": 1718.433091949,
+  "raw_archive_bytes": 529238043,
+  "raw_archive_sha256": "73571b9692c4fc623a7347f3f7fe1b18d5fdbdb60d620854c398648cd595819b",
+  "cpu_tests_passed": 401,
+  "linux_ci_fix_run_id": 39918833384,
+  "independent_audit": {
+    "audit_source_sha256": "f66d7eb7648797c2c0ea589593f78dee0c301daf456882da57d299f9432ce3f8",
+    "generated_coordinate_comparisons": 69976,
+    "geometry_and_actual_processor_inputs_reconstructed": 40,
+    "hook_call_records_checked": 7954,
+    "independent_audit_passed": true,
+    "maximum_native_or_unselected_error": 0,
+    "native_norms_and_changed_counts_recomputed": 320,
+    "native_state_hashes_verified": 42,
+    "original_photo_hashes_verified": 24,
+    "patch_cells_audited": 320,
+    "source_modules_verified": 51,
+    "test_images_accessed": 0,
+    "unmeasured_pairs_without_native_states": 0
+  },
+  "cleanup": {
+    "checked_at_utc": "2026-10-23T07:38:09.716611+00:00",
+    "instance_absent": true,
+    "lease_inactive": true,
+    "security_group_absent": true,
+    "credential_absent": true,
+    "no_owned_boot_volumes_pending": true
+  },
+  "public_artifact_sha256": {
+    "figure-4-token-count.png": "1ed2631b0b25d6d47489355122cfb588f82e865f78a6873dc05109e67e51595f",
+    "figure-2-token-positions.svg": "5d9519d69d7a77099a22a7dd494a0742ec040b88ba3493c5442db6f47603c028",
+    "figure-5-collateral.svg": "f1c1c78220f2c14d694d49b062b766797a90942f43fc63c8417b020236ea6cad",
+    "figure-5-collateral.png": "26a6b9a80237e54f9c970ac2ac721f09347cf4ec7b10ef55abb47eb56bb49807",
+    "figure-2-token-positions.png": "37319bdf3f609721a54afbdae6fe24e62d7ddc8448cb8751eef94c53ab5b97d7",
+    "figure-4-token-count.svg": "10073bca20a2c186b3da322de1778283dbe1aa43efd507759d8de1a3f8a16f58",
+    "aggregate.json": "4d872c456a8a25b734a7de10f1c2dc1833f584435525416d9dc730b301bb6997",
+    "figure-3-recovery.svg": "5d10371b2e667f6299e30a4adfb85f08f8e8f9609df35158dda61b557dda9d92",
+    "figure-3-recovery.png": "b8c0df4ddb85cf440e5add8fd0b41a088b71508aca414423713a7ec14244d30a",
+    "independent-audit.json": "afb43d1fac7069f1fce88713d758694552747ab88072ec45f414bc33c79fef39"
+  },
+  "human_scientific_review_pending": true,
+  "a6_a7_executed": false
+}

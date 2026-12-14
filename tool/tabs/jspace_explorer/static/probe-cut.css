@@ -1,0 +1,177 @@
+/* The camera and instrument share fixed positions from prediction through reveal. */
+#stage .probe-page {
+  --probe-ink: #132f46;
+  --probe-paper: #f6f3eb;
+  --probe-amber: #a3512c;
+  --probe-teal: #1d675b;
+  --probe-line: #bdc4ba;
+  min-height: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  gap: clamp(14px, 3.3vh, 40px);
+  padding: clamp(22px, 4.6vh, 70px) clamp(24px, 5.4vw, 118px);
+  background: var(--probe-paper);
+  color: var(--probe-ink);
+  font-family: "Capstone Barlow", sans-serif;
+}
+#stage[data-animate] > .probe-page { animation: none; }
+#stage .probe-page header, #stage .probe-page figure, #stage .probe-page p { margin: 0; }
+#stage .probe-page .probe-kicker, .probe-readout small {
+  color: var(--probe-amber);
+  font-size: clamp(.75rem, 1vw, 1.22rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: .115em;
+  text-transform: uppercase;
+}
+#stage .probe-page h2 {
+  margin: .12em 0 0;
+  color: var(--probe-ink);
+  font: 700 clamp(2.4rem, 5.05vw, 6.6rem)/1.02 "Capstone Barlow", sans-serif;
+  letter-spacing: -.048em;
+}
+.probe-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+  gap: clamp(20px, 3.8vw, 80px);
+  align-items: start;
+}
+.probe-figure { min-width: 0; }
+.probe-mount {
+  height: clamp(148px, 42vh, 530px);
+  display: grid;
+  place-items: center;
+  container-type: size;
+  overflow: hidden;
+  background: #d9ded6;
+}
+.probe-example-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.probe-photo-frame {
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--probe-photo-ratio)));
+  aspect-ratio: var(--probe-photo-ratio);
+}
+.probe-photo-frame img { display: block; width: 100%; height: 100%; }
+[data-probe-box] {
+  position: absolute;
+  box-sizing: border-box;
+  border: clamp(2px, .24vw, 5px) solid #ffd17f;
+  outline: 1px solid #43311c;
+  box-shadow: 0 0 0 1px #30251b55 inset;
+}
+.probe-figure figcaption { min-height: 3.8em; color: var(--probe-ink); font-size: clamp(.96rem, 1.42vw, 1.8rem); }
+.probe-label-pair { display: grid; grid-template-columns: 1fr 1fr; }
+.probe-label-pair span { padding: .48em 0; font-weight: 700; border-bottom: 1px solid var(--probe-line); }
+.probe-label-pair span + span { padding-left: .65em; border-left: 1px solid var(--probe-line); }
+.probe-figure figcaption small { display: block; margin-top: .35em; color: #53635e; font-size: .83em; }
+.probe-draft, .probe-key, .probe-edited { display: flex; align-items: baseline; flex-wrap: wrap; gap: .12em .75em; }
+.probe-draft, .probe-key { padding: .32em 0; border-bottom: 1px solid var(--probe-line); }
+.probe-draft > span, .probe-key > span { min-width: 7.3em; }
+.probe-figure figcaption strong, .probe-edited strong { font-weight: 700; }
+.probe-key, .probe-edited strong { color: var(--probe-teal); }
+.probe-instrument {
+  box-sizing: border-box;
+  align-self: start;
+  min-width: 0;
+  padding: clamp(15px, 2vw, 42px) clamp(18px, 2.4vw, 54px);
+  color: #f2f2e9;
+  background: #143449;
+  border-top: 3px solid #42797b;
+}
+.probe-wiring { position: relative; }
+.probe-wiring svg { display: block; width: 100%; height: auto; overflow: visible; }
+.probe-snapshot path { fill: #315666; stroke: #a4dad6; stroke-width: 1.5; }
+.probe-snapshot .probe-wave { fill: none; stroke: #d7f5ec; }
+.probe-activity-path, .probe-label-path { stroke: #9ad9d2; stroke-width: 1.75; fill: none; }
+.probe-label-path { stroke: #ffcb8a; opacity: 0; }
+[data-cue="probe-learn"] .probe-label-path { opacity: 1; }
+[data-cue="probe-learn"] .probe-wiring::after {
+  content: "Human label";
+  position: absolute;
+  top: 82%;
+  left: 53%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: clamp(.76rem, 1.09vw, 1.32rem);
+  color: #ffcf91;
+}
+.probe-reader-drawing { stroke: #ffc881; stroke-width: 2; fill: #243e4b; }
+.probe-reader-drawing .probe-reader-core { fill: #ffca84; stroke: none; }
+.probe-parts { display: flex; justify-content: space-between; align-items: baseline; margin: .1em 0 .6em; color: #c9e2dc; font-size: clamp(1rem, 1.63vw, 2rem); }
+.probe-parts strong { color: #ffcd8f; }
+#stage .probe-page .probe-instrument-copy {
+  color: #e7f2ee;
+  max-width: 37ch;
+  margin: .78em 0 .72em;
+  font-size: clamp(1.04rem, 1.63vw, 2rem);
+  line-height: 1.22;
+}
+.probe-readout { border-top: 1px solid #56717a; padding-top: clamp(8px, 1.35vh, 19px); }
+.probe-readout small { display: block; margin: 0 0 .38em; color: #bcd9d5; }
+.probe-readout strong { display: block; color: #ffce90; font-size: clamp(1.38rem, 2.55vw, 3.5rem); line-height: 1.02; letter-spacing: -.03em; }
+.probe-foot {
+  position: relative;
+  min-height: 3.65em;
+  box-sizing: border-box;
+  padding-top: .55em;
+  border-top: 1px solid var(--probe-line);
+  font-size: clamp(1rem, 1.68vw, 2.1rem);
+  line-height: 1.22;
+}
+.probe-edited { align-items: baseline; }
+.probe-edited strong { font-size: 1.14em; }
+.probe-record { color: #4d605d; font-size: clamp(.85rem, 1.05vw, 1.28rem); }
+.probe-record summary { width: fit-content; margin-top: .48em; cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
+.probe-record summary:focus-visible { outline: 2px solid var(--probe-amber); outline-offset: 3px; }
+#stage .probe-record p { margin-top: .4em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-cue="probe-reveal"] [data-probe-box], [data-cue="probe-reveal"] .probe-key,
+  [data-cue="probe-reveal"] .probe-edited { animation: probe-reveal .48s ease-out both; }
+  @keyframes probe-reveal { from { opacity: 0; } to { opacity: 1; } }
+}
+@media (min-width: 691px) {
+  .probe-edited { max-width: 65%; }
+  .probe-record { position: absolute; top: .55em; right: 0; text-align: right; }
+  .probe-record summary { margin: 0 0 0 auto; }
+}
+@media (max-width: 690px) {
+  #stage .probe-page { align-content: start; padding: 15px clamp(15px, 4.6vw, 30px); gap: 12px; }
+  #stage .probe-page h2 { font-size: clamp(1.8rem, 6.6vw, 2.7rem); margin-top: .14em; }
+  .probe-board { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .probe-mount { height: clamp(116px, 22vh, 185px); }
+  .probe-figure figcaption { min-height: 3.3em; font-size: .91rem; }
+  .probe-label-pair span { padding: .27em 0; }
+  .probe-draft, .probe-key { padding: .15em 0; }
+  .probe-instrument { padding: 10px 14px; }
+  .probe-wiring, .probe-parts { max-width: 222px; margin-inline: auto; }
+  .probe-wiring svg { height: 48px; }
+  .probe-parts { margin-block: 3px; font-size: .94rem; }
+  [data-cue="probe-learn"] .probe-wiring::after { font-size: .69rem; }
+  #stage .probe-page .probe-instrument-copy { max-width: none; margin: .5em 0; font-size: .98rem; line-height: 1.15; }
+  .probe-readout { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2em .65em; padding-top: 6px; }
+  .probe-readout small { margin: 0; font-size: .68rem; }
+  .probe-readout strong { font-size: 1.25rem; }
+  .probe-foot { min-height: 2.9em; font-size: 1rem; }
+}
+@media (min-width: 691px) and (max-height: 580px) {
+  #stage .probe-page { padding-block: 8px; gap: 6px; }
+  #stage .probe-page h2 { font-size: clamp(2rem, 7.8vh, 3rem); }
+  .probe-instrument { padding: 10px 18px; }
+  .probe-wiring, .probe-parts { max-width: 205px; margin-inline: auto; }
+  .probe-wiring svg { max-height: 45px; }
+  .probe-parts { font-size: 1rem; }
+  .probe-readout { padding-top: 5px; }
+  #stage .probe-page .probe-instrument-copy { margin-block: .45em; font-size: 1rem; }
+  .probe-foot { min-height: 3em; }
+  .probe-record { top: .2em; font-size: .75rem; }
+
+}
+
+@media (max-width: 690px) and (max-height: 700px) {
+  #stage .probe-page { padding-block: 12px; gap: 9px; }
+  .probe-mount { height: clamp(100px, 19vh, 132px); }
+  .probe-wiring svg { height: 43px; }
+}

@@ -1,0 +1,160 @@
+{
+  "exposed_development_photographs": 4,
+  "exposed_development_prompt_pairs": 8,
+  "fresh_photographs_opened": 0,
+  "geometry_unavailable_development_pairs": 0,
+  "gpu_inference_run": false,
+  "maximum_mapping_wall_seconds": 0.11467416601954028,
+  "model_and_processor_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+  "passed": true,
+  "pretrained_model_weights_loaded": false,
+  "private_overlays_rendered_photographs": 2,
+  "private_record_inventory_sha256": "3c1d98fe83df771616041ed826cf33463bad88624e16b7da1f37135b843710ea",
+  "processor_contract": {
+    "image_processor": {
+      "do_convert_rgb": true,
+      "do_normalize": true,
+      "do_rescale": true,
+      "do_resize": true,
+      "image_mean": [
+        0.48145466,
+        0.4578275,
+        0.40821073
+      ],
+      "image_processor_type": "Qwen2VLImageProcessor",
+      "image_std": [
+        0.26862954,
+        0.26130258,
+        0.27577711
+      ],
+      "merge_size": 2,
+      "patch_size": 14,
+      "resample": 3,
+      "rescale_factor": 0.00392156862745098,
+      "size": {
+        "longest_edge": 12845056,
+        "shortest_edge": 3136
+      },
+      "temporal_patch_size": 2
+    },
+    "implementation_sha256": {
+      "image_processing_backends.py": "5f3176903638125ee01af36e8c74741a7bab19581f3c13349a775b093cb1bbb0",
+      "image_processing_qwen2_vl.py": "4e1da45f9e7e157ca08aa88243fcc1495ea6a333e40e0c5035ef17ef2747a97d",
+      "modeling_qwen2_5_vl.py": "507cb2c383ead0e0e22b16ec9c8af2eb82703843cd5849112715751d990ff15e",
+      "vision_utils.py": "bcecd5a92b3266b9926272a549d2b1a0f1fe7646c698c0fa19bd96f976085356"
+    },
+    "transformers": "5.17.0"
+  },
+  "region_visual_fraction": {
+    "maximum": 0.26967592592592593,
+    "median": 0.23032407407407407,
+    "minimum": 0.19135802469135801
+  },
+  "scope": "Processor and nominal spatial-origin proof only; no generated A5 recovery evidence",
+  "study": "experiment-a5-cpu-mapping-validation-v1",
+  "synthetic_cases": [
+    {
+      "actual_packed_color_cells_verified": 4,
+      "image_tokens": 6,
+      "mapping_wall_seconds": 0.0011539999977685511,
+      "original_size_wh": [
+        56,
+        84
+      ],
+      "passed": true,
+      "processed_size_wh": [
+        56,
+        84
+      ],
+      "region_tokens": 2
+    },
+    {
+      "actual_packed_color_cells_verified": 12,
+      "image_tokens": 15,
+      "mapping_wall_seconds": 0.0017389999702572823,
+      "original_size_wh": [
+        137,
+        83
+      ],
+      "passed": true,
+      "processed_size_wh": [
+        140,
+        84
+      ],
+      "region_tokens": 4
+    },
+    {
+      "actual_packed_color_cells_verified": 4,
+      "image_tokens": 6,
+      "mapping_wall_seconds": 0.0012682080268859863,
+      "original_size_wh": [
+        31,
+        57
+      ],
+      "passed": true,
+      "processed_size_wh": [
+        56,
+        84
+      ],
+      "region_tokens": 2
+    },
+    {
+      "actual_packed_color_cells_verified": 380,
+      "image_tokens": 429,
+      "mapping_wall_seconds": 0.03310133301420137,
+      "original_size_wh": [
+        4000,
+        80
+      ],
+      "passed": true,
+      "processed_size_wh": [
+        4004,
+        84
+      ],
+      "region_tokens": 96
+    },
+    {
+      "actual_packed_color_cells_verified": 1551,
+      "image_tokens": 1600,
+      "mapping_wall_seconds": 0.13140554202254862,
+      "original_size_wh": [
+        1400,
+        900
+      ],
+      "passed": true,
+      "processed_size_wh": [
+        1400,
+        896
+      ],
+      "region_tokens": 289
+    },
+    {
+      "actual_packed_color_cells_verified": 16171,
+      "image_tokens": 16275,
+      "mapping_wall_seconds": 2.195122916949913,
+      "original_size_wh": [
+        4400,
+        3000
+      ],
+      "passed": true,
+      "processed_size_wh": [
+        4340,
+        2940
+      ],
+      "region_tokens": 2756
+    }
+  ],
+  "test_images_accessed": 0,
+  "vision_ordering_probe": {
+    "grids_tested": 3,
+    "nontrivial_window_permutation": true,
+    "passed": true,
+    "pretrained_weights_loaded": false,
+    "scope": "official patch/window/merger ordering only"
+  },
+  "prior_a4_cross_cpu_input_check": {
+    "prior_a4_processor_inputs_checked": 8,
+    "bit_identical_matches": 8,
+    "no_gpu_inference_run": true
+  }
+}

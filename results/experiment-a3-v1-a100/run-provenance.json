@@ -1,0 +1,99 @@
+{
+  "study": "experiment-a3-token-scope-v1-a100",
+  "status": "completed_audited_backed_up_released",
+  "gpu_producer_commit": "0e2edbcad70120d906fb82db1173fb816dbfe033",
+  "gpu_producer_dirty": false,
+  "model_and_processor_revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+  "config_sha256": "e9e3a8b8b948b630701ca9587dac97b12f4273c644badb4690e505fdcb8da309",
+  "protocol_sha256": "0c61af830331438d71fe4e6775688cb5c8c99622ac76c78ce5ad0f1eb9703c62",
+  "dependency_lock_sha256": "ceef857fa7051dcab1d63f69b8da95ef41ff23d58c6b6df40750ab45e102c5b4",
+  "exposure_source_sha256": "1c2485301b6011fdee658bba8baeffad1c8e316ea76ca984a8a69abf4d14ee74",
+  "source_module_hashes_verified": 46,
+  "checkpoint": {
+    "file_sha256": {
+      "config.json": "77d9ec7321cc572e3579e2c84799c9cadaded63c49ce93b101733349fc330c43",
+      "model-00001-of-00005.safetensors": "e97b877e47fde53a6c6e77aafb36e58e91ee9d95c4a3eeac6f1b5c0e6a1c986e",
+      "model-00002-of-00005.safetensors": "a9a300a43b4724eee2abe7c18ceb26768d0ab011eb0cad19d9bfd2476a24d024",
+      "model-00003-of-00005.safetensors": "111223d173e00bbee81cba1216fad28668df3476706b7fd26f4d5b50f8b3a507",
+      "model-00004-of-00005.safetensors": "ef47f634fa57d46ee134edcc09f34085a47da1e16c12a2abe0d67118be6d72ed",
+      "model-00005-of-00005.safetensors": "0c859795ad3a627a9b95bcb762e059d5b768a4a36fdd4affeff269d93fdecc67",
+      "preprocessor_config.json": "f2058c716eef96ccaed1cc1e2d0c08306b62586d535b28d9d08e691b2fab7ca0",
+      "tokenizer_config.json": "4abd3520120e266da84c0864fee064d1fb10806f02225911a47253dd38dc5f56"
+    },
+    "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+    "weight_bytes": 16584414560
+  },
+  "full_private_archive_sha256": "79fa8c63bc1788211963f838d11f39008cd0007511b30efd80c60023da1aeddf",
+  "full_private_archive_bytes": 451358309,
+  "private_inventory_sha256": "68a013b46dc963a55636d6ad7addeba43c7c2ea9d1aba03f59792240836c03f3",
+  "private_file_count": 560,
+  "independent_audit_script_sha256": "dfc11335beed21e3995bff2e30368b48b589e94e226a98bf285ab61bf90747a9",
+  "post_run_report_script_sha256": "2fc778ff40c9e1bc51a49ac95445d6d27e1c4a2227bdba9f371116b00e0c42e9",
+  "resources": {
+    "cuda": "12.6",
+    "device": "NVIDIA A100 80GB PCIe",
+    "free_disk_bytes": 1682062446592,
+    "model_load_seconds": 10.52340562500001,
+    "native_dtype": "torch.bfloat16",
+    "python": "3.11.17",
+    "torch": "2.14.0+cu126",
+    "total_vram_bytes": 85097971712
+  },
+  "runner_elapsed_seconds": 2254.800531821,
+  "peak_scientific_vram_bytes": 16817588736,
+  "fresh_user_approval_received": true,
+  "physical_host_gpu_count": 4,
+  "visible_gpu_count": 1,
+  "execution_queues": 1,
+  "max_reservation_hours": 4,
+  "teardown": {
+    "released_at_utc": "2026-10-17T18:44:01.971509+00:00",
+    "site": "CHI@UC",
+    "hardware": "A100 80GB PCIe",
+    "physical_host_gpu_count": 4,
+    "experiment_visible_gpu_count": 1,
+    "remaining_experiment_instances": 0,
+    "remaining_experiment_leases": 0,
+    "private_archive_verified_before_release": true,
+    "archive_sha256": "79fa8c63bc1788211963f838d11f39008cd0007511b30efd80c60023da1aeddf",
+    "reserved_duration_hours": 4,
+    "floating_ip_allocated": false,
+    "ssh_service_and_socket_verified_inactive": true,
+    "runner_elapsed_seconds": 2254.800531821,
+    "host_elapsed_minutes_since_launch": 54.81503435,
+    "runner_elapsed_seconds_source": "Independently verified execution.json"
+  },
+  "test_images_used": 0,
+  "human_cross_review": "pending; no automatic merge",
+  "reservation_history": {
+    "separately_approved_reservations": 2,
+    "maximum_host_hours_across_both_slots": 8,
+    "maximum_physical_gpu_capacity_hours_across_both_slots": 32,
+    "expired_unlaunched_slot": {
+      "start_utc": "2026-10-17T07:02:00.000000Z",
+      "end_utc": "2026-10-17T11:02:00.000000Z",
+      "physical_gpu_count": 4,
+      "gpu_instances_launched": 0,
+      "reason": "Local Mac low-power sleep spanned the slot",
+      "verification_record_sha256": "0af504a862c16c861ed749749c3f14bf32cd30ae974fc0f7db58678e401a4ecf"
+    },
+    "executed_replacement_slot": {
+      "start_utc": "2026-10-17T17:49:00.000000Z",
+      "end_utc": "2026-10-17T21:49:00.000000Z",
+      "physical_gpu_count": 4,
+      "visible_gpu_count": 1,
+      "released_at_utc": "2026-10-17T18:44:01.971509+00:00"
+    }
+  },
+  "post_run_norm_reference_validation": {
+    "patch_rows": 204,
+    "float32_failures_at_unchanged_tolerance": 170,
+    "float64_failures_at_unchanged_tolerance": 0,
+    "maximum_relative_error_float32": 0.000606408944456897,
+    "maximum_relative_error_float64": 9.68602862433187e-08,
+    "unchanged_relative_and_absolute_tolerance": 1e-05,
+    "initial_stopped_auditor_sha256": "42c28b5f8b669d0271054307a7b01b7d5f032851d90421d5ac3d55a3d2482219",
+    "final_reference_accumulation_dtype": "float64",
+    "original_gpu_recorded_values_retained": true
+  }
+}

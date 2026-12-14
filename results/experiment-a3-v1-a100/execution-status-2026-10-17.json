@@ -1,0 +1,23 @@
+{
+  "study": "experiment-a3-token-scope-v1-a100",
+  "recorded_at_utc": "2026-10-17T17:39:16.770577+00:00",
+  "status": "approved_window_missed_no_gpu_launch",
+  "approved_start_utc": "2026-10-17T07:02:00Z",
+  "approved_end_utc": "2026-10-17T11:02:00Z",
+  "mac_low_power_sleep_central": "2026-10-16 20:35:53 CDT",
+  "mac_woke_on_ac_central": "2026-10-17 12:34:55 CDT",
+  "controller_timeout_utc": "2026-10-17T17:35:22.444963Z",
+  "controller_failure": "approved lease window expired before launch",
+  "gpu_instance_launch_requested": false,
+  "gpu_engineering_gate_run": false,
+  "scientific_recruitment_run": false,
+  "a3_gpu_results_exist": false,
+  "expired_queue_disabled": true,
+  "fresh_replacement_approval_requested": true,
+  "replacement_lease_created": false,
+  "cloud_lease_verification_pending_login": true,
+  "login_refresh_required": true,
+  "frozen_producer_commit": "0e2edbcad70120d906fb82db1173fb816dbfe033",
+  "cpu_tests_passed": 319,
+  "model_config_source_and_prior_scientific_artifacts_unchanged": true
+}
