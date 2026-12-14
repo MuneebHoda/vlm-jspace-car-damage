@@ -6,8 +6,11 @@
 <link rel="stylesheet" href="/static/shell.css?v=2">
 <style>
   :root {
-    --swap-away: #c0524a;
-    --swap-toward: var(--orange);
+    /* demo_app_swap_local.py's own RED/GREEN, not this site's usual
+       orange="supportive" convention -- kept literal for fidelity to his
+       original color choice. */
+    --swap-away: #C24A24;
+    --swap-toward: #2E8B57;
   }
 
   main { max-width: 1100px; margin: 0 auto; padding: 36px 28px 80px; }
@@ -78,8 +81,8 @@
   .legend-grid { display: flex; flex-wrap: wrap; gap: 18px 30px; margin-bottom: 18px; }
   .legend-item { display: flex; align-items: flex-start; gap: 9px; max-width: 320px; }
   .legend-item .swatch { width: 13px; height: 13px; border-radius: 3px; flex-shrink: 0; margin-top: 2px; }
-  .legend-item .swatch.away { background: var(--swap-away); box-shadow: 0 0 8px rgba(192, 82, 74, 0.5); }
-  .legend-item .swatch.toward { background: var(--swap-toward); box-shadow: 0 0 8px rgba(242, 103, 34, 0.5); }
+  .legend-item .swatch.away { background: var(--swap-away); box-shadow: 0 0 8px rgba(194, 74, 36, 0.5); }
+  .legend-item .swatch.toward { background: var(--swap-toward); box-shadow: 0 0 8px rgba(46, 139, 87, 0.5); }
   .legend-item .swatch.band { background: var(--blue-soft); border: 1px solid var(--blue); }
   .legend-item span.t { font-size: 13.5px; color: var(--text); font-weight: 600; display: block; }
   .legend-item span.d { font-size: 13px; color: var(--muted); line-height: 1.5; }
@@ -106,11 +109,11 @@
   table.layer-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   table.layer-table th { position: sticky; top: 0; background: var(--panel-2); color: var(--muted); text-align: left; padding: 7px 10px; }
   table.layer-table td { padding: 5px 10px; border-top: 1px solid var(--border); color: var(--text); }
-  table.layer-table tr.swapped td { background: rgba(242, 103, 34, 0.06); }
+  table.layer-table tr.swapped td { background: var(--blue-soft); }
   table.layer-table .tok { font-family: "IBM Plex Mono", monospace; background: var(--panel-2); border-radius: 4px; padding: 1px 5px; margin-right: 4px; }
 
-  .answer-box mark.away, .card .v mark.away { background: rgba(192, 82, 74, 0.2); color: #ffb3a8; border-radius: 3px; padding: 0 2px; }
-  .answer-box mark.toward, .card .v mark.toward { background: var(--orange-soft); color: var(--orange-text); border-radius: 3px; padding: 0 2px; }
+  .answer-box mark.away, .card .v mark.away { background: rgba(194, 74, 36, 0.22); color: #ff9b7a; border-radius: 3px; padding: 0 2px; }
+  .answer-box mark.toward, .card .v mark.toward { background: rgba(46, 139, 87, 0.22); color: #7fe8c3; border-radius: 3px; padding: 0 2px; }
 </style>
 </head>
 <body>

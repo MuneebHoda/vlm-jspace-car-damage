@@ -119,20 +119,15 @@ def list_classes() -> JSONResponse:
 
 @router.get("/api/gallery")
 def gallery() -> JSONResponse:
-    """Every pre-screened example photo across all 6 classes, for a
-    click-to-try thumbnail grid -- same role as demo_app_swap_local.py's
-    SWAP_EXAMPLES gallery."""
+    """The exact same photos demo_app_swap_local.py's own SWAP_EXAMPLES
+    picks -- the two pinned slide examples plus 2 per class, same filter
+    and random seed, reproduced against this repo's own copy of the same
+    CarDD validation split."""
     examples = [
-        {"identity": identity, "damage_class": damage_class}
-        for damage_class in CLASSES
-        for identity in DEFAULT_DATASET.images_for_class(damage_class)
+        {"identity": identity, "damage_class": DEFAULT_DATASET.labels_for(identity)[0]}
+        for identity in DEFAULT_DATASET.chenxin_swap_examples()
     ]
     return JSONResponse({"examples": examples})
-
-
-@router.get("/api/images")
-def list_images(damage_class: str) -> JSONResponse:
-    return JSONResponse({"identities": DEFAULT_DATASET.images_for_class(damage_class)})
 
 
 @router.get("/api/photo")

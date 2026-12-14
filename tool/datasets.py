@@ -77,6 +77,46 @@ class CarDDDataset:
         info = self._by_identity[identity]
         return [(region.category, region.bbox_xywh) for region in info.regions]  # type: ignore[attr-defined]
 
+    # demo_app_swap_local.py's own SWAP_EXAMPLES selection, reproduced
+    # exactly against this repo's own CarDD validation split (same
+    # instances_val2017.json) so the Word Swap tab offers the identical
+    # photos his demo did -- not the SAFE_DEMO_PHOTOS list every other
+    # tab uses. These photos were never checked for 5/5 answer
+    # correctness the way SAFE_DEMO_PHOTOS was -- that check doesn't
+    # exist in his demo either, so this is faithful to his design, not a
+    # gap in it.
+    _SWAP_PINNED_FILENAMES = ("000857.jpg", "000910.jpg")
+    _SWAP_EXAMPLES_PER_CLASS = 2
+    _SWAP_BOX_FRAC_RANGE = (0.02, 0.6)
+    _SWAP_RANDOM_SEED = 0
+
+    def chenxin_swap_examples(self) -> list[str]:
+        validation = [img for img in self._by_identity.values() if img.split == "validation"]  # type: ignore[attr-defined]
+        by_filename = {img.relative_path.name: img for img in validation}  # type: ignore[attr-defined]
+        examples = [
+            by_filename[name].identity  # type: ignore[attr-defined]
+            for name in self._SWAP_PINNED_FILENAMES
+            if name in by_filename
+        ]
+
+        def box_frac(img: object) -> float:
+            width, height = img.width, img.height  # type: ignore[attr-defined]
+            area = sum(w * h for region in img.regions for (_, _, w, h) in [region.bbox_xywh])  # type: ignore[attr-defined]
+            return area / (width * height)
+
+        labels = sorted({label for img in validation for label in img.labels})  # type: ignore[attr-defined]
+        for label in labels:
+            candidates = sorted(
+                img.identity  # type: ignore[attr-defined]
+                for img in validation
+                if img.labels == (label,)  # type: ignore[attr-defined]
+                and self._SWAP_BOX_FRAC_RANGE[0] <= box_frac(img) <= self._SWAP_BOX_FRAC_RANGE[1]
+            )
+            random.Random(self._SWAP_RANDOM_SEED).shuffle(candidates)
+            new_ones = [c for c in candidates if c not in examples][: self._SWAP_EXAMPLES_PER_CLASS]
+            examples += new_ones
+        return examples
+
 
 DEFAULT_DATASET = CarDDDataset()
 
