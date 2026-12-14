@@ -8,9 +8,13 @@ const illustrativeLampCase = {
 };
 let caseRevealTimer;
 
+function damageLabel(label) {
+  return label === 'lamp broken' ? 'broken lamp' : label;
+}
+
 function caseLabelList(labels, className) {
   return `<ul class="case-labels ${className}">${labels.map(label =>
-    `<li data-label="${escape(label)}">${escape(label)}</li>`).join('')}</ul>`;
+    `<li data-label="${escape(label)}">${escape(damageLabel(label))}</li>`).join('')}</ul>`;
 }
 
 function createCaseDesk(record, verified) {
@@ -37,7 +41,7 @@ function createCaseDesk(record, verified) {
     Object.assign(box.style, {left: x + '%', top: y + '%', width: width + '%', height: height + '%'});
     box.style.setProperty('--box-order', index);
     const caption = document.createElement('span');
-    caption.textContent = annotation.label;
+    caption.textContent = damageLabel(annotation.label);
     box.append(caption);
     boxes.append(box);
   }
@@ -64,7 +68,7 @@ function renderCaseStory(key, forward) {
   if (key === 'vehicle') {
     copy.innerHTML = `<p class="case-kicker">From the word <b data-case-anchor>lamp</b> to a photograph</p>
       <h2>What damage would you report?</h2>
-      <p class="case-description">CarDD pairs photographs of damaged vehicles with annotations. Qwen gets the photograph and six damage labels to choose from.</p>
+      <p class="case-description">People marked damage in a collection of car photos called CarDD. Qwen, our AI model, gets the photo and six labels to choose from.</p>
       <div class="case-task"><p class="case-label-title">The task</p><p>List every type of damage you can see.</p></div>`;
   } else if (key === 'reference') {
     copy.innerHTML = `<p class="case-kicker">${verified ? 'The dataset' : 'An illustrated example'}</p>
@@ -90,10 +94,10 @@ function renderCaseStory(key, forward) {
     else reveal();
   } else if (key === 'close') {
     copy.innerHTML = `<p class="case-kicker">Proposed CCC review step</p>
-      <h2>Before the assessor signs off.</h2>${output}
+      <h2>Would you sign this report?</h2>${output}
       <aside class="case-review-flag"><p class="case-label-title">Example review flag</p>
-      <strong>Check for a missed broken lamp.</strong>
-      <p>The assessor inspects the original photo and decides whether to amend the draft.</p>
+      <strong>Check the headlamp.</strong>
+      <p>The assessor checks the photo and decides whether to add a broken lamp to the report.</p>
       <button type="button" aria-pressed="false"></button></aside>`;
     const button = copy.querySelector('.case-review-flag button');
     const initial = verified ? 'Show reference annotation' : 'Show illustrated lamp location';

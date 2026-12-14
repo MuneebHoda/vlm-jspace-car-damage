@@ -1,7 +1,9 @@
 // Ordered click cues for the existing Studio player. Only this preset uses cue-sized steps.
 const capstoneCues = [
+  ['team', 'cover', 'Team and mentors · Untimed'],
   ['title', 'cover', 'Capstone title'],
   ['credit', 'cover', 'The Anthropic paper'],
+  ['goals', 'cover', 'Discover, analyze and control'],
   ['riddle', 'teaching', 'What animal barks?'],
   ['dog', 'teaching', 'The word you had in mind'],
   ['bridge', 'teaching', 'How could we recognize that signal?'],
@@ -15,7 +17,8 @@ const capstoneCues = [
   ['layer-entry', 'evidence', 'Look inside the model'],
   ['layer-later', 'evidence', 'Widen the view to validation photos'],
   ['image-tokens', 'experiment', 'Where did the picture matter?'],
-  ['remainder', 'experiment', 'What did the word directions leave behind?'],
+  ['remainder', 'experiment', 'Original size of each change'],
+  ['matched', 'experiment', 'Two changes of equal size'],
   ['probe-learn', 'probe', 'Learn from photos with an answer key'],
   ['reader', 'probe', 'What would you check on this car?'],
   ['probe-reveal', 'probe', 'Open the answer key'],

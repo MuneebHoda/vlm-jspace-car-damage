@@ -36,16 +36,17 @@
 .experiment-columns { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(28px, 5.5vw, 110px); }
 .experiment-spread figure { margin: 0; }
 .experiment-spread figcaption { color: var(--experiment-soft); font-size: clamp(.84rem, 1.25vw, 1.45rem); margin-top: .6em; }
+.token-photo { --photo-ratio: calc(1672 / 941); }
+.token-photo figcaption { display: flex; align-items: center; gap: .8em; }
 .token-photo-mount { width: 100%; max-width: calc(35vh * var(--photo-ratio)); position: relative; aspect-ratio: var(--photo-ratio); }
 .token-photo-mount img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .token-photo-mount::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .65;
   background-image: linear-gradient(to right, #d9faf5b0 1px, transparent 1px),
     linear-gradient(to bottom, #d9faf5b0 1px, transparent 1px);
   background-size: 8.333% 12.5%;
 }
-.token-photo-mount.token-reference::after { opacity: 1; }
-.token-cover { position: absolute; background: #78838a; outline: 2px solid #ffc083; }
+.token-cover { position: absolute; z-index: 1; background: #78838a; outline: 2px solid #ffc083; }
 .token-cover[hidden] { display: none; }
 .experiment-switch { width: fit-content; max-width: 100%; display: inline-flex; border: 1px solid var(--experiment-rule); border-radius: .4rem; padding: 2px; }
 .experiment-switch button {
@@ -65,24 +66,16 @@
 .experiment-bar + .experiment-bar strong { color: var(--experiment-second); }
 .experiment-bar + .experiment-bar b { background: var(--experiment-second); }
 #stage .experiment-interpretation { max-width: 46ch; margin: .75em 0 0; color: var(--experiment-soft); font-size: clamp(1rem, 1.55vw, 1.85rem); line-height: 1.28; }
-.experiment-vectors svg { display: block; width: 100%; max-height: 33vh; }
-.experiment-vectors text { font: 600 18px 'Capstone Barlow', sans-serif; }
-.exp-full { stroke: #19374d; stroke-width: 3; }
-.exp-fit { stroke: #207568; stroke-width: 5; }
-.exp-gap, .exp-gap-tip { stroke: #b25c32; stroke-width: 4; }
-.exp-gap { stroke-dasharray: 7 7; }
-.remainder-outcomes { margin-top: .6em; }
 .experiment-detail { border-top: 1px solid var(--experiment-rule); width: 100%; }
 .experiment-detail summary { cursor: pointer; width: fit-content; padding-block: .4em; color: var(--experiment-soft); font-size: clamp(.84rem, 1.15vw, 1.35rem); }
 #stage .experiment-detail p { margin: .2em 0; max-width: 95ch; font-size: clamp(.95rem, 1.15vw, 1.35rem); color: var(--experiment-soft); }
 .experiment-detail a { color: var(--experiment-accent); }
 @media (prefers-reduced-motion: no-preference) {
-  .token-photo-mount::after { transition: opacity .26s ease; }
-  .token-cover { animation: mask-arrival .55s ease-out both; }
-  .experiment-bar b { transform-origin: left; animation: experiment-fill .6s cubic-bezier(.2,.78,.3,1) both; }
-  .exp-gap { animation: remainder-draw .7s ease-out both; }
+  .token-photo-mount:not(.token-manual)::after { animation: grid-arrival .55s .18s both; }
+  .token-photo-mount:not(.token-manual) .token-cover { animation: mask-arrival .35s 1.1s both; }
+  .experiment-bar b { transform-origin: left; animation: experiment-fill .6s 1.4s cubic-bezier(.2,.78,.3,1) both; }
+  @keyframes grid-arrival { from { opacity: 0; } to { opacity: .65; } }
   @keyframes experiment-fill { from { transform: scaleX(0); } }
-  @keyframes remainder-draw { from { opacity: .08; stroke-dashoffset: 26; } }
   @keyframes mask-arrival { from { opacity: 0; } }
 }
 @media (max-width: 690px) {
@@ -93,9 +86,7 @@
   .token-photo-mount { max-width: min(100%, calc(22vh * var(--photo-ratio))); }
   .experiment-spread figure { justify-self: center; }
   .token-photo-mount { margin: 0 auto; }
-  .token-photo figcaption { text-align: center; }
-  .experiment-vectors svg { height: clamp(72px, 15vh, 135px); }
-  .experiment-vectors figcaption { text-align: center; }
+  .token-photo figcaption { justify-content: center; }
   .experiment-bar strong { font-size: 2rem; }
   #stage .experiment-result h3 { margin-bottom: .35em; }
   #stage .experiment-interpretation { margin-top: .5em; }
@@ -104,4 +95,100 @@
   #stage .experiment-spread { padding-block: 14px; gap: 10px; }
   .experiment-columns { gap: 10px; }
   .token-photo-mount { max-width: min(100%, calc(18vh * var(--photo-ratio))); }
+}
+
+/* Long arrows show larger changes inside Qwen. The arrowhead, origin and
+   line weight stay constant as each shaft moves to the common length. */
+#stage .remainder-cut {
+  background: radial-gradient(ellipse at 95% 95%, #cce3e478, transparent 56%), #f1f4ef;
+  gap: clamp(15px, 3.9vh, 56px);
+}
+#stage .remainder-cut .experiment-intro { max-width: 58ch; text-wrap: balance; }
+.remainder-cut .experiment-detail { position: relative; }
+.strength-notes {
+  position: absolute; bottom: 100%; left: 0;
+  width: min(100%, 46rem); max-height: 65vh; overflow-y: auto;
+  padding: 1em 1.4em; background: #fffef9; border: 1px solid var(--experiment-rule);
+  box-shadow: 0 12px 32px #17374d1c;
+}
+#stage .strength-notes p + p { margin-top: .6em; }
+.strength-study {
+  table-layout: fixed; border-collapse: collapse; width: 100%;
+  color: var(--experiment-ink); line-height: 1.08;
+}
+.strength-study th { text-align: left; }
+.strength-study :is(th, td) { padding: 0; border-bottom: 1px solid var(--experiment-rule); }
+.strength-study thead th {
+  padding-bottom: .75em;
+  color: var(--experiment-soft); font-size: clamp(.9rem, 1.55vw, 1.9rem); font-weight: 600;
+}
+.strength-study thead th:first-child { width: 26%; }
+.strength-study thead th:last-child { width: 24%; text-align: right; }
+.strength-study tbody tr { color: var(--experiment-first); }
+.strength-study tbody tr + tr { color: var(--experiment-accent); }
+.strength-study tbody th {
+  font: 700 clamp(1.25rem, 2.45vw, 3rem)/1.1 'Capstone Barlow',sans-serif;
+  letter-spacing: -.025em;
+}
+.strength-study .strength-result { padding-block: clamp(7px, 1.6vh, 22px); text-align: right; }
+.strength-result strong {
+  display: block; font-size: clamp(3rem, min(6.6vw, 11vh), 8rem);
+  letter-spacing: -.06em; font-weight: 700; line-height: 1;
+}
+.strength-plot { position: relative; }
+.strength-track {
+  --stroke: clamp(3px, .4vw, 8px);
+  position: relative; height: 0;
+}
+.strength-track::before {
+  content: ''; position: absolute; height: 1px; left: 0; right: 0; background: var(--experiment-rule);
+}
+.strength-arrow {
+  display: block; width: var(--strength-length); position: relative;
+  height: var(--stroke); transform: translateY(-50%); background: currentColor;
+  transition-property: none;
+}
+.strength-study tbody tr + tr .strength-arrow {
+  background: repeating-linear-gradient(to left, currentColor 0 calc(2.2 * var(--stroke)), transparent calc(2.2 * var(--stroke)) calc(3.6 * var(--stroke)));
+}
+.strength-arrow::before, .strength-arrow::after {
+  content: ''; position: absolute; top: 50%; width: calc(var(--stroke) * 2.5);
+  height: calc(var(--stroke) * 2.5);
+}
+.strength-arrow::before {
+  left: 0; transform: translate(-50%, -50%); background: currentColor; border-radius: 50%;
+}
+.strength-arrow::after {
+  right: 0; border-top: var(--stroke) solid; border-right: var(--stroke) solid;
+  transform: translateY(-50%) rotate(45deg); transform-origin: center;
+}
+.remainder-cut[data-strength="matched"] tbody tr:first-child .strength-plot::after {
+  content: ''; position: absolute; left: var(--strength-length); width: 1px;
+  top: 50%; height: 100%;
+  border-left: 1px dashed #6f8384;
+}
+#stage .strength-takeaway {
+  margin: 0; font-size: clamp(1.1rem, 2.1vw, 2.55rem);
+  font-weight: 600; letter-spacing: -.012em; line-height: 1.18; text-wrap: balance;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .strength-arrow { transition: width .78s cubic-bezier(.2,.72,.2,1); }
+  .strength-plot::after { animation: mask-arrival .25s .45s both; }
+  .strength-result strong { animation: mask-arrival .38s .4s both; }
+}
+@media (max-width: 690px) {
+  #stage .remainder-cut { padding-inline: 5vw; }
+  #stage .remainder-cut .experiment-intro { min-height: 3.81em; }
+  .strength-notes { padding: .8em 1em; }
+  .strength-study thead th { font-size: clamp(.72rem, 3.4vw, 1rem); }
+  .strength-study thead th:first-child, .strength-study thead th:last-child { width: 28%; }
+  .strength-study tbody th { font-size: clamp(.95rem, 4.2vw, 1.6rem); padding-right: .5em; }
+  .strength-result strong { font-size: clamp(2rem, 10vw, 3rem); }
+}
+@media (min-width: 691px) and (max-height: 520px) {
+  #stage .remainder-cut { gap: 8px; padding-block: 8px; }
+  #stage .remainder-cut h2 { font-size: clamp(1.9rem, 8vh, 2.6rem); }
+  #stage .remainder-cut .experiment-intro { max-width: none; font-size: 1rem; }
+  .strength-study .strength-result { padding-block: 4px; }
+  .strength-result strong { font-size: 2.6rem; }
 }

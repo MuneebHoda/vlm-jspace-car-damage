@@ -393,8 +393,8 @@ function renderTeachingVector(fitting) {
   const target = [.8, 1.9];
   const choices = ['dog','lamp'];
   const title = fitting ? 'What can this word explain?' : 'Give a word a direction.';
-  const subtitle = fitting ? 'Fit the arrow to a fresh signal. The gap is the remainder.' :
-    'Follow a word’s output weights backward through the average map.';
+  const subtitle = fitting ? 'The green arrow shows what the word explains. The dashed gap is the remainder.' :
+    'Trace the word back through the average map. The arrow shows where to look inside the model.';
   stage.innerHTML = `<section class="teaching-page teaching-direction">
     <header><p class="teaching-context">${fitting ? 'Reading with J-Space' : 'The word dictionary'}</p><h2>${title}</h2></header>
     <div class="direction-lab"><div class="word-palette"><div class="word-choices" aria-label="Choose a word">

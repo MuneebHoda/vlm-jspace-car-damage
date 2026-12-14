@@ -45,21 +45,33 @@ PYTHONPATH=src MODEL_BACKEND=mock-remote HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 
 For the eight-minute capstone, choose **Present the 8-minute talk** inside Studio,
 or open [the Laboratory presentation](http://127.0.0.1:8769/tabs/jspace-explorer/?exhibit=lab&tour=capstone).
-Let the title fall to reveal the Anthropic paper. Ask “What animal barks?” and
+Open on the untimed team credits. Start the eight-minute clock when you advance
+to the title. Let the title fall to reveal the Anthropic paper, then follow the
+project goals from Discover through Analyze to Control. Ask “What animal barks?” and
 give the room a moment before revealing the illustrated dog, fox, and wolf signals.
 A nudge connects the riddle to the word-direction calculation. Inspect a CarDD
 photograph, compare its reference labels with Qwen’s recorded answer, and follow
 the omitted headlamp through eight readings from the same run. The next cue shows
-medians for a separate validation cohort. After the image-token and remainder experiments,
-teach a small reader with labeled practice examples. Give the audience time to inspect
+medians for a separate validation cohort. After the image-token experiment,
+compare the two changes at their original sizes, then advance to give both the same
+length. Teach a small reader with labeled practice examples. Give the audience time to inspect
 a different car and Qwen’s draft, then reveal the human annotation on that same photo.
 Compare the rule’s recoveries and unannotated additions before returning to the proposed CCC review desk.
 
 Choose **Full screen**. Use **Next**, Right Arrow or Page Down to advance and
 **Previous**, Left Arrow or Page Up to go back. Each cue holds until you advance.
-You can select a phrase or layer on its slide. **Restart** returns to the title.
+You can select a phrase or layer on its slide. **Restart** returns to the team credits.
 **Speaker notes** opens a separate tab with pacing and click cues.
 [Editable speaker notes](tabs/jspace_explorer/static/capstone-notes.md)
+
+<details>
+<summary>Opening illustration and prompt</summary>
+
+The built-in image generator produced the [headlamp illustration](tabs/jspace_explorer/static/cover/headlamp.webp) for the credits. The presentation renders the question and names separately.
+
+> Cinematic automotive editorial photograph for a 16:9 opening still, a tight close-up of a visibly cracked headlamp on a midnight-blue car. Compose the lens on the far right, a fine amber reflection tracing the fractures, cool blue rim light on the hood, deep navy negative space on the left half and bottom third for live credits. Crisp realistic glass, premium studio lighting, no text, logos or people.
+
+</details>
 
 On the presentation computer, Studio reads the optional case records from
 `runs/jspace-studio/presentation-photo.json`, a path ignored by Git. The photos

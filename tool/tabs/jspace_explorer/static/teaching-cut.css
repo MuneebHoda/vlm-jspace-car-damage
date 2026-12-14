@@ -173,7 +173,15 @@
   .nudge-wire .nudge-travel { animation:nudge-forward .95s ease-out both; }
   @keyframes nudge-forward {from{stroke-dashoffset:.18}to{stroke-dashoffset:-.82}}
   .context-strip figure { animation:riddle-question .48s calc(var(--order)*.11s) ease-out both; }
-  .word-arrows > g { animation:wire-light .4s ease-out; }
+  .word-arrows > g {
+    transform-origin: 173px 251px;
+    animation: draw-direction .52s cubic-bezier(.23,.74,.31,1) both;
+  }
+  .word-arrows > g:nth-child(2) { animation-delay: .38s; }
+  .word-arrows > g:nth-child(3) { animation: wire-light .4s .9s both; }
+  .word-arrows > text { animation: wire-light .28s .42s both; }
+  .word-arrows > text:nth-child(4) { animation-delay: .76s; }
+  @keyframes draw-direction { from { transform: scale(0); } to { transform: scale(1); } }
 }
 @media (max-width:700px) {
   #stage .teaching-page { gap:20px; }
