@@ -6,6 +6,7 @@ const stage = $("stage");
 const inspector = $("inspector");
 const studio = $("studio");
 const params = new URLSearchParams(location.search);
+const talkMode = params.get("exhibit") === "lab" && params.get("tour") === "capstone";
 const dualExhibit = ["1", "lab", "vehicle"].includes(params.get("exhibit"));
 let destination = ['lab','vehicle'].includes(params.get('exhibit')) ? params.get('exhibit') : 'landing';
 const showcaseMode = dualExhibit || params.get("showcase") === "1";
@@ -36,6 +37,7 @@ const labMs = {9:9000,10:15000,11:12000,12:14000,13:18000};
 let exhibitMode = "quick";
 let sequence = exhibition ? exhibitSequences.quick : showcaseMode ? [0, 3, 1, 2, 4, 6, 7, 8] : [0, 1, 2, 3, 4, 5];
 if (dualExhibit) sequence = destinationTracks[destination] ?? [];
+if (talkMode) sequence = capstoneCues.map((_, index) => index);
 const guidedMs = [20000, 22000, 21000, 23000, 26000, 11000, 22000, 31000, 15000];
 const idleMs = 15000;
 const conditions = {
@@ -410,8 +412,10 @@ function maskScene() {
       <input type="range" id="mask-level" min="0" max="100" step="1" value="${state.mask}">
     </div><div class="line-block" id="mask-readout" aria-live="polite"></div></div>
     ${showcaseMode ? `<p class="fine">Illustrated mask positions are schematic. The published chart values are measured; the slider does not simulate an inference.</p>
-    ${exhibition ? button("challenge-jump", "mask", "Predict the effect of masking") : ""}
-    <div class="action-row">${button("scene", 1, "Look inside Qwen", {style: "primary", symbol: "arrow"})}</div>` : ""}`;
+    ${dualExhibit && destination === 'vehicle'
+      ? labNext(6, "Compare the two parts of the signal")
+      : `${exhibition ? button("challenge-jump", "mask", "Predict the effect of masking") : ""}
+        <div class="action-row">${button("scene", 1, "Look inside Qwen", {style: "primary", symbol: "arrow"})}</div>`}` : ""}`;
   renderMask();
 }
 
@@ -663,7 +667,11 @@ function setDestination(name, push = true) {
   stage.focus({preventScroll:true});
 }
 
-function render(animate = false) {
+function render(animate = false, forward = false) {
+  if (talkMode) {
+    renderCapstoneCue(state.scene, forward);
+    return;
+  }
   const focus = document.activeElement?.id;
   clearTimeout(stepTimer);
   stage.dataset.scene = state.scene;
@@ -745,8 +753,9 @@ function go(scene, guided = false) {
     if (scene === 4) selectCase("svd-gap");
     if (scene === 5) selectCase("collateral");
   }
+  const forward = scene > state.scene;
   state.scene = scene;
-  render(true);
+  render(true, forward);
   if (exhibition) { stage.scrollTop = 0; inspector.scrollTop = 0; }
   if (guided && state.playing) guideScene();
 }
@@ -813,6 +822,7 @@ function guideScene() {
 }
 
 function move(direction, guided = false) {
+  if (talkMode && !acceptCapstoneMove(direction)) return;
   go(sequence[sequence.indexOf(state.scene) + direction], guided);
 }
 
@@ -835,7 +845,9 @@ function schedule() {
 function presenting(present) {
   state.presenting = present;
   studio.toggleAttribute("data-presenting", present);
-  $("present").querySelector("span").textContent = present ? "Exit presentation" : "Presentation mode";
+  $("present").querySelector("span").textContent = talkMode
+    ? (present ? "Exit full screen" : "Full screen")
+    : (present ? "Exit presentation" : "Presentation mode");
   playbackStatus();
 }
 
@@ -865,6 +877,12 @@ function play() {
 
 function reset(keepIdle = false) {
   pause();
+  if (talkMode) {
+    state.scene = 0;
+    render();
+    stage.focus({preventScroll: true});
+    return;
+  }
   clearTimeout(searchTimer);
   tokenRequest?.abort();
   clearTimeout(doorwayTimer);
@@ -879,6 +897,15 @@ function reset(keepIdle = false) {
 }
 
 studio.addEventListener("click", (event) => {
+  if (talkMode) {
+    if (event.detail === 1 && event.target.closest(".workbench-grid") &&
+        !event.target.closest("details, button, a, input, label, select, textarea, [role=slider]") &&
+        !window.getSelection()?.toString()) {
+      move(1);
+      stage.focus({preventScroll: true});
+    }
+    return;
+  }
   const door = event.target.closest('a[data-destination]');
   if (dualExhibit && door && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
     event.preventDefault();
@@ -1010,7 +1037,7 @@ $("home").addEventListener("click", () => {
 });
 $("idle").addEventListener("click", () => reset(!state.idle));
 window.addEventListener('popstate', () => {
-  if (!dualExhibit) return;
+  if (!dualExhibit || talkMode) return;
   const name = new URLSearchParams(location.search).get('exhibit');
   setDestination(['lab','vehicle'].includes(name) ? name : 'landing', false);
 });
@@ -1033,6 +1060,7 @@ $("present").addEventListener("click", async () => {
     stage.querySelector(".attract")?.setAttribute("data-motion", "playing");
   }
   try { await studio.requestFullscreen?.(); } catch { /* The fixed layout also works in an embed. */ }
+  if (talkMode) stage.focus({preventScroll: true});
 });
 document.addEventListener("fullscreenchange", () => {
   if (document.fullscreenElement !== studio) { pause(); presenting(false); }
@@ -1041,7 +1069,10 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) pause();
 });
 document.addEventListener("keydown", (event) => {
-  if (!state.presenting || event.target.closest("input, select, textarea, [contenteditable]")) return;
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+      event.target.closest("input, select, textarea, [contenteditable]")) return;
+  if (talkMode && handleCapstoneKey(event)) return;
+  if (!state.presenting) return;
   if (event.key === "Escape" && document.fullscreenElement !== studio) {
     pause();
     presenting(false);
@@ -1057,6 +1088,10 @@ async function init() {
     const response = await fetch(showcaseMode ? "api/evidence?mode=showcase" : "api/evidence");
     if (!response.ok) throw Error("Evidence request failed");
     data = await response.json();
+    if (talkMode) {
+      initCapstone();
+      return;
+    }
     renderNavigation();
     $("case-picker").innerHTML = data.cases.length ? data.cases.map((entry) =>
       `<option value="${escape(entry.id)}">${escape(entry.title)}</option>`).join("")

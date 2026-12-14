@@ -1,6 +1,5 @@
 /* Field instruments: eight focused diagrams, two physical math exhibits, one mission. */
-#studio[data-destination=lab] .scene-nav { grid-template-columns: repeat(7,minmax(0,1fr)) !important; }
-#studio[data-destination=vehicle] .scene-nav { grid-template-columns: repeat(10,minmax(0,1fr)) !important; }
+#studio:is([data-destination=lab], [data-destination=vehicle]) .scene-nav { grid-template-columns: repeat(7,minmax(0,1fr)) !important; }
 .xray-label { display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap; padding:9px 0; border-top:1px solid #385068; }
 .xray-label span { color:#ffba8e; font:650 .77rem var(--studio-mono); text-transform:uppercase; }
 .xray-label p { margin:0; color:#baccdf; font-size:.85rem; }
@@ -18,6 +17,11 @@
 .xray-plane path { fill:#3c6f9859; stroke:#5f8eb7; stroke-width:1.5; }
 .xray-plane.plane-active path { fill:#e6764080; stroke:#ffd2b5; stroke-width:2.5; }
 .xray-plane.plane-active text { fill:#ffc9a4; }
+.xray-layer-reading { margin:0 clamp(14px,2vw,28px) 18px; border-top:1px solid #385068; padding-top:10px; }
+.xray-layer-reading > strong { color:#ffb889; }
+.xray-layer-reading p { margin:5px 0 10px; color:#e4edf6; }
+.xray-layer-reading summary { color:#b9cfe1; cursor:pointer; }
+
 .state-art { display:flex; flex-direction:column; justify-content:center; padding:16px; }
 .state-header { display:flex; align-items:center; flex-wrap:wrap; gap:12px; font-family:var(--studio-mono); }
 .state-header span { color:#a3bed9; font-size:.78rem; }

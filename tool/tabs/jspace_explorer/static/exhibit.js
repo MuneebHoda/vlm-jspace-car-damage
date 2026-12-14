@@ -17,6 +17,8 @@ const labTitle = (number, title, subtitle = '') => `${eyebrow(number)}<h2>${titl
 const labRange = (id, text, v, min, max, step) => `<div class="lab-range"><label for="${id}">${text}</label><output id="out-${id}" for="${id}">${val(v)}</output><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-lab-range></div>`;
 const labNext = (id, text) => `<div class="action-row">${button('scene', id, text, {style: 'primary', symbol: 'arrow'})}</div>`;
 
+const labBrainArtwork = `<path d="M335 132c-39-12-45 45-14 51-5 27 44 37 58 17 18 16 57 7 55-21 36-6 22-57-8-50 0-25-45-33-55-12-10-26-44-14-36 15Z"/><path d="M371 117v79m-36-64 23 17-26 19 23 17m71-56-26 16 22 22-26 19"/>`;
+
 function exhibitEntry() {
   stage.innerHTML = `<div class="attract" data-motion="${exhibitMotionPaused ? 'paused' : 'playing'}">
     <div class="attract-brand">CCC <span>×</span> UIUC <span> / </span> CAPSTONE EXHIBITION</div>
@@ -26,7 +28,7 @@ function exhibitEntry() {
         <radialGradient id="exhibit-light"><stop stop-color="#476c9d" stop-opacity=".32"/><stop offset="1" stop-color="#476c9d" stop-opacity="0"/></radialGradient></defs>
         <rect width="760" height="320" fill="url(#exhibit-dot)"/><ellipse cx="385" cy="151" rx="360" ry="130" fill="url(#exhibit-light)"/>
         ${[0,1,2,3,4,5,6].map(i => `<path class="attract-pane" d="M${241+i*38} 102l73 -48v160l-73 48z" style="--i:${i}"/>`).join('')}
-        <g class="attract-brain"><path d="M335 132c-39-12-45 45-14 51-5 27 44 37 58 17 18 16 57 7 55-21 36-6 22-57-8-50 0-25-45-33-55-12-10-26-44-14-36 15Z"/><path d="M371 117v79m-36-64 23 17-26 19 23 17m71-56-26 16 22 22-26 19"/></g>
+        <g class="attract-brain">${labBrainArtwork}</g>
         <g class="attract-wires">${['M83 151C201 151 250 121 376 121S561 107 686 79','M83 151C223 151 258 156 376 156S555 156 686 156','M83 151C206 151 258 185 376 185S561 198 686 234'].map((d,i) => `<path class="wire-base" d="${d}"/><path class="exhibit-signal signal-${i}" pathLength="100" d="${d}"/>`).join('')}</g>
         <g class="attract-words"><text x="655" y="68">dog</text><text x="662" y="145">fox</text><text x="658" y="225">cat</text></g>
         <g class="attract-reference"><path d="M299 228h190M378 64v170M378 202l84-97"/><circle cx="462" cy="105" r="5"/><text x="472" y="105">reference direction</text></g>
@@ -44,7 +46,11 @@ function exhibitEntry() {
     <p class="fine">Animated schematic, not a model trace. Research scenes use saved measurements.</p>`;
 }
 
-function riddleScene() {
+function riddleScene(cue) {
+  if (cue === 'riddle' || cue === 'dog' || cue === 'bridge') {
+    renderTeachingRiddle(cue);
+    return;
+  }
   const answers = ['dog', 'fox', 'cat'];
   stage.innerHTML = `<div class="scene-body lab-night">${labTitle('01 / Teaching model · no inference','What animal barks?','The paths show a tiny teaching model, not Qwen. Try a word, then compare output scores with the two internal coordinates.')}
     <div class="riddle-display" id="riddle-display"></div></div>`;
@@ -68,7 +74,11 @@ function matrixTable(matrix, interactive = false) {
   return `<table class="lab-matrix" aria-label="Jacobian, output rows and input columns"><thead><tr><th scope="col">J</th><th scope="col">h₁</th><th scope="col">h₂</th></tr></thead><tbody>${matrix.map((row,i) => `<tr><th scope="row">z${i ? '₂' : '₁'}</th>${row.map((v,j) => `<td class="${interactive && (lab.column === j || lab.row === i) ? 'related' : ''}">${interactive ? `<button type="button" id="matrix-${i}-${j}" data-action="lab-cell" data-value="${i}${j}" aria-pressed="${lab.row === i && lab.column === j}" aria-label="Output ${i+1}, input ${j+1}: ${val(v)}">${val(v)}</button>` : val(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
-function jacobianScene() {
+function jacobianScene(cue) {
+  if (cue === 'nudge' || cue === 'average') {
+    renderTeachingJacobian(cue);
+    return;
+  }
   stage.innerHTML = `<div class="scene-body lab-paper">${labTitle('02 / Live mathematics · 2D teaching model','A small change travels.','A Jacobian is a table of local sensitivities: what changes downstream when you nudge one number upstream?')}
     <div id="jac-visual"></div><div id="jac-context"></div></div>`;
   inspector.innerHTML = `${eyebrow('Perturb one coordinate')}<h2>Move a number.</h2>
@@ -101,7 +111,11 @@ function updateJacobian() {
   if (focus?.startsWith('matrix-')) $(focus)?.focus({preventScroll:true});
 }
 
-function directionScene() {
+function directionScene(cue) {
+  if (cue === 'direction') {
+    renderTeachingVector(false);
+    return;
+  }
   const row = labWords[lab.word], mean = JSpaceMath.meanJacobian(labContexts,lab.curved), d = JSpaceMath.direction(row,labGain,mean);
   const col = lab.productColumn;
   const breakdown = !dualExhibit || !lab.built ? '' : `<section class="transport-work" aria-label="Coordinate products">
@@ -127,7 +141,11 @@ function directionScene() {
     ${labNext(2,'Search the measured dictionary')}`;
 }
 
-function vectorsScene() {
+function vectorsScene(cue) {
+  if (cue === 'fit') {
+    renderTeachingVector(true);
+    return;
+  }
   const names = dualExhibit ? [...labNames,'dog'] : labNames;
   stage.innerHTML = `<div class="scene-body lab-paper vector-lab">${labTitle('04 / Sparse reconstruction · 2D teaching model','What did the dictionary miss?','Build an activation from a few word-linked directions. The red arrow is what remains unexplained.')}
     <div id="vector-plot"></div><div id="vector-stats"></div></div>`;
@@ -142,6 +160,20 @@ function vectorsScene() {
     <p class="fine">Auto-fit minimizes L2 residual over every support of size ≤ K with signed least squares. More directions can improve this toy fit without improving model behavior.</p>
     ${dualExhibit ? labNext(16,'Try the dictionary experiments') : ''}${labNext(2,'Explore measured token directions')}`;
   updateVectors();
+}
+
+function labVectorArrow(toScreen, from, to, color, weight, dash = '') {
+  const [x, y] = toScreen(from);
+  const [endX, endY] = toScreen(to);
+  if (Math.hypot(endX - x, endY - y) < .5) {
+    return `<circle cx="${endX}" cy="${endY}" r="3" fill="${color}"/>`;
+  }
+  const angle = Math.atan2(endY - y, endX - x);
+  const head = offset => `${endX - 9 * Math.cos(angle + offset)} ${endY - 9 * Math.sin(angle + offset)}`;
+  return `<g fill="none" stroke="${color}" stroke-width="${weight}">
+    <path d="M${x} ${y} L${endX} ${endY}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>
+    <path d="M${head(-.46)} L${endX} ${endY} L${head(.46)}"/>
+  </g>`;
 }
 
 function updateVectors() {
@@ -161,11 +193,7 @@ function updateVectors() {
   const extent = Math.max(1.95, JSpaceMath.norm(target)*1.08, ...cumulative.map(v=>JSpaceMath.norm(v)*1.08));
   const pt = ([x,y]) => [310+(x*c-y*s)*142/extent,160-(x*s+y*c)*142/extent];
   const origin = [0,0];
-  const arrow = (from,to,color,weight,dash='') => {
-    const [x,y]=pt(from),[u,v]=pt(to), a=Math.atan2(v-y,u-x), len=Math.hypot(u-x,v-y);
-    if (len < .5) return `<circle cx="${u}" cy="${v}" r="3" fill="${color}"/>`;
-    return `<path d="M${x} ${y}L${u} ${v}" stroke="${color}" stroke-width="${weight}" ${dash ? `stroke-dasharray="${dash}"` : ''}/><path d="M${u} ${v}l${-9*Math.cos(a-.46)} ${-9*Math.sin(a-.46)}m${9*Math.cos(a-.46)} ${9*Math.sin(a-.46)}l${-9*Math.cos(a+.46)} ${-9*Math.sin(a+.46)}" fill="none" stroke="${color}" stroke-width="${weight}"/>`;
-  };
+  const arrow = (...args) => labVectorArrow(pt, ...args);
   let sum = origin;
   const color = i => labColors[i] ?? '#6b5691';
   const adds = atoms.map((a,i) => { const next=sum.map((v,j)=>v+coeff[i]*a[j]); const line=arrow(sum,next,color(i),2,'4 3'); sum=next; return line; });
@@ -227,4 +255,178 @@ function labInput(input) {
   if (input.id === 'lab-turn') { lab.turn=v; updateVectors(); }
   if (input.id === 'lab-k') { lab.k=v; updateVectors(); }
   return true;
+}
+
+// The capstone player's manual cues reuse the four Laboratory scenes. Their
+// teaching inputs are fixed so revisiting a cue reproduces its diagram.
+function renderTalkTeaching(cue) {
+  inspector.replaceChildren();
+  if (cue === 'riddle') {
+    teachingWord = 'dog';
+    teachingWordChosen = false;
+  }
+  if (cue === 'riddle' || cue === 'dog' || cue === 'bridge') riddleScene(cue);
+  if (cue === 'nudge' || cue === 'average') jacobianScene(cue);
+  if (cue === 'direction') directionScene(cue);
+  if (cue === 'fit') vectorsScene(cue);
+}
+
+function renderTeachingRiddle(cue) {
+  let frame = stage.querySelector('.riddle-film');
+  if (!frame) {
+    stage.innerHTML = `<section class="riddle-film" aria-label="The barking riddle">
+      <div class="riddle-atmosphere" aria-hidden="true"></div>
+      <img class="riddle-portrait" src="static/teaching/riddle-brain.webp" alt="Blue brain illustration from the capstone presentation">
+      <svg class="riddle-ribbons" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+        <path class="riddle-echo" pathLength="1" d="M724 276C597 253 594 300 497 316S377 347 299 349"/>
+        <path class="riddle-echo" pathLength="1" d="M724 276C598 269 609 326 514 347S395 357 299 376"/>
+        <path class="riddle-filament" pathLength="1" d="M724 276C608 233 576 235 503 244S348 265 290 245"/>
+      </svg>
+      <div class="riddle-prompt"><h2>What animal<br><em>barks?</em></h2><p>Hold your answer for a moment.</p></div>
+      <div class="riddle-reveal" inert>
+        <p class="riddle-caption">Illustrated word signals</p>
+        <h2>dog<span>.</span></h2><p class="riddle-strength">Stronger signal</p>
+        <div class="riddle-alternatives">
+          <span>fox</span><span>wolf</span><small>Weaker signals</small>
+        </div>
+      </div>
+      <div class="riddle-bridge" inert>
+        <header><h2>Why did <em>dog</em> stand out?</h2>
+          <p>Change an earlier signal. Watch what happens to the word’s score.</p></header>
+        <div class="bridge-connection" role="img" aria-label="A schematic connects one adjustable early signal to a later score for the word dog.">
+          <div class="bridge-input"><span>Earlier signal</span><i aria-hidden="true"></i></div>
+          <svg class="bridge-filament" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 48C115 48 174 73 251 44S338 21 399 21"/>
+            <path class="bridge-pulse" pathLength="1" d="M0 48C115 48 174 73 251 44S338 21 399 21"/>
+          </svg>
+          <div class="bridge-readout"><span>Word score</span><b>dog</b></div>
+        </div>
+      </div>
+    </section>`;
+    frame = stage.firstElementChild;
+  }
+  frame.dataset.frame = cue;
+  frame.querySelector('.riddle-prompt').inert = cue !== 'riddle';
+  frame.querySelector('.riddle-reveal').inert = cue !== 'dog';
+  frame.querySelector('.riddle-bridge').inert = cue !== 'bridge';
+}
+
+function renderTeachingJacobian(cue) {
+  if (cue === 'nudge') {
+    const fromRiddle = stage.querySelector('.riddle-film[data-frame="bridge"]');
+    stage.innerHTML = `<section class="teaching-page teaching-nudge${fromRiddle ? ' nudge-match' : ''}">
+      <header><p class="teaching-context">Inside a teaching model</p><h2>Give one signal a nudge.</h2></header>
+      <div class="nudge-instrument">
+        <div class="nudge-value"><span>Earlier signal</span>
+          <div class="nudge-control"><label for="talk-nudge">Try a nudge</label>
+            <input id="talk-nudge" type="range" min="0" max=".65" step=".01" value=".4">
+            <div class="nudge-limits" aria-hidden="true"><span>None</span><span>Larger</span></div>
+          </div></div>
+        <svg class="nudge-wire" viewBox="0 0 240 80" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M1 23C98 23 128 56 239 56"/><path class="nudge-travel" pathLength="1" d="M1 23C98 23 128 56 239 56"/></svg>
+        <div class="nudge-value"><span>Later response</span><strong id="nudge-after"></strong><small>below its starting value</small></div>
+      </div>
+      <p class="teaching-takeaway">The <b>Jacobian</b> records how strongly the later signals respond.</p>
+    </section>`;
+    const slider = stage.querySelector('#talk-nudge');
+    // A label click in Safari activates the range without moving keyboard focus.
+    slider.addEventListener('click', () => slider.focus({preventScroll: true}));
+    const after = stage.querySelector('#nudge-after');
+    function update() {
+      const step = Number(slider.value);
+      const measured = JSpaceMath.perturb(labContexts[1], true, 0, step);
+      const drop = (measured.before[1] - measured.after[1]) / measured.before[1];
+      after.textContent = percent(drop, 0);
+      slider.style.setProperty('--nudge-position', percent(step / Number(slider.max), 2));
+      slider.setAttribute('aria-valuetext', step === 0 ? 'No nudge. Response at its starting value.' :
+        `Later response ${after.textContent} below its starting value.`);
+    }
+    slider.addEventListener('input', update);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      update();
+      return;
+    }
+    let animation;
+    const start = performance.now();
+    function nudge(now) {
+      if (!slider.isConnected) return;
+      const progress = Math.min(1, (now - start) / 900);
+      slider.value = String(.4 * (1 - (1 - progress) ** 3));
+      update();
+      if (progress < 1) animation = requestAnimationFrame(nudge);
+    }
+    slider.addEventListener('input', () => cancelAnimationFrame(animation), {once: true});
+    slider.addEventListener('pointerdown', () => cancelAnimationFrame(animation), {once: true});
+    nudge(start);
+    return;
+  }
+  const matrices = labContexts.map(point => JSpaceMath.jacobian(point, true));
+  const mean = JSpaceMath.meanJacobian(labContexts, true);
+  const maps = [...matrices, mean];
+  const sentences = ['The <b>dog</b> barked.', 'A guide <b>dog</b> helped.', 'The <b>dog</b> chased a ball.'];
+  const scale = Math.max(...maps.flat(2).map(Math.abs));
+  function heatMap(matrix) {
+    const squares = matrix.flatMap((row, r) => row.map((value, c) => {
+      const x = 3 + 50*c, y = 3 + 50*r;
+      return `<rect x="${x}" y="${y}" width="44" height="44" rx="3" fill="${value < 0 ? '#b95737' : '#176d81'}" fill-opacity="${.19 + .76 * Math.abs(value) / scale}"/>
+        ${r === 1 && c === 0 ? `<rect x="${x}" y="${y}" width="44" height="44" rx="3" fill="none" stroke="#162f45" stroke-width="3"/>` : ''}`;
+    })).join('');
+    return `<svg viewBox="0 0 100 100" role="img" aria-label="Outlined connection has sensitivity ${val(matrix[1][0])}">${squares}</svg>`;
+  }
+  const diagrams = matrices.map((matrix,i) => `<figure style="--order:${i}"><figcaption>${sentences[i]}</figcaption>${heatMap(matrix)}</figure>`).join('');
+  stage.innerHTML = `<section class="teaching-page teaching-average">
+    <header><p class="teaching-context">Illustrated contexts · teaching model</p><h2>One word, many contexts.</h2></header>
+    <div class="context-strip">${diagrams}<span class="context-merge" aria-hidden="true">→</span>
+      <figure class="context-result" style="--order:3"><figcaption>Average map</figcaption>${heatMap(mean)}</figure>
+    </div>
+    <p class="teaching-takeaway">Average the same connection across examples. The outline follows the one we nudged.</p>
+    <details class="teaching-calculation"><summary>See calculation</summary>
+      <p>The sentences illustrate contexts. The colored maps are computed in the two-dimensional teaching model. Each row is a later value, each column an earlier one.</p>
+      <div class="teaching-exact-maps">${maps.map((matrix,i) => `<figure><figcaption>${i<3 ? 'Example '+(i+1):'Average'}</figcaption>${matrixTable(matrix)}</figure>`).join('')}</div>
+    </details></section>`;
+}
+
+let teachingWord = 'dog';
+let teachingWordChosen = false;
+function renderTeachingVector(fitting) {
+  const mean = JSpaceMath.meanJacobian(labContexts, true);
+  const target = [.8, 1.9];
+  const choices = ['dog','lamp'];
+  const title = fitting ? 'What can this word explain?' : 'Give a word a direction.';
+  const subtitle = fitting ? 'Fit the arrow to a fresh signal. The gap is the remainder.' :
+    'Follow a word’s output weights backward through the average map.';
+  stage.innerHTML = `<section class="teaching-page teaching-direction">
+    <header><p class="teaching-context">${fitting ? 'Reading with J-Space' : 'The word dictionary'}</p><h2>${title}</h2></header>
+    <div class="direction-lab"><div class="word-palette"><div class="word-choices" aria-label="Choose a word">
+      ${choices.map(word => `<button type="button" data-teaching-word="${word}">${word}</button>`).join('')}</div>
+      <p>${subtitle}</p><div class="fit-key" ${fitting ? '' : 'hidden'}><span>Captured signal</span><span>Word-linked fit</span><span>Remainder</span></div></div>
+      <svg class="direction-plane" viewBox="0 0 500 280" role="img" aria-label="Word direction shown on an illustrative two-dimensional plane">
+        <defs><pattern id="word-plane-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#cedbdb" stroke-width=".8"/></pattern></defs>
+        <rect x="0" y="0" width="500" height="280" fill="url(#word-plane-grid)"/>
+        <path d="M13 251H489M173 267V9" fill="none" stroke="#91a6ad"/>
+        <g class="word-arrows"></g><circle cx="173" cy="251" r="4" fill="#17374d"/>
+      </svg></div></section>`;
+  const graph = stage.querySelector('.word-arrows');
+  const buttons = stage.querySelectorAll('[data-teaching-word]');
+  function setWord(word) {
+    teachingWord = word;
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.teachingWord === word)));
+    const unit = JSpaceMath.direction(labWords[word], labGain, mean).unit;
+    const weight = Math.max(0, JSpaceMath.dot(target, unit));
+    const fit = JSpaceMath.reconstruct(target, [unit], [weight]);
+    const point = ([x,y]) => [173 + x*113, 251 - y*113];
+    const arrow = (from,to,color,width,dash) => labVectorArrow(point,from,to,color,width,dash);
+    const endpoint = fitting ? fit.approx : unit;
+    const [x,y] = point(endpoint);
+    graph.innerHTML = `${fitting ? arrow([0,0],target,'#17374d',3) : ''}
+      ${arrow([0,0],endpoint,'#087f78',4)}
+      ${fitting ? arrow(endpoint,target,'#b24e30',3,'7 6') : ''}
+      <text class="vector-word-label" x="${x+12}" y="${y+17}">${word}</text>`;
+    graph.parentElement.setAttribute('aria-label', fitting ? `The ${word} fit, captured signal, and remaining gap.` : `The output for ${word} gives an earlier-layer direction.`);
+  }
+  buttons.forEach(b => b.addEventListener('click', () => {
+    teachingWordChosen = true;
+    setWord(b.dataset.teachingWord);
+  }));
+  setWord(teachingWordChosen ? teachingWord : (fitting ? 'lamp' : 'dog'));
 }

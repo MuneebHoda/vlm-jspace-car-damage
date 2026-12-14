@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, Query
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi.responses import FileResponse, JSONResponse, Response
 
 from tool.tabs import TabSpec
 
@@ -14,6 +14,18 @@ router = APIRouter()
 @router.get("/", response_class=FileResponse)
 def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html", media_type="text/html")
+
+
+@router.get("/api/presentation-photo", response_model=None)
+def presentation_photo(request: Request) -> Response:
+    """Optional deck photograph for a presentation on the same computer."""
+    loopback = {"127.0.0.1", "::1", "localhost"}
+    path = ROOT / "runs/jspace-studio/presentation-photo.json"
+    headers = {"Cache-Control": "private, no-store"}
+    if (request.client and request.client.host in loopback
+            and request.url.hostname in loopback and path.is_file()):
+        return FileResponse(path, media_type="application/json", headers=headers)
+    return JSONResponse(None, headers=headers)
 
 
 @router.get("/api/evidence")

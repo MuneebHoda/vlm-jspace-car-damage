@@ -99,6 +99,14 @@ def published() -> dict[str, Any]:
 
 @cache
 def showcase() -> dict[str, Any]:
+    token_scope = read_json(RESULTS / "experiment-a3-v1-a100/aggregate.json")
+    token_recoveries = {
+        row["scope"]: row["restored_pairs"] for row in token_scope["table"]
+        if row["scope"] in {"image", "non_image"}
+    }
+    regional = read_json(RESULTS / "experiment-a5-v1-h100/aggregate.json")
+    region_rows = {row["scope"]: row for row in regional["table"]
+                   if row["condition"] in {"P:0:lamp_region", "P:0:non_lamp"}}
     remainder = read_json(A10_SOURCE / "remainder-aggregate.json")
     rows = {(row["stratum"], row["condition"]): row for row in remainder["tables"]
             if row["class"] == "all"}
@@ -118,6 +126,18 @@ def showcase() -> dict[str, Any]:
     mask = read_json(RESULTS / "h100-followup-2026-10-02/region-reporting-cohort-audit.json")["cohorts"][
         "matched_validation_134"]["target_minus_control_averaged_fills_and_prompts"]
     return {
+        "a3": {
+            "photos": token_scope["cohort"]["original_images"],
+            "eligible": token_scope["cohort"]["eligible_pairs"],
+            "recovered": token_recoveries,
+        },
+        "a5": {
+            "photos": regional["cohort"]["original_images"],
+            "eligible": regional["cohort"]["eligible_pairs"],
+            "lamp": region_rows["lamp_region"]["restored_pairs"],
+            "outside": region_rows["non_lamp"]["restored_pairs"],
+            "fraction": region_rows["lamp_region"]["copied_visual_token_fraction"]["mean"],
+        },
         "mask_matched": {"n_images": mask["n_images"], "delta": mask["mean"], "interval": mask["ci95"]},
         "a10": {
             "photos": remainder["primary"]["photos"],

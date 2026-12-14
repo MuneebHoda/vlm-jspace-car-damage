@@ -1,0 +1,107 @@
+/* The interventions share a composition: the physical operation and its recorded result. */
+#stage .experiment-spread {
+  --experiment-ink: #19374d;
+  --experiment-soft: #465e66;
+  --experiment-accent: #934522;
+  --experiment-rule: #c9d0c9;
+  --experiment-first: #207568;
+  --experiment-second: #b25c32;
+  display: grid; align-content: center; gap: clamp(12px, 2.6vh, 34px);
+  min-height: 100%; box-sizing: border-box; color: var(--experiment-ink);
+  padding: clamp(20px, 4.1vh, 62px) clamp(26px, 5.4vw, 110px);
+  background: #f3f1e9; font-family: 'Capstone Barlow', system-ui, sans-serif;
+}
+#stage .image-token-cut {
+  --experiment-ink: #f2f4ee;
+  --experiment-soft: #cad8dd;
+  --experiment-accent: #ffc083;
+  --experiment-rule: #4f6776;
+  --experiment-first: #ffbb78;
+  --experiment-second: #88b5c7;
+  background: linear-gradient(112deg, #112a3d, #101e2c 80%);
+}
+#stage .experiment-kicker {
+  margin: 0 0 .65em; color: var(--experiment-accent);
+  font: 700 clamp(.8rem, 1.05vw, 1.25rem)/1.15 'Capstone Barlow', sans-serif;
+  letter-spacing: .12em; text-transform: uppercase;
+}
+#stage .experiment-spread h2 {
+  margin: 0; font: 700 clamp(2.55rem, 4.8vw, 6rem)/1 'Capstone Barlow', sans-serif;
+  color: inherit; letter-spacing: -.045em; text-wrap: balance;
+}
+#stage .experiment-intro {
+  margin: .45em 0 0; max-width: 62ch; color: var(--experiment-soft);
+  font-size: clamp(1.08rem, 1.75vw, 2rem); line-height: 1.27;
+}
+.experiment-columns { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(28px, 5.5vw, 110px); }
+.experiment-spread figure { margin: 0; }
+.experiment-spread figcaption { color: var(--experiment-soft); font-size: clamp(.84rem, 1.25vw, 1.45rem); margin-top: .6em; }
+.token-photo-mount { width: 100%; max-width: calc(35vh * var(--photo-ratio)); position: relative; aspect-ratio: var(--photo-ratio); }
+.token-photo-mount img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.token-photo-mount::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background-image: linear-gradient(to right, #d9faf5b0 1px, transparent 1px),
+    linear-gradient(to bottom, #d9faf5b0 1px, transparent 1px);
+  background-size: 8.333% 12.5%;
+}
+.token-photo-mount.token-reference::after { opacity: 1; }
+.token-cover { position: absolute; background: #78838a; outline: 2px solid #ffc083; }
+.token-cover[hidden] { display: none; }
+.experiment-switch { width: fit-content; max-width: 100%; display: inline-flex; border: 1px solid var(--experiment-rule); border-radius: .4rem; padding: 2px; }
+.experiment-switch button {
+  border: 0; padding: .35em .75em; border-radius: .24rem; background: transparent;
+  color: var(--experiment-soft); cursor: pointer; font: 600 clamp(.85rem, 1.25vw, 1.5rem)/1.2 'Capstone Barlow',sans-serif;
+}
+.experiment-switch button[aria-pressed=true] { background: var(--experiment-ink); color: #f3f1e9; }
+.image-token-cut .experiment-switch button[aria-pressed=true] { color: #152b3c; }
+.experiment-switch button:focus-visible, .experiment-detail summary:focus-visible { outline: 3px solid var(--experiment-accent); outline-offset: 3px; }
+#stage .experiment-result h3 { margin: 0 0 .65em; color: inherit; font: 700 clamp(1.2rem, 2.18vw, 2.65rem)/1.1 'Capstone Barlow', sans-serif; letter-spacing: -.02em; text-wrap: balance; }
+.experiment-bar { margin-bottom: clamp(6px, 1.1vh, 14px); }
+.experiment-bar > div { display: flex; align-items: baseline; justify-content: space-between; gap: .65em; }
+.experiment-bar span { font-size: clamp(1rem, 1.65vw, 2rem); font-weight: 600; }
+.experiment-bar strong { color: var(--experiment-first); font: 700 clamp(2.15rem, 3.9vw, 4.8rem)/1.02 'Capstone Barlow', sans-serif; letter-spacing: -.045em; }
+.experiment-bar i { display: block; height: clamp(5px, .9vh, 11px); margin-top: .23em; background: var(--experiment-rule); }
+.experiment-bar b { display: block; height: 100%; width: var(--extent); background: var(--experiment-first); }
+.experiment-bar + .experiment-bar strong { color: var(--experiment-second); }
+.experiment-bar + .experiment-bar b { background: var(--experiment-second); }
+#stage .experiment-interpretation { max-width: 46ch; margin: .75em 0 0; color: var(--experiment-soft); font-size: clamp(1rem, 1.55vw, 1.85rem); line-height: 1.28; }
+.experiment-vectors svg { display: block; width: 100%; max-height: 33vh; }
+.experiment-vectors text { font: 600 18px 'Capstone Barlow', sans-serif; }
+.exp-full { stroke: #19374d; stroke-width: 3; }
+.exp-fit { stroke: #207568; stroke-width: 5; }
+.exp-gap, .exp-gap-tip { stroke: #b25c32; stroke-width: 4; }
+.exp-gap { stroke-dasharray: 7 7; }
+.remainder-outcomes { margin-top: .6em; }
+.experiment-detail { border-top: 1px solid var(--experiment-rule); width: 100%; }
+.experiment-detail summary { cursor: pointer; width: fit-content; padding-block: .4em; color: var(--experiment-soft); font-size: clamp(.84rem, 1.15vw, 1.35rem); }
+#stage .experiment-detail p { margin: .2em 0; max-width: 95ch; font-size: clamp(.95rem, 1.15vw, 1.35rem); color: var(--experiment-soft); }
+.experiment-detail a { color: var(--experiment-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .token-photo-mount::after { transition: opacity .26s ease; }
+  .token-cover { animation: mask-arrival .55s ease-out both; }
+  .experiment-bar b { transform-origin: left; animation: experiment-fill .6s cubic-bezier(.2,.78,.3,1) both; }
+  .exp-gap { animation: remainder-draw .7s ease-out both; }
+  @keyframes experiment-fill { from { transform: scaleX(0); } }
+  @keyframes remainder-draw { from { opacity: .08; stroke-dashoffset: 26; } }
+  @keyframes mask-arrival { from { opacity: 0; } }
+}
+@media (max-width: 690px) {
+  #stage .experiment-spread { padding: 20px 23px; gap: 14px; }
+  #stage .experiment-spread h2 { font-size: clamp(1.9rem, 8vw, 3.1rem); }
+  #stage .experiment-intro { font-size: 1.02rem; }
+  .experiment-columns { grid-template-columns: 1fr; gap: 15px; }
+  .token-photo-mount { max-width: min(100%, calc(22vh * var(--photo-ratio))); }
+  .experiment-spread figure { justify-self: center; }
+  .token-photo-mount { margin: 0 auto; }
+  .token-photo figcaption { text-align: center; }
+  .experiment-vectors svg { height: clamp(72px, 15vh, 135px); }
+  .experiment-vectors figcaption { text-align: center; }
+  .experiment-bar strong { font-size: 2rem; }
+  #stage .experiment-result h3 { margin-bottom: .35em; }
+  #stage .experiment-interpretation { margin-top: .5em; }
+}
+@media (max-width: 690px) and (max-height: 740px) {
+  #stage .experiment-spread { padding-block: 14px; gap: 10px; }
+  .experiment-columns { gap: 10px; }
+  .token-photo-mount { max-width: min(100%, calc(18vh * var(--photo-ratio))); }
+}

@@ -1,0 +1,80 @@
+/* Presentation layout for the Laboratory tour's manual capstone sequence. */
+#studio .talk-only { display: none; }
+body:has(#studio[data-capstone]) > .tool-nav { display: none; }
+#studio[data-capstone], #studio[data-capstone][data-presenting] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 0;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #101822;
+  font-family: "Capstone Barlow", system-ui, sans-serif;
+}
+#studio[data-capstone] :is(.intro, .workbench-bar, .scene-nav, #play-status, #play, #case-picker) { display: none; }
+#studio[data-capstone] .workbench,
+#studio[data-capstone][data-presenting] .workbench {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+#studio[data-capstone] .workbench-grid {
+  grid-row: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+#studio[data-capstone] :is(#stage, #inspector) {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#studio[data-capstone] #stage:focus { outline: none; }
+#studio[data-capstone] .playback {
+  position: static;
+  margin: 0;
+  min-height: 48px;
+  padding: 4px clamp(10px, 2vw, 36px);
+  gap: 10px;
+  background: #101822;
+  border-top: 1px solid #334252;
+  color: #ecf1f7;
+}
+#studio[data-capstone] .playback-actions { gap: 6px; }
+#studio[data-capstone] .talk-only { display: inline-flex; }
+#studio[data-capstone] .playback .button { min-height: 34px; font-size: .82rem; }
+#studio[data-capstone] #next { color: #fff; border-color: #846244; }
+/* The clicker leaves the projector clear. The original controls return at
+   the bottom edge, or when a keyboard user tabs to them. */
+@media (min-width: 861px) and (hover: hover) {
+  #studio[data-capstone][data-presenting] { grid-template-rows: minmax(0, 1fr); }
+  #studio[data-capstone][data-presenting] .playback {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 6;
+    opacity: 0;
+    transition: opacity .2s ease;
+  }
+  #studio[data-capstone][data-presenting] .playback:hover,
+  #studio[data-capstone][data-presenting] .playback:focus-within { opacity: 1; }
+}
+@media(max-width: 730px) {
+  #studio[data-capstone] .playback-meta { display: none; }
+  #studio[data-capstone] .playback { justify-content: center; }
+  #studio[data-capstone] .playback-actions { flex-wrap: wrap; justify-content: center; }
+}
+
+/* Carry the fitted word into the photograph while the teaching diagram dissolves. */
+.capstone-match {
+  position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none;
+}
+.capstone-match > .teaching-direction { position: absolute; inset: 0; }
+.capstone-match > span { position: absolute; transform-origin: left top; white-space: nowrap; }
+#stage [data-case-anchor] { text-transform: none; letter-spacing: 0; }
+#stage:has(> .capstone-match) [data-case-anchor] { visibility: hidden; }

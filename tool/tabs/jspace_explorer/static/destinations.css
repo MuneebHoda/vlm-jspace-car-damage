@@ -4,8 +4,6 @@
 #studio[data-destination=landing] #inspector, #studio[data-destination=landing] .intro > div:first-child, #studio[data-destination=landing] .playback-meta { display:none; }
 #studio[data-destination=landing] .intro { justify-content:flex-end; }
 #studio[data-destination=landing] .playback { justify-content:flex-end; }
-[data-destination=lab] .scene-nav { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
-[data-destination=vehicle] .scene-nav { grid-template-columns:repeat(9,minmax(0,1fr)) !important; }
 .exhibit-doorway { min-height:100%; padding:clamp(22px,3.5vw,58px); display:flex; flex-direction:column; justify-content:center; background:#10151d; }
 .exhibit-doorway header { max-width:52rem; }
 .exhibit-doorway header h2 { font-size:clamp(2.9rem,6.35vw,7.5rem); letter-spacing:-.076em; line-height:.91; margin:12px 0 16px; }

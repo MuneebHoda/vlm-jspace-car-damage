@@ -1,3 +1,4 @@
+import asyncio
 import json
 
 import pytest
@@ -5,6 +6,44 @@ import pytest
 pytest.importorskip("fastapi")
 
 from tool.tabs.jspace_explorer import evidence  # noqa: E402
+from tool.tabs.jspace_explorer import router as studio  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "client_host,base_url,has_photo,should_serve",
+    [
+        ("127.0.0.1", "http://localhost", True, True),
+        ("::1", "http://[::1]", True, True),
+        ("127.0.0.1", "http://127.0.0.1", False, False),
+        ("192.0.2.10", "http://localhost", True, False),
+        ("127.0.0.1", "http://studio.example", True, False),
+    ],
+)
+def test_presentation_photo_requires_local_client_host_and_file(
+    tmp_path, monkeypatch, client_host, base_url, has_photo, should_serve
+):
+    from fastapi import FastAPI
+
+    httpx = pytest.importorskip("httpx")
+    monkeypatch.setattr(studio, "ROOT", tmp_path)
+    photo = {"source": "test photograph", "image": "fixture", "bounds": [10, 20, 30, 40]}
+    if has_photo:
+        path = tmp_path / "runs/jspace-studio/presentation-photo.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(photo))
+
+    app = FastAPI()
+    app.include_router(studio.router)
+
+    async def get_photo():
+        transport = httpx.ASGITransport(app=app, client=(client_host, 50000))
+        async with httpx.AsyncClient(transport=transport, base_url=base_url) as client:
+            return await client.get("/api/presentation-photo")
+
+    response = asyncio.run(get_photo())
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "private, no-store"
+    assert response.json() == (photo if should_serve else None)
 
 
 def test_studio_keeps_study_denominators_and_measured_layers():
@@ -20,6 +59,13 @@ def test_studio_keeps_study_denominators_and_measured_layers():
 
 def test_showcase_uses_saved_study_counts_with_the_correct_denominators():
     showcase = evidence.showcase()
+    assert showcase["a3"] == {
+        "photos": 24, "eligible": 34, "recovered": {"image": 29, "non_image": 0},
+    }
+    assert showcase["a5"] == {
+        "photos": 24, "eligible": 40, "lamp": 34, "outside": 3,
+        "fraction": pytest.approx(0.2000053583676269),
+    }
     mask = showcase["mask_matched"]
     assert mask["n_images"] == 134
     assert mask["delta"] == pytest.approx(-0.22201492537313433)

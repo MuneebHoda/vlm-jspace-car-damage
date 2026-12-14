@@ -3,6 +3,19 @@ const xrayMethods = [['native','Native restoration'],['svd_k25','SVD K=25'],['js
 const xrayReadouts = ['Supervised probe','Ordinary vocabulary','Jacobian vocabulary','Sparse J-Space'];
 const activationLabels = ['h₀','h₁','h₂','h₃','h₄','…','h₃₅₈₃'];
 
+function xrayLampLayers() {
+  return data.readouts.filter(row => row.concept === 'lamp broken' && row.method === 'jacobian')
+    .sort((a, b) => a.layer - b.layer);
+}
+
+function xrayLampObservation(row, previous, layers) {
+  if (!previous) return 'The first measured layer gives us a starting point.';
+  if (row.rank === Math.min(...layers.map(layer => layer.rank))) return 'Broken lamp is closest to the front of the vocabulary at this measured layer.';
+  if (row.rank === previous.rank) return `Broken lamp has the same rank as at layer ${previous.layer}.`;
+  const change = row.rank < previous.rank ? 'closer to' : 'farther from';
+  return `Broken lamp ranks ${change} the front of the vocabulary than at layer ${previous.layer}.`;
+}
+
 function xrayPanel(i, entry) {
   if (i === 0) return `<div class="xray-art xray-vehicle">${vehicle({target:state.region || 'lamp broken',inspect:Boolean(state.region), allPins:true})}
     <p class="xray-caption">${state.region ? `Illustrated region: <strong>${escape(label(state.region))}</strong>` : 'Select a marker to inspect an illustrated damage region.'}</p></div>`;
@@ -15,13 +28,19 @@ function xrayPanel(i, entry) {
     ${[124,167,210].map((y,k)=>`<rect class="token-cell" x="673" y="${y-11}" width="${56-k*10}" height="22" rx="3"/>`).join('')}</g></svg>
     <p class="xray-caption">Schematic grid and token sequence — not the processor’s recorded geometry.</p></div>`;
   if (i === 2) {
-    const blocks = [0,4,7,11,15,19,22,26];
-    const chosen = lab.xrayLayer ?? 22;
+    const layers = xrayLampLayers();
+    if (!layers.length) return '<p>The saved lamp readouts are unavailable.</p>';
+    const selected = Math.max(0, layers.findIndex(row => row.layer === lab.xrayLayer));
+    const current = layers[selected];
     return `<div class="xray-art decoder-art"><svg viewBox="0 0 800 344" role="img" aria-label="Translucent schematic decoder planes and highlighted inspection site">
-      ${blocks.map((b,k)=>`<g class="xray-plane ${b===chosen?'plane-active':''}" transform="translate(${116+76*k} 0)"><path d="m0 117 64-67v168l-64 64z"/><text x="24" y="302" text-anchor="middle">${b}</text></g>`).join('')}
+      ${layers.map(({layer:b},k)=>`<g class="xray-plane ${b===current.layer?'plane-active':''}" transform="translate(${116+76*k} 0)"><path d="m0 117 64-67v168l-64 64z"/><text x="24" y="302" text-anchor="middle">${b}</text></g>`).join('')}
       ${[113,163,218].map((y,k)=>`<path class="wire-base" d="M30 ${y}H760"/><path class="exhibit-signal signal-${k}" pathLength="100" d="M30 ${y}H760"/>`).join('')}
       <text x="33" y="330">VISUAL + TEXT</text><text x="766" y="330" text-anchor="end">RESIDUAL STREAM →</text></svg>
-      <p class="xray-caption">Post-block ${chosen} highlighted. Moving signals are schematic, not attention weights or activations.</p></div>`;
+      <div class="xray-layer-reading">
+        <strong>Layer ${current.layer}</strong>
+        <p>${xrayLampObservation(current, layers[selected - 1], layers)}</p>
+        <details><summary>How we measured this</summary><p>The Jacobian readout ranked words in each layer. On validation photos annotated with a broken lamp, the median rank for that concept here was ${number(current.rank)}. A smaller rank places it nearer the front. The planes illustrate the decoder.</p></details>
+      </div></div>`;
   }
   if (i === 3) {
     const coordinate = lab.captureCoordinate ?? 0;
@@ -67,7 +86,10 @@ function xrayPanel(i, entry) {
 function xrayControls(i) {
   const choice = (name,options,active)=>`<div class="segmented" aria-label="${name}">${options.map(([key,title])=>button(name,key,title,{on:String(active)===String(key)})).join('')}</div>`;
   if (i === 1) return labRange('xray-token','Reveal schematic token grid',lab.tokenProgress ?? 0,0,100,5);
-  if (i === 2) return choice('xray-layer',[0,4,7,11,15,19,22,26].map(b=>[b,`Block ${b}`]),lab.xrayLayer ?? 22);
+  if (i === 2) {
+    const layers = xrayLampLayers();
+    return choice('xray-layer',layers.map(({layer}) => [layer, `Layer ${layer}`]),lab.xrayLayer ?? layers[0]?.layer);
+  }
   if (i === 3) return choice('xray-coordinate',activationLabels.map((sym,k)=>[k,sym]),lab.captureCoordinate ?? 0);
   if (i === 4) return choice('xray-metric',[['average_precision','Average precision'],['auroc','AUROC']],lab.xrayMetric ?? 'average_precision');
   if (i === 5) return choice('xray-strength',[['natural','Natural strength'],['matched','Equal strength']],lab.xrayStrength ?? 'natural');

@@ -43,19 +43,45 @@ PYTHONPATH=src MODEL_BACKEND=mock-remote HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
   .venv/bin/python -m uvicorn tool.app:app --host 127.0.0.1 --port 8769
 ```
 
-Open `http://127.0.0.1:8769/tabs/jspace-explorer/?exhibit=1` and select
+For the eight-minute capstone, choose **Present the 8-minute talk** inside Studio,
+or open [the Laboratory presentation](http://127.0.0.1:8769/tabs/jspace-explorer/?exhibit=lab&tour=capstone).
+Let the title fall to reveal the Anthropic paper. Ask “What animal barks?” and
+give the room a moment before revealing the illustrated dog, fox, and wolf signals.
+A nudge connects the riddle to the word-direction calculation. Inspect a CarDD
+photograph, compare its reference labels with Qwen’s recorded answer, and follow
+the omitted headlamp through eight readings from the same run. The next cue shows
+medians for a separate validation cohort. After the image-token and remainder experiments,
+teach a small reader with labeled practice examples. Give the audience time to inspect
+a different car and Qwen’s draft, then reveal the human annotation on that same photo.
+Compare the rule’s recoveries and unannotated additions before returning to the proposed CCC review desk.
+
+Choose **Full screen**. Use **Next**, Right Arrow or Page Down to advance and
+**Previous**, Left Arrow or Page Up to go back. Each cue holds until you advance.
+You can select a phrase or layer on its slide. **Restart** returns to the title.
+**Speaker notes** opens a separate tab with pacing and click cues.
+[Editable speaker notes](tabs/jspace_explorer/static/capstone-notes.md)
+
+On the presentation computer, Studio reads the optional case records from
+`runs/jspace-studio/presentation-photo.json`, a path ignored by Git. The photos
+are served only when both the browser connection and the requested host are on
+loopback. Each case has a labeled illustration for use when its verified record
+is unavailable. To prepare the opening case and the probe case from the authorized archives, run
+`PYTHONPATH=src .venv/bin/python -m tool.tabs.jspace_explorer.prepare_case --cardd-coco /path/to/CarDD_COCO --artifacts /path/to/h100-oct02/artifacts --a12-dir /path/to/a12-exploratory-preflight`.
+Without `--a12-dir`, preparation refreshes the opening case and retains any existing probe record.
+
+For the visitor tours, open `http://127.0.0.1:8769/tabs/jspace-explorer/?exhibit=1` and select
 **Presentation mode**. **Play tour** runs about 73 seconds in the Laboratory
-and 96 seconds in Vehicle Intelligence. Try the riddle, nudge a Jacobian
+and 64 seconds in Vehicle Intelligence. Try the riddle, nudge a Jacobian
 column, build a lamp direction, then carry it into reconstruction. Use the
 **Span Lab** to compare exact decompositions and rotate a 3D toy span.
-In Vehicle Intelligence, follow the eight X-ray stages or start **Find the
-Missing Damage** for a prediction-and-debrief mission using A8 evidence.
-The investigation map still covers A2–A12. A12 compares the baseline and frozen
-direct-add policy. **Reset** clears visitor state in the selected destination;
+In Vehicle Intelligence, use the Qwen decoder in the pipeline to explore saved
+layer readouts. The seven-stop tour also includes the **Find the Missing Damage**
+mission and a comparison of the original and corrected reports. **Reset** clears visitor state in the selected destination;
 **Idle loop** repeats that destination’s tour until someone interacts.
 
-The teaching computations run in the browser. A12 does not use private per-image
-scores in the exhibit; only the verified endpoints and locked threshold are shown.
+The teaching computations run in the browser. The visitor exhibit shows published
+A12 results and the locked threshold. The capstone can also replay the verified
+score for one validation photo from the optional local case record.
 Audited A6 files, when configured as below, enable measured coordinates and
 full-width cosine comparison. The exhibit and its saved 3B handoff use local
 resources; Alex's existing tabs are separate and unchanged. Do not present mock
