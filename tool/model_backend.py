@@ -153,8 +153,13 @@ class ModelBackend(Protocol):
         one forward pass."""
         ...
 
-    def ask_direct(self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64) -> str:
-        """Plain free-text generation with no ablation and no swap."""
+    def ask_direct(self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64) -> dict[str, Any]:
+        """Plain free-text generation with no ablation and no swap. Returns
+        {"answer": str, "truncated": bool}."""
+        ...
+
+    def raw_prompt_text(self, prompt_text: str) -> str:
+        """The exact chat-template text the model receives, for display."""
         ...
 
     def run_word_swap(
@@ -256,10 +261,16 @@ class MockRemoteBackend:
     def default_swap_range(self) -> tuple[int, int]:
         return int(self.num_layers * 0.29), self.num_layers - 1
 
-    def ask_direct(self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64) -> str:
+    def ask_direct(self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64) -> dict[str, Any]:
         seed = hash((image.tobytes()[:256], prompt_text)) & 0xFFFFFFFF
         fake_class = random.Random(seed).choice(CLASSES)
-        return f"(mock-remote answer, not a real model output) this looks like {fake_class}."
+        return {
+            "answer": f"(mock-remote answer, not a real model output) this looks like {fake_class}.",
+            "truncated": False,
+        }
+
+    def raw_prompt_text(self, prompt_text: str) -> str:
+        return f"(mock-remote backend: no real chat template) {prompt_text}"
 
     def run_word_swap(
         self,
@@ -289,6 +300,8 @@ class MockRemoteBackend:
         return {
             "before_text": f"(mock-remote answer, not real) this looks like {source_word or CLASSES[0]}.",
             "after_text": f"(mock-remote answer, not real) this looks like {target_word or CLASSES[1]}.",
+            "before_truncated": False,
+            "after_truncated": False,
             "source_word": source_word,
             "target_word": target_word,
             "source_token": source_word,
@@ -442,14 +455,25 @@ class LocalQwenBackend:
         ~71% of layers, i.e. Neuronpedia's swap range."""
         return int(self.num_layers * 0.29), self.num_layers - 1
 
-    def ask_direct(self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64) -> str:
+    def ask_direct(self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64) -> dict[str, Any]:
         """Plain greedy free-text generation, no ablation -- the "before"
         half of a word swap, and also useful on its own to see what the
         model says before picking a word to replace."""
         prepared = prepare_qwen_input(self.processor, self.model.config, prompt_text, image=image)
         inputs = prepared.on(self.device)
         ids = self._greedy_generate_ids(inputs, max_new_tokens)
-        return self.tokenizer.decode(ids, skip_special_tokens=True).strip()
+        return {
+            "answer": self.tokenizer.decode(ids, skip_special_tokens=True).strip(),
+            "truncated": len(ids) >= max_new_tokens,
+        }
+
+    def raw_prompt_text(self, prompt_text: str) -> str:
+        """The exact chat-template text the model receives for a text-only
+        preview (no real image tensor needed) -- same string
+        demo_app_swap_local.py's chat_text() builds, for the "exactly what
+        the model receives" accordion."""
+        messages = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": prompt_text}]}]
+        return cast(str, self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True))
 
     def _greedy_generate_ids(self, inputs: dict[str, Tensor], max_new_tokens: int) -> list[int]:
         with torch.no_grad():
@@ -614,6 +638,8 @@ class LocalQwenBackend:
         return {
             "before_text": before_text,
             "after_text": after_text,
+            "before_truncated": len(before_ids) >= max_new_tokens,
+            "after_truncated": len(after_ids) >= max_new_tokens,
             "source_word": source_word,
             "target_word": target_word,
             "source_token": self._token_str(src_id),

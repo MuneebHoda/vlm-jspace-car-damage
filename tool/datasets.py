@@ -66,6 +66,9 @@ class CarDDDataset:
         info = self._by_identity[identity]
         return Image.open(self.root / info.relative_path).convert("RGB")
 
+    def labels_for(self, identity: str) -> list[str]:
+        return list(self._by_identity[identity].labels)  # type: ignore[attr-defined]
+
 
 DEFAULT_DATASET = CarDDDataset()
 
