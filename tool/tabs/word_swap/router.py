@@ -24,7 +24,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, File, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from tool.datasets import DEFAULT_DATASET
 from tool.model_backend import CLASSES, LocalQwenBackend, ModelBusyError, model_busy_guard
@@ -37,6 +37,11 @@ DEFAULT_PROMPT = (
     + '. Respond with ONLY that exact label, copied verbatim from the list '
     "-- no extra words, no punctuation, no explanation."
 )
+
+# One color per class, same role as demo_app_swap_local.py's CLASS_COLORS --
+# drawn on the ground-truth region boxes so a photo's damage is visible
+# before the model answers anything.
+CLASS_COLORS = dict(zip(CLASSES, ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#00a6a6"], strict=True))
 
 # Quick-pick words for the target box -- the 6 damage labels plus
 # demo_app_swap_local.py's own WILDCARDS, for words with no connection to
@@ -82,6 +87,26 @@ def _ground_truth(identity: str) -> list[str] | None:
         return None
 
 
+def _with_ground_truth_boxes(image: Image.Image, identity: str) -> Image.Image:
+    """Draws each annotated region in its class's color, same as
+    demo_app_swap_local.py's draw_boxes() -- called on the full-resolution
+    image before thumbnailing so the drawn boxes scale down with it.
+    Uploads have no ground truth, so they pass through unchanged."""
+    if identity.startswith("upload:"):
+        return image
+    try:
+        regions = DEFAULT_DATASET.regions_for(identity)
+    except KeyError:
+        return image
+    out = image.copy()
+    draw = ImageDraw.Draw(out)
+    line_width = max(2, round(max(out.size) / 250))
+    for label, (x, y, w, h) in regions:
+        color = CLASS_COLORS.get(label, "#e6194b")
+        draw.rectangle([x, y, x + w, y + h], outline=color, width=line_width)
+    return out
+
+
 @router.get("/")
 def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
@@ -113,9 +138,10 @@ def list_images(damage_class: str) -> JSONResponse:
 @router.get("/api/photo")
 def photo(identity: str) -> Response:
     try:
-        image = _load_image(identity).copy()
+        image = _load_image(identity)
     except KeyError:
         return Response(status_code=404)
+    image = _with_ground_truth_boxes(image, identity)
     image.thumbnail((400, 400))
     buf = io.BytesIO()
     image.save(buf, format="PNG")

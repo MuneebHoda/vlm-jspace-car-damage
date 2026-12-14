@@ -108,6 +108,9 @@
   table.layer-table td { padding: 5px 10px; border-top: 1px solid var(--border); color: var(--text); }
   table.layer-table tr.swapped td { background: rgba(242, 103, 34, 0.06); }
   table.layer-table .tok { font-family: "IBM Plex Mono", monospace; background: var(--panel-2); border-radius: 4px; padding: 1px 5px; margin-right: 4px; }
+
+  .answer-box mark.away, .card .v mark.away { background: rgba(192, 82, 74, 0.2); color: #ffb3a8; border-radius: 3px; padding: 0 2px; }
+  .answer-box mark.toward, .card .v mark.toward { background: var(--orange-soft); color: var(--orange-text); border-radius: 3px; padding: 0 2px; }
 </style>
 </head>
 <body>
@@ -128,7 +131,9 @@
 
   <div class="panel">
     <h3>1 &middot; Pick a photo</h3>
-    <p class="lead-note">Click an example below to try it immediately, or upload your own photo.</p>
+    <p class="lead-note">Click an example below to try it immediately, or upload your own photo. The
+      colored boxes on each photo are its real ground-truth damage annotations, one color per class
+      &mdash; not something the model drew.</p>
     <div id="gallery" class="gallery"></div>
     <div class="upload-row">
       <input type="file" id="upload-input" accept="image/*">
@@ -267,6 +272,27 @@ function showError(el, message) {
 
 function escapeHtml(s) {
   return s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+}
+
+// Marks occurrences of the replaced/target word inside a longer answer,
+// same role as demo_app_swap_local.py's marked(). Short answers (a single
+// label, <= 30 chars) stay plain bold text, same threshold as its big().
+function bigText(text, source, target) {
+  if (!text || text.length <= 30 || (!source && !target)) return escapeHtml(text || '');
+  const words = [[source, 'away'], [target, 'toward']].filter(([w]) => w).sort((a, b) => b[0].length - a[0].length);
+  const escapeRe = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = words.map(([w]) => `(?<!\\w)${escapeRe(w)}`).join('|');
+  const re = new RegExp(`(${pattern})`, 'gi');
+  const classFor = part => {
+    const lower = part.toLowerCase();
+    const hit = words.find(([w]) => w.toLowerCase() === lower);
+    return hit ? hit[1] : null;
+  };
+  return text.split(re).map(part => {
+    if (part === undefined) return '';
+    const cls = classFor(part);
+    return cls ? `<mark class="${cls}">${escapeHtml(part)}</mark>` : escapeHtml(part);
+  }).join('');
 }
 
 async function loadGallery() {
@@ -444,8 +470,8 @@ swapBtn.addEventListener('click', async () => {
     swapResult.hidden = false;
     const beforeCutoff = data.before_truncated ? ' <i>(stopped at the length limit)</i>' : '';
     const afterCutoff = data.after_truncated ? ' <i>(stopped at the length limit)</i>' : '';
-    beforeText.innerHTML = `${escapeHtml(data.before_text || '(empty answer)')}${beforeCutoff}${groundTruthHtml(data.ground_truth)}`;
-    afterText.innerHTML = `${escapeHtml(data.after_text || '(empty answer)')}${afterCutoff}`;
+    beforeText.innerHTML = `${bigText(data.before_text || '(empty answer)', data.source_word, data.target_word)}${beforeCutoff}${groundTruthHtml(data.ground_truth)}`;
+    afterText.innerHTML = `${bigText(data.after_text || '(empty answer)', data.source_word, data.target_word)}${afterCutoff}`;
     const lastBefore = data.before_tracked[data.before_tracked.length - 1];
     const lastAfter = data.after_tracked[data.after_tracked.length - 1];
     beforeProbs.innerHTML = `P(<span class="away">${escapeHtml(data.source_token)}</span>) = ${lastBefore[0].toFixed(2)} &nbsp; P(<span class="toward">${escapeHtml(data.target_token)}</span>) = ${lastBefore[1].toFixed(2)}`;

@@ -69,6 +69,14 @@ class CarDDDataset:
     def labels_for(self, identity: str) -> list[str]:
         return list(self._by_identity[identity].labels)  # type: ignore[attr-defined]
 
+    def regions_for(self, identity: str) -> list[tuple[str, tuple[float, float, float, float]]]:
+        """(damage class, (x, y, w, h)) per annotated region, in the
+        original photo's own pixel coordinates -- draw these before
+        resizing a thumbnail, same order as demo_app_swap_local.py's
+        draw_boxes(), so the drawn boxes scale down with the image."""
+        info = self._by_identity[identity]
+        return [(region.category, region.bbox_xywh) for region in info.regions]  # type: ignore[attr-defined]
+
 
 DEFAULT_DATASET = CarDDDataset()
 
