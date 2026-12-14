@@ -153,6 +153,25 @@ class ModelBackend(Protocol):
         one forward pass."""
         ...
 
+    def ask_direct(self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64) -> str:
+        """Plain free-text generation with no ablation and no swap."""
+        ...
+
+    def run_word_swap(
+        self,
+        image: Image.Image,
+        *,
+        prompt_text: str,
+        source_word: str,
+        target_word: str,
+        lo: int,
+        hi: int,
+        max_new_tokens: int = 64,
+    ) -> dict[str, Any]:
+        """Swap source word for target word inside the hidden states across
+        layers lo..hi, then answer again -- see tool/tabs/word_swap."""
+        ...
+
 
 class MockRemoteBackend:
     """Demo-only stub proving the ModelBackend swap actually works -- it is
@@ -174,6 +193,7 @@ class MockRemoteBackend:
 
     def __init__(self) -> None:
         self.prompt = "(mock-remote backend: no real prompt is sent anywhere)"
+        self.num_layers = 36  # matches Qwen2.5-VL-3B's real decoder depth, for UI slider bounds only
 
     def _seed_for(self, image: Image.Image, closed_neurons: dict[int, list[int]] | None) -> int:
         closed_key = tuple(sorted((closed_neurons or {}).get(DEFAULT_LAYER, [])))
@@ -233,6 +253,56 @@ class MockRemoteBackend:
             f"to synthetic-reasoner-{seed % 1000}, based on simulated pattern cues."
         )
 
+    def default_swap_range(self) -> tuple[int, int]:
+        return int(self.num_layers * 0.29), self.num_layers - 1
+
+    def ask_direct(self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64) -> str:
+        seed = hash((image.tobytes()[:256], prompt_text)) & 0xFFFFFFFF
+        fake_class = random.Random(seed).choice(CLASSES)
+        return f"(mock-remote answer, not a real model output) this looks like {fake_class}."
+
+    def run_word_swap(
+        self,
+        image: Image.Image,
+        *,
+        prompt_text: str,
+        source_word: str,
+        target_word: str,
+        lo: int,
+        hi: int,
+        max_new_tokens: int = 64,
+    ) -> dict[str, Any]:
+        seed = hash((image.tobytes()[:256], prompt_text, source_word, target_word, lo, hi)) & 0xFFFFFFFF
+        rng = random.Random(seed)
+        lo, hi = sorted((int(lo), int(hi)))
+        before_src, before_tgt = rng.uniform(0.2, 0.6), rng.uniform(0.05, 0.3)
+        after_src, after_tgt = rng.uniform(0.0, 0.2), rng.uniform(0.4, 0.8)
+
+        def fake_tracked(src_p: float, tgt_p: float) -> list[list[float]]:
+            return [
+                [src_p + (0 if i < lo else (i - lo) / max(hi - lo, 1) * (after_src - before_src)),
+                 tgt_p + (0 if i < lo else (i - lo) / max(hi - lo, 1) * (after_tgt - before_tgt))]
+                for i in range(self.num_layers)
+            ]
+
+        fake_top = [[["(mock)", 1.0]]] * self.num_layers
+        return {
+            "before_text": f"(mock-remote answer, not real) this looks like {source_word or CLASSES[0]}.",
+            "after_text": f"(mock-remote answer, not real) this looks like {target_word or CLASSES[1]}.",
+            "source_word": source_word,
+            "target_word": target_word,
+            "source_token": source_word,
+            "target_token": target_word,
+            "found": True,
+            "position": 0,
+            "layers": [lo, hi],
+            "num_layers": self.num_layers,
+            "before_tracked": fake_tracked(before_src, before_tgt),
+            "after_tracked": fake_tracked(after_src, after_tgt),
+            "before_top": fake_top,
+            "after_top": fake_top,
+        }
+
 
 class LocalQwenBackend:
     """Loads the model ONCE at construction and keeps it resident -- reloading
@@ -251,6 +321,7 @@ class LocalQwenBackend:
         self.model = load_qwen_model(PINNED_QWEN_3B, device=self.device, dtype=dtype)
         self.architecture = inspect_qwen_architecture(self.model)
         self.tokenizer = self.processor.tokenizer  # type: ignore[attr-defined]
+        self.num_layers = len(self.architecture.decoder_blocks)
         labels = ", ".join(f'"{label}"' for label in CLASS_PROXY_WORDS)
         self.prompt = FORCED_CHOICE_PROMPT_TEMPLATE.format(labels=labels)
 
@@ -364,3 +435,195 @@ class LocalQwenBackend:
         generated = self._ablated_generate(neuron_indices, prepared_dev, max_new_tokens=80, layer=DEFAULT_LAYER)
         text = self.tokenizer.batch_decode(generated[:, input_length:], skip_special_tokens=True)[0]
         return text.strip()
+
+    def default_swap_range(self) -> tuple[int, int]:
+        """Teammate Chenxin's own default in demo_app_swap_local.py / the
+        matching qwen_vl_3B_swap_demo.ipynb on origin/chenxin: the deepest
+        ~71% of layers, i.e. Neuronpedia's swap range."""
+        return int(self.num_layers * 0.29), self.num_layers - 1
+
+    def ask_direct(self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64) -> str:
+        """Plain greedy free-text generation, no ablation -- the "before"
+        half of a word swap, and also useful on its own to see what the
+        model says before picking a word to replace."""
+        prepared = prepare_qwen_input(self.processor, self.model.config, prompt_text, image=image)
+        inputs = prepared.on(self.device)
+        ids = self._greedy_generate_ids(inputs, max_new_tokens)
+        return self.tokenizer.decode(ids, skip_special_tokens=True).strip()
+
+    def _greedy_generate_ids(self, inputs: dict[str, Tensor], max_new_tokens: int) -> list[int]:
+        with torch.no_grad():
+            generate = cast(Any, self.model.generate)
+            out = generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
+        ids = cast(list[int], out[0, inputs["input_ids"].shape[1] :].tolist())
+        eos = self.model.generation_config.eos_token_id
+        eos_ids = set(eos) if isinstance(eos, (list, tuple)) else {eos}
+        for i, token_id in enumerate(ids):
+            if token_id in eos_ids:
+                return ids[:i]
+        return ids
+
+    def _word_direction(self, token_id: int) -> Tensor:
+        """Normalized row of the output embedding (lm_head) for one token --
+        the "direction" a word swap moves the hidden state towards or away
+        from. Same definition as demo_app_swap_local.py's word_direction()."""
+        weight = cast(Any, self.model.get_output_embeddings()).weight[token_id].detach().float()
+        return weight / weight.norm()
+
+    @contextmanager
+    def _swap_hooks(self, src_id: int, tgt_id: int, layers: list[int]):
+        """h <- h - (h.s)s + (h.s)t at every position, for every listed
+        decoder block's output -- identical formula and hook point as
+        demo_app_swap_local.py's apply_swap()/swap_hooks(), just registered
+        on this backend's already-loaded model instead of a second one."""
+        source, target = self._word_direction(src_id), self._word_direction(tgt_id)
+
+        def hook(_module: nn.Module, _args: tuple[Tensor, ...], out: Any) -> Any:
+            h = out[0] if isinstance(out, tuple) else out
+            s = source.to(h.device, h.dtype)
+            t = target.to(h.device, h.dtype)
+            coeff = (h * s).sum(-1, keepdim=True)
+            edited = h - coeff * s + coeff * t
+            return (edited, *out[1:]) if isinstance(out, tuple) else edited
+
+        handles = [self.architecture.decoder_blocks[i].register_forward_hook(hook) for i in layers]
+        try:
+            yield
+        finally:
+            for handle in handles:
+                handle.remove()
+
+    def _token_ids_for(self, text: str) -> list[int]:
+        return cast(list[int], self.tokenizer(text, add_special_tokens=False).input_ids)
+
+    def _token_str(self, token_id: int) -> str:
+        return cast(str, self.tokenizer.decode([int(token_id)]))
+
+    def _find_word(self, ids: list[int], word: str) -> tuple[int | None, str]:
+        """Where `word` first occurs in the generated answer, and in which
+        token form -- "crack", " crack" and "Crack" are different tokens,
+        so the form the model actually wrote is the one to swap. Mirrors
+        demo_app_swap_local.py's find_word()."""
+        best: tuple[int | None, str] = (None, word)
+        for candidate in dict.fromkeys([word, word.lower(), word[:1].upper() + word[1:]]):
+            for form in (candidate, " " + candidate):
+                token_ids = self._token_ids_for(form)
+                if not token_ids:
+                    continue
+                match = next(
+                    (i for i in range(len(ids) - len(token_ids) + 1) if ids[i : i + len(token_ids)] == token_ids),
+                    None,
+                )
+                if match is not None and (best[0] is None or match < best[0]):
+                    best = (match, form)
+        return best
+
+    def _lens_readout(self, inputs: dict[str, Tensor], track_ids: list[int], top_k: int = 3) -> dict[str, Any]:
+        """Logit lens (final norm + lm_head) of every decoder layer's output
+        at the last position, same readout demo_app_swap_local.py's
+        lens_readout() plots -- run this once with no swap hooks active and
+        once with _swap_hooks() active to get the before/after curves."""
+        captured: dict[int, Tensor] = {}
+
+        def capture(index: int) -> Callable[[nn.Module, tuple[Tensor, ...], Any], None]:
+            def hook(_module: nn.Module, _args: tuple[Tensor, ...], out: Any) -> None:
+                h = out[0] if isinstance(out, tuple) else out
+                captured[index] = h[0, -1].detach()
+
+            return hook
+
+        handles = [block.register_forward_hook(capture(i)) for i, block in enumerate(self.architecture.decoder_blocks)]
+        try:
+            with torch.no_grad():
+                self.model(**inputs)
+        finally:
+            for handle in handles:
+                handle.remove()
+
+        final_norm = self.architecture.final_norm
+        lm_head = cast(Any, self.model.get_output_embeddings())
+        with torch.no_grad():
+            hidden = torch.stack([captured[i] for i in range(self.num_layers)])
+            normed = final_norm(hidden.to(cast(Tensor, final_norm.weight).dtype))
+            probs = lm_head(normed.to(cast(Tensor, lm_head.weight).dtype)).float().softmax(-1)
+            top = probs.topk(top_k, dim=-1)
+        return {
+            "tracked": probs[:, track_ids].cpu().tolist(),
+            "top": [
+                [[self._token_str(token_id), float(p)] for p, token_id in zip(pv, tv, strict=True)]
+                for pv, tv in zip(top.values.tolist(), top.indices.tolist(), strict=True)
+            ],
+        }
+
+    def run_word_swap(
+        self,
+        image: Image.Image,
+        *,
+        prompt_text: str,
+        source_word: str,
+        target_word: str,
+        lo: int,
+        hi: int,
+        max_new_tokens: int = 64,
+    ) -> dict[str, Any]:
+        """Swap source -> target at every position of layers lo..hi, then
+        answer again -- the whole experiment demo_app_swap_local.py runs,
+        reusing this backend's one resident model instead of loading a
+        second, separately-quantized copy."""
+        source_word, target_word = source_word.strip(), target_word.strip()
+        prepared = prepare_qwen_input(self.processor, self.model.config, prompt_text, image=image)
+        inputs = prepared.on(self.device)
+
+        before_ids = self._greedy_generate_ids(inputs, max_new_tokens)
+        before_text = self.tokenizer.decode(before_ids, skip_special_tokens=True).strip()
+
+        position, source_form = self._find_word(before_ids, source_word)
+        target_form = target_word
+        if source_form.lstrip()[:1].isupper() and source_word[:1].islower():
+            target_form = target_form[:1].upper() + target_form[1:]
+        if source_form.startswith(" "):
+            target_form = " " + target_form
+
+        source_ids, target_ids = self._token_ids_for(source_form), self._token_ids_for(target_form)
+        if not source_ids or not target_ids:
+            raise ValueError(f"could not tokenize {source_word!r} or {target_word!r}")
+        src_id, tgt_id = source_ids[0], target_ids[0]
+        if src_id == tgt_id:
+            raise ValueError(f"{source_word!r} and {target_word!r} start with the same token -- pick a different word.")
+
+        lo, hi = sorted((int(lo), int(hi)))
+        layers = list(range(lo, hi + 1))
+
+        with self._swap_hooks(src_id, tgt_id, layers):
+            after_ids = self._greedy_generate_ids(inputs, max_new_tokens)
+        after_text = self.tokenizer.decode(after_ids, skip_special_tokens=True).strip()
+
+        readout_inputs = dict(inputs)
+        prefix = before_ids[: position or 0]
+        if prefix:
+            extra = torch.tensor([prefix], device=inputs["input_ids"].device, dtype=inputs["input_ids"].dtype)
+            readout_inputs["input_ids"] = torch.cat([inputs["input_ids"], extra], dim=1)
+            readout_inputs["attention_mask"] = torch.cat(
+                [inputs["attention_mask"], torch.ones_like(extra)], dim=1
+            )
+
+        before_lens = self._lens_readout(readout_inputs, [src_id, tgt_id])
+        with self._swap_hooks(src_id, tgt_id, layers):
+            after_lens = self._lens_readout(readout_inputs, [src_id, tgt_id])
+
+        return {
+            "before_text": before_text,
+            "after_text": after_text,
+            "source_word": source_word,
+            "target_word": target_word,
+            "source_token": self._token_str(src_id),
+            "target_token": self._token_str(tgt_id),
+            "found": position is not None,
+            "position": position or 0,
+            "layers": [lo, hi],
+            "num_layers": self.num_layers,
+            "before_tracked": before_lens["tracked"],
+            "after_tracked": after_lens["tracked"],
+            "before_top": before_lens["top"],
+            "after_top": after_lens["top"],
+        }

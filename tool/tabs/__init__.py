@@ -28,7 +28,7 @@ class TabSpec:
 # actually work through them in, not alphabetical by directory name. A new
 # tab's slug not listed here just lands at the end, so adding a tab still
 # doesn't require editing this file's ordering -- only a deliberate reorder does.
-_DISPLAY_ORDER = ["neuron-flow", "neuron-explorer", "batch-validation", "results", "jspace-explorer"]
+_DISPLAY_ORDER = ["neuron-flow", "neuron-explorer", "batch-validation", "results", "jspace-explorer", "word-swap"]
 
 
 def discover_tabs() -> list[TabSpec]:
