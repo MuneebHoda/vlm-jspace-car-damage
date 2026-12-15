@@ -85,6 +85,20 @@ is unavailable. To prepare the opening case and the probe case from the authoriz
 `PYTHONPATH=src .venv/bin/python -m tool.tabs.jspace_explorer.prepare_case --cardd-coco /path/to/CarDD_COCO --artifacts /path/to/h100-oct02/artifacts --a12-dir /path/to/a12-exploratory-preflight`.
 Without `--a12-dir`, preparation refreshes the opening case and retains any existing probe record.
 
+### Presenting on a second computer
+
+Use the second computer's own authorized CarDD release. On the original computer,
+run `python -m tool.tabs.jspace_explorer.portable_case` in the project environment.
+This creates a private `jspace-talk.local.json` in the repository root. It contains
+only the two model results and their provenance. Keep it outside version control.
+
+Put that file in the root of the presentation checkout and set `CARDD_ROOT` to the
+folder containing `CarDD_COCO`. Open [the talk on the shared server](http://localhost:8765/tabs/jspace-explorer/?exhibit=lab&tour=capstone).
+Studio checks the two photos, annotations and readings against the verified pair.
+The existing full local record takes precedence. Missing or mismatched data leaves
+the labeled illustrations and aggregate results available. To check before the talk,
+advance to the inspection. Look for training photo 000063, then choose **Restart**.
+
 For the visitor tours, open `http://127.0.0.1:8769/tabs/jspace-explorer/?exhibit=1` and select
 **Presentation mode**. **Play tour** runs about 73 seconds in the Laboratory
 and 64 seconds in Vehicle Intelligence. Try the riddle, nudge a Jacobian

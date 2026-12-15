@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -6,6 +7,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from tool.tabs import TabSpec
 
 from .evidence import ROOT, dictionary_compare, dictionary_search, published, replay, showcase
+from .portable_case import READINGS_FILE, restore_cases
 
 STATIC_DIR = Path(__file__).parent / "static"
 router = APIRouter()
@@ -22,9 +24,23 @@ def presentation_photo(request: Request) -> Response:
     loopback = {"127.0.0.1", "::1", "localhost"}
     path = ROOT / "runs/jspace-studio/presentation-photo.json"
     headers = {"Cache-Control": "private, no-store"}
-    if (request.client and request.client.host in loopback
-            and request.url.hostname in loopback and path.is_file()):
+    if (
+        not request.client
+        or request.client.host not in loopback
+        or request.url.hostname not in loopback
+    ):
+        return JSONResponse(None, headers=headers)
+    if path.is_file():
         return FileResponse(path, media_type="application/json", headers=headers)
+    readings = ROOT / READINGS_FILE
+    cardd = os.environ.get("CARDD_ROOT")
+    if cardd and readings.is_file():
+        try:
+            pair = restore_cases(Path(cardd) / "CarDD_COCO", readings)
+        except (OSError, ValueError, KeyError, TypeError, IndexError):
+            # An incomplete handoff must never pair the wrong photo with a report.
+            return JSONResponse(None, headers=headers)
+        return JSONResponse(pair, headers=headers)
     return JSONResponse(None, headers=headers)
 
 

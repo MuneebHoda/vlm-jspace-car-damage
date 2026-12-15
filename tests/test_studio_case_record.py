@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from tool.tabs.jspace_explorer import portable_case as portable
 from tool.tabs.jspace_explorer import prepare_case as case
 
 
@@ -254,6 +255,42 @@ def test_export_keeps_original_and_attaches_held_out_case(case_inputs, probe_inp
     assert probe["gateFired"] is True
     case.prepare_case(case_inputs, case_inputs, output)
     assert case.read_json(output)["probeCase"] == probe
+
+
+def test_presenter_file_pairs_readings_with_local_photos_only(
+    case_inputs, probe_inputs, monkeypatch
+):
+    archive, _, _ = probe_inputs
+    output = case_inputs / "photo.json"
+    case.prepare_case(case_inputs, case_inputs, output, a12_dir=archive)
+    original = case.read_json(output)
+    monkeypatch.setattr(portable, "PAIR_SHA256", portable.pair_digest(original))
+    readings = portable.private_readings(original)
+    for record in readings.values():
+        assert record.keys().isdisjoint(
+            {
+                "image",
+                "imageId",
+                "imageSha256",
+                "bounds",
+                "lampBounds",
+                "referenceLabels",
+                "annotationBoxes",
+                "editedLabels",
+            }
+        )
+    path = case_inputs / portable.READINGS_FILE
+    path.write_text(json.dumps(readings))
+    assert portable.restore_cases(case_inputs, path) == original
+
+    readings["probeCase"]["score"] += 1
+    path.write_text(json.dumps(readings))
+    with pytest.raises(ValueError, match="differ"):
+        portable.restore_cases(case_inputs, path)
+    path.write_text(json.dumps(portable.private_readings(original)))
+    (case_inputs / "train2017/fixture.jpg").write_bytes(b"different photo")
+    with pytest.raises(ValueError, match="differ"):
+        portable.restore_cases(case_inputs, path)
 
 
 @pytest.mark.parametrize(
