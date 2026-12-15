@@ -20,7 +20,9 @@
   .sub { color: var(--muted); font-size: 14px; margin: 0; max-width: 680px; line-height: 1.5; }
 
   /* ---- step structure: one block per step, hidden until its turn ---- */
-  .step { margin-bottom: 18px; }
+  /* padding-right leaves room for the corner zoom button below, so it
+     never sits on top of the step-header's own status pill */
+  .step { margin-bottom: 18px; position: relative; padding-right: 38px; }
   .step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
   .step-badge {
     min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: var(--blue); color: #0a0c11;
@@ -43,6 +45,29 @@
 
   .step-body { display: none; }
   .step[data-visible="true"] .step-body { display: block; }
+
+  /* ---- click-to-enlarge: same pattern as Neuron Flow's panels -- a
+     corner button blows the whole step up into a centered overlay, for
+     reading off a projector. A step has no box of its own normally, so
+     .zoomed gives it one for the duration. ---- */
+  .zoom-btn {
+    position: absolute; top: 0; right: 0; width: 28px; height: 28px; border-radius: 7px;
+    background: var(--panel-2); border: 1px solid var(--border-strong); color: var(--muted);
+    display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px;
+    z-index: 2; line-height: 1;
+  }
+  .zoom-btn:hover { color: var(--orange-text); border-color: var(--orange); }
+  .step.zoomed {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(92vw, 1100px); max-height: 88vh; overflow: auto; z-index: 501;
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  }
+  .zoom-backdrop {
+    position: fixed; inset: 0; background: rgba(5, 7, 12, 0.72); z-index: 500;
+    opacity: 0; pointer-events: none; transition: opacity 0.15s ease;
+  }
+  .zoom-backdrop.active { opacity: 1; pointer-events: auto; }
 
   .controls {
     display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;
@@ -323,6 +348,7 @@
   </div>
 
   <div class="step" id="step-1" data-visible="true" data-done="false">
+    <button class="zoom-btn" type="button" title="Enlarge">&#10021;</button>
     <div class="step-header">
       <span class="step-badge">1</span>
       <span class="step-title">Find &amp; match neurons</span>
@@ -382,6 +408,7 @@
   </div>
 
   <div class="step" id="step-2b" data-visible="false" data-done="false">
+    <button class="zoom-btn" type="button" title="Enlarge">&#10021;</button>
     <div class="step-header">
       <span class="step-badge">2</span>
       <span class="step-title">Close selected &amp; measure</span>
@@ -399,6 +426,7 @@
   </div>
 
   <div class="step" id="step-2c" data-visible="false" data-done="false">
+    <button class="zoom-btn" type="button" title="Enlarge">&#10021;</button>
     <div class="step-header">
       <span class="step-badge">3</span>
       <span class="step-title">Auto-find the flip point</span>
@@ -416,6 +444,7 @@
   </div>
 
   <div class="step" id="step-3" data-visible="false" data-done="false">
+    <button class="zoom-btn" type="button" title="Enlarge">&#10021;</button>
     <div class="step-header">
       <span class="step-badge">4</span>
       <span class="step-title">Apply this set to a sample of the whole class</span>
@@ -442,6 +471,7 @@
     </div>
   </div>
 </main>
+<div class="zoom-backdrop" id="zoom-backdrop"></div>
 
 <script>
 const classSelect = document.getElementById('class-select');
@@ -524,6 +554,18 @@ function saveState() {
   } catch (_) { /* storage full/unavailable -- state just won't survive a tab switch */ }
 }
 
+// A running job lives server-side in a background thread (see jobs.py) --
+// navigating to another tab only kills the browser's poll loop, not the
+// job itself. Tracking which job is in flight lets init() re-attach to it
+// on return instead of just showing whatever the last *finished* run was.
+const PENDING_JOB_KEY = 'neuron-explorer-pending-job-v1';
+function savePendingJob(step, jobId) {
+  try { sessionStorage.setItem(PENDING_JOB_KEY, JSON.stringify({ step, jobId })); } catch (_) { /* ignore */ }
+}
+function clearPendingJob() {
+  try { sessionStorage.removeItem(PENDING_JOB_KEY); } catch (_) { /* ignore */ }
+}
+
 function setStatus(el, text, kind) {
   el.className = 'status-pill' + (kind ? ' ' + kind : '');
   el.querySelector('span:last-child').textContent = text;
@@ -538,21 +580,25 @@ function setStepDone(id, done) {
 }
 
 // ---- generic background-job runner: start, poll, stream log, report partials/result ----
-async function runJob(startUrl, payload, { logEl, onPartial, pollMs = 500, cancelBtn } = {}) {
+async function runJob(startUrl, payload, { logEl, onPartial, pollMs = 500, cancelBtn, resumeJobId, onJobId, skipPartials = 0 } = {}) {
   if (logEl) {
     logEl.classList.add('visible');
-    logEl.innerHTML = '';
+    if (!resumeJobId) logEl.innerHTML = '';
   }
-  const startRes = await fetch(startUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  const startData = await startRes.json();
-  if (!startRes.ok || startData.error) {
-    throw new Error(startData.error || 'could not start job');
+  let jobId = resumeJobId;
+  if (!jobId) {
+    const startRes = await fetch(startUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const startData = await startRes.json();
+    if (!startRes.ok || startData.error) {
+      throw new Error(startData.error || 'could not start job');
+    }
+    jobId = startData.job_id;
   }
-  const jobId = startData.job_id;
+  if (onJobId) onJobId(jobId);
 
   let cancelHandler = null;
   if (cancelBtn) {
@@ -571,7 +617,7 @@ async function runJob(startUrl, payload, { logEl, onPartial, pollMs = 500, cance
 
   try {
     let seenLogLines = 0;
-    let seenPartials = 0;
+    let seenPartials = skipPartials;
     while (true) {
       await new Promise(r => setTimeout(r, pollMs));
       const res = await fetch(`/tabs/neuron-explorer/api/jobs/${jobId}`);
@@ -847,32 +893,55 @@ function restoreState(saved) {
 }
 
 // ---- Step 1: find & match ----
-async function onRank() {
-  const identity = imageSelect.value;
+// `resumeJobId` re-attaches to a rank job that was already running when the
+// page navigated away (see PENDING_JOB_KEY) -- the reset-to-a-new-photo UI
+// state below only applies to a fresh click, never to resuming one already
+// in flight server-side.
+async function onRank(resumeJobId = null) {
+  const identity = resumeJobId ? currentIdentity : imageSelect.value;
   if (!identity) return;
-  currentIdentity = identity;
-  closedIds = new Set();
-  baselineExplanation = null;
-  history2b = [];
-  rounds2cData = [];
-  batchData = null;
-  batchResultsEl.innerHTML = '';
-  baselineExplanationBoxEl.innerHTML = '';
-  step1ResultEl.style.display = 'none';
-  measureHistory2bEl.innerHTML = '';
-  rounds2cEl.innerHTML = '';
-  pickNeuronsPanelEl.style.display = 'none';
-  setStepDone('1', false);
-  setStepVisible('2b', false);
-  setStepVisible('2c', false);
-  setStepVisible('3', false);
+  if (!resumeJobId) {
+    currentIdentity = identity;
+    // Clearing these (not just hiding step1ResultEl) is what makes the
+    // saveState() below an honest "nothing has run yet for this photo"
+    // snapshot -- restoreState() decides whether to redraw step 1 purely
+    // from currentBaseline, so leaving the previous run's data sitting
+    // here would make a tab switch mid-run come back showing that old
+    // result underneath the new job's "running" status.
+    currentNeurons = [];
+    currentBaseline = null;
+    currentStableComparison = null;
+    closedIds = new Set();
+    baselineExplanation = null;
+    history2b = [];
+    rounds2cData = [];
+    batchData = null;
+    batchResultsEl.innerHTML = '';
+    baselineExplanationBoxEl.innerHTML = '';
+    step1ResultEl.style.display = 'none';
+    measureHistory2bEl.innerHTML = '';
+    rounds2cEl.innerHTML = '';
+    pickNeuronsPanelEl.style.display = 'none';
+    setStepDone('1', false);
+    setStepVisible('2b', false);
+    setStepVisible('2c', false);
+    setStepVisible('3', false);
+  }
   setStatus(steps['1'].status, 'running', 'running');
   rankBtn.disabled = true;
+  // Persist the reset-to-this-photo state immediately, before the job
+  // even starts -- otherwise switching tabs mid-run leaves sessionStorage
+  // holding the previous photo's finished result, and coming back just
+  // redraws that stale run instead of showing this one is still going.
+  saveState();
   try {
     const data = await runJob(
       '/tabs/neuron-explorer/api/rank/start',
       { identity, damage_class: classSelect.value, top_k: Number(topkSelect.value) },
-      { logEl: document.getElementById('log-1'), cancelBtn: rankCancelBtn },
+      {
+        logEl: document.getElementById('log-1'), cancelBtn: rankCancelBtn, resumeJobId,
+        onJobId: (jobId) => savePendingJob('rank', jobId),
+      },
     );
     currentNeurons = data.neurons;
     currentBaseline = data.baseline;
@@ -900,8 +969,10 @@ async function onRank() {
     setStatus(steps['2c'].status, currentNeurons.some(n => n.role === 'supportive') ? 'ready' : 'no supportive neurons to sweep', null);
     saveToResultsEl.style.display = 'block';
     saveState();
+    clearPendingJob();
   } catch (err) {
     setStatus(steps['1'].status, err.cancelled ? 'cancelled' : err.message, err.cancelled ? null : 'error');
+    clearPendingJob();
   } finally {
     rankBtn.disabled = false;
   }
@@ -974,39 +1045,48 @@ function appendMeasureCard(container, result, baselineText, labelPrefix = 'Close
   details.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-async function onCloseSelected() {
-  if (closedIds.size === 0) return;
+async function onCloseSelected(resumeJobId = null) {
+  if (!resumeJobId && closedIds.size === 0) return;
   closeSelectedBtn.disabled = true;
   setStatus(steps['2b'].status, 'running', 'running');
   try {
     const result = await runJob(
       '/tabs/neuron-explorer/api/close-selected/start',
       { identity: currentIdentity, neuron_ids: Array.from(closedIds) },
-      { logEl: document.getElementById('log-2b'), cancelBtn: closeSelectedCancelBtn },
+      {
+        logEl: document.getElementById('log-2b'), cancelBtn: closeSelectedCancelBtn, resumeJobId,
+        onJobId: (jobId) => savePendingJob('close-selected', jobId),
+      },
     );
     appendMeasureCard(measureHistory2bEl, result, baselineExplanation);
     history2b.push({ result, baselineText: baselineExplanation });
     setStepDone('2b', true);
     setStatus(steps['2b'].status, 'done', 'done');
     saveState();
+    clearPendingJob();
   } catch (err) {
     setStatus(steps['2b'].status, err.cancelled ? 'cancelled' : err.message, err.cancelled ? null : 'error');
+    clearPendingJob();
   } finally {
     closeSelectedBtn.disabled = closedIds.size === 0;
   }
 }
 
 // ---- Step 3: auto-find the flip point (job, streams one round card at a time) ----
-async function onAutoFlip() {
+async function onAutoFlip(resumeJobId = null) {
   const supportiveIds = currentNeurons.filter(n => n.role === 'supportive').sort((a, b) => b.delta - a.delta).map(n => n.id);
-  if (supportiveIds.length === 0) {
+  if (!resumeJobId && supportiveIds.length === 0) {
     setStatus(steps['2c'].status, 'no supportive neurons to sweep', 'error');
     return;
   }
   autoFlipBtn.disabled = true;
   setStatus(steps['2c'].status, 'running', 'running');
-  rounds2cEl.innerHTML = '';
-  let round = 0;
+  // On resume, rounds2cData already holds every round restoreState() just
+  // replayed onto the page -- round numbering and skipPartials both pick
+  // up from there instead of restarting at round 1 and re-appending
+  // duplicates of rounds already shown.
+  if (!resumeJobId) rounds2cEl.innerHTML = '';
+  let round = resumeJobId ? rounds2cData.length : 0;
   try {
     const result = await runJob(
       '/tabs/neuron-explorer/api/auto-flip/start',
@@ -1014,6 +1094,9 @@ async function onAutoFlip() {
       {
         logEl: document.getElementById('log-2c'),
         cancelBtn: autoFlipCancelBtn,
+        resumeJobId,
+        skipPartials: round,
+        onJobId: (jobId) => savePendingJob('auto-flip', jobId),
         onPartial: (partial) => {
           round += 1;
           appendMeasureCard(rounds2cEl, partial, baselineExplanation, `Round ${round} — closed: `);
@@ -1025,8 +1108,10 @@ async function onAutoFlip() {
     const lastRound = result.rounds[result.rounds.length - 1];
     setStepDone('2c', true);
     setStatus(steps['2c'].status, lastRound && lastRound.flipped ? `flipped at round ${result.rounds.length}` : 'never flipped', 'done');
+    clearPendingJob();
   } catch (err) {
     setStatus(steps['2c'].status, err.cancelled ? `cancelled after ${round} round(s)` : err.message, err.cancelled ? null : 'error');
+    clearPendingJob();
   } finally {
     autoFlipBtn.disabled = false;
   }
@@ -1061,24 +1146,29 @@ function renderBatchResults(data) {
   `;
 }
 
-async function onRunBatch() {
-  if (!currentIdentity || closedIds.size === 0) return;
+async function onRunBatch(resumeJobId = null) {
+  if (!resumeJobId && (!currentIdentity || closedIds.size === 0)) return;
   batchBtn.disabled = true;
   setStatus(steps['3'].status, 'running', 'running');
-  batchResultsEl.innerHTML = '';
+  if (!resumeJobId) batchResultsEl.innerHTML = '';
   try {
     const data = await runJob(
       '/tabs/neuron-explorer/api/batch/start',
       { damage_class: classSelect.value, neuron_ids: Array.from(closedIds), sample_size: Number(batchSizeSelect.value) },
-      { logEl: document.getElementById('log-3'), cancelBtn: batchCancelBtn },
+      {
+        logEl: document.getElementById('log-3'), cancelBtn: batchCancelBtn, resumeJobId,
+        onJobId: (jobId) => savePendingJob('batch', jobId),
+      },
     );
     batchData = data;
     renderBatchResults(data);
     setStepDone('3', true);
     setStatus(steps['3'].status, 'done', 'done');
     saveState();
+    clearPendingJob();
   } catch (err) {
     setStatus(steps['3'].status, err.cancelled ? 'cancelled' : err.message, err.cancelled ? null : 'error');
+    clearPendingJob();
   } finally {
     batchBtn.disabled = closedIds.size === 0;
   }
@@ -1149,10 +1239,13 @@ classSelect.addEventListener('change', async () => { await loadImages(); saveSta
 imageSelect.addEventListener('change', () => { loadPhotoPreview(); saveState(); });
 topkSelect.addEventListener('change', saveState);
 batchSizeSelect.addEventListener('change', saveState);
-rankBtn.addEventListener('click', onRank);
-closeSelectedBtn.addEventListener('click', onCloseSelected);
-autoFlipBtn.addEventListener('click', onAutoFlip);
-batchBtn.addEventListener('click', onRunBatch);
+// Plain () => onX() wrappers, not onX directly -- addEventListener passes
+// the click Event as the first argument, which would otherwise land in
+// onX's `resumeJobId` param and be mistaken for a job to resume.
+rankBtn.addEventListener('click', () => onRank());
+closeSelectedBtn.addEventListener('click', () => onCloseSelected());
+autoFlipBtn.addEventListener('click', () => onAutoFlip());
+batchBtn.addEventListener('click', () => onRunBatch());
 saveToResultsToggle.addEventListener('click', () => {
   saveToResultsForm.style.display = saveToResultsForm.style.display === 'none' ? 'flex' : 'none';
 });
@@ -1161,21 +1254,65 @@ strConfirmBtn.addEventListener('click', onSaveToResults);
 async function init() {
   await loadClasses();
   const raw = sessionStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      const saved = JSON.parse(raw);
+      if (saved.classValue && Array.from(classSelect.options).some(o => o.value === saved.classValue)) {
+        classSelect.value = saved.classValue;
+        await loadImages();
+      }
+      if (saved.imageValue && Array.from(imageSelect.options).some(o => o.value === saved.imageValue)) {
+        imageSelect.value = saved.imageValue;
+        loadPhotoPreview();
+      }
+      restoreState(saved);
+    } catch (_) { /* corrupt or old-shape saved state -- ignore and start fresh */ }
+  }
+  resumePendingJob();
+}
+
+// Re-attaches to a job that was still running when this page was last
+// navigated away from -- the job itself never stopped (see jobs.py), only
+// this page's poll loop did, so this just reconnects it instead of
+// restarting the work or silently showing it as finished.
+function resumePendingJob() {
+  const raw = sessionStorage.getItem(PENDING_JOB_KEY);
   if (!raw) return;
-  try {
-    const saved = JSON.parse(raw);
-    if (saved.classValue && Array.from(classSelect.options).some(o => o.value === saved.classValue)) {
-      classSelect.value = saved.classValue;
-      await loadImages();
-    }
-    if (saved.imageValue && Array.from(imageSelect.options).some(o => o.value === saved.imageValue)) {
-      imageSelect.value = saved.imageValue;
-      loadPhotoPreview();
-    }
-    restoreState(saved);
-  } catch (_) { /* corrupt or old-shape saved state -- ignore and start fresh */ }
+  let pending;
+  try { pending = JSON.parse(raw); } catch (_) { clearPendingJob(); return; }
+  if (!pending || !pending.jobId) { clearPendingJob(); return; }
+  const resumers = {
+    'rank': onRank, 'close-selected': onCloseSelected, 'auto-flip': onAutoFlip, 'batch': onRunBatch,
+  };
+  const resume = resumers[pending.step];
+  if (!resume) { clearPendingJob(); return; }
+  resume(pending.jobId);
 }
 init();
+
+// ---- click-to-enlarge ----
+const zoomBackdrop = document.getElementById('zoom-backdrop');
+
+function closeZoom() {
+  document.querySelectorAll('.step.zoomed').forEach(s => s.classList.remove('zoomed'));
+  zoomBackdrop.classList.remove('active');
+}
+
+document.querySelectorAll('.zoom-btn').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const step = btn.closest('.step');
+    const wasZoomed = step.classList.contains('zoomed');
+    closeZoom();
+    if (!wasZoomed) {
+      step.classList.add('zoomed');
+      zoomBackdrop.classList.add('active');
+    }
+  });
+});
+
+zoomBackdrop.addEventListener('click', closeZoom);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeZoom(); });
 </script>
 <script src="/static/nav.js?v=2" defer></script>
 <script src="/static/model-switcher.js" defer></script>

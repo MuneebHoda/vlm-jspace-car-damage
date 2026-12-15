@@ -364,19 +364,26 @@ function groundTruthHtml(gt) {
 async function askModel() {
   showError(askError, '');
   if (!currentIdentity) { showError(askError, 'Pick a photo first.'); return; }
+  // Model calls take several seconds. If the user picks a different photo
+  // before this one comes back, currentIdentity will have moved on by then --
+  // discard this response instead of letting it overwrite the newer photo's
+  // display out of order.
+  const requestedIdentity = currentIdentity;
   askBtn.disabled = true;
   askAnswer.textContent = 'Asking the model…';
   try {
     const res = await fetch(`${BASE}/api/ask`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identity: currentIdentity, prompt: promptBox.value, max_new_tokens: Number(maxTokens.value) }),
+      body: JSON.stringify({ identity: requestedIdentity, prompt: promptBox.value, max_new_tokens: Number(maxTokens.value) }),
     });
     const data = await res.json();
+    if (requestedIdentity !== currentIdentity) return;
     if (!res.ok) throw new Error(data.error || 'request failed');
     const cutoff = data.truncated ? ' <i>(stopped at the length limit)</i>' : '';
     askAnswer.innerHTML = `${escapeHtml(data.answer)}${cutoff}${groundTruthHtml(data.ground_truth)}`;
     if (!sourceWord.value) sourceWord.value = suggestSourceWord(data.answer);
   } catch (err) {
+    if (requestedIdentity !== currentIdentity) return;
     askAnswer.textContent = "Pick a photo above to see the model's answer.";
     showError(askError, err.message);
   } finally {
@@ -433,17 +440,22 @@ swapBtn.addEventListener('click', async () => {
     showError(swapError, 'Write both the word to replace and the word to put in its place.');
     return;
   }
+  // Same out-of-order risk as askModel: if the user switches photos while
+  // a swap is still running, don't let its late response paint the wrong
+  // photo's result.
+  const requestedIdentity = currentIdentity;
   swapBtn.disabled = true;
   try {
     const res = await fetch(`${BASE}/api/swap`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        identity: currentIdentity, prompt: promptBox.value, max_new_tokens: Number(maxTokens.value),
+        identity: requestedIdentity, prompt: promptBox.value, max_new_tokens: Number(maxTokens.value),
         source_word: sourceWord.value.trim(), target_word: targetWord.value.trim(),
         lo: Number(loLayer.value), hi: Number(hiLayer.value),
       }),
     });
     const data = await res.json();
+    if (requestedIdentity !== currentIdentity) return;
     if (!res.ok) throw new Error(data.error || 'request failed');
     swapResult.hidden = false;
     const beforeCutoff = data.before_truncated ? ' <i>(stopped at the length limit)</i>' : '';
@@ -471,6 +483,7 @@ swapBtn.addEventListener('click', async () => {
     document.getElementById('chart').innerHTML = layerChart(data.before_tracked, data.after_tracked, data.layers[0], data.layers[1]);
     layerTableBody.innerHTML = layerTableRows(data.before_top, data.after_top, data.layers[0], data.layers[1]);
   } catch (err) {
+    if (requestedIdentity !== currentIdentity) return;
     showError(swapError, err.message);
   } finally {
     swapBtn.disabled = false;
