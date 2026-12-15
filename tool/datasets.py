@@ -78,14 +78,17 @@ class CarDDDataset:
         return [(region.category, region.bbox_xywh) for region in info.regions]  # type: ignore[attr-defined]
 
     # demo_app_swap_local.py's own SWAP_EXAMPLES selection, reproduced
-    # exactly against this repo's own CarDD validation split (same
-    # instances_val2017.json) so the Word Swap tab offers the identical
+    # (minus _SWAP_EXCLUDED_FILENAMES) against this repo's own CarDD validation split (same
+    # instances_val2017.json) so the Word Swap tab offers the same
     # photos his demo did -- not the SAFE_DEMO_PHOTOS list every other
     # tab uses. These photos were never checked for 5/5 answer
     # correctness the way SAFE_DEMO_PHOTOS was -- that check doesn't
     # exist in his demo either, so this is faithful to his design, not a
     # gap in it.
     _SWAP_PINNED_FILENAMES = ("000857.jpg", "000910.jpg")
+    # 000958 is a second shot of the car in 000957, so the gallery looked like
+    # it had a duplicate; the next photo in the shuffled order takes its place.
+    _SWAP_EXCLUDED_FILENAMES = ("000958.jpg",)
     _SWAP_EXAMPLES_PER_CLASS = 2
     _SWAP_BOX_FRAC_RANGE = (0.02, 0.6)
     _SWAP_RANDOM_SEED = 0
@@ -113,7 +116,9 @@ class CarDDDataset:
                 and self._SWAP_BOX_FRAC_RANGE[0] <= box_frac(img) <= self._SWAP_BOX_FRAC_RANGE[1]
             )
             random.Random(self._SWAP_RANDOM_SEED).shuffle(candidates)
-            new_ones = [c for c in candidates if c not in examples][: self._SWAP_EXAMPLES_PER_CLASS]
+            # filtered after the shuffle so every other pick stays the same
+            skip = {by_filename[n].identity for n in self._SWAP_EXCLUDED_FILENAMES if n in by_filename}  # type: ignore[attr-defined]
+            new_ones = [c for c in candidates if c not in examples and c not in skip][: self._SWAP_EXAMPLES_PER_CLASS]
             examples += new_ones
         return examples
 

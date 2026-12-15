@@ -3,8 +3,8 @@ qwen_vl_3B_swap_demo.ipynb (origin/chenxin), repackaged behind this tool's
 shared model-backend interface instead of its own Gradio app and second,
 separately 4-bit-quantized model instance. The original needs a CUDA GPU
 (bitsandbytes has no Mac/MPS support) and can't run on this machine at
-all; this tab runs the same intervention -- same formula, same default
-layer range -- against the model this tool already has resident, and
+all; this tab runs the same intervention -- same formula, nearly the same
+default layers -- against the model this tool already has resident, and
 keeps the original's own operating style: click an example photo
 to ask immediately, quick-pick words for the target,
 the raw prompt text and the per-layer top-words table alongside the
@@ -104,10 +104,11 @@ def list_classes() -> JSONResponse:
 
 @router.get("/api/gallery")
 def gallery() -> JSONResponse:
-    """The exact same photos demo_app_swap_local.py's own SWAP_EXAMPLES
+    """The same photos demo_app_swap_local.py's own SWAP_EXAMPLES
     picks -- the two pinned slide examples plus 2 per class, same filter
     and random seed, reproduced against this repo's own copy of the same
-    CarDD validation split."""
+    CarDD validation split. One near-duplicate is swapped out, see
+    _SWAP_EXCLUDED_FILENAMES in tool/datasets.py."""
     examples = [
         {"identity": identity, "damage_class": DEFAULT_DATASET.labels_for(identity)[0]}
         for identity in DEFAULT_DATASET.chenxin_swap_examples()

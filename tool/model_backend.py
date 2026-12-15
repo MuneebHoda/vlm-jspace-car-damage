@@ -41,6 +41,9 @@ from vlm_jspace.models.qwen_vl import (
     prepare_qwen_input,
 )
 
+# Word Swap's default layers (inclusive, 0-based). Same start as
+# demo_app_swap_local.py's 10-35, but the last layer (35) is left alone.
+DEFAULT_SWAP_RANGE = (10, 34)
 DEFAULT_LAYER = 34  # matches scratch_neuron_heatmap_demo.DEMO_LAYER and every probe script
 INTERMEDIATE_SIZE = 11008  # Qwen2.5-VL-3B's MLP width, same constant every probe script uses
 CLASSES: list[str] = list(TARGET_TOKEN_SEQUENCES.keys())
@@ -268,7 +271,7 @@ class MockRemoteBackend:
         )
 
     def default_swap_range(self) -> tuple[int, int]:
-        return int(self.num_layers * 0.29), self.num_layers - 1
+        return DEFAULT_SWAP_RANGE
 
     def ask_direct(self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64) -> dict[str, Any]:
         seed = hash((image.tobytes()[:256], prompt_text)) & 0xFFFFFFFF
@@ -488,10 +491,8 @@ class LocalQwenBackend:
         return text.strip()
 
     def default_swap_range(self) -> tuple[int, int]:
-        """Teammate Chenxin's own default in demo_app_swap_local.py / the
-        matching qwen_vl_3B_swap_demo.ipynb on origin/chenxin: the deepest
-        ~71% of layers, i.e. Neuronpedia's swap range."""
-        return int(self.num_layers * 0.29), self.num_layers - 1
+        """Inclusive layer range the Word Swap tab starts with."""
+        return DEFAULT_SWAP_RANGE
 
     def ask_direct(self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64) -> dict[str, Any]:
         """Plain greedy free-text generation, no ablation -- the "before"
