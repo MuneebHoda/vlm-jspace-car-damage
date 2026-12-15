@@ -1,0 +1,50 @@
+{
+  "_meta": {
+    "loop_wall_clock_seconds": 8874.057116985321,
+    "n_images": 90,
+    "random_group_method": "fresh random sample from non-selected pool, size-matched to selected union",
+    "random_seed": 0,
+    "random_union_size": 72,
+    "selected_union_size": 72,
+    "total_wall_clock_seconds": 8908.438217401505
+  },
+  "full": {
+    "accuracy": 0.6777777777777778,
+    "agreement_with_full": null,
+    "n": 90,
+    "per_class_accuracy": {
+      "crack": 0.4,
+      "dent": 0.8666666666666667,
+      "glass shatter": 1.0,
+      "lamp broken": 0.0,
+      "scratch": 0.8,
+      "tire flat": 1.0
+    }
+  },
+  "random_only": {
+    "accuracy": 0.7111111111111111,
+    "agreement_with_full": 0.8,
+    "n": 90,
+    "per_class_accuracy": {
+      "crack": 0.8666666666666667,
+      "dent": 0.9333333333333333,
+      "glass shatter": 1.0,
+      "lamp broken": 0.0,
+      "scratch": 0.4666666666666667,
+      "tire flat": 1.0
+    }
+  },
+  "selected_only": {
+    "accuracy": 0.6444444444444445,
+    "agreement_with_full": 0.8777777777777778,
+    "n": 90,
+    "per_class_accuracy": {
+      "crack": 0.3333333333333333,
+      "dent": 0.9333333333333333,
+      "glass shatter": 1.0,
+      "lamp broken": 0.0,
+      "scratch": 0.6,
+      "tire flat": 1.0
+    }
+  }
+}

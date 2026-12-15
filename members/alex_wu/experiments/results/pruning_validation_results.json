@@ -1,0 +1,48 @@
+{
+  "_meta": {
+    "loop_wall_clock_seconds": 3449.12397813797,
+    "n_images": 30,
+    "random_union_size": 116,
+    "selected_union_size": 72,
+    "total_wall_clock_seconds": 3455.5487382411957
+  },
+  "full": {
+    "accuracy": 0.7,
+    "agreement_with_full": null,
+    "n": 30,
+    "per_class_accuracy": {
+      "crack": 0.4,
+      "dent": 0.8,
+      "glass shatter": 1.0,
+      "lamp broken": 0.0,
+      "scratch": 1.0,
+      "tire flat": 1.0
+    }
+  },
+  "random_only": {
+    "accuracy": 0.7,
+    "agreement_with_full": 0.7333333333333333,
+    "n": 30,
+    "per_class_accuracy": {
+      "crack": 1.0,
+      "dent": 1.0,
+      "glass shatter": 1.0,
+      "lamp broken": 0.0,
+      "scratch": 0.2,
+      "tire flat": 1.0
+    }
+  },
+  "selected_only": {
+    "accuracy": 0.6333333333333333,
+    "agreement_with_full": 0.8666666666666667,
+    "n": 30,
+    "per_class_accuracy": {
+      "crack": 0.2,
+      "dent": 1.0,
+      "glass shatter": 1.0,
+      "lamp broken": 0.0,
+      "scratch": 0.6,
+      "tire flat": 1.0
+    }
+  }
+}
