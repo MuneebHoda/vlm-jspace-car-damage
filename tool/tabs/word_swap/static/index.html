@@ -33,7 +33,7 @@
   .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
   .field { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
   .field label { font-size: 12.5px; color: var(--muted); font-weight: 600; letter-spacing: 0.02em; }
-  select, input[type=text], input[type=number], input[type=file], textarea {
+  select, input[type=text], input[type=number], textarea {
     background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: 8px;
     color: var(--text); font-size: 14px; padding: 8px 10px; font-family: inherit;
   }
@@ -59,7 +59,6 @@
     color: var(--muted); text-align: center; text-transform: capitalize;
   }
   .gallery .thumb.selected { border-color: var(--orange); }
-  .upload-row { margin-top: 12px; display: flex; align-items: center; gap: 10px; }
 
   .photo-preview { max-width: 260px; border-radius: 10px; border: 1px solid var(--border); display: block; margin-top: 10px; }
   .answer-box {
@@ -134,14 +133,10 @@
 
   <div class="panel">
     <h3>1 &middot; Pick a photo</h3>
-    <p class="lead-note">Click an example below to try it immediately, or upload your own photo. The
+    <p class="lead-note">Click an example below to try it immediately. The
       colored boxes on each photo are its real ground-truth damage annotations, one color per class
       &mdash; not something the model drew.</p>
     <div id="gallery" class="gallery"></div>
-    <div class="upload-row">
-      <input type="file" id="upload-input" accept="image/*">
-      <span id="upload-status" class="lead-note" style="margin:0;"></span>
-    </div>
     <img id="photo-preview" class="photo-preview" alt="Selected photo" hidden>
   </div>
 
@@ -239,8 +234,6 @@
 <script>
 const BASE = '/tabs/word-swap';
 const gallery = document.getElementById('gallery');
-const uploadInput = document.getElementById('upload-input');
-const uploadStatus = document.getElementById('upload-status');
 const photoPreview = document.getElementById('photo-preview');
 const promptBox = document.getElementById('prompt-box');
 const maxTokens = document.getElementById('max-tokens');
@@ -319,24 +312,6 @@ function selectPhoto(identity, thumbEl) {
   sourceWord.value = '';
   askModel();
 }
-
-uploadInput.addEventListener('change', async () => {
-  const file = uploadInput.files[0];
-  if (!file) return;
-  uploadStatus.textContent = 'Uploading…';
-  const form = new FormData();
-  form.append('file', file);
-  try {
-    const res = await fetch(`${BASE}/api/upload`, { method: 'POST', body: form });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'upload failed');
-    uploadStatus.textContent = 'Uploaded.';
-    gallery.querySelectorAll('.thumb').forEach(el => el.classList.remove('selected'));
-    selectPhoto(data.identity, null);
-  } catch (err) {
-    uploadStatus.textContent = err.message;
-  }
-});
 
 async function init() {
   const [classesRes, rangeRes] = await Promise.all([

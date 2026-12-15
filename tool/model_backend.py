@@ -8,6 +8,8 @@ docs/neuron-tool-architecture.md.
 
 from __future__ import annotations
 
+import hashlib
+import os
 import random
 import threading
 from contextlib import contextmanager
@@ -104,6 +106,13 @@ _TORCH_DTYPES: dict[str, torch.dtype] = {
     "float16": torch.float16,
     "float32": torch.float32,
 }
+
+# Opt-in (MODEL_4BIT=1): load the checkpoint in 4-bit NF4, the same setup as
+# demo_app_swap_local.py, so it fits on an 8 GB GPU. Off by default because
+# quantization shifts the numbers slightly: don't compare neuron scores or
+# logprobs from a 4-bit run with results recorded in bfloat16.
+QUANTIZE_4BIT = os.environ.get("MODEL_4BIT", "").strip().lower() in {"1", "true", "yes"}
+_MAX_CACHED_ANSWERS = 12
 
 _REPO_ROOT = Path(__file__).parent.parent
 _DEV_CONFIG_PATH = _REPO_ROOT / "members" / "alex_wu" / "experiments" / "dev-alex.toml"
@@ -317,6 +326,30 @@ class MockRemoteBackend:
         }
 
 
+def _load_qwen_4bit(device: torch.device, compute_dtype: torch.dtype) -> nn.Module:
+    """PINNED_QWEN_3B in 4-bit NF4. Same checkpoint and revision as
+    load_qwen_model(); only the weight storage differs."""
+    if device.type != "cuda":
+        raise RuntimeError("MODEL_4BIT=1 needs a CUDA GPU and a CUDA build of PyTorch")
+    from transformers import BitsAndBytesConfig, Qwen2_5_VLForConditionalGeneration
+
+    load = cast(Any, Qwen2_5_VLForConditionalGeneration.from_pretrained)
+    model = cast(
+        nn.Module,
+        load(
+            PINNED_QWEN_3B.model_id,
+            revision=PINNED_QWEN_3B.model_revision,
+            dtype=compute_dtype,
+            device_map=device,
+            quantization_config=BitsAndBytesConfig(
+                load_in_4bit=True, bnb_4bit_compute_dtype=compute_dtype, bnb_4bit_quant_type="nf4"
+            ),
+        ),
+    )
+    model.eval().requires_grad_(False)
+    return model
+
+
 class LocalQwenBackend:
     """Loads the model ONCE at construction and keeps it resident -- reloading
     per request would be unusably slow (same reasoning as demo_server.py's
@@ -331,7 +364,12 @@ class LocalQwenBackend:
         self.device = resolve_device(config.model.device)
         dtype = _TORCH_DTYPES[config.model.dtype]
         self.processor = load_qwen_processor(PINNED_QWEN_3B)
-        self.model = load_qwen_model(PINNED_QWEN_3B, device=self.device, dtype=dtype)
+        if QUANTIZE_4BIT:
+            self.model = _load_qwen_4bit(self.device, dtype)
+        else:
+            self.model = load_qwen_model(PINNED_QWEN_3B, device=self.device, dtype=dtype)
+        # (image, prompt, max tokens) -> the model's own answer, oldest dropped first
+        self._answers: dict[tuple[str, str, int], tuple[PreparedQwenInput, list[int]]] = {}
         self.architecture = inspect_qwen_architecture(self.model)
         self.tokenizer = self.processor.tokenizer  # type: ignore[attr-defined]
         self.num_layers = len(self.architecture.decoder_blocks)
@@ -459,13 +497,27 @@ class LocalQwenBackend:
         """Plain greedy free-text generation, no ablation -- the "before"
         half of a word swap, and also useful on its own to see what the
         model says before picking a word to replace."""
-        prepared = prepare_qwen_input(self.processor, self.model.config, prompt_text, image=image)
-        inputs = prepared.on(self.device)
-        ids = self._greedy_generate_ids(inputs, max_new_tokens)
+        _, ids = self._baseline(image, prompt_text, max_new_tokens)
         return {
             "answer": self.tokenizer.decode(ids, skip_special_tokens=True).strip(),
             "truncated": len(ids) >= max_new_tokens,
         }
+
+    def _baseline(
+        self, image: Image.Image, prompt_text: str, max_new_tokens: int
+    ) -> tuple[PreparedQwenInput, list[int]]:
+        """Model inputs plus the unswapped greedy answer, cached so a swap
+        right after Ask doesn't generate the same answer again. Mirrors
+        demo_app_swap_local.py's baseline(), but keeps the inputs on the CPU."""
+        digest = hashlib.sha256(f"{image.mode}{image.size}".encode() + image.tobytes()).hexdigest()
+        key = (digest, prompt_text, max_new_tokens)
+        if key not in self._answers:
+            prepared = prepare_qwen_input(self.processor, self.model.config, prompt_text, image=image)
+            ids = self._greedy_generate_ids(prepared.on(self.device), max_new_tokens)
+            while len(self._answers) >= _MAX_CACHED_ANSWERS:
+                self._answers.pop(next(iter(self._answers)))
+            self._answers[key] = (prepared, ids)
+        return self._answers[key]
 
     def raw_prompt_text(self, prompt_text: str) -> str:
         """The exact chat-template text the model receives for a text-only
@@ -595,10 +647,8 @@ class LocalQwenBackend:
         reusing this backend's one resident model instead of loading a
         second, separately-quantized copy."""
         source_word, target_word = source_word.strip(), target_word.strip()
-        prepared = prepare_qwen_input(self.processor, self.model.config, prompt_text, image=image)
+        prepared, before_ids = self._baseline(image, prompt_text, max_new_tokens)
         inputs = prepared.on(self.device)
-
-        before_ids = self._greedy_generate_ids(inputs, max_new_tokens)
         before_text = self.tokenizer.decode(before_ids, skip_special_tokens=True).strip()
 
         position, source_form = self._find_word(before_ids, source_word)
@@ -629,6 +679,10 @@ class LocalQwenBackend:
             readout_inputs["input_ids"] = torch.cat([inputs["input_ids"], extra], dim=1)
             readout_inputs["attention_mask"] = torch.cat(
                 [inputs["attention_mask"], torch.ones_like(extra)], dim=1
+            )
+            # must stay as long as input_ids; 0 = text token
+            readout_inputs["mm_token_type_ids"] = torch.cat(
+                [inputs["mm_token_type_ids"], torch.zeros_like(extra)], dim=1
             )
 
         before_lens = self._lens_readout(readout_inputs, [src_id, tgt_id])

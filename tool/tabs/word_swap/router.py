@@ -5,8 +5,8 @@ separately 4-bit-quantized model instance. The original needs a CUDA GPU
 (bitsandbytes has no Mac/MPS support) and can't run on this machine at
 all; this tab runs the same intervention -- same formula, same default
 layer range -- against the model this tool already has resident, and
-keeps the original's own operating style: click an example photo (or
-upload your own) to ask immediately, quick-pick words for the target,
+keeps the original's own operating style: click an example photo
+to ask immediately, quick-pick words for the target,
 the raw prompt text and the per-layer top-words table alongside the
 probability chart.
 
@@ -18,11 +18,10 @@ probability readout (the logit lens) of both words, before and after.
 
 from __future__ import annotations
 
-import hashlib
 import io
 from pathlib import Path
 
-from fastapi import APIRouter, File, Request, UploadFile
+from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from PIL import Image, ImageDraw
 
@@ -48,13 +47,8 @@ CLASS_COLORS = dict(zip(CLASSES, ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#
 # car damage at all.
 WILDCARD_WORDS = ["apple", "guitar", "ocean"]
 
-MAX_SIDE = 1024  # uploads are scaled down to this, same bound as the original demo
-MAX_UPLOADS = 12  # oldest dropped first, same bound as the original demo's BASELINE cache
-
 router = APIRouter()
 STATIC_DIR = Path(__file__).parent / "static"
-
-_uploads: dict[str, Image.Image] = {}
 
 
 def _backend(request: Request) -> LocalQwenBackend:
@@ -71,16 +65,10 @@ def _parse_int(value: object, default: int) -> int | None:
 
 
 def _load_image(identity: str) -> Image.Image:
-    if identity.startswith("upload:"):
-        if identity not in _uploads:
-            raise KeyError(identity)
-        return _uploads[identity]
     return DEFAULT_DATASET.load_image(identity)
 
 
 def _ground_truth(identity: str) -> list[str] | None:
-    if identity.startswith("upload:"):
-        return None
     try:
         return DEFAULT_DATASET.labels_for(identity)
     except KeyError:
@@ -90,10 +78,7 @@ def _ground_truth(identity: str) -> list[str] | None:
 def _with_ground_truth_boxes(image: Image.Image, identity: str) -> Image.Image:
     """Draws each annotated region in its class's color, same as
     demo_app_swap_local.py's draw_boxes() -- called on the full-resolution
-    image before thumbnailing so the drawn boxes scale down with it.
-    Uploads have no ground truth, so they pass through unchanged."""
-    if identity.startswith("upload:"):
-        return image
+    image before thumbnailing so the drawn boxes scale down with it."""
     try:
         regions = DEFAULT_DATASET.regions_for(identity)
     except KeyError:
@@ -143,25 +128,6 @@ def photo(identity: str) -> Response:
     return Response(content=buf.getvalue(), media_type="image/png")
 
 
-@router.post("/api/upload")
-async def upload(file: UploadFile = File(...)) -> JSONResponse:
-    """Register an uploaded photo the same way
-    demo_app_swap_local.py's register_upload() does: downscaled, keyed by
-    its own content hash so the same upload always gets the same
-    identity, kept in memory only (never written to disk)."""
-    raw = await file.read()
-    try:
-        image = Image.open(io.BytesIO(raw)).convert("RGB")
-    except Exception:
-        return JSONResponse({"error": "could not read that as an image"}, status_code=400)
-    image.thumbnail((MAX_SIDE, MAX_SIDE))
-    identity = "upload:" + hashlib.md5(image.tobytes()).hexdigest()
-    while len(_uploads) >= MAX_UPLOADS and identity not in _uploads:
-        _uploads.pop(next(iter(_uploads)))
-    _uploads[identity] = image
-    return JSONResponse({"identity": identity})
-
-
 @router.get("/api/layer-range")
 def layer_range(request: Request) -> JSONResponse:
     backend = _backend(request)
@@ -194,7 +160,7 @@ async def ask(request: Request) -> JSONResponse:
     try:
         image = _load_image(identity)
     except KeyError:
-        return JSONResponse({"error": "that uploaded photo is no longer available -- upload it again"}, status_code=404)
+        return JSONResponse({"error": "unknown photo -- pick one from the gallery"}, status_code=404)
     try:
         with model_busy_guard():
             result = backend.ask_direct(image, prompt_text, max_new_tokens=max_new_tokens)
@@ -230,7 +196,7 @@ async def swap(request: Request) -> JSONResponse:
     try:
         image = _load_image(identity)
     except KeyError:
-        return JSONResponse({"error": "that uploaded photo is no longer available -- upload it again"}, status_code=404)
+        return JSONResponse({"error": "unknown photo -- pick one from the gallery"}, status_code=404)
     try:
         with model_busy_guard():
             result = backend.run_word_swap(

@@ -20,7 +20,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from tool.model_backend import LocalQwenBackend, MockRemoteBackend
+from tool.model_backend import QUANTIZE_4BIT, LocalQwenBackend, MockRemoteBackend
 from tool.tabs import TabSpec, discover_tabs
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -40,7 +40,7 @@ _tabs: list[TabSpec] = discover_tabs()
 _BACKEND_CHOICE = os.environ.get("MODEL_BACKEND", "local")
 
 BACKEND_OPTIONS = [
-    {"id": "local", "label": "Local Qwen", "detail": "real inference, loads weights on first use"},
+    {"id": "local", "label": "Local Qwen (4-bit)" if QUANTIZE_4BIT else "Local Qwen", "detail": "real inference, loads weights on first use"},
     {"id": "mock-remote", "label": "Mock Remote", "detail": "synthetic demo data, instant"},
 ]
 _BACKEND_IDS = {opt["id"] for opt in BACKEND_OPTIONS}
