@@ -1,0 +1,127 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{times}
+\usepackage[colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{natbib}
+\usepackage{pgfgantt}
+\setcitestyle{numbers,square}
+
+\title{Discovering and Manipulating Reasoning Workspaces in Vision-Language Models using J-Space \\ \large Capstone Project Proposal}
+\author{Chenxin Yan \and Shang-Ming Wu \and Muneeb Hoda}
+\date{CS598, Fall 2026 \\ \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Mechanistic interpretability research suggests that large language models process multi-step tasks by projecting internal concepts into a low-dimensional, verbalizable internal reasoning workspace—often termed a Global Workspace or J-Space. This project investigates whether analogous reasoning workspaces exist within multimodal architectures, specifically when analyzing complex physical damage. Utilizing the \textbf{Qwen2.5-VL-3B} Vision-Language Model as our base architecture and the \textbf{CarDD} (Car Damage Detection) dataset for evaluation, we aim to extract latent damage concepts (e.g., \textit{dent}, \textit{scratch}, \textit{shatter}), identify stable workspace directions across visual-textual residual layers, and perform directional activation steering to control model reasoning outputs without fine-tuning.
+\end{abstract}
+
+\section{Project Overview \& Objectives}
+\begin{itemize}
+    \item Interpretability research from Anthropic suggests that large models maintain a small set of verbalizable internal representations, referred to as a Global Workspace (or J-Space), that contain the concepts currently being used for reasoning. These representations appear to support reporting, reasoning, manipulation, and decision-making inside the model.
+    \item This capstone project explores whether similar workspace-like representations emerge when a vision-language model (VLM) reasons about vehicle damage. Students will investigate the internal representations used by a model while analyzing damaged vehicles from CarDD \cite{wang2023cardd} dataset.
+    \item Using a public dataet such as CarDD \citep{wang2023cardd} (Car Damage Detection) dataset and modern Vision-Language Models (VLMs) such as QwenVL-2.5, students will identify latent damage concepts, determine whether they form stable workspace directions, and test whether modifying these directions changes the model's conclusions.
+\end{itemize}
+
+\section{Dataset \& Model Architecture}
+\begin{itemize}
+    \item \textbf{Base Architecture — Qwen2.5-VL-3B:} A lightweight, highly capable 3B parameter Vision-Language Model supporting dynamic native image resolution and detailed visual grounding via bounding boxes/JSON output. Its 3B scale enables efficient activation extraction and layer-wise probing on standard GPU infrastructure.
+    \item \textbf{Target Dataset — CarDD:} The Car Damage Detection benchmark, containing 4,000 high-resolution car damage images and over 9,000 annotated instances across 6 fine-grained damage categories.
+\end{itemize}
+
+
+\section{Methodology \& Technical Roadmap}
+
+\textbf{Phase 1: Multi-Layer Activation Extraction \& Dataset Preparation}
+\begin{itemize}
+    \item \textbf{Dataset Processing:} Benchmark high-resolution images from the CarDD dataset across 6 fine-grained damage classes (\textit{dent}, \textit{scratch}, \textit{crack}, \textit{glass shatter}, \textit{tire flat}, \textit{lamp broken}) paired with visual QA and damage identification prompts.
+    \item \textbf{Activation Collection:} Pass inputs through Qwen2.5-VL-3B to capture hidden state vectors across key residual stream layers (usually deep layers of the model).
+\end{itemize}
+
+\textbf{Phase 2: Subspace Probing \& J-Space Identification}
+\begin{itemize}
+
+    \item \textbf{Dimensionality Reduction:} Apply Singular Value Decomposition (SVD) and Sparse Autoencoders (SAEs) across visual-textual residual layers to discover low-dimensional J-Space subspaces and pinpoint specific attention heads/neurons associated with physical damage concepts.
+\end{itemize}
+
+\textbf{Phase 3: Directional Activation Steering \& Causal Intervention}
+\begin{itemize}
+    \item \textbf{Activation Patching:} Inject or subtract extracted candidate J-Space vectors into Qwen2.5-VL-3B's intermediate residual streams during forward inference passes.
+    \item \textbf{Causal Evaluation:} Test cross-category steering (e.g., patching a \textit{lamp broken} concept vector into a forward pass evaluating a \textit{tire flat} image) to measure shifts in textual reasoning outputs and visual grounding without modifying model weights.
+\end{itemize}
+
+
+
+\section{Evaluation \& Expected Outcomes}
+\begin{itemize}[nosep]
+    \item \textbf{Representation Stability:} Assess whether candidate damage directions remain consistent across adjacent residual layers and held-out CarDD images.
+    \item \textbf{Causal Effect:} Measure whether adding, subtracting, or swapping candidate directions produces predictable shifts in target damage assessments while limiting unrelated output changes.
+    \item \textbf{Robustness:} Compare results against no-op and random controls and prompt variations, reporting positive, mixed, and null findings.
+\end{itemize}
+
+\section{Project Timeline \& Expected Deliverables}
+\begin{center}
+\resizebox{0.82\textwidth}{!}{%
+\begin{ganttchart}[
+    hgrid,
+    vgrid,
+    x unit=0.5cm,
+    y unit title=0.35cm,
+    y unit chart=0.32cm,
+    title label font=\footnotesize\bfseries,
+    bar label font=\footnotesize,
+    bar/.append style={fill=blue!45},
+    bar height=0.5
+]{1}{14}
+    \gantttitle{Fall 2026 Project Weeks}{14} \\
+    \gantttitlelist{1,...,14}{1} \\
+    \ganttbar{Data access and experiment protocol}{1}{2} \\
+    \ganttbar{Reproducible CarDD baseline}{2}{3} \\
+    \ganttbar{Validated J-lens reproduction}{4}{4} \\
+    \ganttbar{Fitted VLM lens checkpoint}{5}{5} \\
+    \ganttbar{Multimodal activation dataset}{6}{6} \\
+    \ganttbar{Six-class J-Space concept map}{7}{7} \\
+    \ganttbar{Stability and control evidence}{8}{8} \\
+    \ganttbar{Validated steering interventions}{9}{10} \\
+    \ganttbar{Held-out causal results}{11}{12} \\
+    \ganttbar{Final analysis and report}{13}{14}
+\end{ganttchart}%
+}
+\end{center}
+
+\section{Research Questions \& Open Considerations}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Multimodal J-Space Extension via Neuronpedia:}
+    While current platforms like Neuronpedia \cite{gurnee2026globalworkspace} primarily feature J-Space (Jacobian Lens) tooling and activation analysis for text-only LLMs, can we extend this framework to multimodal architectures like \textbf{Qwen2.5-VL-3B}? Specifically, we investigate what J-Space looks like in Vision-Language Models, how internal visual features project into reasoning subspaces during car damage identification, and which residual stream layers/neurons activate when prompted about specific physical damage types (e.g., \textit{dent}, \textit{shatter}, \textit{crack}).
+
+    \item \textbf{Intervention \& Causal Steering Mechanics:}
+    To evaluate whether J-Space representations causally drive visual reasoning outputs, what happens if we perform activation patching or feature vector swaps during inference? Specifically, if we inject candidate J-Space vectors corresponding to a different damage type (e.g., injecting \textit{lamp broken} into a model evaluating a \textit{tire flat} image), does the model's generated textual output and damage assessment shift predictably?
+
+    \item \textbf{Approximated Inference via Feature Index Maps ("fit"):}
+    Platforms like Neuronpedia utilize approximate methods such as "fit" during inference to optimize evaluation speed. If we apply similar feature-indexing or approximation strategies during activation extraction and steering on multimodal inputs, how significantly will it impact the precision of J-Space vector bounds and causal intervention fidelity?
+
+    \item \textbf{Single-Token vs. Multi-Token Activation Injection:}
+    Standard interpretability tools often rely on single-token vector injections, whereas standard CarDD benchmark categories contain multi-word labels (e.g., \textit{tire flat}, \textit{lamp broken}). Can we identify single-token latent representations or semantic proxies that effectively capture these multi-word concepts, or must we extend existing activation patching frameworks to support multi-token sequence injection across residual streams?
+\end{enumerate}
+
+
+% \section{Prerequisites and Technical Requirements}
+% \begin{itemize}
+%     \item \textbf{Deep Learning \& Interpretability Fundamentals:} Mechanistic interpretability techniques, representation probing, and activation steering.
+%     \item \textbf{Vision-Language Modeling:} Understanding multimodal attention mechanisms, patch embeddings, and dynamic resolution in Qwen2.5-VL architectures.
+%     \item \textbf{Evaluation Metrics:} Cosine similarity, classification accuracy of linear probes, and qualitative output shift evaluation under intervention.
+%     \item \textbf{Frameworks \& Tools:} Python, PyTorch, Hugging Face Transformers, TransformerLens / NNsight for activation patching, Git.
+% \end{itemize}
+
+\begingroup
+\small
+\setlength{\bibsep}{0pt}
+\bibliographystyle{unsrt} % or plain, IEEEtran, etc.
+\bibliography{references}
+\endgroup
+\end{document}

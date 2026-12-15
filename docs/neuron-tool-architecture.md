@@ -15,12 +15,10 @@ existing model-loading and ablation code rather than duplicating it.
   model-backend boundary is designed so that constraint can lift later
   without a rewrite — point the same backend interface at a hosted service
   instead of local weights.
-- Three tabs today: neuron exploration (rank supportive/inhibitory neurons
-  for a class on an image, click to toggle closure, see the answer and its
-  logprobs change live), batch validation (apply a neuron set across all 6
-  classes at once and see accuracy move), and results (browse what's
-  already been run, flag confirmed findings). Data import and a live
-  remote backend are designed for but not built yet — see Status below.
+- The shared navigation lists six tabs. Neuron Flow explains the mechanism.
+  Neuron Explorer and Batch Validation test interventions. Results shows
+  saved findings. J-Space Studio replays the 7B studies and hosts the
+  eight-minute capstone. Word Swap demonstrates changes to a word in the answer.
 
 ## Non-goals (for now)
 
@@ -148,16 +146,17 @@ environment variable (`local`, the default, or `mock-remote`) when the
 process starts -- a real deployment would still pick its *default* backend
 through deployment config this way, not a live toggle.
 
-On top of that default, every tab's nav bar carries a live model switcher
+The overview and live inference tabs offer a model switcher
 (`tool/static/model-switcher.js`, a `<div id="model-switcher-root">` in
-each tab's shell plus the overview page). It calls `GET`/`POST
+their shells plus the overview page). It calls `GET`/`POST
 /api/backend-info` to read or change which already-loaded backend the
 *next* request uses, without restarting the process. `app.state
 .model_backends` caches each backend by id the first time it's switched to
 (`LocalQwenBackend` takes 10-20s to load weights, so a round trip back to a
 backend already used in this process doesn't pay that cost twice), and
-every tab router reads `request.app.state.model_backend` fresh per
-request, so a switch takes effect on the very next call from any tab. This
+the inference routes read `request.app.state.model_backend` fresh per
+request, so a switch takes effect on the next inference call. J-Space Studio
+reads saved evidence for the pinned 7B checkpoint from disk. This
 is a single-process, single-user prototype: switching mid-request from a
 second browser tab is not guarded against.
 
@@ -179,9 +178,12 @@ second browser tab is not guarded against.
 
 ## Running it locally
 
+Set `CARDD_ROOT` to the authorized release root. See the [tool guide](../tool/README.md)
+for the Windows launcher and capstone replay.
+
 ```bash
-uv sync --group webapp --group qwen
-uv run python -m tool.app
+uv sync --group webapp --group qwen --extra cpu
+PYTHONPATH=src uv run --group webapp --group qwen --extra cpu python -m tool.app
 ```
 
 Opens on the same port `demo_server.py` used (8765), since this replaces
@@ -192,5 +194,5 @@ To try the demo-only mock backend instead of loading the real model
 (instant startup, synthetic data, every tab still works):
 
 ```bash
-MODEL_BACKEND=mock-remote uv run python -m tool.app
+PYTHONPATH=src MODEL_BACKEND=mock-remote uv run --group webapp --extra cpu python -m tool.app
 ```

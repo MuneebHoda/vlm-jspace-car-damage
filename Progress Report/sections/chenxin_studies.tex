@@ -1,0 +1,98 @@
+% Contribution: Chenxin Yan. Original supplied draft: sources/chenxin-draft.tex.
+% See chenxin-evidence.json and INTEGRATION_NOTES.txt for provenance and arithmetic checks.
+% General J-Lens construction is covered only in Muneeb's section.
+\section{Output Control and Attribution}
+\label{sec:chenxin-studies}
+These complementary studies examine output control, prompting and correctness attribution. Results summarize Chenxin's supplied report; run provenance, checkpoint identity and split membership await cross-review. The reported 36-layer swap/attribution configuration is kept separate from Section~\ref{sec:muneeb-jspace}'s pinned 7B studies.
+
+\subsection{Raw-Readout Swaps}
+\label{sec:swap}
+Output-weight swaps adapt Neuronpedia-style activation steering~\cite{lin2023neuronpedia}. Let $\hat{s}$ and $\hat{t}$ be the unit source and target output-weight rows. Each selected block receives the edit
+\begin{equation}
+    h' = h - \alpha\hat{s} + \alpha\hat{t},
+    \qquad \alpha = h^{\top}\hat{s}.
+    \label{eq:swap}
+\end{equation}
+The same raw directions are used across layers, rather than the fitted Jacobian dictionary of Section~\ref{sec:muneeb-jspace}. Hooks operate throughout generation at every position in blocks 10--35: the range beginning at $\lfloor0.29n\rfloor$ for $n=36$. The source is the first token of the unmodified answer; multi-token labels are represented by their first token.
+
+Success means that the generated answer contains the target word, not that damage classification improves. On 200 images spanning six classes, all reported label-to-label swaps succeeded across the 30 directed class pairs. Swaps to ten unrelated words on 240 images (40 per class; 2,400 attempts) succeeded in 65.7\% of attempts, with substantial class/word variation (Table~\ref{tab:wildcard}).
+
+\begin{table}[!t]
+    \centering
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}lr@{\hspace{9pt}}lr@{}}
+        \toprule
+        Source class & \% & Target word & \% \\
+        \midrule
+        glass shatter & 97.75 & apple & 94.6 \\
+        tire flat & 97.75 & candle & 88.3 \\
+        crack & 57.25 & dinosaur & 87.1 \\
+        dent & 53.50 & mountain & 80.0 \\
+        lamp broken & 50.50 & guitar & 79.2 \\
+        scratch & 37.25 & pizza & 53.3 \\
+        & & robot & 52.9 \\
+        & & rainbow & 45.4 \\
+        & & ocean & 38.3 \\
+        & & banana & 37.5 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Chenxin's reported wildcard-swap success. Class rows summarize 400 attempts each; word rows summarize 240 each. Both are marginal views of the same 2,400 attempts.}
+    \label{tab:wildcard}
+\end{table}
+
+Qualitative readouts suggested greater success when target words were already readable internally; this association has not been tested statistically. Candidate labels occur in the prompt, and deep-layer output-weight edits can bias the final decision directly. These results therefore establish reported word-emission control, without identifying an upstream visual concept.
+
+\subsection{Criteria-Based Prompting}
+\label{sec:reasoning-acc}
+Balanced class-specific yes/no evaluations compared a direct question with a prompt listing damage criteria before requesting a verdict. Lamp damage used 978 images; each other class used 400. Accuracy decreased for every class (Table~\ref{tab:reasoning}), with more false positives despite fewer false negatives. For tire damage, false positives increased from 1 to 164 while false negatives fell from 38 to 0. This finding concerns these particular criteria prompts, not reasoning prompts in general.
+
+\begin{table}[!t]
+    \centering
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        & & \multicolumn{2}{c}{Accuracy (\%)} & FP \\
+        \cmidrule(lr){3-4}
+        Class & $n$ & Direct & Criteria & D$\to$C \\
+        \midrule
+        crack & 400 & 61.75 & 50.75 & 90$\to$195 \\
+        dent & 400 & 64.25 & 53.25 & 128$\to$184 \\
+        glass shatter & 400 & 94.75 & 70.00 & 18$\to$119 \\
+        lamp broken & 978 & 80.47 & 69.43 & 122$\to$268 \\
+        scratch & 400 & 69.25 & 50.50 & 91$\to$196 \\
+        tire flat & 400 & 90.25 & 59.00 & 1$\to$164 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Direct (D) versus criteria-based (C) prompts. Accuracies are recomputed from the supplied false-positive (FP) and false-negative counts; original counts are preserved in \texttt{chenxin-evidence.json}. Class-specific cohorts are not pooled.}
+    \label{tab:reasoning}
+\end{table}
+
+\subsection{Neuron Attribution and Correctness}
+\label{sec:neurons}
+Building on Shang-Ming's neuron-attribution work, this follow-up compares correct and incorrect forced-choice answers. Of 1,732 single-class training images, four unmatched answers were excluded, leaving 1,377 correct and 351 incorrect (79.7\% accuracy). For the teacher-forced log probability $f$ of the complete generated answer, layer-34 MLP down-projection inputs $a_{t,i}$ receive gradient-times-activation scores
+\begin{equation}
+    w_i = \sum_t a_{t,i}\frac{\partial f}{\partial a_{t,i}}.
+    \label{eq:attribution}
+\end{equation}
+Only the ten largest $|w_i|$ among 11,008 neurons were retained per image.
+
+\begin{table}[!t]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Metric & Correct & Wrong & AUROC \\
+        \midrule
+        Top-ten $\sum |w_i|$ & 0.434 & 0.995 & 0.143 \\
+        Top-ten $\sum w_i$ & $-0.011$ & $-0.229$ & 0.697 \\
+        Answer confidence & 0.706 & 0.445 & 0.843 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Reported layer-34 means and AUROC for correctness. AUROC uses higher score = correct; reversing the absolute-attribution score gives $1-0.143=0.857$. All rows use the same 1,728 retained images.}
+    \label{tab:neurons}
+\end{table}
+
+Absolute attribution was larger for wrong answers, but strongly tracked confidence (rank correlation $-0.954$). Adding it to confidence increased reported cross-validated AUROC from 0.843 to 0.855; with predicted class included, the additional likelihood-ratio test gave $p=0.087$. Signed-attribution AUROC fell from 0.697 pooled to 0.588 conditional on predicted class. These exploratory associations do not establish information beyond confidence/class or causal error detection. Only one late layer and top-ten summaries were examined; earlier-layer, confidence-controlled and image-disjoint verification remain open.

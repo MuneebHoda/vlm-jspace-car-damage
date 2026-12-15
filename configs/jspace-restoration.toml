@@ -1,0 +1,44 @@
+[model]
+id = "Qwen/Qwen2.5-VL-3B-Instruct"
+revision = "66285546d2b821cf421d4f5eb2576359d3770cd3"
+device = "cuda"
+dtype = "bfloat16"
+
+[dataset]
+# Lowest six single-label validation IDs per canonical class, frozen before outcomes.
+# First two per class calibrate; the next four are held-out evaluation.
+calibration_ids = [423, 454, 17, 24, 84, 89, 91, 166, 136, 192, 58, 59]
+evaluation_ids = [475, 515, 517, 524, 25, 97, 105, 107, 130, 146, 149, 157, 167, 176, 177, 186, 272, 299, 300, 957, 60, 354, 355, 595]
+# One lowest single-label training ID per class; integrity smoke only, never tuning/evaluation.
+training_smoke_ids = [28, 18, 32, 41, 77, 2]
+
+[preprocessing]
+image_min_pixels = 200704
+image_max_pixels = 1003520
+degradation_factors = [4, 8]
+
+[calibration]
+source_layers = [23, 28]
+sparsities = [5, 10, 25]
+selection_rule = "max net corrections, then accuracy, then lower factor/layer/k"
+
+[lens]
+reference_revision = "581d398613e5602a5af361e1c34d3a92ea82ba8e"
+corpus = "configs/qwen-jlens-corpus.json"
+target_layer = 35
+dim_batch = 8
+skip_first = 16
+max_seq_len = 64
+cumulative_checkpoints = [1, 4, 8, 16, 25]
+dictionary_chunk_size = 4096
+pursuit_chunk_size = 8192
+
+[experiment]
+position = "pre_generation"
+random_seeds = [101, 202, 303]
+max_new_tokens = 8
+prompt = "Inspect the vehicle image and choose exactly one visible damage category from: dent, scratch, crack, glass shatter, lamp broken, tire flat. Respond with exactly one category name and nothing else."
+
+[run]
+seed = 4
+artifact_root = "runs/jspace-restoration"

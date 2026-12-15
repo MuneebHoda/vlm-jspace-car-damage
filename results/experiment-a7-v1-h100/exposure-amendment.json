@@ -1,0 +1,17 @@
+{
+  "approved_on": "2026-10-30",
+  "authorization": "Run as exploratory: keep the 192-cell design and document possible prior criteria exposure",
+  "scientific_status": "exploratory_possible_prior_criteria_exposure",
+  "criteria_membership_verified": false,
+  "unused_photo_requirement_waived_for_criteria_exposure": true,
+  "global_never_exposed_claim": false,
+  "prepared_manifest_sha256": "a5fb84d92e19fc12241a8f0d16921745bc4e59638c15bf428db0f4126b1be3b8",
+  "computational_design_changed": false,
+  "scientific_cells": 192,
+  "documented_a1_a6_source_fit_disjointness_retained": true,
+  "single_class_exclusions_retained": true,
+  "available_swap_ledgers_checked": 3,
+  "available_swap_ledger_overlap_with_prepared_cohort": 0,
+  "final_test_authorized": false,
+  "publication_authorized": false
+}

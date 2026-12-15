@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "study": "experiment-a4-token-groups-v1-a100",
+  "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+  "train_annotation_sha256": "175052757f0c85a5fe7bf3d0f3d3b27fcfd5e2d7ed0246309f5ea1864ee9637a",
+  "exposure_source_sha256": "3dffbd4b34dcc7bcffd29b44f89733eb82a0f9d84df606b33fef205beb695f86",
+  "seed": 17,
+  "prompts": [
+    "closed_v1",
+    "closed_v2"
+  ],
+  "layer": 0,
+  "cohort_images": 24,
+  "max_screen_images": 200,
+  "execution_budget_seconds": 14400,
+  "reserve_disk_bytes": 2147483648,
+  "forecast_buffer": 1.25,
+  "benchmark_cells": 86,
+  "parity_atol": 1e-05,
+  "final_logit_atol": 1e-05,
+  "candidate_batch_size": 1,
+  "mask_fill": 128,
+  "test_split_used": false,
+  "scopes": [
+    "image",
+    "non_image",
+    "prefix",
+    "image_question",
+    "image_assistant_prefix",
+    "image_template",
+    "prefix_without_question",
+    "prefix_without_assistant",
+    "prefix_without_template"
+  ],
+  "magnitude_matched_scopes": [
+    "prefix",
+    "image_assistant_prefix"
+  ],
+  "magnitude_target": "same_pair_image_only_native_l2",
+  "magnitude_relative_tolerance": 0.001
+}

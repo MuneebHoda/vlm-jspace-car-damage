@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PYTHONDONTWRITEBYTECODE</key>
+		<string>1</string>
+	</dict>
+	<key>Label</key>
+	<string>org.vlm-jspace.a10-friday-awake-20261120</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/muneebhoda/.local/share/vlm-jspace/chameleon-client/bin/python</string>
+		<string>/Users/muneebhoda/Documents/Masters - Fall 2026/Chicago Capstone Project/results/experiment-a10-remainder-v1/friday-2026-11-20/friday_runtime.py</string>
+		<string>awake</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/Users/muneebhoda/.local/share/vlm-jspace/experiment-a10-20261120-friday/logs/awake-error.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/muneebhoda/.local/share/vlm-jspace/experiment-a10-20261120-friday/logs/awake.log</string>
+	<key>WorkingDirectory</key>
+	<string>/Users/muneebhoda/Documents/Masters - Fall 2026/Chicago Capstone Project</string>
+</dict>
+</plist>

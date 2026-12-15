@@ -11,7 +11,18 @@ from pathlib import Path
 from .config import ConfigError, load_config
 from .data.acquire import AcquisitionError, import_cardd, validate_cardd_root
 
-UNAVAILABLE_COMMANDS = ("baseline", "lens", "jspace", "intervene", "evaluate")
+UNAVAILABLE_COMMANDS = ("jspace", "intervene", "evaluate")
+RESEARCH_COMMANDS = {
+    "smoke": "Six-image real CarDD GPU correctness checks",
+    "benchmark": "Measure real-image generation and capture throughput",
+    "baseline": "Frozen real CarDD behavioral evaluation and compact captures",
+    "grounding": "Original, blank, and exact-input shuffled controls",
+    "perturb": "Numerical sensitivity with matched random controls",
+    "lens": "Full-width, resumable Jacobian lens fitting",
+    "analyze": "Matched ordinary/Jacobian readouts and base-image bootstrap",
+    "demo": "Private localhost image and layer-inspection demo",
+    "report": "Offline viewer, measured figures, and presentation package",
+}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -43,6 +54,8 @@ def build_parser() -> argparse.ArgumentParser:
     local_import.add_argument("--expected-sha256", help="Provider-supplied archive SHA-256")
     for name in UNAVAILABLE_COMMANDS:
         commands.add_parser(name, help="Reserved for a later roadmap issue")
+    for name, help_text in RESEARCH_COMMANDS.items():
+        commands.add_parser(name, help=help_text)
     return parser
 
 
@@ -100,7 +113,28 @@ def _data_command(args: argparse.Namespace, environ: Mapping[str, str] | None) -
 
 
 def main(argv: Sequence[str] | None = None, *, environ: Mapping[str, str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments and arguments[0] in {"baseline", "benchmark", "grounding", "perturb", "smoke"}:
+        from .experiments import main as experiment_main
+
+        return experiment_main(arguments)
+    if arguments and arguments[0] == "lens":
+        from .lens.runner import main as lens_main
+
+        return lens_main(arguments[1:])
+    if arguments and arguments[0] == "analyze":
+        from .analysis import main as analysis_main
+
+        return analysis_main(arguments[1:])
+    if arguments and arguments[0] == "demo":
+        from .demo import main as demo_main
+
+        return demo_main(arguments[1:])
+    if arguments and arguments[0] == "report":
+        from .reporting import main as reporting_main
+
+        return reporting_main(arguments[1:])
+    args = build_parser().parse_args(arguments)
     try:
         if args.command == "data":
             return _data_command(args, environ)

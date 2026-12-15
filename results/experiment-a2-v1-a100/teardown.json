@@ -1,0 +1,16 @@
+{
+  "released_at_utc": "2026-10-16T18:28:56.927907+00:00",
+  "site": "CHI@UC",
+  "hardware": "A100 80GB PCIe",
+  "physical_host_gpu_count": 4,
+  "experiment_visible_gpu_count": 1,
+  "remaining_experiment_instances": 0,
+  "remaining_experiment_leases": 0,
+  "floating_ip_allocated": false,
+  "ssh_service_and_socket_verified_inactive": true,
+  "private_archive_verified_before_release": true,
+  "archive_sha256": "e6cf6eb978b09e0c6865d4b84cd5ebb2df10b10ec9c80d628f29a7b624b90d94",
+  "runner_elapsed_seconds": 2342.638721768,
+  "reserved_duration_hours": 4,
+  "host_elapsed_minutes_since_launch": 61.551445449999996
+}

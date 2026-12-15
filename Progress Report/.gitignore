@@ -1,0 +1,16 @@
+build/
+__pycache__/
+
+# Local LaTeX build products; main.pdf is a deliverable.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+
+# Extracted copies of the versioned Overleaf ZIP.
+/overleaf-project/
+/overleaf-project 2/

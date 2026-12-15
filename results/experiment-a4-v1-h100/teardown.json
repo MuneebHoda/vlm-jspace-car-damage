@@ -1,0 +1,9 @@
+{
+  "checked_at_utc": "2026-10-23T04:08:16.102607+00:00",
+  "own_instance_absent": true,
+  "own_lease_absent_or_inactive": true,
+  "own_boot_volume_absent": true,
+  "own_security_group_absent": true,
+  "private_cloud_archive_active": true,
+  "local_archive_matches_cloud_sha512": true
+}

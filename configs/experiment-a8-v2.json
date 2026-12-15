@@ -1,0 +1,87 @@
+{
+  "behavior_norm_target": "same_pair_svd25_actual_bf16_norm",
+  "bootstrap_resamples": 2000,
+  "bootstrap_seed": 17,
+  "budgets": [
+    10,
+    25
+  ],
+  "candidate_batch_size": 1,
+  "conditions": [
+    "clean",
+    "masked",
+    "sham",
+    "native",
+    "svd_k25",
+    "ordinary_k25",
+    "jspace_omp_k10",
+    "jspace_omp_k25",
+    "jspace_ols_k10",
+    "jspace_ols_k25",
+    "random_k25"
+  ],
+  "control_policy": "one_frozen_seed17_rank25_projection_basis_shared_across_photos",
+  "control_rank": 25,
+  "control_rank_policy": "nominal_25; actual_method_ranks_reported_separately",
+  "control_seed": 17,
+  "evaluation_logical_cells": 4400,
+  "evaluation_photographs": 200,
+  "evaluation_photos_per_class": [
+    80,
+    60,
+    60
+  ],
+  "evaluation_physical_assessments": 4000,
+  "execution_budget_seconds": 14400,
+  "focal_classes": [
+    "lamp broken",
+    "dent",
+    "scratch"
+  ],
+  "forecast_buffer": 1.25,
+  "frozen_test_used": false,
+  "mask_fill": 128,
+  "max_project_service_units": 16,
+  "maximum_screened_evaluation_photographs": 200,
+  "methods": [
+    "svd",
+    "ordinary",
+    "jspace_omp",
+    "jspace_ols"
+  ],
+  "minimum_conditional_lamp_photographs": 25,
+  "minimum_primary_complete_photographs": 180,
+  "new_jacobian_fitting_seconds": 0,
+  "new_svd_fitting": false,
+  "norm_relative_tolerance": 0.001,
+  "ols_residual_atom_norm2_floor": 1e-06,
+  "overlap_threshold": 0.01,
+  "parity_atol": 1e-05,
+  "pilot_assessments": 672,
+  "pilot_photographs": 24,
+  "pilot_photos_per_class": [
+    8,
+    8,
+    8
+  ],
+  "preservation_seconds": 1200,
+  "primary": "photo_mean_unscaled_relative_error_jspace_omp25_minus_jspace_ols25",
+  "prompts": [
+    "closed_v1",
+    "closed_v2"
+  ],
+  "reserve_disk_bytes": 17179869184,
+  "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+  "schema_version": 2,
+  "scientific_status": "exploratory_possible_historical_behavior_readout_and_criteria_exposure",
+  "secondary_k10_control_limitation": "shared_norm_control_is_rank25; no_rank10_matched_claim",
+  "seed": 17,
+  "sham_policy": "pilot_separate; evaluation_reuses_identical_passive_hook_masked_assessment",
+  "site": "annotated_focal_region",
+  "source_layer": 0,
+  "status": "frozen",
+  "study": "experiment-a8-jspace-v2-h100",
+  "svd_scope": "A6_lamp_training_basis; other_class_transfer_reference",
+  "target_layer": 27,
+  "train_annotation_sha256": "175052757f0c85a5fe7bf3d0f3d3b27fcfd5e2d7ed0246309f5ea1864ee9637a"
+}

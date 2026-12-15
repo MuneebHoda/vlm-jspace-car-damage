@@ -1,0 +1,78 @@
+{
+  "snapshot": "43ddb6021b64306072b32f99a7fe0b0419e46d00",
+  "sources": [
+    {
+      "path": "results/experiment-a5-v1-h100/aggregate.json",
+      "sha256": "4d872c456a8a25b734a7de10f1c2dc1833f584435525416d9dc730b301bb6997"
+    },
+    {
+      "path": "results/experiment-a6-jspace-v1-h100/gpu/aggregate.json",
+      "sha256": "b7dc6e65f2af8c2b383e397e1db6e9d84122f9a6dfc0cb78d690e6c901fcbd42"
+    }
+  ],
+  "metric": "100 times mean of within-photo eligible-prompt recovery fractions",
+  "counts": "Recovered/eligible prompt pairs; repeated prompts are not independent photos",
+  "selection": "Four complete arms per cohort; no unavailable controls plotted as zero",
+  "smoothing": false,
+  "pooling_across_studies": false,
+  "plotted_values": [
+    {
+      "panel": "(a) A5: spatial restoration",
+      "label": "Full prefix",
+      "photo_mean_percent": 97.91666666666666,
+      "recovered_pairs": 39,
+      "eligible_pairs": 40
+    },
+    {
+      "panel": "(a) A5: spatial restoration",
+      "label": "All image",
+      "photo_mean_percent": 95.83333333333334,
+      "recovered_pairs": 38,
+      "eligible_pairs": 40
+    },
+    {
+      "panel": "(a) A5: spatial restoration",
+      "label": "Lamp region",
+      "photo_mean_percent": 85.41666666666666,
+      "recovered_pairs": 34,
+      "eligible_pairs": 40
+    },
+    {
+      "panel": "(a) A5: spatial restoration",
+      "label": "Other region",
+      "photo_mean_percent": 6.25,
+      "recovered_pairs": 3,
+      "eligible_pairs": 40
+    },
+    {
+      "panel": "(b) A6: compact restoration",
+      "label": "Native copy",
+      "photo_mean_percent": 87.5,
+      "recovered_pairs": 9,
+      "eligible_pairs": 10
+    },
+    {
+      "panel": "(b) A6: compact restoration",
+      "label": "SVD K=10",
+      "photo_mean_percent": 81.25,
+      "recovered_pairs": 8,
+      "eligible_pairs": 10
+    },
+    {
+      "panel": "(b) A6: compact restoration",
+      "label": "J-Space K=10",
+      "photo_mean_percent": 0.0,
+      "recovered_pairs": 0,
+      "eligible_pairs": 10
+    },
+    {
+      "panel": "(b) A6: compact restoration",
+      "label": "Ordinary K=10",
+      "photo_mean_percent": 0.0,
+      "recovered_pairs": 0,
+      "eligible_pairs": 10
+    }
+  ],
+  "layout": "Two vertical panels at 3.125-inch paper-column width",
+  "label_font_points": 8.5
+}

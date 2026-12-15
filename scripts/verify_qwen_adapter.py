@@ -282,14 +282,19 @@ def run(
     artifact_root: Path,
     device: torch.device,
     *,
-    source_layer: int,
-    target_layer: int,
+    source_layer: int | None,
+    target_layer: int | None,
 ) -> RunManifest:
     if not REVISION.fullmatch(checkpoint.model_revision) or not REVISION.fullmatch(
         checkpoint.processor_revision
     ):
         raise ValueError("model and processor revisions must be immutable 40-character Git SHAs")
     started = time.perf_counter()
+    config_loader = cast(Any, AutoConfig.from_pretrained)
+    config = config_loader(checkpoint.model_id, revision=checkpoint.model_revision)
+    num_layers = int(config.text_config.num_hidden_layers)
+    source_layer = num_layers - 2 if source_layer is None else source_layer
+    target_layer = num_layers - 1 if target_layer is None else target_layer
     images = _authored_images()
     identities = [_image_identity(name, image) for name, image in images]
     dtype = torch.bfloat16
@@ -299,7 +304,11 @@ def run(
             "id": checkpoint.model_id,
             "revision": checkpoint.model_revision,
             "processor_revision": checkpoint.processor_revision,
-            "checkpoint_license": "Qwen Research License; non-commercial research only",
+            "checkpoint_license": (
+                "Apache-2.0"
+                if checkpoint.model_id == "Qwen/Qwen2.5-VL-7B-Instruct"
+                else "Qwen Research License; non-commercial research only"
+            ),
         },
         "execution": {
             "device": str(device),
@@ -372,8 +381,6 @@ def run(
     with store.track(manifest):
         torch.manual_seed(0)
         processor = load_qwen_processor(checkpoint)
-        config_loader = cast(Any, AutoConfig.from_pretrained)
-        config = config_loader(checkpoint.model_id, revision=checkpoint.model_revision)
         model = load_qwen_model(checkpoint, device=device, dtype=dtype)
         resolved_revision = getattr(model.config, "_commit_hash", None)
         if resolved_revision != checkpoint.model_revision:
@@ -489,8 +496,8 @@ def main() -> int:
     parser.add_argument("--model-revision", default=PINNED_QWEN_3B.model_revision)
     parser.add_argument("--processor-revision", default=PINNED_QWEN_3B.processor_revision)
     parser.add_argument("--device", default="auto")
-    parser.add_argument("--source-layer", type=int, default=34)
-    parser.add_argument("--target-layer", type=int, default=35)
+    parser.add_argument("--source-layer", type=int)
+    parser.add_argument("--target-layer", type=int)
     parser.add_argument("--artifact-root", type=Path, default=ROOT / "runs")
     arguments = parser.parse_args()
     checkpoint = QwenCheckpoint(

@@ -1,0 +1,23 @@
+{
+  "actual_billing_verified": false,
+  "cancelled_unused_gpu_reservation_hours": 4,
+  "completion_driven": true,
+  "controller_commit": "79e7943789fe192127342205f85b45ba3aa7606a",
+  "cpu_rate_su_per_hour": 0.3,
+  "cpu_reserved_hours": 57.0,
+  "gpu_compute_attempts": 1,
+  "gpu_rate_su_per_hour": 4,
+  "gpu_reservations": 2,
+  "gpu_reserved_hours": 5.0,
+  "human_scientific_review": "pending",
+  "ledger_observed_at_utc": "2026-11-07T22:05:19.488231+00:00",
+  "max_h100_hours": null,
+  "max_service_units": null,
+  "raw_artifacts_on_chameleon_only": true,
+  "remote_cpu_audit_passed": true,
+  "resource_reporting_note": "One actual H100 compute attempt; a provider-error recovery reservation was canceled before start without launching a second GPU. gpu_reserved_hours excludes the canceled future window. Actual billing remains unverified.",
+  "scientific_workload_complete": true,
+  "study": "experiment-a9-position-coverage-v1",
+  "test_split_used": false,
+  "unused_gpu_reservations_cancelled_before_start": 1
+}

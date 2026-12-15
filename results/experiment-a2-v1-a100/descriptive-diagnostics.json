@@ -1,0 +1,416 @@
+{
+  "analysis_script_sha256": "7e9f35f58c52adcd2b3a20d27a5f45ac100a9e6007526faa72b6ed9710b57a98",
+  "token_margin_decomposition": [
+    {
+      "condition": "D:0:prefix",
+      "answer_family": "annotated",
+      "available_pairs": 16,
+      "total_pairs": 16,
+      "original_images": 13,
+      "damage_label": {
+        "mean": 1.5324107714897344,
+        "median": 0.0043801451229228405
+      },
+      "formatting": {
+        "mean": 2.394752937013646,
+        "median": 2.170710162456089
+      },
+      "mixed": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "paired_margin_gain": {
+        "mean": 3.9271636376014123,
+        "median": 2.6005659103393555
+      }
+    },
+    {
+      "condition": "D:0:prefix",
+      "answer_family": "clean_report",
+      "available_pairs": 16,
+      "total_pairs": 16,
+      "original_images": 13,
+      "damage_label": {
+        "mean": 1.8712260897212287,
+        "median": 0.09713482331426349
+      },
+      "formatting": {
+        "mean": 2.0353928173409748,
+        "median": 1.8732429295778275
+      },
+      "mixed": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "paired_margin_gain": {
+        "mean": 3.906619273699247,
+        "median": 3.0904102325439453
+      }
+    },
+    {
+      "condition": "D:11:prefix",
+      "answer_family": "annotated",
+      "available_pairs": 16,
+      "total_pairs": 16,
+      "original_images": 13,
+      "damage_label": {
+        "mean": 1.526017074705753,
+        "median": 0.004372601413706434
+      },
+      "formatting": {
+        "mean": 2.363521207896366,
+        "median": 2.041137592525047
+      },
+      "mixed": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "paired_margin_gain": {
+        "mean": 3.8895381780771108,
+        "median": 2.6007328033447266
+      }
+    },
+    {
+      "condition": "D:11:prefix",
+      "answer_family": "clean_report",
+      "available_pairs": 16,
+      "total_pairs": 16,
+      "original_images": 13,
+      "damage_label": {
+        "mean": 1.8634967267279745,
+        "median": 0.09741321626279387
+      },
+      "formatting": {
+        "mean": 1.9965184337597748,
+        "median": 1.8747240509837866
+      },
+      "mixed": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "paired_margin_gain": {
+        "mean": 3.86001574076139,
+        "median": 2.9654245376586914
+      }
+    },
+    {
+      "condition": "D:19:prefix",
+      "answer_family": "annotated",
+      "available_pairs": 16,
+      "total_pairs": 16,
+      "original_images": 13,
+      "damage_label": {
+        "mean": 1.7198591865064652,
+        "median": 0.39767283247056184
+      },
+      "formatting": {
+        "mean": 0.6516323520034069,
+        "median": 0.2504506469704211
+      },
+      "mixed": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "paired_margin_gain": {
+        "mean": 2.3714908086336575,
+        "median": 0.7193317413330078
+      }
+    },
+    {
+      "condition": "D:19:prefix",
+      "answer_family": "clean_report",
+      "available_pairs": 16,
+      "total_pairs": 16,
+      "original_images": 13,
+      "damage_label": {
+        "mean": 1.5884911565444082,
+        "median": 0.041665356991870794
+      },
+      "formatting": {
+        "mean": 0.6122033429388606,
+        "median": 0.12693645246326923
+      },
+      "mixed": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "paired_margin_gain": {
+        "mean": 2.200694982822125,
+        "median": 0.5421943664550781
+      }
+    },
+    {
+      "condition": "D:7:prefix",
+      "answer_family": "annotated",
+      "available_pairs": 16,
+      "total_pairs": 16,
+      "original_images": 13,
+      "damage_label": {
+        "mean": 1.5366246127655008,
+        "median": 0.006725403420205112
+      },
+      "formatting": {
+        "mean": 2.3569385372460463,
+        "median": 2.167489330342505
+      },
+      "mixed": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "paired_margin_gain": {
+        "mean": 3.8935631605295034,
+        "median": 2.539276123046875
+      }
+    },
+    {
+      "condition": "D:7:prefix",
+      "answer_family": "clean_report",
+      "available_pairs": 16,
+      "total_pairs": 16,
+      "original_images": 13,
+      "damage_label": {
+        "mean": 1.8568439801193353,
+        "median": 0.09740405155389453
+      },
+      "formatting": {
+        "mean": 2.0303851099177757,
+        "median": 1.7497122194617987
+      },
+      "mixed": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "paired_margin_gain": {
+        "mean": 3.8872293875767636,
+        "median": 2.9661550521850586
+      }
+    },
+    {
+      "condition": "R:0:prefix",
+      "answer_family": "annotated",
+      "available_pairs": 36,
+      "total_pairs": 36,
+      "original_images": 24,
+      "damage_label": {
+        "mean": 1.8370296747793873,
+        "median": 1.365886030936963
+      },
+      "formatting": {
+        "mean": 2.5359338968310112,
+        "median": 2.357609282247722
+      },
+      "mixed": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "paired_margin_gain": {
+        "mean": 4.372963805993398,
+        "median": 4.302980899810791
+      }
+    },
+    {
+      "condition": "R:0:prefix",
+      "answer_family": "clean_report",
+      "available_pairs": 36,
+      "total_pairs": 36,
+      "original_images": 24,
+      "damage_label": {
+        "mean": 1.3167835503553533,
+        "median": 0.06837291425790681
+      },
+      "formatting": {
+        "mean": 2.707172140757393,
+        "median": 2.7218380705453455
+      },
+      "mixed": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "paired_margin_gain": {
+        "mean": 4.023955682913463,
+        "median": 3.0376977920532227
+      }
+    },
+    {
+      "condition": "R:19:prefix",
+      "answer_family": "annotated",
+      "available_pairs": 36,
+      "total_pairs": 36,
+      "original_images": 24,
+      "damage_label": {
+        "mean": 2.179717474322994,
+        "median": 1.8393437542072206
+      },
+      "formatting": {
+        "mean": 0.4628901619920119,
+        "median": 0.37822989700362086
+      },
+      "mixed": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "paired_margin_gain": {
+        "mean": 2.6426077683766684,
+        "median": 2.1114518642425537
+      }
+    },
+    {
+      "condition": "R:19:prefix",
+      "answer_family": "clean_report",
+      "available_pairs": 36,
+      "total_pairs": 36,
+      "original_images": 24,
+      "damage_label": {
+        "mean": 1.0071230197519678,
+        "median": 0.003686372278025374
+      },
+      "formatting": {
+        "mean": 0.5349497476378625,
+        "median": 0.3749239176977426
+      },
+      "mixed": {
+        "mean": 0.0,
+        "median": 0.0
+      },
+      "paired_margin_gain": {
+        "mean": 1.5420727133750916,
+        "median": 0.36519336700439453
+      }
+    }
+  ],
+  "paired_reference_contrasts": [
+    {
+      "stage": "D",
+      "early_layer": 0,
+      "reference_layer": 19,
+      "eligible_pairs": 16,
+      "original_images": 13,
+      "paired_outcome_counts": {
+        "early_only": 16
+      },
+      "image_averaged_recovery_fraction_difference": {
+        "mean": 1,
+        "median": 1
+      }
+    },
+    {
+      "stage": "D",
+      "early_layer": 7,
+      "reference_layer": 19,
+      "eligible_pairs": 16,
+      "original_images": 13,
+      "paired_outcome_counts": {
+        "early_only": 16
+      },
+      "image_averaged_recovery_fraction_difference": {
+        "mean": 1,
+        "median": 1
+      }
+    },
+    {
+      "stage": "D",
+      "early_layer": 11,
+      "reference_layer": 19,
+      "eligible_pairs": 16,
+      "original_images": 13,
+      "paired_outcome_counts": {
+        "early_only": 15,
+        "neither": 1
+      },
+      "image_averaged_recovery_fraction_difference": {
+        "mean": 0.9230769230769231,
+        "median": 1
+      }
+    },
+    {
+      "stage": "R",
+      "early_layer": 0,
+      "reference_layer": 19,
+      "eligible_pairs": 36,
+      "original_images": 24,
+      "paired_outcome_counts": {
+        "early_only": 35,
+        "neither": 1
+      },
+      "image_averaged_recovery_fraction_difference": {
+        "mean": 0.9583333333333334,
+        "median": 1.0
+      }
+    }
+  ],
+  "actual_edit_norms": [
+    {
+      "condition": "D:0:prefix",
+      "scope": "full_original_input_prefix",
+      "prefill_l2_norm": {
+        "mean": 1127.472919170673,
+        "median": 1126.2154541015625
+      },
+      "minimum_pair_prefill_norm": 569.4303588867188,
+      "maximum_pair_prefill_norm": 1715.51171875,
+      "minimum_prefix_tokens": 806,
+      "maximum_prefix_tokens": 1353
+    },
+    {
+      "condition": "D:11:prefix",
+      "scope": "full_original_input_prefix",
+      "prefill_l2_norm": {
+        "mean": 1741.1588181715745,
+        "median": 1749.525390625
+      },
+      "minimum_pair_prefill_norm": 852.6026611328125,
+      "maximum_pair_prefill_norm": 2641.91064453125,
+      "minimum_prefix_tokens": 806,
+      "maximum_prefix_tokens": 1353
+    },
+    {
+      "condition": "D:19:prefix",
+      "scope": "full_original_input_prefix",
+      "prefill_l2_norm": {
+        "mean": 2965.2992037259614,
+        "median": 2934.044677734375
+      },
+      "minimum_pair_prefill_norm": 1634.126708984375,
+      "maximum_pair_prefill_norm": 4293.83642578125,
+      "minimum_prefix_tokens": 806,
+      "maximum_prefix_tokens": 1353
+    },
+    {
+      "condition": "D:7:prefix",
+      "scope": "full_original_input_prefix",
+      "prefill_l2_norm": {
+        "mean": 1384.0177119328425,
+        "median": 1380.1890869140625
+      },
+      "minimum_pair_prefill_norm": 684.0829467773438,
+      "maximum_pair_prefill_norm": 2135.918212890625,
+      "minimum_prefix_tokens": 806,
+      "maximum_prefix_tokens": 1353
+    },
+    {
+      "condition": "R:0:prefix",
+      "scope": "full_original_input_prefix",
+      "prefill_l2_norm": {
+        "mean": 1125.3837420145671,
+        "median": 1153.3806762695312
+      },
+      "minimum_pair_prefill_norm": 790.237060546875,
+      "maximum_pair_prefill_norm": 1488.44384765625,
+      "minimum_prefix_tokens": 950,
+      "maximum_prefix_tokens": 1101
+    },
+    {
+      "condition": "R:19:prefix",
+      "scope": "full_original_input_prefix",
+      "prefill_l2_norm": {
+        "mean": 2936.1724599202475,
+        "median": 3048.578125
+      },
+      "minimum_pair_prefill_norm": 2194.263427734375,
+      "maximum_pair_prefill_norm": 3696.915771484375,
+      "minimum_prefix_tokens": 950,
+      "maximum_prefix_tokens": 1101
+    }
+  ],
+  "interpretation": "Descriptive only. Damage-label, formatting and mixed-boundary contributions refer to audited token spans in two different candidate strings; they do not isolate a causal lamp feature. All means/medians average prompts within original images first. No p-values."
+}

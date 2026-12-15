@@ -1,0 +1,26 @@
+[model]
+id = "Qwen/Qwen2.5-VL-3B-Instruct"
+revision = "66285546d2b821cf421d4f5eb2576359d3770cd3"
+device = "cuda"
+dtype = "bfloat16"
+
+[dataset]
+split = "validation"
+# The ten lowest eligible validation IDs, fixed before this runner inspects model outcomes.
+image_ids = [13, 16, 17, 24, 25, 34, 35, 38, 47, 54]
+
+[preprocessing]
+image_min_pixels = 200704
+image_max_pixels = 1003520
+
+[experiment]
+layers = [32, 34]
+source_position = "final_user"
+score_position = "pre_generation"
+strength = 5.0
+random_seeds = [101, 202, 303]
+max_new_tokens = 8
+
+[run]
+seed = 4
+artifact_root = "runs/demo"

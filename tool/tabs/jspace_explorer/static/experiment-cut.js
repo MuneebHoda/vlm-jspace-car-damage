@@ -11,7 +11,14 @@ function experimentBars(labels, counts, total) {
 
 function renderTalkExperiment(key) {
   if (key === 'image-tokens') renderImageTokenExperiment();
-  else if (key === 'remainder') renderRemainderExperiment();
+  else if (key === 'remainder' || key === 'matched') renderRemainderExperiment(key);
+}
+
+// Both experiments illustrate masking on the same Studio sedan. Position
+// the patch in image coordinates so it stays on the lamp in the close-ups.
+function placeLampCover(overlay) {
+  const bounds = illustrativeLampCase.annotationBoxes[0].bounds;
+  ['left', 'top', 'width', 'height'].forEach((property, i) => { overlay.style[property] = bounds[i] + '%'; });
 }
 
 function renderImageTokenExperiment() {
@@ -23,17 +30,17 @@ function renderImageTokenExperiment() {
   }
   stage.innerHTML = `<section class="experiment-spread image-token-cut">
     <header><p class="experiment-kicker">Separate masking study</p>
-      <h2>Which tokens bring the lamp back?</h2>
-      <p class="experiment-intro">Qwen represents the picture as a grid of image tokens. We covered the lamp, then copied signals from the uncovered run.</p></header>
+      <h2>What brings the lamp back?</h2>
+      <p class="experiment-intro">On other cars, Qwen named the broken lamp. We covered it and studied the reports where the label disappeared.</p></header>
     <div class="experiment-columns">
-      <figure class="token-photo"><div class="token-photo-mount"><img alt="Car with the headlamp covered for illustration."><i class="token-cover" aria-hidden="true"></i></div>
-        <figcaption><div class="experiment-switch" role="group" aria-label="Compare the two illustrated inputs">
-          <button type="button" data-input="clean" aria-pressed="false">Uncovered reference</button>
-          <button type="button" data-input="covered" aria-pressed="true">Covered input</button>
+      <figure class="token-photo"><div class="token-photo-mount"><img src="static/vehicle.webp" alt="Illustration of a car with its headlamp covered."><i class="token-cover" aria-hidden="true"></i></div>
+        <figcaption>Illustration <div class="experiment-switch" role="group" aria-label="Compare the two illustrated inputs">
+          <button type="button" data-input="clean" aria-pressed="false">Uncovered</button>
+          <button type="button" data-input="covered" aria-pressed="true">Covered</button>
         </div></figcaption></figure>
-      <div class="experiment-result"><h3>Missing lamp reports recovered</h3>
-        ${experimentBars(['Copy all image tokens', 'Copy all other input tokens'], [study.recovered.image, study.recovered.non_image], study.eligible)}
-        <p class="experiment-interpretation">Each rerun saw the covered photo. The image-token copy spanned the whole picture.</p></div>
+      <div class="experiment-result"><h3>Missing lamp labels recovered</h3>
+        ${experimentBars(['Restore image tokens only', 'Restore other tokens only'], [study.recovered.image, study.recovered.non_image], study.eligible)}
+        <p class="experiment-interpretation">Each square illustrates an image token. We copied signals from the uncovered run while Qwen saw the covered photo.</p></div>
     </div>
     <details class="experiment-detail"><summary>Study details</summary>
       <p>We copied all the early image-token states, or all remaining input positions including prompt and formatting tokens. Image tokens recovered ${study.recovered.image} of ${study.eligible} eligible photo–prompt pairs. Other positions recovered ${study.recovered.non_image}. The ${study.photos} training photos qualified when the original report included the lamp and masking removed it. The groups differed in size and edit strength. The mask and token grid illustrate the procedure. <a href="report/a3" target="_blank" rel="noopener">Study record</a></p>
@@ -42,58 +49,125 @@ function renderImageTokenExperiment() {
   const figure = stage.querySelector('.token-photo');
   const mount = figure.querySelector('.token-photo-mount');
   const img = mount.querySelector('img');
-  img.src = talkPhoto?.image ?? 'static/vehicle.webp';
-  mount.style.setProperty('--photo-ratio', String(talkPhoto?.ratio ?? 1672 / 941));
-  const bounds = talkPhoto?.bounds ?? [66, 52, 11, 9];
   const overlay = mount.querySelector('.token-cover');
-  ['left', 'top', 'width', 'height'].forEach((property, i) => { overlay.style[property] = bounds[i] + '%'; });
+  placeLampCover(overlay);
   const options = [...figure.querySelectorAll('.experiment-switch button')];
   for (const option of options) option.addEventListener('click', () => {
     const covered = option.dataset.input === 'covered';
-    mount.classList.toggle('token-reference', !covered);
+    mount.classList.add('token-manual');
     overlay.hidden = !covered;
-    img.alt = covered ? 'Car with the headlamp covered for illustration.' : 'Uncovered reference view of the damaged lamp.';
+    img.alt = covered ? 'Illustration of a car with its headlamp covered.' : 'Illustration of a car with its headlamp visible.';
     for (const button of options) button.setAttribute('aria-pressed', String(button === option));
   });
 }
 
-function renderRemainderExperiment() {
+function illustratedRecovery() {
+  const steps = [
+    ['Original photo', '“Broken lamp”'],
+    ['Lamp covered', 'Label missing'],
+    ['Signal restored', '“Broken lamp”'],
+  ];
+  return `<ol class="recovery-example" aria-label="Illustrated recovery of a missing label">
+    ${steps.map(([caption, report], index) => `<li>
+      <div class="recovery-crop" aria-hidden="true">
+        <div class="recovery-car"><img src="static/vehicle.webp" alt="">
+          ${index ? '<i class="token-cover"></i>' : ''}</div>
+      </div>
+      <div class="recovery-caption">${caption}<strong>${report}</strong></div>
+    </li>`).join('')}
+  </ol>`;
+}
+
+// One mark per omission, grouped by outcome within each run. The positions
+// are a tally, not identifiers for tracking individual photos between runs.
+function strengthRow(name, eligible) {
+  const dots = Array.from({length: eligible}, () => '<i></i>').join('');
+  return `<tr>
+    <th scope="row">
+      <div class="strength-part">${name}<span class="strength-level"></span></div>
+      <div class="strength-meter" role="img">
+        <svg viewBox="0 0 36 32" aria-hidden="true">
+          <path fill="currentColor" d="M2 11H8L16 4V28L8 21H2Z"/>
+          <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5">
+            <path d="M20 12Q24 16 20 20"/><path d="M24 8Q32 16 24 24"/><path d="M28 4Q40 16 28 28"/>
+          </g>
+        </svg>
+        <div class="strength-track"><span class="strength-fill"></span></div>
+      </div>
+    </th>
+    <td><div class="strength-dots" aria-hidden="true">${dots}</div></td>
+    <td class="strength-result"></td>
+  </tr>`;
+}
+
+function renderRemainderExperiment(key) {
   const study = data.showcase.a10;
-  stage.innerHTML = `<section class="experiment-spread remainder-cut">
-    <header><p class="experiment-kicker">Beyond the word directions</p>
-      <h2>What could the remainder recover?</h2>
-      <p class="experiment-intro">We split the change caused by covering damage and put each part back separately.</p></header>
-    <div class="experiment-columns">
-      <figure class="experiment-vectors"><svg viewBox="0 0 465 230" role="img" aria-label="The change splits into a word-linked arrow and the dashed remainder that reaches its tip.">
-        <defs><pattern id="experiment-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#cbd4ce" stroke-width="0.8"/></pattern></defs>
-        <rect width="465" height="230" fill="url(#experiment-grid)" opacity=".7"/>
-        <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="exp-full" d="M55 191L384 40m-12 1 12-1-7 11"/>
-          <path class="exp-fit" d="M55 191H228m-10-6 10 6-10 6"/>
-          <path class="exp-gap" d="M228 191L384 40"/><path class="exp-gap-tip" d="M371 45l13-5-5 13"/></g>
-        <circle cx="55" cy="191" r="4" fill="#19374d"/>
-        <text x="54" y="218" fill="#176d69">Word-linked part</text>
-        <text x="315" y="135" fill="#994d28">Remainder</text>
-      </svg><figcaption>The change inside an image token, illustrated.</figcaption></figure>
-      <div class="experiment-result"><h3>Missing lamp or scratch labels recovered</h3>
-        <div class="experiment-switch" role="group" aria-label="Compare the size of the two edits">
-          <button type="button" data-strength="natural" aria-pressed="true">Original strength</button>
-          <button type="button" data-strength="matched" aria-pressed="false">Equal strength</button>
+  const matched = key === 'matched';
+  const strength = matched ? 'matched' : 'natural';
+  const arms = study[strength];
+  const parts = ['Word-linked part', 'Remainder'];
+
+  // Move the same faders on both clicks. Their common scale uses all pairs,
+  // while the dots and percentages use only cases with a missing label.
+  let page = stage.querySelector('.remainder-cut');
+  if (!page) {
+    stage.innerHTML = `<section class="experiment-spread remainder-cut" aria-labelledby="strength-title">
+      <header><p class="experiment-kicker"></p>
+        <h2 id="strength-title"></h2>
+        <p class="experiment-intro"><b>Example</b> <span></span></p>
+      </header>
+      ${illustratedRecovery()}
+      <table class="strength-study" aria-label="Restoring missing lamp or scratch labels">
+        <colgroup><col class="strength-input"><col><col class="strength-output"></colgroup>
+        <thead><tr>
+          <th scope="col">Signal strength<small>Average change inside Qwen</small></th>
+          <th scope="col" colspan="2">Missing labels recovered<small>A filled dot means a lamp or scratch label came back.</small></th>
+        </tr></thead>
+        <tbody>${parts.map(name => strengthRow(name, study.eligible)).join('')}</tbody>
+      </table>
+      <footer><p class="strength-takeaway"></p>
+      <details class="experiment-detail"><summary>Study details</summary>
+        <div class="strength-notes">
+          <p>The car illustrates a successful recovery. We compared Qwen’s activity with and without the damage covered. The word directions captured one part of the difference. We called the rest the remainder.</p>
+          <p class="strength-method"></p>
+          <p class="strength-counts"></p>
         </div>
-        <div class="remainder-outcomes" aria-live="polite"></div></div>
-    </div>
-    <details class="experiment-detail"><summary>Study details</summary>
-      <p>At their original sizes, the word-linked fit recovered ${study.natural[0].recovered} of ${study.eligible} eligible pairs and the remainder recovered ${study.natural[1].recovered}. At equal edit strength they recovered ${study.matched[0].recovered} and ${study.matched[1].recovered}. These were photo–prompt pairs where covering a lamp or scratch removed it from the report. The full study used ${study.photos} training photos and ${study.pairs} pairs. At equal strength, the full-cohort difference in reporting was uncertain. Both edits used the uncovered photo as a reference. <a href="report/a10" target="_blank" rel="noopener">Study record</a></p>
-    </details></section>`;
-  const options = [...stage.querySelectorAll('.experiment-switch button')];
-  const outcomes = stage.querySelector('.remainder-outcomes');
-  function showStrength(name) {
-    const counts = study[name].map(arm => arm.recovered);
-    outcomes.innerHTML = experimentBars(['Word-linked part', 'Remainder'], counts, study.eligible) +
-      `<p class="experiment-interpretation">${name === 'natural'
-        ? 'The remainder was the larger edit. At equal strength, the recovery gap narrowed.'
-        : 'Both parts recovered missing labels. Across all reports, the comparison remained uncertain.'}</p>`;
-    for (const button of options) button.setAttribute('aria-pressed', String(button.dataset.strength === name));
+      </details></footer>
+    </section>`;
+    page = stage.firstElementChild;
+    page.querySelectorAll('.token-cover').forEach(placeLampCover);
   }
-  for (const option of options) option.addEventListener('click', () => showStrength(option.dataset.strength));
-  showStrength('natural');
+  page.dataset.strength = strength;
+  page.querySelector('details').open = false;
+  page.querySelector('.experiment-kicker').textContent = matched ? 'Equal strength' : 'Original strength';
+  page.querySelector('h2').textContent = matched
+    ? 'What if we match the two levels?'
+    : 'Which part brought the label back?';
+  page.querySelector('.experiment-intro span').textContent = matched
+    ? 'The lamp stays covered. We test both parts separately at the same strength.'
+    : 'The lamp stays covered. We restore one part of the signal at a time.';
+
+  const largest = Math.max(...study.natural.map(arm => arm.applied_norm));
+  const level = arm => percent(arm.applied_norm / largest, 3);
+  page.querySelectorAll('tbody tr').forEach((row, index) => {
+    const arm = arms[index];
+    row.style.setProperty('--original-level', level(study.natural[index]));
+    row.style.setProperty('--current-level', level(arm));
+    row.querySelector('.strength-level').textContent = matched ? 'Same level' : index === 0 ? 'Lower level' : 'Higher level';
+    row.querySelector('.strength-meter').setAttribute('aria-label', matched
+      ? (index === 0 ? 'Raised' : 'Lowered') + ' to the same average strength'
+      : index === 0 ? 'Smaller change' : 'Larger change');
+    row.querySelectorAll('.strength-dots i').forEach((dot, i) => {
+      dot.classList.toggle('recovered', i < arm.recovered);
+    });
+    row.querySelector('.strength-result').innerHTML = `<strong>${percent(arm.recovered / study.eligible, 0)}</strong>`;
+  });
+  page.querySelector('.strength-takeaway').textContent = matched
+    ? 'The gap narrowed. The full study showed no clear winner.'
+    : 'Did the bigger change give the remainder an advantage?';
+
+  page.querySelector('.strength-method').textContent = matched
+    ? `For each photo and prompt, we scaled both parts to the same reference length, the size of the SVD25 edit for that pair. Across all ${study.pairs} pairs, the difference in reporting was inconclusive.`
+    : `Each slider shows the average size of the change inside Qwen across the full study. We measured size as the length of the edit vector. The remainder was about ${number(study.natural[1].applied_norm / study.natural[0].applied_norm, 1)} times as large on average.`;
+  page.querySelector('.strength-counts').innerHTML = `Masking removed a lamp or scratch label in ${study.eligible} of ${study.pairs} photo–prompt pairs from ${study.photos} training photos. Of those ${study.eligible} omissions, the word-linked part recovered ${arms[0].recovered} and the remainder recovered ${arms[1].recovered}. <a href="report/a10" target="_blank" rel="noopener">Study record</a>`;
 }

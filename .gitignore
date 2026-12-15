@@ -20,6 +20,7 @@ build/
 .env.*
 !.env.example
 *.local.toml
+jspace-talk.local.json
 
 # Licensed datasets and local image material
 /data/

@@ -70,11 +70,12 @@ body:has(#studio[data-capstone]) > .tool-nav { display: none; }
   #studio[data-capstone] .playback-actions { flex-wrap: wrap; justify-content: center; }
 }
 
-/* Carry the fitted word into the photograph while the teaching diagram dissolves. */
+/* Carry the fitted word into the list of possible damage labels. */
 .capstone-match {
   position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none;
 }
 .capstone-match > .teaching-direction { position: absolute; inset: 0; }
+.capstone-match .word-arrows > * { animation: none; }
 .capstone-match > span { position: absolute; transform-origin: left top; white-space: nowrap; }
 #stage [data-case-anchor] { text-transform: none; letter-spacing: 0; }
 #stage:has(> .capstone-match) [data-case-anchor] { visibility: hidden; }

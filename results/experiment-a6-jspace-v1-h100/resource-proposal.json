@@ -1,0 +1,74 @@
+{
+  "a7_executed": false,
+  "actual_private_parent_input_verified": true,
+  "authorization_source": "User: Run these to create full J-Space, what actually is J-Space",
+  "authorized_at_utc": "2026-10-23T18:39:45.747880+00:00",
+  "conservative_all_stages_seconds_at_floor": 7943.75,
+  "cpu_tests": {
+    "passed": 453,
+    "seconds": 52.33
+  },
+  "deterministic_retry": {
+    "cpu_tests_passed": 456,
+    "cublas_workspace_config": ":4096:8",
+    "first_attempt_archive_sha256": "9ee6931df44f2fb4df996300671c592c3bd7bc83d5cecaef12f010234e247935",
+    "first_attempt_full_contexts_saved_unvalidated": 4,
+    "first_attempt_independent_cleanup_verified": true,
+    "first_attempt_reserved_seconds": 1007.973655,
+    "first_attempt_scientific_slots": 0,
+    "fixed_original_end_utc": "2026-10-23T22:44:00Z",
+    "full_fit_cap_seconds": 2700,
+    "mypy_source_files_passed": 62,
+    "ruff_passed": true,
+    "same_absolute_probe_tolerance": 1e-06,
+    "targeted_tests_passed": 51
+  },
+  "dictionary_shape": [
+    151651,
+    3584
+  ],
+  "eligible_vocabulary_rows": 151651,
+  "execution_queues": 1,
+  "fixed_cohort_all_stages_admission_equivalents": 370,
+  "forecast_buffer": 1.25,
+  "full_contexts": 4,
+  "full_dictionary_bytes_each": 2174068736,
+  "full_fit_cap_seconds": 2700,
+  "full_rows_per_context": 3584,
+  "gpu_count": 1,
+  "human_scientific_cross_review_pending": true,
+  "max_hours": 4,
+  "max_project_service_units": 16,
+  "mypy_source_files": 62,
+  "new_blind_confirmation": false,
+  "owned_boot_volume_gib": 150,
+  "parent_archive_sha256": "792014d8523d4530924cb0335b8a425f2631581b29d297fbf3063b55739bb28f",
+  "parent_manifest_sha256": "737ce7a26e498aa342d98f1af99ac4cae7b860ee7e8d25a252b6ca1439814e0f",
+  "parent_outcomes_known": true,
+  "planning_overhead_seconds": 1800,
+  "prior_buffered_full_fit_forecast_seconds": 1255.1264275199628,
+  "prior_resources_check": {
+    "checked_at_utc": "2026-10-23T18:30:31.962934+00:00",
+    "prior_a5_a6_active_leases": 0,
+    "prior_a5_a6_servers_absent": true,
+    "resources_created": false,
+    "volume_gib_available": 19100,
+    "volumes_available": 17
+  },
+  "private_input_bundle_sha256": "f4261b75004242d090f87a62168e822dd356d85c51119dfa2131bc66223f0fb1",
+  "private_pipeline_components": {
+    "guest-worker-h100.py": "c99a77ac1061379441b5d6d45a7d1b1d772b3c01066123e7859549c7b0d2f946",
+    "h100.py": "a2a1e1a24c995dfc00368682848c7f475eb68256f119478bae7a04afe92f79c7",
+    "job-template-h100.sh": "85fefb75dad6b2688baaeba12cfef0b3612327a01077eba9dfb3bf3a1677edaf"
+  },
+  "ruff_format_passed": true,
+  "ruff_lint_passed": true,
+  "science_stops_seconds_before_lease_end": 2700,
+  "strict_mypy_passed": true,
+  "study": "experiment-a6-jspace-followup-v1-h100",
+  "test_split_used": false,
+  "transport_shape": [
+    3584,
+    3584
+  ]
+}

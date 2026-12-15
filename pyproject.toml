@@ -13,8 +13,25 @@ license-files = ["LICENSE"]
 authors = [{ name = "VLM J-Space Capstone Team" }]
 dependencies = ["pillow>=11.0"]
 
+[project.optional-dependencies]
+cpu = [
+    "torch>=2.7,<3",
+    "torchvision==0.29.0",
+]
+cu130 = [
+    "torch>=2.7,<3",
+    "torchvision==0.29.0",
+]
+cu126 = [
+    "torch==2.14.0",
+    "torchvision==0.29.0",
+]
+
 [project.scripts]
 vlm-jspace = "vlm_jspace.cli:main"
+vlm-jspace-steering-demo = "vlm_jspace.steering_demo:main"
+vlm-jspace-jlens-view = "vlm_jspace.jlens_view:main"
+vlm-jspace-restoration = "vlm_jspace.restoration:main"
 
 [dependency-groups]
 dev = [
@@ -24,28 +41,48 @@ dev = [
 ]
 lens = [
     "jlens @ git+https://github.com/anthropics/jacobian-lens.git@581d398613e5602a5af361e1c34d3a92ea82ba8e",
-    "torch>=2.7,<3",
 ]
 qwen = [
     "accelerate==1.15.0",
-    "torch>=2.7,<3",
-    "torchvision==0.29.0",
     "transformers==5.17.0",
 ]
-webapp = [
-    "fastapi>=0.115",
-    "uvicorn[standard]>=0.32",
-    "python-multipart>=0.0.12",
+demo = ["gradio>=5,<7", "matplotlib>=3.9,<4"]
+webapp = ["fastapi>=0.115", "uvicorn>=0.32", "python-multipart>=0.0.12"]
+
+[tool.uv]
+conflicts = [
+    [
+        { extra = "cpu" },
+        { extra = "cu126" },
+        { extra = "cu130" },
+    ],
 ]
 
 [tool.uv.sources]
 torch = [
-    { index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cu126" },
+    { index = "pytorch-cu130", extra = "cu130" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "cu126" },
+    { index = "pytorch-cu130", extra = "cu130" },
 ]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
 explicit = true
 
 [tool.setuptools.packages.find]
@@ -62,6 +99,13 @@ target-version = "py311"
 select = ["B", "E", "F", "I", "UP", "W"]
 
 [tool.mypy]
-files = ["src"]
+files = [
+    "src",
+    "scripts/run_research_queue.py",
+    "scripts/run_followup.py",
+    "scripts/check_followup_causal.py",
+    "scripts/prepare_a5_exposure.py",
+    "scripts/validate_a5_mapping.py",
+]
 python_version = "3.11"
 strict = true

@@ -26,7 +26,9 @@ runs/<run-id>/
 
 `manifest.json` begins as `running` and is atomically replaced when the run becomes
 `completed`, `failed`, or `interrupted`. Terminal manifests cannot be changed
-through `RunStore`. Existing run IDs are never overwritten.
+through `RunStore`. Explicit restoration resume can reopen a failed or interrupted
+run while retaining its partial artifacts; a completed run cannot be reopened.
+Existing run IDs are never overwritten.
 
 ## Manifest fields
 
@@ -87,15 +89,17 @@ must state tolerances instead of assuming exact equality.
 
 ## CPU CI boundary
 
-Ordinary pushes and pull requests install the locked Python 3.11 development
-environment, enforce the tracked-file policy, check formatting/lint/types, run the
-synthetic CPU tests, and create one offline synthetic run. CI receives read-only
-repository permission and no project secrets.
+Ordinary pushes and pull requests explicitly select the locked `cpu` dependency
+profile for Python 3.11, enforce the tracked-file policy, check
+formatting/lint/types, run the synthetic CPU tests, and create one offline
+synthetic run. CI receives read-only repository permission and no project secrets.
 
 The CPU suite exercises the synthetic J-Lens contract, Qwen position maps, and
 Qwen hook lifecycle without network access. The opt-in SmolLM2 reproduction is
 recorded in `results/jlens-text-reference.json`; the opt-in Qwen MPS engineering
 check is recorded in `results/qwen-adapter-integration.json`. CI redownloads or
 runs neither checkpoint. CUDA, CarDD, authenticated downloads, and provider
-credentials are not exercised or reported as passing. Issue #1 still owns the
-future research-checkpoint and CUDA-host decision.
+credentials are not exercised by CPU CI. The October 2 research queue separately
+records real H100 correctness and throughput checks, pinned 7B model/processor
+identity, full-validation captures, and nested WikiText lens fits in private run
+manifests. Those GPU measurements are not inferred from the synthetic tests.

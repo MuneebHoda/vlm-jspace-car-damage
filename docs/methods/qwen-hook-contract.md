@@ -159,7 +159,7 @@ Run the offline tests with the `qwen` group, then invoke the model-backed check
 explicitly:
 
 ```console
-UV_PROJECT_ENVIRONMENT=venv uv sync --locked --group dev --group lens --group qwen
+UV_PROJECT_ENVIRONMENT=venv uv sync --locked --extra cpu --group dev --group lens --group qwen
 venv/bin/pytest -q tests/unit/test_qwen_positions.py tests/unit/test_qwen_hooks.py
 venv/bin/python scripts/verify_qwen_adapter.py --device auto
 ```

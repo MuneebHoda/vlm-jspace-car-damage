@@ -1,7 +1,9 @@
 // Ordered click cues for the existing Studio player. Only this preset uses cue-sized steps.
 const capstoneCues = [
+  ['team', 'cover', 'Team and mentors · Untimed'],
   ['title', 'cover', 'Capstone title'],
   ['credit', 'cover', 'The Anthropic paper'],
+  ['goals', 'cover', 'Discover, analyze and control'],
   ['riddle', 'teaching', 'What animal barks?'],
   ['dog', 'teaching', 'The word you had in mind'],
   ['bridge', 'teaching', 'How could we recognize that signal?'],
@@ -9,13 +11,15 @@ const capstoneCues = [
   ['average', 'teaching', 'Average across examples'],
   ['direction', 'teaching', 'Build a direction for dog'],
   ['fit', 'teaching', 'Fit the word directions'],
+  ['dataset', 'case', 'CarDD, Qwen and six possible labels'],
   ['vehicle', 'case', 'Inspect a CarDD photograph'],
   ['reference', 'case', 'What CarDD annotated'],
   ['output', 'case', 'What Qwen reported'],
   ['layer-entry', 'evidence', 'Look inside the model'],
   ['layer-later', 'evidence', 'Widen the view to validation photos'],
   ['image-tokens', 'experiment', 'Where did the picture matter?'],
-  ['remainder', 'experiment', 'What did the word directions leave behind?'],
+  ['remainder', 'experiment', 'Original size of each change'],
+  ['matched', 'experiment', 'Two changes of equal size'],
   ['probe-learn', 'probe', 'Learn from photos with an answer key'],
   ['reader', 'probe', 'What would you check on this car?'],
   ['probe-reveal', 'probe', 'Open the answer key'],
@@ -117,7 +121,7 @@ function captureWordTransition() {
   return word ? {page, word, rect: word.getBoundingClientRect()} : null;
 }
 
-function dissolveIntoPhoto(previous) {
+function dissolveIntoTask(previous) {
   const target = stage.querySelector('[data-case-anchor]');
   if (!target || !previous) return;
   const from = previous.rect, to = target.getBoundingClientRect(), canvas = stage.getBoundingClientRect();
@@ -140,14 +144,14 @@ function dissolveIntoPhoto(previous) {
   const travel = travellingWord.animate([
     {transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`, color: '#087f78'},
     {transform: 'none', color: style.color},
-  ], {duration: 720, easing: 'cubic-bezier(.24,.68,.3,1)', fill: 'forwards'});
+  ], {duration: 1060, easing: 'cubic-bezier(.44,.08,.22,1)', fill: 'forwards'});
   travel.finished.then(() => overlay.remove(), () => overlay.remove());
 }
 
 function renderCapstoneCue(index, forward) {
   const [key, section, title] = capstoneCues[index];
   stage.querySelector('.capstone-match')?.remove();
-  const outgoing = key === 'vehicle' && forward ? captureWordTransition() : null;
+  const outgoing = key === 'dataset' && forward ? captureWordTransition() : null;
   studio.dataset.talkSection = section;
   stage.dataset.cue = key;
   inspector.hidden = true;
@@ -165,7 +169,7 @@ function renderCapstoneCue(index, forward) {
     }
     photoShown = true;
     renderCaseStory(key, forward);
-    if (outgoing) dissolveIntoPhoto(outgoing);
+    if (outgoing) dissolveIntoTask(outgoing);
   }
   if (key === 'recover') renderLampOutcome();
   stage.scrollTop = 0;
