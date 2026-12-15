@@ -34,7 +34,7 @@
     // The editable cue sheet is the single source for this printable reading view.
     const notes = document.querySelector('#notes');
     async function showNotes() {
-      const response = await fetch('capstone-notes.md');
+      const response = await fetch('capstone-notes.md', {cache: 'no-cache'});
       if (!response.ok) throw new Error('Notes unavailable');
       const blocks = (await response.text()).trim().split(/\n\s*\n/);
       const article = document.createDocumentFragment();

@@ -49,12 +49,16 @@ Open on the untimed team credits. Start the eight-minute clock when you advance
 to the title. Let the title fall to reveal the Anthropic paper, then follow the
 project goals from Discover through Analyze to Control. Ask “What animal barks?” and
 give the room a moment before revealing the illustrated dog, fox, and wolf signals.
-A nudge connects the riddle to the word-direction calculation. Inspect a CarDD
-photograph, compare its reference labels with Qwen’s recorded answer, and follow
+A nudge connects the riddle to the word-direction calculation. Follow “lamp” into
+the six choices in Qwen’s prompt. CarDD has 4,000 photos in total, and each study
+used a subset. Advance to enlarge one photo, ask the room to choose every applicable
+label, compare the reference labels with Qwen’s recorded answer, and follow
 the omitted headlamp through eight readings from the same run. The next cue shows
 medians for a separate validation cohort. After the image-token experiment,
-compare the two changes at their original sizes, then advance to give both the same
-length. Teach a small reader with labeled practice examples. Give the audience time to inspect
+point out the illustrated label returning while the lamp stays covered. The sliders
+compare the average changes inside Qwen, and each filled dot counts a recovered
+label. Advance to match the two strengths. Teach a small reader with labeled
+practice examples. Give the audience time to inspect
 a different car and Qwen’s draft, then reveal the human annotation on that same photo.
 Compare the rule’s recoveries and unannotated additions before returning to the proposed CCC review desk.
 

@@ -66,81 +66,87 @@ Follow the average map backward from dog. You get an arrow telling you where to 
 
 *Next. Follow the fitted arrow to its tip, then point to the dashed gap. Advance with the word lamp still on screen.*
 
-The green arrow is the part the word explains. The dashed gap is the remainder. Remember that gap. Now let’s follow the word lamp into a real report.
+The green arrow is the part the word explains. The dashed gap is the remainder. Remember that gap. Now let’s take the word lamp into our experiment.
 
-## 2:37 · Give the room the photograph
+## 2:37 · From CarDD to a damage report
 
-*Next. Leave four seconds for the room to inspect the uncovered car before you advance.*
+*Next. Follow the photo through Qwen to the six choices. These are the options the model received. Leave the answer for later.*
 
-This photo comes from CarDD, a collection of vehicle photos with damage marked by people. We gave Qwen, our AI model, six labels to choose from. What would you report?
+CarDD contains four thousand vehicle photos with damage marked by people. We give Qwen, our AI model, one photo and ask it to choose every label that fits.
 
-## 2:59 · See what the annotators marked
+## 2:54 · Give the room the photograph
+
+*Next. Let the same photo expand. Give the room four seconds to look before you advance.*
+
+Take a look at this car. What damage would you report?
+
+## 3:04 · See what the annotators marked
 
 *Next. Let the audience compare its own answer with the boxed regions.*
 
 CarDD marked dents, a scratch, and a broken lamp. Qwen saw the photo and the question. Here’s its answer.
 
-## 3:12 · Read Qwen’s answer
+## 3:16 · Read Qwen’s answer
 
 *Next. Pause as the answer appears. Keep the optional vocabulary disclosure closed unless someone asks about wording.*
 
-Dent, scratch, crack, glass shatter. What’s missing? You saw the broken lamp. The annotator marked it. Qwen left it out of its answer on the uncovered photo. Could we still pick up the word inside?
+Dent, scratch, crack, shattered glass. What’s missing? You saw the broken lamp. The annotator marked it. Qwen left it out of its answer on the uncovered photo. Could we still pick up the word inside?
 
-## 3:34 · Read the same photo inside Qwen
+## 3:39 · Read the same photo inside Qwen
 
 *Next. Point to the highest mark in the middle. The exact ranks are available under Reading details.*
 
 Same photo, same question. Each pane is a layer. A higher mark puts lamp words closer to the front of the vocabulary. They ranked best in the middle, still far down the list.
 
-## 3:52 · Widen the view
+## 3:57 · Widen the view
 
 *Next. The panes now summarize a separate validation group.*
 
 What about other cars? Each pane now shows the middle rank across validation photos with a broken lamp. This time we left the categories out of the question. Lamp words rose and fell again. Could changing the signal change the report?
 
-## 4:15 · Put back the picture information
+## 4:20 · Put back the picture information
 
 *Next. Point to the illustrated grid, then the covered lamp. The two buttons let you replay the comparison.*
 
 We switched to cars where Qwen did name the lamp. Then we covered it. When the label disappeared, we tried restoring signals from the uncovered picture. Restoring just the picture pieces, called image tokens, brought the label back eighty-five percent of the time. Restoring everything else alone brought it back zero percent.
 
-## 4:45 · Try each part at its original size
+## 4:50 · Try each part at its original size
 
-*Next. Trace the short solid arrow and the long dashed one. Then point to the percentages.*
+*Next. Trace the illustrated car from left to right. Point to the cover in the last picture, then to the filled dots. The dots count results across the study.*
 
-Remember the dashed gap? We put the word-linked part and the remainder back separately, each at its original size. Strength means how much we changed Qwen’s activity. The remainder recovered sixty-two percent of missing lamp or scratch labels. The word-linked part recovered two percent. Did the remainder have an advantage because it was bigger?
+In this next experiment, the lamp stays covered. When “broken lamp” comes back in the report, we fill in a dot. Remember the green arrow and the dashed gap? We restored each part separately. The word-linked part recovered two percent of missing lamp or scratch labels. The remainder recovered sixty-two percent. But look at the sliders.
 
-## 5:17 · Give both changes equal strength
+## 5:22 · Give both changes equal strength
 
-*Next. Let the arrows meet. Their lengths represent the size of the change inside Qwen. Read the results on the right.*
+*Next. Let the sliders line up. The outlines mark their original positions. Point to the two groups of filled dots.*
 
-Watch the arrows. We keep each direction and make the lengths equal. Recovery is much closer, twenty-six percent versus thirty-four percent. The full study showed no clear winner. Both experiments needed an uncovered copy. Can we spot a miss with just one picture and a draft?
+Think of strength like volume. It’s how much we change Qwen’s activity. Turn one up and the other down until they match. Now it’s twenty-six percent versus thirty-four percent. The full study showed no clear winner. We needed the uncovered photo to restore that signal. Could we spot a miss with just one photo and a draft report?
 
-## 5:44 · Practice with an answer key
+## 5:53 · Practice with an answer key
 
 *Next. Compare the two lenses. Point to the human labels as you explain how the reader learns.*
 
 One lamp is marked broken. The other has no such label. Just before Qwen writes, we save a snapshot of its activity. A little reader guesses the label from that snapshot. We use the human answer to correct its mistakes. Only the reader learns. That’s a supervised probe.
 
-## 6:12 · Hide the answer key
+## 6:21 · Hide the answer key
 
 *Next. Leave the answer key closed. Give the room a few seconds to look and answer.*
 
 Different car. Qwen wrote “dent.” The reader gets only the snapshot. Its lamp score clears the cutoff we fixed on other photos. What would you check before opening the answer key?
 
-## 6:32 · Open the answer key
+## 6:41 · Open the answer key
 
 *Next. Keep your pointer on the same photo. Give the box a beat to appear, then point to the change in the report.*
 
 CarDD marked that lamp. When the score cleared the cutoff and the draft left the lamp out, our rule added it. How often did that recover a real omission?
 
-## 6:48 · Weigh the benefit and the cost
+## 6:56 · Weigh the benefit and the cost
 
 *Next. Start with the missed lamps. Follow the same green dots into the second group, then point to the orange squares.*
 
 We recovered seventy-three percent of the annotated broken lamps Qwen missed. Those are the green dots. Now look at everything we added. Nineteen percent had no matching annotation. A person needs to check those photos. We’d seen these validation photos before, so we need a fresh evaluation.
 
-## 7:17 · Return to the CCC desk
+## 7:25 · Return to the CCC desk
 
 *Next. Hold the review flag. The reference annotation is optional.*
 
@@ -157,6 +163,7 @@ Would you sign this report? In the experiment, the rule added the label automati
 ## Evidence for questions
 
 - The opening headlamp is an illustration. The white car that returns at the end is the CarDD case. The masking study used other photos where Qwen originally named the lamp.
+- CarDD has 4,000 photos across all splits. Each study used a subset. The six categories were choices in the first question, and Qwen could name several. The illustrated recovery shows what we counted as a success, independent of the individual CarDD examples.
 
 - Wes Gurnee and colleagues at Anthropic, Verbalizable Representations Form a Global Workspace in Language Models, July 2026. https://transformer-circuits.pub/2026/workspace/
 - The dog, fox and wolf signals are a qualitative teaching illustration. The nudge and word arrows come from the Laboratory’s two-dimensional example. No human responses or animal logits were measured for this riddle.
@@ -165,5 +172,5 @@ Would you sign this report? In the experiment, the rule added the label automati
 - The second layer view uses a separate, label-free prompt and shows median ranks for the lamp vocabulary family across 139 lamp-positive validation photos from a cohort of 810. Layer 11 is the strongest of the eight measured positions.
 - A3 restored clean hidden states at block 0 in masked runs. Among 34 eligible photo–prompt pairs from 24 training photos, image-only restoration recovered 29/34 (85%). Non-image-only restoration recovered 0/34. The experiment used the original unobscured input as a reference.
 - If someone asks where in the picture the evidence lived, open Study details on the image-token cue. In a separate A5 cohort of 24 training photos, copying clean signals at image positions overlapping the annotated lamp restored 34/40 eligible reports (85%). Copying the remaining image positions restored 3/40 (7.5%). The experiment used known lamp locations.
-- A10 split the change from masking into its word-linked part and its remainder. Strength is the length of the change we applied inside Qwen. At original strength each part kept its measured length. At equal strength both parts kept their directions and took the length of the same reference edit for that photo and question. The arrows show average lengths over all 400 photo–prompt pairs. The recovery percentages cover the 53 cases where masking removed a lamp or scratch label. At original strength the parts recovered 1/53 (2%) and 33/53 (62%) respectively. With equal strength they recovered 14/53 (26%) and 18/53 (34%). The primary comparison across all 400 pairs was inconclusive.
+- A10 split the change from masking into its word-linked part and its remainder. Strength is the length of the change we applied inside Qwen. At original strength each part kept its measured length. At equal strength both parts kept their directions and took the length of the same reference edit for that photo and question. The sliders show average lengths over all 400 photo–prompt pairs. The dots and recovery percentages cover the 53 cases where masking removed a lamp or scratch label. Filled dots count recoveries in each row independently. At original strength the parts recovered 1/53 (2%) and 33/53 (62%) respectively. With equal strength they recovered 14/53 (26%) and 18/53 (34%). The primary comparison across all 400 pairs was inconclusive.
 - A12 fitted the lamp probe on training data, using block-22 activity at the last prompt position before generation. The threshold was calibrated on 405 photos and scored on 405 different, previously examined validation photos. Of 64 annotated lamp omissions, the rule recovered 47 (73%). Of 58 newly added labels, 11 (19%) had no matching lamp annotation. A fresh holdout and a study with CCC assessors would be needed to estimate reviewer workload and practical benefit.
