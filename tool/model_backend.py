@@ -93,7 +93,10 @@ def model_busy_guard():
     finally:
         MODEL_BUSY_LOCK.release()
 
-N_RANDOM_DRAWS = 3  # fewer than the validated probe scripts' 5, to keep a batch run responsive in one request
+
+N_RANDOM_DRAWS = (
+    3  # fewer than the validated probe scripts' 5, to keep a batch run responsive in one request
+)
 BATCH_RANDOM_SEED = 0
 
 
@@ -103,6 +106,7 @@ def sample_random_neuron_ids(rng: random.Random, exclude: set[int], count: int) 
     controls stay identical by construction.
     """
     return rng.sample([i for i in range(INTERMEDIATE_SIZE) if i not in exclude], count)
+
 
 _TORCH_DTYPES: dict[str, torch.dtype] = {
     "bfloat16": torch.bfloat16,
@@ -165,7 +169,9 @@ class ModelBackend(Protocol):
         one forward pass."""
         ...
 
-    def ask_direct(self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64) -> dict[str, Any]:
+    def ask_direct(
+        self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64
+    ) -> dict[str, Any]:
         """Plain free-text generation with no ablation and no swap. Returns
         {"answer": str, "truncated": bool}."""
         ...
@@ -210,7 +216,9 @@ class MockRemoteBackend:
 
     def __init__(self) -> None:
         self.prompt = "(mock-remote backend: no real prompt is sent anywhere)"
-        self.num_layers = 36  # matches Qwen2.5-VL-3B's real decoder depth, for UI slider bounds only
+        self.num_layers = (
+            36  # matches Qwen2.5-VL-3B's real decoder depth, for UI slider bounds only
+        )
 
     def _seed_for(self, image: Image.Image, closed_neurons: dict[int, list[int]] | None) -> int:
         closed_key = tuple(sorted((closed_neurons or {}).get(DEFAULT_LAYER, [])))
@@ -249,7 +257,9 @@ class MockRemoteBackend:
             delta = rng.uniform(-2.0, 2.0)
             if log:
                 direction = "promotes" if delta > 0 else "suppresses"
-                log(f"  [{i}/{len(candidates)}] neuron {n}: solo ablation (mock) -> {direction} (delta={delta:+.4f})")
+                log(
+                    f"  [{i}/{len(candidates)}] neuron {n}: solo ablation (mock) -> {direction} (delta={delta:+.4f})"
+                )
             scores.append(NeuronScore(neuron_id=n, delta=delta))
         scores.sort(key=lambda s: -abs(s.delta))
         return scores
@@ -273,7 +283,9 @@ class MockRemoteBackend:
     def default_swap_range(self) -> tuple[int, int]:
         return DEFAULT_SWAP_RANGE
 
-    def ask_direct(self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64) -> dict[str, Any]:
+    def ask_direct(
+        self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64
+    ) -> dict[str, Any]:
         seed = hash((image.tobytes()[:256], prompt_text)) & 0xFFFFFFFF
         fake_class = random.Random(seed).choice(CLASSES)
         return {
@@ -295,7 +307,10 @@ class MockRemoteBackend:
         hi: int,
         max_new_tokens: int = 64,
     ) -> dict[str, Any]:
-        seed = hash((image.tobytes()[:256], prompt_text, source_word, target_word, lo, hi)) & 0xFFFFFFFF
+        seed = (
+            hash((image.tobytes()[:256], prompt_text, source_word, target_word, lo, hi))
+            & 0xFFFFFFFF
+        )
         rng = random.Random(seed)
         lo, hi = sorted((int(lo), int(hi)))
         before_src, before_tgt = rng.uniform(0.2, 0.6), rng.uniform(0.05, 0.3)
@@ -303,8 +318,12 @@ class MockRemoteBackend:
 
         def fake_tracked(src_p: float, tgt_p: float) -> list[list[float]]:
             return [
-                [src_p + (0 if i < lo else (i - lo) / max(hi - lo, 1) * (after_src - before_src)),
-                 tgt_p + (0 if i < lo else (i - lo) / max(hi - lo, 1) * (after_tgt - before_tgt))]
+                [
+                    src_p
+                    + (0 if i < lo else (i - lo) / max(hi - lo, 1) * (after_src - before_src)),
+                    tgt_p
+                    + (0 if i < lo else (i - lo) / max(hi - lo, 1) * (after_tgt - before_tgt)),
+                ]
                 for i in range(self.num_layers)
             ]
 
@@ -394,8 +413,13 @@ class LocalQwenBackend:
         logprobs: dict[str, float] = {}
         for cls, tok_ids in TARGET_TOKEN_SEQUENCES.items():
             logprobs[cls] = joint_ablate_neurons_logprob(
-                self.model, prepared, self.architecture, layer=DEFAULT_LAYER,
-                neuron_indices=neuron_indices, target_token_ids=tok_ids, device=self.device,
+                self.model,
+                prepared,
+                self.architecture,
+                layer=DEFAULT_LAYER,
+                neuron_indices=neuron_indices,
+                target_token_ids=tok_ids,
+                device=self.device,
             )
         return logprobs
 
@@ -418,26 +442,42 @@ class LocalQwenBackend:
         target_tokens = TARGET_TOKEN_SEQUENCES[target_class]
         with torch.enable_grad():
             gradients = joint_neuron_gradients(
-                self.model, prepared, self.architecture, layer=layer,
-                target_token_ids=target_tokens, device=self.device,
+                self.model,
+                prepared,
+                self.architecture,
+                layer=layer,
+                target_token_ids=target_tokens,
+                device=self.device,
             )
         candidates = top_k_neuron_indices(gradients, top_k)
         baseline = joint_ablate_neurons_logprob(
-            self.model, prepared, self.architecture, layer=layer,
-            neuron_indices=[], target_token_ids=target_tokens, device=self.device,
+            self.model,
+            prepared,
+            self.architecture,
+            layer=layer,
+            neuron_indices=[],
+            target_token_ids=target_tokens,
+            device=self.device,
         )
         scores = []
         for i, n in enumerate(candidates, start=1):
             if should_cancel and should_cancel():
                 raise JobCancelled()
             solo = joint_ablate_neurons_logprob(
-                self.model, prepared, self.architecture, layer=layer,
-                neuron_indices=[n], target_token_ids=target_tokens, device=self.device,
+                self.model,
+                prepared,
+                self.architecture,
+                layer=layer,
+                neuron_indices=[n],
+                target_token_ids=target_tokens,
+                device=self.device,
             )
             delta = baseline - solo
             if log:
                 direction = "promotes" if delta > 0 else "suppresses"
-                log(f"  [{i}/{len(candidates)}] layer {layer}, neuron {n}: solo ablation -> {direction} (delta={delta:+.4f})")
+                log(
+                    f"  [{i}/{len(candidates)}] layer {layer}, neuron {n}: solo ablation -> {direction} (delta={delta:+.4f})"
+                )
             scores.append(NeuronScore(neuron_id=n, delta=delta))
         scores.sort(key=lambda s: -abs(s.delta))
         return scores
@@ -486,7 +526,9 @@ class LocalQwenBackend:
         prepared_dev = prepared.on(self.device)
         input_length = prepared_dev["input_ids"].shape[1]
         neuron_indices = (closed_neurons or {}).get(DEFAULT_LAYER, [])
-        generated = self._ablated_generate(neuron_indices, prepared_dev, max_new_tokens=80, layer=DEFAULT_LAYER)
+        generated = self._ablated_generate(
+            neuron_indices, prepared_dev, max_new_tokens=80, layer=DEFAULT_LAYER
+        )
         text = self.tokenizer.batch_decode(generated[:, input_length:], skip_special_tokens=True)[0]
         return text.strip()
 
@@ -494,7 +536,9 @@ class LocalQwenBackend:
         """Inclusive layer range the Word Swap tab starts with."""
         return DEFAULT_SWAP_RANGE
 
-    def ask_direct(self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64) -> dict[str, Any]:
+    def ask_direct(
+        self, image: Image.Image, prompt_text: str, max_new_tokens: int = 64
+    ) -> dict[str, Any]:
         """Plain greedy free-text generation, no ablation -- the "before"
         half of a word swap, and also useful on its own to see what the
         model says before picking a word to replace."""
@@ -513,7 +557,9 @@ class LocalQwenBackend:
         digest = hashlib.sha256(f"{image.mode}{image.size}".encode() + image.tobytes()).hexdigest()
         key = (digest, prompt_text, max_new_tokens)
         if key not in self._answers:
-            prepared = prepare_qwen_input(self.processor, self.model.config, prompt_text, image=image)
+            prepared = prepare_qwen_input(
+                self.processor, self.model.config, prompt_text, image=image
+            )
             ids = self._greedy_generate_ids(prepared.on(self.device), max_new_tokens)
             while len(self._answers) >= _MAX_CACHED_ANSWERS:
                 self._answers.pop(next(iter(self._answers)))
@@ -525,8 +571,15 @@ class LocalQwenBackend:
         preview (no real image tensor needed) -- same string
         demo_app_swap_local.py's chat_text() builds, for the "exactly what
         the model receives" accordion."""
-        messages = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": prompt_text}]}]
-        return cast(str, self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True))
+        messages = [
+            {"role": "user", "content": [{"type": "image"}, {"type": "text", "text": prompt_text}]}
+        ]
+        return cast(
+            str,
+            self.processor.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True
+            ),
+        )
 
     def _greedy_generate_ids(self, inputs: dict[str, Tensor], max_new_tokens: int) -> list[int]:
         with torch.no_grad():
@@ -588,14 +641,20 @@ class LocalQwenBackend:
                 if not token_ids:
                     continue
                 match = next(
-                    (i for i in range(len(ids) - len(token_ids) + 1) if ids[i : i + len(token_ids)] == token_ids),
+                    (
+                        i
+                        for i in range(len(ids) - len(token_ids) + 1)
+                        if ids[i : i + len(token_ids)] == token_ids
+                    ),
                     None,
                 )
                 if match is not None and (best[0] is None or match < best[0]):
                     best = (match, form)
         return best
 
-    def _lens_readout(self, inputs: dict[str, Tensor], track_ids: list[int], top_k: int = 3) -> dict[str, Any]:
+    def _lens_readout(
+        self, inputs: dict[str, Tensor], track_ids: list[int], top_k: int = 3
+    ) -> dict[str, Any]:
         """Logit lens (final norm + lm_head) of every decoder layer's output
         at the last position, same readout demo_app_swap_local.py's
         lens_readout() plots -- run this once with no swap hooks active and
@@ -609,7 +668,10 @@ class LocalQwenBackend:
 
             return hook
 
-        handles = [block.register_forward_hook(capture(i)) for i, block in enumerate(self.architecture.decoder_blocks)]
+        handles = [
+            block.register_forward_hook(capture(i))
+            for i, block in enumerate(self.architecture.decoder_blocks)
+        ]
         try:
             with torch.no_grad():
                 self.model(**inputs)
@@ -664,7 +726,9 @@ class LocalQwenBackend:
             raise ValueError(f"could not tokenize {source_word!r} or {target_word!r}")
         src_id, tgt_id = source_ids[0], target_ids[0]
         if src_id == tgt_id:
-            raise ValueError(f"{source_word!r} and {target_word!r} start with the same token -- pick a different word.")
+            raise ValueError(
+                f"{source_word!r} and {target_word!r} start with the same token -- pick a different word."
+            )
 
         lo, hi = sorted((int(lo), int(hi)))
         layers = list(range(lo, hi + 1))
@@ -676,7 +740,9 @@ class LocalQwenBackend:
         readout_inputs = dict(inputs)
         prefix = before_ids[: position or 0]
         if prefix:
-            extra = torch.tensor([prefix], device=inputs["input_ids"].device, dtype=inputs["input_ids"].dtype)
+            extra = torch.tensor(
+                [prefix], device=inputs["input_ids"].device, dtype=inputs["input_ids"].dtype
+            )
             readout_inputs["input_ids"] = torch.cat([inputs["input_ids"], extra], dim=1)
             readout_inputs["attention_mask"] = torch.cat(
                 [inputs["attention_mask"], torch.ones_like(extra)], dim=1

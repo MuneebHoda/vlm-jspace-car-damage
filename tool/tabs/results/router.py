@@ -35,7 +35,9 @@ def get_results() -> JSONResponse:
 def get_result_detail(filename: str) -> JSONResponse:
     data = read_result(filename)
     if data is None:
-        return JSONResponse({"error": f"no readable result file named {filename!r}"}, status_code=404)
+        return JSONResponse(
+            {"error": f"no readable result file named {filename!r}"}, status_code=404
+        )
     return JSONResponse({"filename": filename, "data": data})
 
 
@@ -71,7 +73,10 @@ async def create_confirmed_finding(request: Request) -> JSONResponse:
         return JSONResponse({"error": "pick at least one evidence file"}, status_code=400)
     missing = [f for f in evidence_files if read_result(f) is None]
     if missing:
-        return JSONResponse({"error": f"these evidence files don't exist in experiments/results/: {missing}"}, status_code=400)
+        return JSONResponse(
+            {"error": f"these evidence files don't exist in experiments/results/: {missing}"},
+            status_code=400,
+        )
 
     created = save_confirmed_finding(
         title=title,
@@ -79,10 +84,12 @@ async def create_confirmed_finding(request: Request) -> JSONResponse:
         evidence_files=evidence_files,
         author=payload.get("author", ""),
     )
-    return JSONResponse({
-        "finding": asdict(created),
-        "note": "written to disk -- commit and push tool/confirmed_findings/ to share it with your team",
-    })
+    return JSONResponse(
+        {
+            "finding": asdict(created),
+            "note": "written to disk -- commit and push tool/confirmed_findings/ to share it with your team",
+        }
+    )
 
 
 TAB = TabSpec(slug="results", title="Results", router=router, static_dir=STATIC_DIR)

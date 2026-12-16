@@ -28,7 +28,14 @@ class TabSpec:
 # actually work through them in, not alphabetical by directory name. A new
 # tab's slug not listed here just lands at the end, so adding a tab still
 # doesn't require editing this file's ordering -- only a deliberate reorder does.
-_DISPLAY_ORDER = ["neuron-flow", "neuron-explorer", "batch-validation", "results", "jspace-explorer", "word-swap"]
+_DISPLAY_ORDER = [
+    "neuron-flow",
+    "neuron-explorer",
+    "batch-validation",
+    "results",
+    "jspace-explorer",
+    "word-swap",
+]
 
 
 def discover_tabs() -> list[TabSpec]:
@@ -40,7 +47,9 @@ def discover_tabs() -> list[TabSpec]:
         module = importlib.import_module(f"{__name__}.{info.name}.router")
         tab = getattr(module, "TAB", None)
         if tab is None:
-            raise RuntimeError(f"tool/tabs/{info.name}/router.py must export a module-level TAB: TabSpec")
+            raise RuntimeError(
+                f"tool/tabs/{info.name}/router.py must export a module-level TAB: TabSpec"
+            )
         tabs.append(tab)
 
     def sort_key(tab: TabSpec) -> tuple[int, str]:

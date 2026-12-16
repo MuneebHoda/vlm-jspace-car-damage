@@ -47,7 +47,9 @@ Fixes the cross-tab-import contradiction builder-check caught: the design doc to
 Add `import random` to the existing imports. Add, near `INTERMEDIATE_SIZE`:
 
 ```python
-N_RANDOM_DRAWS = 3  # fewer than the validated probe scripts' 5, to keep a batch run responsive in one request
+N_RANDOM_DRAWS = (
+    3  # fewer than the validated probe scripts' 5, to keep a batch run responsive in one request
+)
 BATCH_RANDOM_SEED = 0
 
 
@@ -122,6 +124,7 @@ Document the JSON schema inline, matching `tool/README.md`'s existing style — 
 ```python
 NEURON_SETS_DIR = Path(__file__).parent / "neuron_sets"
 
+
 @dataclass(frozen=True)
 class NeuronSet:
     slug: str
@@ -132,9 +135,18 @@ class NeuronSet:
     author: str
     created_at: str
 
+
 def _slugify(name: str) -> str: ...
 def list_neuron_sets(directory: Path = NEURON_SETS_DIR) -> list[NeuronSet]: ...
-def save_neuron_set(*, name: str, description: str, layer: int, neuron_ids: list[int], author: str, directory: Path = NEURON_SETS_DIR) -> NeuronSet: ...
+def save_neuron_set(
+    *,
+    name: str,
+    description: str,
+    layer: int,
+    neuron_ids: list[int],
+    author: str,
+    directory: Path = NEURON_SETS_DIR,
+) -> NeuronSet: ...
 ```
 
 `_slugify`: lowercase `name`, collapse any run of non-`[a-z0-9]` characters to a single `-`, strip leading/trailing `-`.
@@ -195,12 +207,15 @@ Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>"
 router = APIRouter()
 STATIC_DIR = Path(__file__).parent / "static"
 
+
 @router.get("/")
 def index() -> FileResponse: ...  # same pattern as neuron_explorer's index()
+
 
 @router.get("/api/neuron-sets")
 def get_neuron_sets() -> JSONResponse:
     return JSONResponse({"sets": [asdict(s) for s in list_neuron_sets()]})
+
 
 @router.post("/api/neuron-sets")
 async def create_neuron_set(request: Request) -> JSONResponse: ...
@@ -228,7 +243,9 @@ After all 6 classes, compute `overall` by summing raw counts across classes (not
 - [ ] **Step 4: Export `TAB`**
 
 ```python
-TAB = TabSpec(slug="batch-validation", title="Batch Validation", router=router, static_dir=STATIC_DIR)
+TAB = TabSpec(
+    slug="batch-validation", title="Batch Validation", router=router, static_dir=STATIC_DIR
+)
 ```
 
 - [ ] **Step 5: Verify the neuron-set endpoints and the 400s, without loading the model — and seed the real 9379 finding**

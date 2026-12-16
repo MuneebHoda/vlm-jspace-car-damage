@@ -338,46 +338,74 @@ from members.alex_wu.experiments.stage2d_proxy_validity import (
 def test_aggregate_proxy_validity_computes_rates_per_class_layer_condition() -> None:
     trials = [
         ProxyValidityTrial(
-            source_class="lamp broken", layer=32, target_class="dent",
-            condition="secondary_only", succeeded=False, partial_succeeded=True,
+            source_class="lamp broken",
+            layer=32,
+            target_class="dent",
+            condition="secondary_only",
+            succeeded=False,
+            partial_succeeded=True,
         ),
         ProxyValidityTrial(
-            source_class="lamp broken", layer=32, target_class="scratch",
-            condition="secondary_only", succeeded=False, partial_succeeded=False,
+            source_class="lamp broken",
+            layer=32,
+            target_class="scratch",
+            condition="secondary_only",
+            succeeded=False,
+            partial_succeeded=False,
         ),
         ProxyValidityTrial(
-            source_class="lamp broken", layer=32, target_class="dent",
-            condition="combined", succeeded=True, partial_succeeded=True,
+            source_class="lamp broken",
+            layer=32,
+            target_class="dent",
+            condition="combined",
+            succeeded=True,
+            partial_succeeded=True,
         ),
         ProxyValidityTrial(
-            source_class="lamp broken", layer=32, target_class="scratch",
-            condition="combined", succeeded=True, partial_succeeded=True,
+            source_class="lamp broken",
+            layer=32,
+            target_class="scratch",
+            condition="combined",
+            succeeded=True,
+            partial_succeeded=True,
         ),
     ]
     result = aggregate_proxy_validity(trials, [32], ["lamp broken"])
     assert result["lamp broken"]["32"]["secondary_only"] == {
-        "total": 2, "success_rate": 0.0, "partial_success_rate": 0.5,
+        "total": 2,
+        "success_rate": 0.0,
+        "partial_success_rate": 0.5,
     }
     assert result["lamp broken"]["32"]["combined"] == {
-        "total": 2, "success_rate": 1.0, "partial_success_rate": 1.0,
+        "total": 2,
+        "success_rate": 1.0,
+        "partial_success_rate": 1.0,
     }
 
 
 def test_aggregate_proxy_validity_zero_trials_is_zero_not_division_error() -> None:
     result = aggregate_proxy_validity([], [32], ["tire flat"])
     assert result["tire flat"]["32"]["secondary_only"] == {
-        "total": 0, "success_rate": 0.0, "partial_success_rate": 0.0,
+        "total": 0,
+        "success_rate": 0.0,
+        "partial_success_rate": 0.0,
     }
     assert result["tire flat"]["32"]["combined"] == {
-        "total": 0, "success_rate": 0.0, "partial_success_rate": 0.0,
+        "total": 0,
+        "success_rate": 0.0,
+        "partial_success_rate": 0.0,
     }
 
 
 def test_aggregate_proxy_validity_keeps_classes_and_layers_independent() -> None:
     trials = [
         ProxyValidityTrial(
-            source_class="glass shatter", layer=34, target_class="crack",
-            condition="combined", succeeded=True, partial_succeeded=True,
+            source_class="glass shatter",
+            layer=34,
+            target_class="crack",
+            condition="combined",
+            succeeded=True,
+            partial_succeeded=True,
         ),
     ]
     result = aggregate_proxy_validity(trials, [32, 34], ["glass shatter", "tire flat"])
@@ -440,8 +468,10 @@ def aggregate_proxy_validity(
     """
     counts = {
         cls: {
-            layer: {cond: {"total": 0, "succeeded": 0, "partial_succeeded": 0}
-                     for cond in _PROXY_VALIDITY_CONDITIONS}
+            layer: {
+                cond: {"total": 0, "succeeded": 0, "partial_succeeded": 0}
+                for cond in _PROXY_VALIDITY_CONDITIONS
+            }
             for layer in layers
         }
         for cls in source_classes
@@ -586,9 +616,7 @@ def main() -> int:
     split = load_cardd_split(config.paths.cardd_root, "validation")
     images_by_id = {image.image_id: image for image in split.images}
 
-    device = (
-        torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
-    )
+    device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
     dtype = _TORCH_DTYPES[config.model.dtype]
     processor = load_qwen_processor(PINNED_QWEN_3B)
     model = load_qwen_model(PINNED_QWEN_3B, device=device, dtype=dtype)
@@ -636,14 +664,22 @@ def main() -> int:
         for layer in layers:
             with torch.enable_grad():
                 primary_direction = jacobian_vjp_sensitivity(
-                    model, prepared, architecture,
-                    source_layer=layer, target_token_id=candidates[primary_word],
-                    final_position=final_position, device=device,
+                    model,
+                    prepared,
+                    architecture,
+                    source_layer=layer,
+                    target_token_id=candidates[primary_word],
+                    final_position=final_position,
+                    device=device,
                 )
                 secondary_direction = jacobian_vjp_sensitivity(
-                    model, prepared, architecture,
-                    source_layer=layer, target_token_id=candidates[secondary_word],
-                    final_position=final_position, device=device,
+                    model,
+                    prepared,
+                    architecture,
+                    source_layer=layer,
+                    target_token_id=candidates[secondary_word],
+                    final_position=final_position,
+                    device=device,
                 )
             primary_unit = (primary_direction / primary_direction.norm()).to(
                 device=device, dtype=dtype
@@ -664,9 +700,13 @@ def main() -> int:
                     continue
                 with torch.enable_grad():
                     target_direction = jacobian_vjp_sensitivity(
-                        model, prepared, architecture,
-                        source_layer=layer, target_token_id=candidates[target_word],
-                        final_position=final_position, device=device,
+                        model,
+                        prepared,
+                        architecture,
+                        source_layer=layer,
+                        target_token_id=candidates[target_word],
+                        final_position=final_position,
+                        device=device,
                     )
                 target_unit = (target_direction / target_direction.norm()).to(
                     device=device, dtype=dtype
@@ -675,9 +715,7 @@ def main() -> int:
                 # Condition 2: secondary word's direction only.
                 with scoped_swap_hooks({layer_module: (secondary_unit, target_unit)}):
                     with torch.no_grad():
-                        secondary_ids = _generate(
-                            model, **prepared.on(device), max_new_tokens=16
-                        )
+                        secondary_ids = _generate(model, **prepared.on(device), max_new_tokens=16)
                 input_length = prepared.on(device)["input_ids"].shape[1]
                 secondary_answer = tokenizer.batch_decode(
                     secondary_ids[:, input_length:], skip_special_tokens=True
@@ -690,9 +728,7 @@ def main() -> int:
                     {layer_module: ([primary_unit, secondary_unit], target_unit)}
                 ):
                     with torch.no_grad():
-                        combined_ids = _generate(
-                            model, **prepared.on(device), max_new_tokens=16
-                        )
+                        combined_ids = _generate(model, **prepared.on(device), max_new_tokens=16)
                 combined_answer = tokenizer.batch_decode(
                     combined_ids[:, input_length:], skip_special_tokens=True
                 )[0].strip()
@@ -718,15 +754,21 @@ def main() -> int:
                 }
                 trials.append(
                     ProxyValidityTrial(
-                        source_class=source_class, layer=layer, target_class=target_class,
-                        condition="secondary_only", succeeded=secondary_succeeded,
+                        source_class=source_class,
+                        layer=layer,
+                        target_class=target_class,
+                        condition="secondary_only",
+                        succeeded=secondary_succeeded,
                         partial_succeeded=secondary_partial,
                     )
                 )
                 trials.append(
                     ProxyValidityTrial(
-                        source_class=source_class, layer=layer, target_class=target_class,
-                        condition="combined", succeeded=combined_succeeded,
+                        source_class=source_class,
+                        layer=layer,
+                        target_class=target_class,
+                        condition="combined",
+                        succeeded=combined_succeeded,
                         partial_succeeded=combined_partial,
                     )
                 )
@@ -799,7 +841,9 @@ Add a new section to `members/alex_wu/notebooks/colab_runner.ipynb`, following t
 ```python
 import json
 
-path = "/Users/wushangming/Desktop/vlm-jspace-car-damage/members/alex_wu/notebooks/colab_runner.ipynb"
+path = (
+    "/Users/wushangming/Desktop/vlm-jspace-car-damage/members/alex_wu/notebooks/colab_runner.ipynb"
+)
 nb = json.load(open(path))
 
 header = {
@@ -835,8 +879,7 @@ expected = {
         "Expected: one `##### image=... source=... targets=... #####` block per\n",
         "evaluated image, each followed by one `layer N target=...: "
         "secondary_only=... combined=...` line per target per swept layer,\n",
-        "ending with a `##### summary over 21 images, 210 total new trials "
-        "#####`\n",
+        "ending with a `##### summary over 21 images, 210 total new trials #####`\n",
         "block showing strict/partial success rate per class/layer/condition, "
         "then `wrote summary to .../stage2d-proxy-validity-summary.json`.",
     ],

@@ -48,7 +48,9 @@ def _backend(request: Request) -> LocalQwenBackend:
     return request.app.state.model_backend  # type: ignore[no-any-return]
 
 
-def _stable_neuron_overlap(target_class: str, live_neuron_ids: list[int], layer: int = DEFAULT_LAYER) -> dict:
+def _stable_neuron_overlap(
+    target_class: str, live_neuron_ids: list[int], layer: int = DEFAULT_LAYER
+) -> dict:
     """Compares a live, per-photo neuron ranking against the offline,
     pre-verified "stable neuron list" for this class (stage3f, the same
     source demo_server.py's "Find & match" step used) -- answers "is this
@@ -103,19 +105,33 @@ def photo(identity: str) -> Response:
     return Response(content=buf.getvalue(), media_type="image/png")
 
 
-def _run_rank(backend: LocalQwenBackend, identity: str, damage_class: str, top_k: int, log, should_cancel) -> dict:
+def _run_rank(
+    backend: LocalQwenBackend, identity: str, damage_class: str, top_k: int, log, should_cancel
+) -> dict:
     log(f"loading photo {identity} and asking the model what kind of damage this is...")
     image = DEFAULT_DATASET.load_image(identity)
     baseline = backend.predict(image)
     predicted = max(baseline, key=lambda c: baseline[c])
-    log(f"model's forced-choice answer: {predicted!r} (target class for this run is {damage_class!r})")
-    log(f"running ONE backward pass to rank this photo's own top {top_k} neurons live (not a lookup)...")
-    log(f"checking each of the {top_k} candidates individually -- gradient magnitude alone can't tell us which direction a neuron pushes, so each one gets its own solo-ablation forward pass:")
-    scores = backend.rank_neurons(image, target_class=damage_class, top_k=top_k, log=log, should_cancel=should_cancel)
+    log(
+        f"model's forced-choice answer: {predicted!r} (target class for this run is {damage_class!r})"
+    )
+    log(
+        f"running ONE backward pass to rank this photo's own top {top_k} neurons live (not a lookup)..."
+    )
+    log(
+        f"checking each of the {top_k} candidates individually -- gradient magnitude alone can't tell us which direction a neuron pushes, so each one gets its own solo-ablation forward pass:"
+    )
+    scores = backend.rank_neurons(
+        image, target_class=damage_class, top_k=top_k, log=log, should_cancel=should_cancel
+    )
     neuron_ids = [s.neuron_id for s in scores]
     n_supportive = sum(1 for s in scores if s.delta > 0)
-    log(f"checked {len(scores)} neurons individually: {n_supportive} supportive (promote), {len(scores) - n_supportive} inhibitory (suppress)")
-    log("comparing this photo's live ranking against the neurons found offline, earlier, for this class...")
+    log(
+        f"checked {len(scores)} neurons individually: {n_supportive} supportive (promote), {len(scores) - n_supportive} inhibitory (suppress)"
+    )
+    log(
+        "comparing this photo's live ranking against the neurons found offline, earlier, for this class..."
+    )
     stable_comparison = _stable_neuron_overlap(damage_class, neuron_ids)
     log(
         f"live top-{top_k} vs. stable list: {stable_comparison['overlap_count']}/"
@@ -126,7 +142,11 @@ def _run_rank(backend: LocalQwenBackend, identity: str, damage_class: str, top_k
         "layer": DEFAULT_LAYER,
         "baseline": baseline,
         "neurons": [
-            {"id": s.neuron_id, "delta": s.delta, "role": "supportive" if s.delta > 0 else "inhibitory"}
+            {
+                "id": s.neuron_id,
+                "delta": s.delta,
+                "role": "supportive" if s.delta > 0 else "inhibitory",
+            }
             for s in scores
         ],
         "stable_comparison": stable_comparison,
@@ -141,13 +161,22 @@ async def rank_start(request: Request) -> JSONResponse:
     damage_class = payload["damage_class"]
     top_k = int(payload.get("top_k", 20))
     backend = _backend(request)
-    result = start_job(lambda log, add_partial, should_cancel: _run_rank(backend, identity, damage_class, top_k, log, should_cancel))
+    result = start_job(
+        lambda log, add_partial, should_cancel: _run_rank(
+            backend, identity, damage_class, top_k, log, should_cancel
+        )
+    )
     status_code = 409 if "error" in result else 200
     return JSONResponse(result, status_code=status_code)
 
 
 def _run_batch(
-    backend: LocalQwenBackend, damage_class: str, neuron_ids: list[int], sample_size: int, log, should_cancel
+    backend: LocalQwenBackend,
+    damage_class: str,
+    neuron_ids: list[int],
+    sample_size: int,
+    log,
+    should_cancel,
 ) -> dict:
     """Apply one closed-neuron set to a sample of a whole class, same
     baseline-correct-only + random-control methodology as
@@ -176,7 +205,9 @@ def _run_batch(
             raise JobCancelled()
         log(f"[{i}/{len(identities)}] {identity}: running baseline...")
         image = DEFAULT_DATASET.load_image(identity)
-        prepared = backend.prepare(image)  # vision encoder runs once, reused for every condition below
+        prepared = backend.prepare(
+            image
+        )  # vision encoder runs once, reused for every condition below
 
         baseline_logprobs = backend.predict_prepared(prepared)
         baseline_top = max(baseline_logprobs, key=lambda c: baseline_logprobs[c])
@@ -190,27 +221,33 @@ def _run_batch(
         targeted_top = max(targeted_logprobs, key=lambda c: targeted_logprobs[c])
         flipped = targeted_top != damage_class
         n_flipped_targeted += int(flipped)
-        log(f"[{i}/{len(identities)}] {identity}: {'flipped to ' + targeted_top if flipped else 'held'}")
+        log(
+            f"[{i}/{len(identities)}] {identity}: {'flipped to ' + targeted_top if flipped else 'held'}"
+        )
 
         draw_results = []
         exclude = set(neuron_ids)
         for _ in range(N_RANDOM_DRAWS):
             random_set = sample_random_neuron_ids(rng, exclude, len(neuron_ids))
-            random_logprobs = backend.predict_prepared(prepared, closed_neurons={DEFAULT_LAYER: random_set})
+            random_logprobs = backend.predict_prepared(
+                prepared, closed_neurons={DEFAULT_LAYER: random_set}
+            )
             random_top = max(random_logprobs, key=lambda c: random_logprobs[c])
             random_flipped = random_top != damage_class
             n_random_draws += 1
             n_random_flips += int(random_flipped)
             draw_results.append(random_flipped)
 
-        per_image.append({
-            "identity": identity,
-            "baseline_correct": True,
-            "flipped": flipped,
-            "after_top_class": targeted_top,
-            "random_control_flips": sum(draw_results),
-            "random_control_draws": len(draw_results),
-        })
+        per_image.append(
+            {
+                "identity": identity,
+                "baseline_correct": True,
+                "flipped": flipped,
+                "after_top_class": targeted_top,
+                "random_control_flips": sum(draw_results),
+                "random_control_draws": len(draw_results),
+            }
+        )
 
     log("done")
     return {
@@ -233,12 +270,18 @@ async def batch_start(request: Request) -> JSONResponse:
     if not neuron_ids:
         return JSONResponse({"error": "pick at least one neuron to close first"}, status_code=400)
     backend = _backend(request)
-    result = start_job(lambda log, add_partial, should_cancel: _run_batch(backend, damage_class, neuron_ids, sample_size, log, should_cancel))
+    result = start_job(
+        lambda log, add_partial, should_cancel: _run_batch(
+            backend, damage_class, neuron_ids, sample_size, log, should_cancel
+        )
+    )
     status_code = 409 if "error" in result else 200
     return JSONResponse(result, status_code=status_code)
 
 
-def _explanation_payload(backend: LocalQwenBackend, identity: str, closed_ids: list[int], log) -> str:
+def _explanation_payload(
+    backend: LocalQwenBackend, identity: str, closed_ids: list[int], log
+) -> str:
     image = DEFAULT_DATASET.load_image(identity)
     closed = {DEFAULT_LAYER: closed_ids} if closed_ids else None
     label = f"with {len(closed_ids)} neuron(s) closed" if closed_ids else "with neurons all intact"
@@ -248,7 +291,9 @@ def _explanation_payload(backend: LocalQwenBackend, identity: str, closed_ids: l
     return text
 
 
-def _measure_closed_set(backend: LocalQwenBackend, identity: str, neuron_ids: list[int], log) -> dict:
+def _measure_closed_set(
+    backend: LocalQwenBackend, identity: str, neuron_ids: list[int], log
+) -> dict:
     image = DEFAULT_DATASET.load_image(identity)
     prepared = backend.prepare(image)
     log("running baseline, no neurons closed, all 6 classes...")
@@ -264,7 +309,9 @@ def _measure_closed_set(backend: LocalQwenBackend, identity: str, neuron_ids: li
     for cls, val in ablated_logprobs.items():
         log(f"  {cls}: {baseline_logprobs[cls]:.4f} -> {val:.4f}")
     flipped = ablated_top != baseline_top
-    log(f"done -- {baseline_top!r} probability: {baseline_logprobs[baseline_top]:.4f} -> {ablated_logprobs[baseline_top]:.4f}")
+    log(
+        f"done -- {baseline_top!r} probability: {baseline_logprobs[baseline_top]:.4f} -> {ablated_logprobs[baseline_top]:.4f}"
+    )
 
     log("with those neurons still closed: does the forced-choice classification change?")
     log(f"  model now answers: {ablated_top!r} ({'flipped' if flipped else 'held'})")
@@ -290,7 +337,11 @@ async def close_selected_start(request: Request) -> JSONResponse:
     if not neuron_ids:
         return JSONResponse({"error": "pick at least one neuron to close first"}, status_code=400)
     backend = _backend(request)
-    result = start_job(lambda log, add_partial, should_cancel: _measure_closed_set(backend, identity, neuron_ids, log))
+    result = start_job(
+        lambda log, add_partial, should_cancel: _measure_closed_set(
+            backend, identity, neuron_ids, log
+        )
+    )
     status_code = 409 if "error" in result else 200
     return JSONResponse(result, status_code=status_code)
 

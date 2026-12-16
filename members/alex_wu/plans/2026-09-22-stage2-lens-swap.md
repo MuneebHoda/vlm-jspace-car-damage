@@ -87,7 +87,9 @@ def _split(images: tuple[CardDImage, ...]) -> CardDSplit:
 
 
 def test_pick_distinct_images_returns_requested_count_in_split_order() -> None:
-    split = _split((_image(1, labels=("dent",)), _image(2, labels=("crack",)), _image(3, labels=("scratch",))))
+    split = _split(
+        (_image(1, labels=("dent",)), _image(2, labels=("crack",)), _image(3, labels=("scratch",)))
+    )
     picked = pick_distinct_images(split, count=2, exclude=frozenset())
     assert [image.image_id for image in picked] == [1, 2]
 
@@ -347,7 +349,9 @@ def scoped_swap_hooks(swaps: Mapping[nn.Module, tuple[Tensor, Tensor]]):
 
         return _hook
 
-    handles = [module.register_forward_hook(make_hook(src, tgt)) for module, (src, tgt) in swaps.items()]
+    handles = [
+        module.register_forward_hook(make_hook(src, tgt)) for module, (src, tgt) in swaps.items()
+    ]
     try:
         yield
     finally:
@@ -481,10 +485,14 @@ def main() -> int:
 
     for image in images:
         pil_image = Image.open(cardd_root / image.relative_path).convert("RGB")
-        baseline_answer, prepared = _forced_choice_answer(model, processor, pil_image, device, dtype)
+        baseline_answer, prepared = _forced_choice_answer(
+            model, processor, pil_image, device, dtype
+        )
         source_class = baseline_answer.strip().lower()
         if source_class not in CLASS_PROXY_WORDS:
-            print(f"##### image={image.identity}: baseline answer {baseline_answer!r} not a CarDD class, skipping")
+            print(
+                f"##### image={image.identity}: baseline answer {baseline_answer!r} not a CarDD class, skipping"
+            )
             continue
         target_class = determine_target_class(source_class)
         source_word = CLASS_PROXY_WORDS[source_class]
@@ -494,7 +502,9 @@ def main() -> int:
             continue
         final_position = int(prepared.positions.final_user[0].item())
 
-        print(f"##### image={image.identity}: baseline={source_class!r} target={target_class!r} #####")
+        print(
+            f"##### image={image.identity}: baseline={source_class!r} target={target_class!r} #####"
+        )
         image_result: dict[str, object] = {
             "image": image.identity,
             "source_class": source_class,
@@ -504,17 +514,29 @@ def main() -> int:
         for layer in layers:
             with torch.enable_grad():
                 source_direction = jacobian_vjp_sensitivity(
-                    model, prepared, architecture,
-                    source_layer=layer, target_token_id=candidates[source_word],
-                    final_position=final_position, device=device,
+                    model,
+                    prepared,
+                    architecture,
+                    source_layer=layer,
+                    target_token_id=candidates[source_word],
+                    final_position=final_position,
+                    device=device,
                 )
                 target_direction = jacobian_vjp_sensitivity(
-                    model, prepared, architecture,
-                    source_layer=layer, target_token_id=candidates[target_word],
-                    final_position=final_position, device=device,
+                    model,
+                    prepared,
+                    architecture,
+                    source_layer=layer,
+                    target_token_id=candidates[target_word],
+                    final_position=final_position,
+                    device=device,
                 )
-            source_unit = (source_direction / source_direction.norm()).to(device=device, dtype=dtype)
-            target_unit = (target_direction / target_direction.norm()).to(device=device, dtype=dtype)
+            source_unit = (source_direction / source_direction.norm()).to(
+                device=device, dtype=dtype
+            )
+            target_unit = (target_direction / target_direction.norm()).to(
+                device=device, dtype=dtype
+            )
 
             layer_module = architecture.decoder_blocks[layer]
             with scoped_swap_hooks({layer_module: (source_unit, target_unit)}):
@@ -528,7 +550,10 @@ def main() -> int:
             if succeeded:
                 success_by_layer[layer] += 1
             print(f"  layer {layer}: swapped_answer={swapped_answer!r} succeeded={succeeded}")
-            image_result["per_layer"][str(layer)] = {"swapped_answer": swapped_answer, "succeeded": succeeded}
+            image_result["per_layer"][str(layer)] = {
+                "swapped_answer": swapped_answer,
+                "succeeded": succeeded,
+            }
         results.append(image_result)
 
     n_evaluated = len(results)
@@ -538,7 +563,8 @@ def main() -> int:
         "num_images_evaluated": n_evaluated,
         "layers": layers,
         "success_rate_by_layer": {
-            str(layer): (success_by_layer[layer] / n_evaluated if n_evaluated else 0.0) for layer in layers
+            str(layer): (success_by_layer[layer] / n_evaluated if n_evaluated else 0.0)
+            for layer in layers
         },
         "results": results,
     }

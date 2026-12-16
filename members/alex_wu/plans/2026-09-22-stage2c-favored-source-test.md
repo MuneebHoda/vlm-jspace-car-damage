@@ -63,7 +63,13 @@ Add to `members/alex_wu/tests/test_stage2_lens_swap.py` (extend the existing imp
 ```python
 def test_other_classes_returns_every_other_class_in_order() -> None:
     # EXPECTED_DAMAGE_CLASSES order: dent, scratch, crack, glass shatter, lamp broken, tire flat
-    assert other_classes("dent") == ["scratch", "crack", "glass shatter", "lamp broken", "tire flat"]
+    assert other_classes("dent") == [
+        "scratch",
+        "crack",
+        "glass shatter",
+        "lamp broken",
+        "tire flat",
+    ]
 
 
 def test_other_classes_never_includes_the_source_class() -> None:
@@ -165,13 +171,41 @@ def test_classify_source_group_neither() -> None:
 
 def test_aggregate_success_by_layer_computes_pooled_rates() -> None:
     trials = [
-        SwapTrial(source_class="dent", layer=32, target_class="scratch", succeeded=True, partial_succeeded=True),
-        SwapTrial(source_class="dent", layer=32, target_class="crack", succeeded=False, partial_succeeded=True),
-        SwapTrial(source_class="lamp broken", layer=32, target_class="dent", succeeded=False, partial_succeeded=False),
-        SwapTrial(source_class="dent", layer=34, target_class="scratch", succeeded=True, partial_succeeded=True),
+        SwapTrial(
+            source_class="dent",
+            layer=32,
+            target_class="scratch",
+            succeeded=True,
+            partial_succeeded=True,
+        ),
+        SwapTrial(
+            source_class="dent",
+            layer=32,
+            target_class="crack",
+            succeeded=False,
+            partial_succeeded=True,
+        ),
+        SwapTrial(
+            source_class="lamp broken",
+            layer=32,
+            target_class="dent",
+            succeeded=False,
+            partial_succeeded=False,
+        ),
+        SwapTrial(
+            source_class="dent",
+            layer=34,
+            target_class="scratch",
+            succeeded=True,
+            partial_succeeded=True,
+        ),
     ]
     result = aggregate_success_by_layer(trials, [32, 34])
-    assert result["32"] == {"total": 3, "success_rate": pytest.approx(1 / 3), "partial_success_rate": pytest.approx(2 / 3)}
+    assert result["32"] == {
+        "total": 3,
+        "success_rate": pytest.approx(1 / 3),
+        "partial_success_rate": pytest.approx(2 / 3),
+    }
     assert result["34"] == {"total": 1, "success_rate": 1.0, "partial_success_rate": 1.0}
 
 
@@ -182,20 +216,54 @@ def test_aggregate_success_by_layer_zero_trials_is_zero_not_division_error() -> 
 
 def test_aggregate_success_by_source_group_splits_favored_from_disfavored() -> None:
     trials = [
-        SwapTrial(source_class="lamp broken", layer=32, target_class="dent", succeeded=False, partial_succeeded=False),
-        SwapTrial(source_class="lamp broken", layer=32, target_class="scratch", succeeded=False, partial_succeeded=True),
-        SwapTrial(source_class="dent", layer=32, target_class="scratch", succeeded=True, partial_succeeded=True),
-        SwapTrial(source_class="crack", layer=32, target_class="dent", succeeded=True, partial_succeeded=True),
+        SwapTrial(
+            source_class="lamp broken",
+            layer=32,
+            target_class="dent",
+            succeeded=False,
+            partial_succeeded=False,
+        ),
+        SwapTrial(
+            source_class="lamp broken",
+            layer=32,
+            target_class="scratch",
+            succeeded=False,
+            partial_succeeded=True,
+        ),
+        SwapTrial(
+            source_class="dent",
+            layer=32,
+            target_class="scratch",
+            succeeded=True,
+            partial_succeeded=True,
+        ),
+        SwapTrial(
+            source_class="crack",
+            layer=32,
+            target_class="dent",
+            succeeded=True,
+            partial_succeeded=True,
+        ),
     ]
     result = aggregate_success_by_source_group(trials, [32])
     assert result["32"]["favored"] == {"total": 2, "success_rate": 0.0, "partial_success_rate": 0.5}
-    assert result["32"]["disfavored"] == {"total": 1, "success_rate": 1.0, "partial_success_rate": 1.0}
+    assert result["32"]["disfavored"] == {
+        "total": 1,
+        "success_rate": 1.0,
+        "partial_success_rate": 1.0,
+    }
     assert result["32"]["neither"] == {"total": 1, "success_rate": 1.0, "partial_success_rate": 1.0}
 
 
 def test_aggregate_success_by_source_group_zero_trials_in_a_group_is_zero() -> None:
     trials = [
-        SwapTrial(source_class="dent", layer=32, target_class="scratch", succeeded=True, partial_succeeded=True),
+        SwapTrial(
+            source_class="dent",
+            layer=32,
+            target_class="scratch",
+            succeeded=True,
+            partial_succeeded=True,
+        ),
     ]
     result = aggregate_success_by_source_group(trials, [32])
     assert result["32"]["favored"] == {"total": 0, "success_rate": 0.0, "partial_success_rate": 0.0}
@@ -245,7 +313,7 @@ class SwapTrial(NamedTuple):
 
 
 def classify_source_group(source_class: str) -> str:
-    """"favored", "disfavored", or "neither", per Stage 1's check-4-confound
+    """ "favored", "disfavored", or "neither", per Stage 1's check-4-confound
     finding -- the grouping aggregate_success_by_source_group splits on.
     """
     if source_class in FAVORED_SOURCE_CLASSES:
@@ -484,7 +552,9 @@ def main() -> int:
         results.append(image_result)
 
     n_evaluated = len(results)
-    print(f"\n##### summary over {n_evaluated} evaluated images, {len(trials)} total swap trials #####")
+    print(
+        f"\n##### summary over {n_evaluated} evaluated images, {len(trials)} total swap trials #####"
+    )
 
     success_rate_by_layer = aggregate_success_by_layer(trials, layers)
     success_by_source_group = aggregate_success_by_source_group(trials, layers)

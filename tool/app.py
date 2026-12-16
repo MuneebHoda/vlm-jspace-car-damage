@@ -40,7 +40,11 @@ _tabs: list[TabSpec] = discover_tabs()
 _BACKEND_CHOICE = os.environ.get("MODEL_BACKEND", "local")
 
 BACKEND_OPTIONS = [
-    {"id": "local", "label": "Local Qwen (4-bit)" if QUANTIZE_4BIT else "Local Qwen", "detail": "real inference, loads weights on first use"},
+    {
+        "id": "local",
+        "label": "Local Qwen (4-bit)" if QUANTIZE_4BIT else "Local Qwen",
+        "detail": "real inference, loads weights on first use",
+    },
     {"id": "mock-remote", "label": "Mock Remote", "detail": "synthetic demo data, instant"},
 ]
 _BACKEND_IDS = {opt["id"] for opt in BACKEND_OPTIONS}
@@ -70,7 +74,9 @@ app = FastAPI(title="Neuron Tool", lifespan=lifespan)
 
 for tab in _tabs:
     app.include_router(tab.router, prefix=f"/tabs/{tab.slug}")
-    app.mount(f"/tabs/{tab.slug}/static", StaticFiles(directory=tab.static_dir), name=f"{tab.slug}-static")
+    app.mount(
+        f"/tabs/{tab.slug}/static", StaticFiles(directory=tab.static_dir), name=f"{tab.slug}-static"
+    )
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="shared-static")
 
@@ -87,10 +93,12 @@ def api_tabs() -> JSONResponse:
 
 @app.get("/api/backend-info")
 def backend_info(request: Request) -> JSONResponse:
-    return JSONResponse({
-        "current": request.app.state.current_backend_id,
-        "options": BACKEND_OPTIONS,
-    })
+    return JSONResponse(
+        {
+            "current": request.app.state.current_backend_id,
+            "options": BACKEND_OPTIONS,
+        }
+    )
 
 
 @app.post("/api/backend-info")
@@ -98,7 +106,9 @@ async def switch_backend(request: Request) -> JSONResponse:
     payload = await request.json()
     backend_id = payload.get("backend")
     if backend_id not in _BACKEND_IDS:
-        return JSONResponse({"error": f"backend must be one of {sorted(_BACKEND_IDS)}"}, status_code=400)
+        return JSONResponse(
+            {"error": f"backend must be one of {sorted(_BACKEND_IDS)}"}, status_code=400
+        )
 
     backends: dict[str, Any] = request.app.state.model_backends
     if backend_id not in backends:

@@ -87,9 +87,7 @@ def test_extend_prepared_input_extends_mm_token_type_ids_with_zeros_when_present
         positions=_positions(),
     )
     result = extend_prepared_input(prepared, [10, 20])
-    assert torch.equal(
-        result.model_inputs["mm_token_type_ids"], torch.tensor([[1, 1, 0, 0, 0]])
-    )
+    assert torch.equal(result.model_inputs["mm_token_type_ids"], torch.tensor([[1, 1, 0, 0, 0]]))
 
 
 def test_extend_prepared_input_works_without_mm_token_type_ids() -> None:
@@ -190,7 +188,10 @@ def extend_prepared_input(
     extended = dict(prepared.model_inputs)
     extended["input_ids"] = torch.cat([extended["input_ids"], targets], dim=1)
     extended["attention_mask"] = torch.cat(
-        [extended["attention_mask"], torch.ones_like(targets, dtype=extended["attention_mask"].dtype)],
+        [
+            extended["attention_mask"],
+            torch.ones_like(targets, dtype=extended["attention_mask"].dtype),
+        ],
         dim=1,
     )
     if "mm_token_type_ids" in extended:
@@ -364,16 +365,25 @@ from members.alex_wu.experiments.stage2e_multi_token_target import (
 def test_aggregate_target_injection_computes_rates_per_layer() -> None:
     trials = [
         TargetInjectionTrial(
-            source_class="dent", layer=32, target_class="lamp broken",
-            succeeded=True, partial_succeeded=True,
+            source_class="dent",
+            layer=32,
+            target_class="lamp broken",
+            succeeded=True,
+            partial_succeeded=True,
         ),
         TargetInjectionTrial(
-            source_class="scratch", layer=32, target_class="tire flat",
-            succeeded=False, partial_succeeded=True,
+            source_class="scratch",
+            layer=32,
+            target_class="tire flat",
+            succeeded=False,
+            partial_succeeded=True,
         ),
         TargetInjectionTrial(
-            source_class="dent", layer=34, target_class="glass shatter",
-            succeeded=False, partial_succeeded=False,
+            source_class="dent",
+            layer=34,
+            target_class="glass shatter",
+            succeeded=False,
+            partial_succeeded=False,
         ),
     ]
     result = aggregate_target_injection(trials, [32, 34])
@@ -435,7 +445,9 @@ def aggregate_target_injection(
         str(layer): {
             "total": counts[layer]["total"],
             "success_rate": (
-                counts[layer]["succeeded"] / counts[layer]["total"] if counts[layer]["total"] else 0.0
+                counts[layer]["succeeded"] / counts[layer]["total"]
+                if counts[layer]["total"]
+                else 0.0
             ),
             "partial_success_rate": (
                 counts[layer]["partial_succeeded"] / counts[layer]["total"]
@@ -523,10 +535,23 @@ _TORCH_DTYPES: dict[str, torch.dtype] = {
 # doesn't get confounded by source-side resistance. Hardcoded from the real
 # Stage 2c run transcript, same precedent Stage 2d already established.
 KNOWN_EASY_SOURCE_IMAGES: list[tuple[int, str]] = [
-    (54, "dent"), (59, "dent"), (83, "dent"), (84, "dent"), (86, "dent"),
-    (130, "dent"), (149, "dent"), (156, "dent"), (157, "dent"),
-    (17, "scratch"), (24, "scratch"), (25, "scratch"), (97, "scratch"),
-    (105, "scratch"), (107, "scratch"), (109, "scratch"), (110, "scratch"),
+    (54, "dent"),
+    (59, "dent"),
+    (83, "dent"),
+    (84, "dent"),
+    (86, "dent"),
+    (130, "dent"),
+    (149, "dent"),
+    (156, "dent"),
+    (157, "dent"),
+    (17, "scratch"),
+    (24, "scratch"),
+    (25, "scratch"),
+    (97, "scratch"),
+    (105, "scratch"),
+    (107, "scratch"),
+    (109, "scratch"),
+    (110, "scratch"),
     (137, "scratch"),
 ]
 
@@ -561,9 +586,7 @@ def main() -> int:
     config_path = Path(__file__).parent / "dev-alex.toml"
     config = load_config(config_path)
     if config.paths.cardd_root is None:
-        raise SystemExit(
-            "set CARDD_ROOT before running the stage 2e target-injection experiment"
-        )
+        raise SystemExit("set CARDD_ROOT before running the stage 2e target-injection experiment")
     cardd_root = Path(config.paths.cardd_root)
 
     split = load_cardd_split(config.paths.cardd_root, "validation")
@@ -615,9 +638,13 @@ def main() -> int:
         for layer in layers:
             with torch.enable_grad():
                 source_direction = jacobian_vjp_sensitivity(
-                    model, prepared, architecture,
-                    source_layer=layer, target_token_id=candidates[source_word],
-                    final_position=final_position, device=device,
+                    model,
+                    prepared,
+                    architecture,
+                    source_layer=layer,
+                    target_token_id=candidates[source_word],
+                    final_position=final_position,
+                    device=device,
                 )
             source_unit = (source_direction / source_direction.norm()).to(
                 device=device, dtype=dtype
@@ -629,15 +656,21 @@ def main() -> int:
                 primary_word = CLASS_PROXY_WORDS[target_class]
                 secondary_word = SECONDARY_PROXY_WORDS[target_class]
                 if primary_word not in candidates or secondary_word not in candidates:
-                    print(f"  layer {layer} target={target_class!r}: proxy word not single-token, skipping")
+                    print(
+                        f"  layer {layer} target={target_class!r}: proxy word not single-token, skipping"
+                    )
                     continue
                 target_token_ids = [candidates[secondary_word], candidates[primary_word]]
 
                 with torch.enable_grad():
                     target_direction = joint_teacher_forced_direction(
-                        model, prepared, architecture,
-                        source_layer=layer, target_token_ids=target_token_ids,
-                        final_position=final_position, device=device,
+                        model,
+                        prepared,
+                        architecture,
+                        source_layer=layer,
+                        target_token_ids=target_token_ids,
+                        final_position=final_position,
+                        device=device,
                     )
                 target_unit = (target_direction / target_direction.norm()).to(
                     device=device, dtype=dtype
@@ -664,8 +697,11 @@ def main() -> int:
                 }
                 trials.append(
                     TargetInjectionTrial(
-                        source_class=source_class, layer=layer, target_class=target_class,
-                        succeeded=succeeded, partial_succeeded=partially_succeeded,
+                        source_class=source_class,
+                        layer=layer,
+                        target_class=target_class,
+                        succeeded=succeeded,
+                        partial_succeeded=partially_succeeded,
                     )
                 )
             per_layer[str(layer)] = per_target

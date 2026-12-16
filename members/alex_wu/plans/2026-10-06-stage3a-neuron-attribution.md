@@ -197,9 +197,7 @@ def neuron_gradients(
     handle = down_proj.register_forward_pre_hook(capture_and_require_grad)
     try:
         logits = gradient_logits(model, prepared, device=device)
-        log_probability = F.log_softmax(logits[0, final_position].float(), dim=-1)[
-            target_token_id
-        ]
+        log_probability = F.log_softmax(logits[0, final_position].float(), dim=-1)[target_token_id]
         (gradient,) = torch.autograd.grad(log_probability, captured["neurons"])
     finally:
         handle.remove()
@@ -289,9 +287,7 @@ Expected: FAIL with `ImportError: cannot import name 'stable_neurons_across_imag
 - [ ] **Step 3: Add the implementation**
 
 ```python
-def stable_neurons_across_images(
-    per_image_top_k: list[list[int]], *, min_images: int
-) -> list[int]:
+def stable_neurons_across_images(per_image_top_k: list[list[int]], *, min_images: int) -> list[int]:
     """Neurons that appear in at least `min_images` of the per-image top-k
     lists -- the Phase 1 -> Phase 2 handoff: a cheap per-image gradient
     ranking is noisy, so only neurons that show up consistently across
@@ -441,9 +437,7 @@ def test_summarize_ablation_comparison_computes_mean_drops() -> None:
 
 
 def test_summarize_ablation_comparison_handles_empty_lists() -> None:
-    result = summarize_ablation_comparison(
-        baseline_logprob=-1.0, stable_drops=[], control_drops=[]
-    )
+    result = summarize_ablation_comparison(baseline_logprob=-1.0, stable_drops=[], control_drops=[])
     assert result["mean_stable_drop"] == 0.0
     assert result["mean_control_drop"] == 0.0
     assert result["stable_minus_control"] == 0.0
@@ -645,7 +639,9 @@ def main() -> int:
                 )
                 control_drops.append(baseline_logprob - ablated)
 
-            comparison = summarize_ablation_comparison(baseline_logprob, stable_drops, control_drops)
+            comparison = summarize_ablation_comparison(
+                baseline_logprob, stable_drops, control_drops
+            )
             print(
                 f"  layer {layer}: mean stable drop={comparison['mean_stable_drop']:.4f} "
                 f"mean control drop={comparison['mean_control_drop']:.4f} "

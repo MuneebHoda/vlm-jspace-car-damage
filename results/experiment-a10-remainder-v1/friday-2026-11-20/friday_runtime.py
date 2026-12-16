@@ -80,8 +80,11 @@ def cleanup_owned_auth_job():
         removed = True
         done = subprocess.run(
             ["/bin/launchctl", "bootout", f"gui/{os.getuid()}/{AUTH_LABEL}"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            timeout=5, check=False, start_new_session=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+            check=False,
+            start_new_session=True,
         )
         return {"auth_job_plist_removed": True, "cleanup_unconfirmed": done.returncode != 0}
     except Exception:
@@ -98,7 +101,9 @@ def launch_agent(mode: str) -> dict:
     if mode == "supervise":
         argv = ["/usr/bin/caffeinate", "-i", *argv]
     value = {
-        "Label": label, "ProgramArguments": argv, "WorkingDirectory": str(REPO),
+        "Label": label,
+        "ProgramArguments": argv,
+        "WorkingDirectory": str(REPO),
         "RunAtLoad": True,
         "StandardOutPath": str(PRIVATE / "logs" / (mode + ".log")),
         "StandardErrorPath": str(PRIVATE / "logs" / (mode + "-error.log")),
@@ -122,7 +127,18 @@ def keep_awake(current: datetime | None = None) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("supervise", "auth", "awake", "plist-supervise", "plist-auth", "plist-awake", "verify"))
+    parser.add_argument(
+        "action",
+        choices=(
+            "supervise",
+            "auth",
+            "awake",
+            "plist-supervise",
+            "plist-auth",
+            "plist-awake",
+            "verify",
+        ),
+    )
     args = parser.parse_args()
     os.umask(0o077)
     if args.action.startswith("plist-"):

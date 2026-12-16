@@ -47,7 +47,11 @@ def state(study: str, current: datetime | None = None) -> dict[str, Any]:
     preflight = start - timedelta(minutes=run["preflight_minutes"])
     return {
         "study": study,
-        "status": "waiting" if current < preflight else "expired" if current >= deadline else "eligible",
+        "status": "waiting"
+        if current < preflight
+        else "expired"
+        if current >= deadline
+        else "eligible",
         "preflight_utc": preflight.isoformat(),
         "start_utc": start.isoformat(),
         "end_utc": end.isoformat(),
@@ -66,14 +70,21 @@ def supervise(study: str) -> dict[str, Any]:
         current = now()
         report = state(study, current)
         while report["status"] == "waiting":
-            time.sleep(min(30.0, (datetime.fromisoformat(report["preflight_utc"]) - current).total_seconds()))
+            time.sleep(
+                min(
+                    30.0,
+                    (datetime.fromisoformat(report["preflight_utc"]) - current).total_seconds(),
+                )
+            )
             current = now()
             report = state(study, current)
         if report["status"] != "eligible":
             return report
         deadline = datetime.fromisoformat(report["deadline_utc"])
         if study == "a10":
-            runtime_path = REPO / "results/experiment-a10-remainder-v1/friday-2026-11-20/friday_runtime.py"
+            runtime_path = (
+                REPO / "results/experiment-a10-remainder-v1/friday-2026-11-20/friday_runtime.py"
+            )
             spec = importlib.util.spec_from_file_location("a10_rerun_runtime", runtime_path)
             if spec is None or spec.loader is None:
                 raise RuntimeError("A10 frozen runtime unavailable")

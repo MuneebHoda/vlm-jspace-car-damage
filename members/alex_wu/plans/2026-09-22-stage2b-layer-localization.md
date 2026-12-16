@@ -154,50 +154,48 @@ Add `partial_success_by_layer` alongside the existing `success_by_layer` initial
 
 And extend the summary block — replace:
 ```python
-    n_evaluated = len(results)
-    print(f"\n##### summary over {n_evaluated} evaluated images #####")
-    success_rate_by_layer = {
-        str(layer): (success_by_layer[layer] / n_evaluated if n_evaluated else 0.0)
-        for layer in layers
-    }
-    summary: dict[str, object] = {
-        "num_images_requested": NUM_IMAGES,
-        "num_images_evaluated": n_evaluated,
-        "layers": layers,
-        "success_rate_by_layer": success_rate_by_layer,
-        "results": results,
-    }
-    for layer in layers:
-        rate = success_rate_by_layer[str(layer)]
-        print(f"  layer {layer}: {success_by_layer[layer]}/{n_evaluated} succeeded ({rate:.0%})")
+n_evaluated = len(results)
+print(f"\n##### summary over {n_evaluated} evaluated images #####")
+success_rate_by_layer = {
+    str(layer): (success_by_layer[layer] / n_evaluated if n_evaluated else 0.0) for layer in layers
+}
+summary: dict[str, object] = {
+    "num_images_requested": NUM_IMAGES,
+    "num_images_evaluated": n_evaluated,
+    "layers": layers,
+    "success_rate_by_layer": success_rate_by_layer,
+    "results": results,
+}
+for layer in layers:
+    rate = success_rate_by_layer[str(layer)]
+    print(f"  layer {layer}: {success_by_layer[layer]}/{n_evaluated} succeeded ({rate:.0%})")
 ```
 with:
 ```python
-    n_evaluated = len(results)
-    print(f"\n##### summary over {n_evaluated} evaluated images #####")
-    success_rate_by_layer = {
-        str(layer): (success_by_layer[layer] / n_evaluated if n_evaluated else 0.0)
-        for layer in layers
-    }
-    partial_success_rate_by_layer = {
-        str(layer): (partial_success_by_layer[layer] / n_evaluated if n_evaluated else 0.0)
-        for layer in layers
-    }
-    summary: dict[str, object] = {
-        "num_images_requested": NUM_IMAGES,
-        "num_images_evaluated": n_evaluated,
-        "layers": layers,
-        "success_rate_by_layer": success_rate_by_layer,
-        "partial_success_rate_by_layer": partial_success_rate_by_layer,
-        "results": results,
-    }
-    for layer in layers:
-        rate = success_rate_by_layer[str(layer)]
-        partial_rate = partial_success_rate_by_layer[str(layer)]
-        print(
-            f"  layer {layer}: {success_by_layer[layer]}/{n_evaluated} succeeded ({rate:.0%}), "
-            f"{partial_success_by_layer[layer]}/{n_evaluated} partial ({partial_rate:.0%})"
-        )
+n_evaluated = len(results)
+print(f"\n##### summary over {n_evaluated} evaluated images #####")
+success_rate_by_layer = {
+    str(layer): (success_by_layer[layer] / n_evaluated if n_evaluated else 0.0) for layer in layers
+}
+partial_success_rate_by_layer = {
+    str(layer): (partial_success_by_layer[layer] / n_evaluated if n_evaluated else 0.0)
+    for layer in layers
+}
+summary: dict[str, object] = {
+    "num_images_requested": NUM_IMAGES,
+    "num_images_evaluated": n_evaluated,
+    "layers": layers,
+    "success_rate_by_layer": success_rate_by_layer,
+    "partial_success_rate_by_layer": partial_success_rate_by_layer,
+    "results": results,
+}
+for layer in layers:
+    rate = success_rate_by_layer[str(layer)]
+    partial_rate = partial_success_rate_by_layer[str(layer)]
+    print(
+        f"  layer {layer}: {success_by_layer[layer]}/{n_evaluated} succeeded ({rate:.0%}), "
+        f"{partial_success_by_layer[layer]}/{n_evaluated} partial ({partial_rate:.0%})"
+    )
 ```
 
 - [ ] **Step 7: Lint, type-check, structural verification**

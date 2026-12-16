@@ -59,7 +59,9 @@ def estimate_cost_usd(latency_seconds: float, gpu_hourly_rate_usd: float) -> flo
     return (latency_seconds / 3600.0) * gpu_hourly_rate_usd
 
 
-def split_weight_and_activation_memory(weight_baseline_bytes: int, peak_bytes: int) -> dict[str, int]:
+def split_weight_and_activation_memory(
+    weight_baseline_bytes: int, peak_bytes: int
+) -> dict[str, int]:
     """Splits a measured GPU memory peak into the weight-only baseline
     (read before any forward pass in that condition) and the activation
     memory a forward pass added on top of it. Raises ValueError if
@@ -130,7 +132,9 @@ _TORCH_DTYPES: dict[str, torch.dtype] = {
 }
 
 RANDOM_SEED = 0  # seeds assign_pair_order's full-vs-pruned-first coin flip per image
-REPEATED_TRIALS = 1  # per image, per condition, in the paired-timing pass; raise if Colab budget allows
+REPEATED_TRIALS = (
+    1  # per image, per condition, in the paired-timing pass; raise if Colab budget allows
+)
 WARMUP_TRIALS = 1  # throwaway full+pruned pair run before the paired-timing pass is recorded
 
 GPU_HOURLY_RATE_USD = float(os.environ.get("STAGE5B_GPU_HOURLY_RATE_USD", "0") or 0)
@@ -259,7 +263,10 @@ def main() -> int:
     print(f"weight_baseline_full = {weight_baseline_full} bytes (read before pruned_mlp exists)")
     print("##### running pass: full-memory #####")
     activation_bytes_full = run_memory_pass(weight_baseline_full, "full")
-    write_partial("full_memory", {"weight_bytes": weight_baseline_full, "n_images": len(activation_bytes_full)})
+    write_partial(
+        "full_memory",
+        {"weight_bytes": weight_baseline_full, "n_images": len(activation_bytes_full)},
+    )
 
     # Both MLP variants now coexist deliberately, for the paired-timing
     # pass below -- the full-memory pass above already finished using a
@@ -290,7 +297,11 @@ def main() -> int:
             print(f"  paired-timing pass: {index + 1}/{total_images} images done")
             write_partial(
                 "paired_timing_in_progress",
-                {"images_so_far": index + 1, "full_times_ms": full_times_ms, "pruned_times_ms": pruned_times_ms},
+                {
+                    "images_so_far": index + 1,
+                    "full_times_ms": full_times_ms,
+                    "pruned_times_ms": pruned_times_ms,
+                },
             )
 
     paired_timing = paired_timing_deltas(full_times_ms, pruned_times_ms)
@@ -308,11 +319,14 @@ def main() -> int:
     pruned_param_count = sum(p.numel() for p in model.parameters())
 
     weight_baseline_pruned = torch.cuda.memory_allocated() if cuda_available else 0
-    print(f"weight_baseline_pruned = {weight_baseline_pruned} bytes (read after original_mlp freed)")
+    print(
+        f"weight_baseline_pruned = {weight_baseline_pruned} bytes (read after original_mlp freed)"
+    )
     print("##### running pass: pruned-memory #####")
     activation_bytes_pruned = run_memory_pass(weight_baseline_pruned, "pruned")
     write_partial(
-        "pruned_memory", {"weight_bytes": weight_baseline_pruned, "n_images": len(activation_bytes_pruned)}
+        "pruned_memory",
+        {"weight_bytes": weight_baseline_pruned, "n_images": len(activation_bytes_pruned)},
     )
 
     measured_weight_bytes_saved = weight_baseline_full - weight_baseline_pruned

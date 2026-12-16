@@ -52,8 +52,12 @@ def start_job(run_fn: RunFn) -> dict[str, Any]:
     job_id = uuid.uuid4().hex
     with JOBS_LOCK:
         JOBS[job_id] = {
-            "log": [], "done": False, "result": None, "error": None,
-            "partial_results": [], "cancel_requested": False,
+            "log": [],
+            "done": False,
+            "result": None,
+            "error": None,
+            "partial_results": [],
+            "cancel_requested": False,
         }
 
     def log(message: str) -> None:

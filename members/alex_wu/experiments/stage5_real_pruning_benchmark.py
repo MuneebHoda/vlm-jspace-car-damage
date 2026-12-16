@@ -49,9 +49,9 @@ def resize_linear_rows(linear: nn.Linear, keep_indices: Sequence[int]) -> nn.Lin
     unchanged -- weight (and bias, if present) rows at keep_indices, in the
     given order, cloned from `linear`. Same dtype/device as `linear`."""
     weight = linear.weight[list(keep_indices), :].clone()
-    resized = nn.Linear(
-        linear.in_features, len(keep_indices), bias=linear.bias is not None
-    ).to(device=linear.weight.device, dtype=linear.weight.dtype)
+    resized = nn.Linear(linear.in_features, len(keep_indices), bias=linear.bias is not None).to(
+        device=linear.weight.device, dtype=linear.weight.dtype
+    )
     with torch.no_grad():
         resized.weight.copy_(weight)
         if linear.bias is not None:
@@ -65,9 +65,9 @@ def resize_linear_cols(linear: nn.Linear, keep_indices: Sequence[int]) -> nn.Lin
     from `linear`. Bias copied unchanged if present (bias is per-output-row,
     unaffected by which input columns are kept)."""
     weight = linear.weight[:, list(keep_indices)].clone()
-    resized = nn.Linear(
-        len(keep_indices), linear.out_features, bias=linear.bias is not None
-    ).to(device=linear.weight.device, dtype=linear.weight.dtype)
+    resized = nn.Linear(len(keep_indices), linear.out_features, bias=linear.bias is not None).to(
+        device=linear.weight.device, dtype=linear.weight.dtype
+    )
     with torch.no_grad():
         resized.weight.copy_(weight)
         if linear.bias is not None:

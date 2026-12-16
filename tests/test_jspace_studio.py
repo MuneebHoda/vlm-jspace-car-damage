@@ -60,10 +60,15 @@ def test_studio_keeps_study_denominators_and_measured_layers():
 def test_showcase_uses_saved_study_counts_with_the_correct_denominators():
     showcase = evidence.showcase()
     assert showcase["a3"] == {
-        "photos": 24, "eligible": 34, "recovered": {"image": 29, "non_image": 0},
+        "photos": 24,
+        "eligible": 34,
+        "recovered": {"image": 29, "non_image": 0},
     }
     assert showcase["a5"] == {
-        "photos": 24, "eligible": 40, "lamp": 34, "outside": 3,
+        "photos": 24,
+        "eligible": 40,
+        "lamp": 34,
+        "outside": 3,
         "fraction": pytest.approx(0.2000053583676269),
     }
     mask = showcase["mask_matched"]
@@ -137,9 +142,17 @@ def test_dictionary_comparison_is_full_width_and_has_provenance(monkeypatch):
     rows[1, 8:24] = -1
     monkeypatch.setenv("JSPACE_STUDIO_DICTIONARY", "fixture.pt")
     monkeypatch.setenv("JSPACE_STUDIO_TOKENIZER_SNAPSHOT", "fixture")
-    monkeypatch.setattr(evidence, "saved_dictionary", lambda *_: (rows, {
-        7: {"piece": " first", "row": 0}, 9: {"piece": " second", "row": 1},
-    }))
+    monkeypatch.setattr(
+        evidence,
+        "saved_dictionary",
+        lambda *_: (
+            rows,
+            {
+                7: {"piece": " first", "row": 0},
+                9: {"piece": " second", "row": 1},
+            },
+        ),
+    )
     result = evidence.dictionary_compare(7, 9)
     assert result["cosine"] == pytest.approx(-0.5)
     assert result["provenance"]["width"] == 3584

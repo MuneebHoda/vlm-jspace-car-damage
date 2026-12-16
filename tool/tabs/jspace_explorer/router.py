@@ -48,8 +48,10 @@ def presentation_photo(request: Request) -> Response:
 def evidence(mode: str = "replay") -> JSONResponse:
     data = published()
     if mode == "showcase":
-        return JSONResponse({**data, "showcase": showcase(), "cases": [], "reference": None},
-                            headers={"Cache-Control": "no-store"})
+        return JSONResponse(
+            {**data, "showcase": showcase(), "cases": [], "reference": None},
+            headers={"Cache-Control": "no-store"},
+        )
     try:
         bundle = replay()
     except (OSError, ValueError, KeyError, TypeError):

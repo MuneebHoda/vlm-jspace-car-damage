@@ -99,11 +99,19 @@ needs to change.
 
 ```python
 class ModelBackend(Protocol):
-    def predict(self, image, *, closed_neurons: dict[int, list[int]] | None = None) -> dict[str, float]:
+    def predict(
+        self, image, *, closed_neurons: dict[int, list[int]] | None = None
+    ) -> dict[str, float]:
         """6-class logprobs, same method as scratch_confusion_matrix.py."""
-    def rank_neurons(self, image, *, target_class: str, layer: int = DEFAULT_LAYER, top_k: int = 20) -> list[NeuronScore]:
+
+    def rank_neurons(
+        self, image, *, target_class: str, layer: int = DEFAULT_LAYER, top_k: int = 20
+    ) -> list[NeuronScore]:
         """Live gradient ranking, same as scratch_neuron_heatmap_demo.py."""
-    def generate_explanation(self, image, *, closed_neurons=None, prompt_text=DEFAULT_DESCRIBE_PROMPT) -> str:
+
+    def generate_explanation(
+        self, image, *, closed_neurons=None, prompt_text=DEFAULT_DESCRIBE_PROMPT
+    ) -> str:
         """Unprimed free-text generation -- a third read-out channel
         alongside the forced-choice logprobs, not derived from them."""
 ```

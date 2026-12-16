@@ -88,7 +88,9 @@ def test_build_probe_grid_first_cell_sits_at_the_margin():
 
 
 def test_cell_overlap_fraction_full_containment_is_one():
-    assert cell_overlap_fraction((0.0, 0.0, 10.0, 10.0), (0.0, 0.0, 10.0, 10.0)) == pytest.approx(1.0)
+    assert cell_overlap_fraction((0.0, 0.0, 10.0, 10.0), (0.0, 0.0, 10.0, 10.0)) == pytest.approx(
+        1.0
+    )
 
 
 def test_cell_overlap_fraction_no_overlap_is_zero():
@@ -254,27 +256,39 @@ from members.alex_wu.experiments.stage6b_patch_masking_accuracy import (
 
 
 def test_classify_prediction_shift_unchanged():
-    assert classify_prediction_shift(
-        baseline_predicted="dent", masked_predicted="dent", true_class="dent"
-    ) == "unchanged"
+    assert (
+        classify_prediction_shift(
+            baseline_predicted="dent", masked_predicted="dent", true_class="dent"
+        )
+        == "unchanged"
+    )
 
 
 def test_classify_prediction_shift_changed_to_correct():
-    assert classify_prediction_shift(
-        baseline_predicted="scratch", masked_predicted="dent", true_class="dent"
-    ) == "changed_to_correct"
+    assert (
+        classify_prediction_shift(
+            baseline_predicted="scratch", masked_predicted="dent", true_class="dent"
+        )
+        == "changed_to_correct"
+    )
 
 
 def test_classify_prediction_shift_changed_to_incorrect():
-    assert classify_prediction_shift(
-        baseline_predicted="dent", masked_predicted="scratch", true_class="dent"
-    ) == "changed_to_incorrect"
+    assert (
+        classify_prediction_shift(
+            baseline_predicted="dent", masked_predicted="scratch", true_class="dent"
+        )
+        == "changed_to_incorrect"
+    )
 
 
 def test_classify_prediction_shift_changed_other_between_two_wrong_classes():
-    assert classify_prediction_shift(
-        baseline_predicted="scratch", masked_predicted="crack", true_class="dent"
-    ) == "changed_other"
+    assert (
+        classify_prediction_shift(
+            baseline_predicted="scratch", masked_predicted="crack", true_class="dent"
+        )
+        == "changed_other"
+    )
 ```
 
 - [ ] **Step 2: Run tests to verify they fail**

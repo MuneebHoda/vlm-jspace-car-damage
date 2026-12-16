@@ -186,7 +186,9 @@ STAGE3A_IMAGES_PER_CLASS = 3  # must match stage3a_neuron_attribution.IMAGES_PER
 # so Stage 3b's "new" images never overlap the ones Stage 3a already used.
 NEW_IMAGES_PER_CLASS = 10
 SUMMARY_INPUT_PATH = Path(__file__).parent / "results" / "stage3a-neuron-attribution-summary.json"
-SUMMARY_OUTPUT_PATH = Path(__file__).parent / "results" / "stage3b-cross-class-ablation-summary.json"
+SUMMARY_OUTPUT_PATH = (
+    Path(__file__).parent / "results" / "stage3b-cross-class-ablation-summary.json"
+)
 
 
 def extract_neuron_sets(
@@ -317,7 +319,9 @@ def main() -> int:
     config_path = Path(__file__).parent / "dev-alex.toml"
     config = load_config(config_path)
     if config.paths.cardd_root is None:
-        raise SystemExit("set CARDD_ROOT before running the stage 3b cross-class ablation experiment")
+        raise SystemExit(
+            "set CARDD_ROOT before running the stage 3b cross-class ablation experiment"
+        )
     cardd_root = Path(config.paths.cardd_root)
 
     if not SUMMARY_INPUT_PATH.exists():
@@ -344,7 +348,9 @@ def main() -> int:
     }
     for cls, word in CLASS_PROXY_WORDS.items():
         if word not in candidates:
-            print(f"##### {cls}: proxy word {word!r} is not single-token, dropping as a target class #####")
+            print(
+                f"##### {cls}: proxy word {word!r} is not single-token, dropping as a target class #####"
+            )
 
     labels = ", ".join(f'"{label}"' for label in CLASS_PROXY_WORDS)
     prompt = FORCED_CHOICE_PROMPT_TEMPLATE.format(labels=labels)
@@ -397,14 +403,24 @@ def main() -> int:
 
             for image, prepared, final_position, baseline_log_probs in prepared_per_image:
                 stable_logits = ablate_neurons_logits(
-                    model, prepared, architecture, layer=layer, neuron_indices=stable,
-                    final_position=final_position, device=device,
+                    model,
+                    prepared,
+                    architecture,
+                    layer=layer,
+                    neuron_indices=stable,
+                    final_position=final_position,
+                    device=device,
                 )
                 stable_log_probs = F.log_softmax(stable_logits, dim=-1)
 
                 control_logits = ablate_neurons_logits(
-                    model, prepared, architecture, layer=layer, neuron_indices=control,
-                    final_position=final_position, device=device,
+                    model,
+                    prepared,
+                    architecture,
+                    layer=layer,
+                    neuron_indices=control,
+                    final_position=final_position,
+                    device=device,
                 )
                 control_log_probs = F.log_softmax(control_logits, dim=-1)
 
@@ -600,7 +616,9 @@ def main() -> int:
     config_path = Path(__file__).parent / "dev-alex.toml"
     config = load_config(config_path)
     if config.paths.cardd_root is None:
-        raise SystemExit("set CARDD_ROOT before running the stage 3c expanded attribution experiment")
+        raise SystemExit(
+            "set CARDD_ROOT before running the stage 3c expanded attribution experiment"
+        )
     cardd_root = Path(config.paths.cardd_root)
 
     split = load_cardd_split(config.paths.cardd_root, "validation")
@@ -695,20 +713,34 @@ def main() -> int:
             stable_drops = []
             for neuron in stable:
                 ablated = ablate_neurons_logprob(
-                    model, prepared, architecture, layer=layer, neuron_indices=[neuron],
-                    target_token_id=target_token_id, final_position=final_position, device=device,
+                    model,
+                    prepared,
+                    architecture,
+                    layer=layer,
+                    neuron_indices=[neuron],
+                    target_token_id=target_token_id,
+                    final_position=final_position,
+                    device=device,
                 )
                 stable_drops.append(baseline_logprob - ablated)
 
             control_drops = []
             for neuron in control:
                 ablated = ablate_neurons_logprob(
-                    model, prepared, architecture, layer=layer, neuron_indices=[neuron],
-                    target_token_id=target_token_id, final_position=final_position, device=device,
+                    model,
+                    prepared,
+                    architecture,
+                    layer=layer,
+                    neuron_indices=[neuron],
+                    target_token_id=target_token_id,
+                    final_position=final_position,
+                    device=device,
                 )
                 control_drops.append(baseline_logprob - ablated)
 
-            comparison = summarize_ablation_comparison(baseline_logprob, stable_drops, control_drops)
+            comparison = summarize_ablation_comparison(
+                baseline_logprob, stable_drops, control_drops
+            )
             print(
                 f"  layer {layer}: mean stable drop={comparison['mean_stable_drop']:.4f} "
                 f"mean control drop={comparison['mean_control_drop']:.4f} "

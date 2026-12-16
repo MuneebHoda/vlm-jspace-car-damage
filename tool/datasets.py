@@ -117,8 +117,12 @@ class CarDDDataset:
             )
             random.Random(self._SWAP_RANDOM_SEED).shuffle(candidates)
             # filtered after the shuffle so every other pick stays the same
-            skip = {by_filename[n].identity for n in self._SWAP_EXCLUDED_FILENAMES if n in by_filename}  # type: ignore[attr-defined]
-            new_ones = [c for c in candidates if c not in examples and c not in skip][: self._SWAP_EXAMPLES_PER_CLASS]
+            skip = {
+                by_filename[n].identity for n in self._SWAP_EXCLUDED_FILENAMES if n in by_filename
+            }  # type: ignore[attr-defined]
+            new_ones = [c for c in candidates if c not in examples and c not in skip][
+                : self._SWAP_EXAMPLES_PER_CLASS
+            ]
             examples += new_ones
         return examples
 
@@ -137,10 +141,13 @@ def list_datasets() -> list[dict]:
     another, same as CARDD_ROOT itself already being a local path, not a
     git-shared one.
     """
-    datasets = [{
-        "id": "cardd", "name": "CarDD (built-in)",
-        "description": "The project's one dataset today -- 6 damage classes, train/validation/test splits.",
-    }]
+    datasets = [
+        {
+            "id": "cardd",
+            "name": "CarDD (built-in)",
+            "description": "The project's one dataset today -- 6 damage classes, train/validation/test splits.",
+        }
+    ]
     datasets.extend(_load_imported_registry())
     return datasets
 
@@ -172,11 +179,15 @@ def import_local_folder(name: str, root_path: str) -> dict:
     for child in sorted(root.iterdir()):
         if not child.is_dir():
             continue
-        n_images = sum(1 for f in child.iterdir() if f.is_file() and f.suffix.lower() in _IMAGE_EXTENSIONS)
+        n_images = sum(
+            1 for f in child.iterdir() if f.is_file() and f.suffix.lower() in _IMAGE_EXTENSIONS
+        )
         if n_images > 0:
             classes[child.name] = n_images
     if not classes:
-        raise ValueError(f"no subdirectories with images found under {root_path!r} -- expected one folder per class")
+        raise ValueError(
+            f"no subdirectories with images found under {root_path!r} -- expected one folder per class"
+        )
 
     registry = _load_imported_registry()
     dataset_id = f"local-{len(registry) + 1}-{root.name}"

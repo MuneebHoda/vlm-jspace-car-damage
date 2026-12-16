@@ -123,9 +123,7 @@ def test_pick_distinct_labeled_images_skips_ineligible() -> None:
 def test_pick_distinct_labeled_images_raises_when_not_enough_left() -> None:
     split = _split((_image(1, labels=("scratch",)), _image(2, labels=("scratch",))))
     with pytest.raises(ValueError, match="only 1 eligible unused images"):
-        pick_distinct_labeled_images(
-            split, "scratch", count=2, exclude=frozenset({"validation:1"})
-        )
+        pick_distinct_labeled_images(split, "scratch", count=2, exclude=frozenset({"validation:1"}))
 ```
 
 - [ ] **Step 2: Run to verify it fails**
@@ -217,7 +215,8 @@ def _condition(name: str, layer: int, normalized_values: dict[str, float]) -> di
         "step_a": {},
         "step_b": {
             str(layer): {
-                word: {"raw": value, "normalized": value} for word, value in normalized_values.items()
+                word: {"raw": value, "normalized": value}
+                for word, value in normalized_values.items()
             }
         },
     }
@@ -546,9 +545,7 @@ REMAINING_CLASSES: tuple[str, ...] = ("scratch", "glass shatter", "lamp broken",
 # Images crack and dent's runs already used (crack: validation:13,
 # validation:34; dent: validation:16, validation:34) -- excluded so these
 # four classes read genuinely unexamined forward passes.
-ALREADY_USED_IMAGES: frozenset[str] = frozenset(
-    {"validation:13", "validation:34", "validation:16"}
-)
+ALREADY_USED_IMAGES: frozenset[str] = frozenset({"validation:13", "validation:34", "validation:16"})
 ```
 
 - [ ] **Step 3: Rewrite `main()`**
@@ -615,7 +612,9 @@ def main() -> int:
                 dtype=dtype,
             )
             outcome = evaluate_decision_rule(record, proxy_word, layer=DECISION_RULE_LAYER)
-            print(f"  decision rule for {image.identity}: passed={outcome.passed_count}/4 {outcome}")
+            print(
+                f"  decision rule for {image.identity}: passed={outcome.passed_count}/4 {outcome}"
+            )
             class_summary.append(
                 {
                     "image": image.identity,

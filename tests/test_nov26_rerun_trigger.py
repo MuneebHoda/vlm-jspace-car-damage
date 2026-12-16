@@ -24,7 +24,9 @@ class RerunWindowTests(unittest.TestCase):
         for study, run in trigger.RUNS.items():
             preflight = run["start"] - timedelta(minutes=run["preflight_minutes"])
             deadline = run["start"] + timedelta(hours=run["hours"], minutes=10)
-            self.assertEqual(trigger.state(study, preflight - timedelta(microseconds=1))["status"], "waiting")
+            self.assertEqual(
+                trigger.state(study, preflight - timedelta(microseconds=1))["status"], "waiting"
+            )
             self.assertEqual(trigger.state(study, preflight)["status"], "eligible")
             self.assertEqual(trigger.state(study, deadline)["status"], "expired")
 

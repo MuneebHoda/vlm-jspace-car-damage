@@ -33,14 +33,16 @@ DEFAULT_PROMPT = (
     "Look at the damage on the car in this image. Choose exactly ONE label "
     "from this list that best describes it: "
     + ", ".join(f'"{c}"' for c in CLASSES)
-    + '. Respond with ONLY that exact label, copied verbatim from the list '
+    + ". Respond with ONLY that exact label, copied verbatim from the list "
     "-- no extra words, no punctuation, no explanation."
 )
 
 # One color per class, same role as demo_app_swap_local.py's CLASS_COLORS --
 # drawn on the ground-truth region boxes so a photo's damage is visible
 # before the model answers anything.
-CLASS_COLORS = dict(zip(CLASSES, ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#00a6a6"], strict=True))
+CLASS_COLORS = dict(
+    zip(CLASSES, ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#00a6a6"], strict=True)
+)
 
 # Quick-pick words for the target box -- the 6 damage labels plus
 # demo_app_swap_local.py's own WILDCARDS, for words with no connection to
@@ -99,7 +101,9 @@ def index() -> FileResponse:
 
 @router.get("/api/classes")
 def list_classes() -> JSONResponse:
-    return JSONResponse({"classes": CLASSES, "default_prompt": DEFAULT_PROMPT, "wildcards": WILDCARD_WORDS})
+    return JSONResponse(
+        {"classes": CLASSES, "default_prompt": DEFAULT_PROMPT, "wildcards": WILDCARD_WORDS}
+    )
 
 
 @router.get("/api/gallery")
@@ -161,7 +165,9 @@ async def ask(request: Request) -> JSONResponse:
     try:
         image = _load_image(identity)
     except KeyError:
-        return JSONResponse({"error": "unknown photo -- pick one from the gallery"}, status_code=404)
+        return JSONResponse(
+            {"error": "unknown photo -- pick one from the gallery"}, status_code=404
+        )
     try:
         with model_busy_guard():
             result = backend.ask_direct(image, prompt_text, max_new_tokens=max_new_tokens)
@@ -188,16 +194,29 @@ async def swap(request: Request) -> JSONResponse:
     if not identity:
         return JSONResponse({"error": "pick an image first"}, status_code=400)
     if not source_word or not target_word:
-        return JSONResponse({"error": "write both the word to replace and the word to put in its place"}, status_code=400)
+        return JSONResponse(
+            {"error": "write both the word to replace and the word to put in its place"},
+            status_code=400,
+        )
     if max_new_tokens is None or max_new_tokens < 1:
         return JSONResponse({"error": "max_new_tokens must be a positive number"}, status_code=400)
-    if lo is None or hi is None or not (0 <= lo < backend.num_layers) or not (0 <= hi < backend.num_layers):
-        return JSONResponse({"error": f"from/to layer must be between 0 and {backend.num_layers - 1}"}, status_code=400)
+    if (
+        lo is None
+        or hi is None
+        or not (0 <= lo < backend.num_layers)
+        or not (0 <= hi < backend.num_layers)
+    ):
+        return JSONResponse(
+            {"error": f"from/to layer must be between 0 and {backend.num_layers - 1}"},
+            status_code=400,
+        )
 
     try:
         image = _load_image(identity)
     except KeyError:
-        return JSONResponse({"error": "unknown photo -- pick one from the gallery"}, status_code=404)
+        return JSONResponse(
+            {"error": "unknown photo -- pick one from the gallery"}, status_code=404
+        )
     try:
         with model_busy_guard():
             result = backend.run_word_swap(

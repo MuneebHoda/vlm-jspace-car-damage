@@ -101,15 +101,22 @@ def published() -> dict[str, Any]:
 def showcase() -> dict[str, Any]:
     token_scope = read_json(RESULTS / "experiment-a3-v1-a100/aggregate.json")
     token_recoveries = {
-        row["scope"]: row["restored_pairs"] for row in token_scope["table"]
+        row["scope"]: row["restored_pairs"]
+        for row in token_scope["table"]
         if row["scope"] in {"image", "non_image"}
     }
     regional = read_json(RESULTS / "experiment-a5-v1-h100/aggregate.json")
-    region_rows = {row["scope"]: row for row in regional["table"]
-                   if row["condition"] in {"P:0:lamp_region", "P:0:non_lamp"}}
+    region_rows = {
+        row["scope"]: row
+        for row in regional["table"]
+        if row["condition"] in {"P:0:lamp_region", "P:0:non_lamp"}
+    }
     remainder = read_json(A10_SOURCE / "remainder-aggregate.json")
-    rows = {(row["stratum"], row["condition"]): row for row in remainder["tables"]
-            if row["class"] == "all"}
+    rows = {
+        (row["stratum"], row["condition"]): row
+        for row in remainder["tables"]
+        if row["class"] == "all"
+    }
     all_pairs = rows["all", "matched_j"]["pairs"]
     eligible = rows["conditional_eligible", "matched_j"]["pairs"]
 
@@ -123,8 +130,9 @@ def showcase() -> dict[str, Any]:
 
     probe = read_json(A12_SOURCE / "probe-direct-add.json")
     readouts = read_json(A12_SOURCE / "showcase-readouts.json")
-    mask = read_json(RESULTS / "h100-followup-2026-10-02/region-reporting-cohort-audit.json")["cohorts"][
-        "matched_validation_134"]["target_minus_control_averaged_fills_and_prompts"]
+    mask = read_json(RESULTS / "h100-followup-2026-10-02/region-reporting-cohort-audit.json")[
+        "cohorts"
+    ]["matched_validation_134"]["target_minus_control_averaged_fills_and_prompts"]
     return {
         "a3": {
             "photos": token_scope["cohort"]["original_images"],
@@ -138,7 +146,11 @@ def showcase() -> dict[str, Any]:
             "outside": region_rows["non_lamp"]["restored_pairs"],
             "fraction": region_rows["lamp_region"]["copied_visual_token_fraction"]["mean"],
         },
-        "mask_matched": {"n_images": mask["n_images"], "delta": mask["mean"], "interval": mask["ci95"]},
+        "mask_matched": {
+            "n_images": mask["n_images"],
+            "delta": mask["mean"],
+            "interval": mask["ci95"],
+        },
         "a10": {
             "photos": remainder["primary"]["photos"],
             "pairs": all_pairs,
@@ -158,9 +170,13 @@ def showcase() -> dict[str, Any]:
             "threshold": probe["gate"]["threshold"],
             "prevalence_ap": readouts["prevalence_ap"],
             "readouts": readouts["readouts"],
-            "metrics": {metric: [probe["paired_metrics"][metric][policy]["value"]
-                                 for policy in ("baseline", "direct_add")]
-                        for metric in ("lamp_precision", "lamp_recall", "micro_f1")},
+            "metrics": {
+                metric: [
+                    probe["paired_metrics"][metric][policy]["value"]
+                    for policy in ("baseline", "direct_add")
+                ]
+                for metric in ("lamp_precision", "lamp_recall", "micro_f1")
+            },
         },
     }
 
@@ -265,13 +281,22 @@ def dictionary_compare(left: int, right: int) -> dict[str, Any]:
     a, b = (dictionary[tokens[token_id]["row"]].double() for token_id in (left, right))
     denom = (a.norm() * b.norm()).item()
     largest = [row.abs().topk(10).indices.tolist() for row in (a, b)]
-    coordinates = sorted(set(largest[0]) | set(largest[1]),
-                         key=lambda i: (-max(abs(float(a[i])), abs(float(b[i]))), i))
+    coordinates = sorted(
+        set(largest[0]) | set(largest[1]),
+        key=lambda i: (-max(abs(float(a[i])), abs(float(b[i]))), i),
+    )
     return {
         "full": True,
         "cosine": (a @ b).item() / denom if denom else None,
-        "coordinates": [[i, float(a[i]), float(b[i]), i in largest[0], i in largest[1]] for i in coordinates],
-        "provenance": {"source": "A6 full-width J-Space", "sha256": DICTIONARY_SHA256,
-                       "revision": REVISION, "source_block": 0, "target_block": 27,
-                       "width": DICTIONARY_SHAPE[1]},
+        "coordinates": [
+            [i, float(a[i]), float(b[i]), i in largest[0], i in largest[1]] for i in coordinates
+        ],
+        "provenance": {
+            "source": "A6 full-width J-Space",
+            "sha256": DICTIONARY_SHA256,
+            "revision": REVISION,
+            "source_block": 0,
+            "target_block": 27,
+            "width": DICTIONARY_SHAPE[1],
+        },
     }

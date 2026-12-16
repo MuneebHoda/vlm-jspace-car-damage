@@ -56,12 +56,14 @@ def list_results(directory: Path = RESULTS_DIR) -> list[ResultFile]:
                     preview["_meta"] = data["_meta"]
         except (json.JSONDecodeError, UnicodeDecodeError, OSError):
             preview = {"_unreadable": True}
-        results.append(ResultFile(
-            filename=path.name,
-            size_bytes=stat.st_size,
-            modified_at=datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat(),
-            preview=preview,
-        ))
+        results.append(
+            ResultFile(
+                filename=path.name,
+                size_bytes=stat.st_size,
+                modified_at=datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat(),
+                preview=preview,
+            )
+        )
     return results
 
 

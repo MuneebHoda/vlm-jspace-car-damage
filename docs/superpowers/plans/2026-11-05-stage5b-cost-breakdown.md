@@ -184,7 +184,9 @@ _TORCH_DTYPES: dict[str, torch.dtype] = {
     "float32": torch.float32,
 }
 
-REPEATED_TRIALS = 1  # per image, per condition, in the paired-timing pass; raise if Colab budget allows
+REPEATED_TRIALS = (
+    1  # per image, per condition, in the paired-timing pass; raise if Colab budget allows
+)
 WARMUP_TRIALS = 1  # throwaway full+pruned pair run before the paired-timing pass is recorded
 
 GPU_HOURLY_RATE_USD = float(os.environ.get("STAGE5B_GPU_HOURLY_RATE_USD", "0") or 0)

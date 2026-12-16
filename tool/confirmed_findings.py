@@ -41,7 +41,9 @@ def list_confirmed_findings(directory: Path = CONFIRMED_FINDINGS_DIR) -> list[Co
         try:
             data = json.loads(path.read_text())
             evidence_files = data["evidence_files"]
-            if not isinstance(evidence_files, list) or not all(isinstance(f, str) for f in evidence_files):
+            if not isinstance(evidence_files, list) or not all(
+                isinstance(f, str) for f in evidence_files
+            ):
                 raise TypeError(f"evidence_files must be a list of strings, got {evidence_files!r}")
             findings.append(
                 ConfirmedFinding(

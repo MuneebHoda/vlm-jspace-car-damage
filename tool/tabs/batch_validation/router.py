@@ -26,7 +26,9 @@ from tool.model_backend import (
 from tool.neuron_sets import list_neuron_sets, save_neuron_set
 from tool.tabs import TabSpec
 
-DEFAULT_SAMPLE_SIZE = 10  # 6 classes per run vs. tab 1's 1 -- smaller than tab 1's 15 to keep one run bounded
+DEFAULT_SAMPLE_SIZE = (
+    10  # 6 classes per run vs. tab 1's 1 -- smaller than tab 1's 15 to keep one run bounded
+)
 
 router = APIRouter()
 STATIC_DIR = Path(__file__).parent / "static"
@@ -83,10 +85,12 @@ async def import_dataset(request: Request) -> JSONResponse:
         entry = import_local_folder(name, root_path)
     except ValueError as exc:
         return JSONResponse({"error": str(exc)}, status_code=400)
-    return JSONResponse({
-        "dataset": entry,
-        "note": "registered locally only, not shared with teammates (machine-specific path). Not yet wired into what Step 3 actually runs against -- see docs/neuron-tool-architecture.md's Status table.",
-    })
+    return JSONResponse(
+        {
+            "dataset": entry,
+            "note": "registered locally only, not shared with teammates (machine-specific path). Not yet wired into what Step 3 actually runs against -- see docs/neuron-tool-architecture.md's Status table.",
+        }
+    )
 
 
 @router.get("/api/neuron-sets")
@@ -107,7 +111,9 @@ async def create_neuron_set(request: Request) -> JSONResponse:
             {"error": f"layer {layer} isn't runnable yet, only {DEFAULT_LAYER} is"}, status_code=400
         )
     if neuron_ids is None:
-        return JSONResponse({"error": f"neuron IDs must be between 0 and {INTERMEDIATE_SIZE - 1}"}, status_code=400)
+        return JSONResponse(
+            {"error": f"neuron IDs must be between 0 and {INTERMEDIATE_SIZE - 1}"}, status_code=400
+        )
     if not neuron_ids:
         return JSONResponse({"error": "pick at least one neuron"}, status_code=400)
     if not name:
@@ -120,10 +126,12 @@ async def create_neuron_set(request: Request) -> JSONResponse:
         neuron_ids=neuron_ids,
         author=payload.get("author", ""),
     )
-    return JSONResponse({
-        "set": asdict(created),
-        "note": "written to disk -- commit and push tool/neuron_sets/ to share it with your team",
-    })
+    return JSONResponse(
+        {
+            "set": asdict(created),
+            "note": "written to disk -- commit and push tool/neuron_sets/ to share it with your team",
+        }
+    )
 
 
 @router.post("/api/batch-accuracy")
@@ -150,7 +158,9 @@ async def batch_accuracy(request: Request) -> JSONResponse:
             {"error": f"layer {layer} isn't runnable yet, only {DEFAULT_LAYER} is"}, status_code=400
         )
     if neuron_ids is None:
-        return JSONResponse({"error": f"neuron IDs must be between 0 and {INTERMEDIATE_SIZE - 1}"}, status_code=400)
+        return JSONResponse(
+            {"error": f"neuron IDs must be between 0 and {INTERMEDIATE_SIZE - 1}"}, status_code=400
+        )
     if not neuron_ids:
         return JSONResponse({"error": "pick at least one neuron"}, status_code=400)
     if sample_size is None or sample_size < 1:
@@ -219,4 +229,6 @@ def _compute_batch_accuracy(
     return classes, overall
 
 
-TAB = TabSpec(slug="batch-validation", title="Batch Validation", router=router, static_dir=STATIC_DIR)
+TAB = TabSpec(
+    slug="batch-validation", title="Batch Validation", router=router, static_dir=STATIC_DIR
+)
