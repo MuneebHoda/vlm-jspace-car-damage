@@ -12,7 +12,7 @@ them causally changes the model's conclusions, and exposed the resulting
 workflow through a working demo. The [Results](#results) section below has
 the short version of what we found; the
 [final report](deliverables/final-report/Overleaf/main.tex) has the full
-write-up, and [the milestone plan](docs/milestones.md) has the history of how
+write-up, and [the milestone plan](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/docs/milestones.md) has the history of how
 the project got there.
 
 ```mermaid
@@ -72,8 +72,7 @@ recovered 33/53, and the sparse J-Space edit recovered 14/53. A supervised
 probe reading the pre-generation hidden state reached AUROC 0.977 at
 detecting naturally omitted lamps, and recovered 47/64 missed labels at a
 calibrated threshold (with 11 false additions on 327 lamp-free photos).
-Code: [`src/vlm_jspace/restoration.py`](src/vlm_jspace/restoration.py) and
-the other `restoration_*.py` modules in the same folder; demo:
+Code (removed from this version): [`src/vlm_jspace/restoration*.py` at `3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/src/vlm_jspace); demo:
 [J-Space Studio](tool/tabs/jspace_explorer/).
 
 **Occlusion.** On 18 single-label and 30 multilabel validation photos,
@@ -137,7 +136,7 @@ the interpretability measurement:
   for behavioral and causal evaluation.
 
 The implementation sequence, controls, metrics, risks, and exit criteria are in
-[docs/milestones.md](docs/milestones.md). Capacity checkpoints are in
+[docs/milestones.md](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/docs/milestones.md). Capacity checkpoints are in
 [planning/weekly-plan.md](planning/weekly-plan.md).
 
 ## Product demo
@@ -155,38 +154,19 @@ its own tab:
 | J-Space Studio | [`tool/tabs/jspace_explorer/`](tool/tabs/jspace_explorer/) | Replays the saved 7B restoration cases (Figure 1 in the final report) with no GPU needed |
 | Results | [`tool/tabs/results/`](tool/tabs/results/) | Browses every saved result file and the confirmed-findings writeups |
 
-The underlying experiment code each tab calls lives in
+The underlying experiment code lives in
 [`members/alex_wu/experiments/`](members/alex_wu/experiments/) (3B neuron
-attribution and word-swap) and [`src/vlm_jspace/`](src/vlm_jspace/) (7B
-restoration and the supervised omission probe).
+attribution and word-swap). [`src/vlm_jspace/`](src/vlm_jspace/) holds the shared
+model-loading, hook, and CarDD code that it and the app import.
 
-### Separate 3B exploratory tools
+### Removed experiment code
 
-The older paired-steering workflow is retained in `vlm_jspace.steering_demo`
-(`vlm-jspace-steering-demo`). It uses the pinned 3B model, a single-label
-forced-choice prompt, and local proxy-token gradients; it is not a fitted
-7B semantic-steering result. The clean-reference restoration workflow below
-also remains available. Both are command-line experiments; the only web app is
-[`tool/`](tool/README.md). See [setup commands](docs/setup.md#3b-exploratory-tools).
-
-### Exploratory clean-reference restoration workflow
-
-The Qwen2.5-VL-3B prototype configured in
-[`configs/jspace-restoration.toml`](configs/jspace-restoration.toml) implements
-pinned upstream Jacobian-lens fitting on project-authored generic text,
-calibration on a balanced validation subset and evaluation on a disjoint
-balanced validation subset. Its controls are clean, degraded, no-op, full-reference, sparse J-Space,
-ordinary-logit-lens, decomposition-remainder, and three norm-matched random
-conditions. The clean image is privileged reference information; this protocol
-does not claim autonomous robustness or image enhancement. This merged code has
-CPU checks; no executed GPU restoration result is claimed.
-
-```bash
-CARDD_ROOT=/authorized/CarDD \
-  python -m vlm_jspace.restoration run --config configs/jspace-restoration.toml
-```
-
-Licensed images remain outside Git.
+This version keeps the demo app and the 3B neuron and word-swap work. The 7B
+experiment code, its configs, run scripts, tests, and per-experiment docs were
+removed. They remain in Git history at commit [`3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e). [`results/`](results/)
+keeps the main experiment results. Most raw October 2 output and six folders of
+early pilots, unrun plans and side analyses were also removed; see
+[`results/` at `3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/results).
 
 ## Semester cadence
 
@@ -206,8 +186,8 @@ New to this repo? Start here:
 - **Final report and poster:** `deliverables/final-report/` and
   `deliverables/presentation/`. Earlier drafts are in
   `deliverables/progress-report/` and `deliverables/proposal/`.
-- **Research code:** `src/vlm_jspace/` — the versioned experiment library
-  the CLI and demo both import.
+- **Shared code:** `src/vlm_jspace/` — model loading, hooks, and CarDD
+  reading, imported by the demo and the 3B experiments.
 - **Experiment results:** `results/` — one subfolder per experiment run,
   referenced throughout this README.
 - **Per-contributor work:** `members/` — personal experiment scripts,
@@ -219,8 +199,7 @@ New to this repo? Start here:
 ├── LICENSE
 ├── pyproject.toml
 ├── run.bat                  # Windows launcher for tool/ (sets CARDD_ROOT + MODEL_4BIT)
-├── configs/                 # experiment and smoke-test config files
-├── docs/                    # architecture notes, per-experiment writeups, setup guides
+├── docs/                    # tool architecture and the J-Lens contract
 ├── deliverables/
 │   ├── proposal/            # semester proposal (LaTeX + PDF)
 │   ├── progress-report/     # mid-semester progress report (LaTeX + PDF)
@@ -230,17 +209,14 @@ New to this repo? Start here:
 │   └── alex_wu/             # one contributor's experiment scripts, plans, and private notes
 ├── planning/                # weekly plan, capacity checkpoints
 ├── results/                 # one subfolder per experiment run -- aggregate metrics, figures, manifests
-├── scripts/                 # one-off operational scripts (environment checks, remote worker launchers)
-├── src/vlm_jspace/          # the versioned research library (CLI, models, restoration, lens fitting)
-├── tests/                   # pytest suite (CPU-only, no model/dataset/credentials required)
+├── src/vlm_jspace/          # shared model-loading, hook, and CarDD code
 └── tool/                    # the live demo web app (FastAPI) -- see tool/README.md
 ```
 
-See [development setup](docs/setup.md) for the CPU-only install, CLI, and synthetic
-smoke check. Heavy run artifacts remain local; only compact aggregate metrics,
+See [tool/README.md](tool/README.md) for installation. Heavy run artifacts remain local; only compact aggregate metrics,
 final figures, and their immutable run manifests will be versioned.
 Authorized CarDD copies are handled through the documented
-[local import boundary](docs/data-access.md), never through repository storage.
+[local import boundary](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/docs/data-access.md), never through repository storage.
 
 ## Current status
 
@@ -253,8 +229,8 @@ The semester is complete:
 - [x] Final report, poster, and presentation complete (`deliverables/`).
 
 The exploratory A1-A11 experiment series that led to the final 7B restoration
-results is preserved under [`results/`](results/) and
-[`docs/`](docs/) for anyone who wants the full trail, but the
+results is preserved under [`results/`](results/), with its write-ups in
+[`docs/` at `3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/docs) for anyone who wants the full trail, but the
 [final report](deliverables/final-report/Overleaf/main.tex) is the
 authoritative summary.
 

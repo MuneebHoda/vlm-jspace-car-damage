@@ -27,11 +27,6 @@ cu126 = [
     "torchvision==0.29.0",
 ]
 
-[project.scripts]
-vlm-jspace = "vlm_jspace.cli:main"
-vlm-jspace-steering-demo = "vlm_jspace.steering_demo:main"
-vlm-jspace-restoration = "vlm_jspace.restoration:main"
-
 [dependency-groups]
 dev = [
     "mypy>=1.15",
@@ -88,8 +83,8 @@ explicit = true
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]
+testpaths = ["members/alex_wu/tests"]
+pythonpath = [".", "src"]
 
 [tool.ruff]
 line-length = 100
@@ -117,13 +112,6 @@ select = ["B", "E", "F", "I", "UP", "W"]
 "deliverables/progress-report/figures/make_results_figure.py" = ["E501", "B905"]
 
 [tool.mypy]
-files = [
-    "src",
-    "scripts/run_research_queue.py",
-    "scripts/run_followup.py",
-    "scripts/check_followup_causal.py",
-    "scripts/prepare_a5_exposure.py",
-    "scripts/validate_a5_mapping.py",
-]
+files = ["src"]
 python_version = "3.11"
 strict = true

@@ -1,8 +1,0 @@
-{
-  "fit_photographs": 16,
-  "fit_prompt_pairs": 25,
-  "development_prompt_pairs": 15,
-  "remaining_lamp_training_photographs_metadata_only": 122,
-  "reusable_prototype_constructed_from_training_only": true,
-  "reusable_behavior_evaluated": false
-}

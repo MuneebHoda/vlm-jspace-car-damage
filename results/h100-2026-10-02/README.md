@@ -1,5 +1,9 @@
 # Real CarDD + Qwen2.5-VL-7B: October 2 preliminary results
 
+> Only this README, `concept-spec.json`, `fixed-validation-interpretation.json`
+> and `resources.json` remain here. The other files named below are in Git
+> history: [full folder at `3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/results/h100-2026-10-02).
+
 The central question is whether vehicle-damage information is readable inside
 Qwen2.5-VL-7B, whether Jacobian readouts improve that visibility, and whether
 controlled internal perturbations produce changes beyond matched random controls.
