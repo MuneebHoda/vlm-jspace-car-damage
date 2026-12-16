@@ -98,7 +98,7 @@ def paired_timing_deltas(
     if n == 0:
         raise ValueError("full_times_ms/pruned_times_ms must not be empty")
 
-    deltas = [pruned - full for full, pruned in zip(full_times_ms, pruned_times_ms)]
+    deltas = [pruned - full for full, pruned in zip(full_times_ms, pruned_times_ms, strict=True)]
     mean_delta = sum(deltas) / n
     variance = sum((d - mean_delta) ** 2 for d in deltas) / n
     std_delta = variance**0.5

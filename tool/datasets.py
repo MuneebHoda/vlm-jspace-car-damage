@@ -145,7 +145,7 @@ def list_datasets() -> list[dict]:
         {
             "id": "cardd",
             "name": "CarDD (built-in)",
-            "description": "The project's one dataset today -- 6 damage classes, train/validation/test splits.",
+            "description": "The project's one dataset today -- 6 damage classes, train/validation/test splits.",  # noqa: E501
         }
     ]
     datasets.extend(_load_imported_registry())
@@ -186,7 +186,7 @@ def import_local_folder(name: str, root_path: str) -> dict:
             classes[child.name] = n_images
     if not classes:
         raise ValueError(
-            f"no subdirectories with images found under {root_path!r} -- expected one folder per class"
+            f"no subdirectories with images found under {root_path!r} -- expected one folder per class"  # noqa: E501
         )
 
     registry = _load_imported_registry()
@@ -194,7 +194,7 @@ def import_local_folder(name: str, root_path: str) -> dict:
     entry = {
         "id": dataset_id,
         "name": name,
-        "description": f"Imported {sum(classes.values())} images across {len(classes)} classes from {root_path}",
+        "description": f"Imported {sum(classes.values())} images across {len(classes)} classes from {root_path}",  # noqa: E501
         "root_path": str(root),
         "classes": classes,
         "imported_at": datetime.now(UTC).isoformat(),

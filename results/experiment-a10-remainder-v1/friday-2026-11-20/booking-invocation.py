@@ -9,8 +9,8 @@ from pathlib import Path
 
 REPO = Path("/Users/muneebhoda/Documents/Masters - Fall 2026/Chicago Capstone Project")
 sys.path.insert(0, str(REPO / "scripts"))
-import chameleon_a10 as op
-from chameleon_a10_auth_maintenance import cached_refresh_only
+import chameleon_a10 as op  # noqa: E402
+from chameleon_a10_auth_maintenance import cached_refresh_only  # noqa: E402
 
 os.umask(0o077)
 op.ROOT = Path.home() / ".local/share/vlm-jspace/experiment-a10-20261120-friday"
@@ -47,7 +47,7 @@ def main():
     for name in ("staged.json", "ready.json"):
         (op.ROOT / name).write_bytes((previous / name).read_bytes())
         os.chmod(op.ROOT / name, 0o600)
-    authorization = "User: Yes book it but what will I present for today; 2026-11-20 America/Los_Angeles; selected Friday16:07-20:07 Pacific"
+    authorization = "User: Yes book it but what will I present for today; 2026-11-20 America/Los_Angeles; selected Friday16:07-20:07 Pacific"  # noqa: E501
     approved = json.loads((previous / "approval.json").read_text())
     approved.update(
         authorization_source=authorization,
@@ -58,7 +58,7 @@ def main():
     )
     op.save("approval.json", approved)
     op.approval()
-    schedule = op.save(
+    schedule = op.save(  # noqa: F841
         "selected-window-approval.json",
         dict(
             study=op.STUDY,
@@ -132,4 +132,4 @@ if __name__ == "__main__":
             error=str(exc)[:400],
             accepted_reservation_status="must_reconcile_before_retry",
         )
-        raise SystemExit(1)
+        raise SystemExit(1)  # noqa: B904

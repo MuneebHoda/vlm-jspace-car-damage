@@ -113,13 +113,13 @@ def _run_rank(
     baseline = backend.predict(image)
     predicted = max(baseline, key=lambda c: baseline[c])
     log(
-        f"model's forced-choice answer: {predicted!r} (target class for this run is {damage_class!r})"
+        f"model's forced-choice answer: {predicted!r} (target class for this run is {damage_class!r})"  # noqa: E501
     )
     log(
-        f"running ONE backward pass to rank this photo's own top {top_k} neurons live (not a lookup)..."
+        f"running ONE backward pass to rank this photo's own top {top_k} neurons live (not a lookup)..."  # noqa: E501
     )
     log(
-        f"checking each of the {top_k} candidates individually -- gradient magnitude alone can't tell us which direction a neuron pushes, so each one gets its own solo-ablation forward pass:"
+        f"checking each of the {top_k} candidates individually -- gradient magnitude alone can't tell us which direction a neuron pushes, so each one gets its own solo-ablation forward pass:"  # noqa: E501
     )
     scores = backend.rank_neurons(
         image, target_class=damage_class, top_k=top_k, log=log, should_cancel=should_cancel
@@ -127,10 +127,10 @@ def _run_rank(
     neuron_ids = [s.neuron_id for s in scores]
     n_supportive = sum(1 for s in scores if s.delta > 0)
     log(
-        f"checked {len(scores)} neurons individually: {n_supportive} supportive (promote), {len(scores) - n_supportive} inhibitory (suppress)"
+        f"checked {len(scores)} neurons individually: {n_supportive} supportive (promote), {len(scores) - n_supportive} inhibitory (suppress)"  # noqa: E501
     )
     log(
-        "comparing this photo's live ranking against the neurons found offline, earlier, for this class..."
+        "comparing this photo's live ranking against the neurons found offline, earlier, for this class..."  # noqa: E501
     )
     stable_comparison = _stable_neuron_overlap(damage_class, neuron_ids)
     log(
@@ -222,7 +222,7 @@ def _run_batch(
         flipped = targeted_top != damage_class
         n_flipped_targeted += int(flipped)
         log(
-            f"[{i}/{len(identities)}] {identity}: {'flipped to ' + targeted_top if flipped else 'held'}"
+            f"[{i}/{len(identities)}] {identity}: {'flipped to ' + targeted_top if flipped else 'held'}"  # noqa: E501
         )
 
         draw_results = []
@@ -310,7 +310,7 @@ def _measure_closed_set(
         log(f"  {cls}: {baseline_logprobs[cls]:.4f} -> {val:.4f}")
     flipped = ablated_top != baseline_top
     log(
-        f"done -- {baseline_top!r} probability: {baseline_logprobs[baseline_top]:.4f} -> {ablated_logprobs[baseline_top]:.4f}"
+        f"done -- {baseline_top!r} probability: {baseline_logprobs[baseline_top]:.4f} -> {ablated_logprobs[baseline_top]:.4f}"  # noqa: E501
     )
 
     log("with those neurons still closed: does the forced-choice classification change?")

@@ -258,7 +258,7 @@ class MockRemoteBackend:
             if log:
                 direction = "promotes" if delta > 0 else "suppresses"
                 log(
-                    f"  [{i}/{len(candidates)}] neuron {n}: solo ablation (mock) -> {direction} (delta={delta:+.4f})"
+                    f"  [{i}/{len(candidates)}] neuron {n}: solo ablation (mock) -> {direction} (delta={delta:+.4f})"  # noqa: E501
                 )
             scores.append(NeuronScore(neuron_id=n, delta=delta))
         scores.sort(key=lambda s: -abs(s.delta))
@@ -289,7 +289,7 @@ class MockRemoteBackend:
         seed = hash((image.tobytes()[:256], prompt_text)) & 0xFFFFFFFF
         fake_class = random.Random(seed).choice(CLASSES)
         return {
-            "answer": f"(mock-remote answer, not a real model output) this looks like {fake_class}.",
+            "answer": f"(mock-remote answer, not a real model output) this looks like {fake_class}.",  # noqa: E501
             "truncated": False,
         }
 
@@ -329,8 +329,8 @@ class MockRemoteBackend:
 
         fake_top = [[["(mock)", 1.0]]] * self.num_layers
         return {
-            "before_text": f"(mock-remote answer, not real) this looks like {source_word or CLASSES[0]}.",
-            "after_text": f"(mock-remote answer, not real) this looks like {target_word or CLASSES[1]}.",
+            "before_text": f"(mock-remote answer, not real) this looks like {source_word or CLASSES[0]}.",  # noqa: E501
+            "after_text": f"(mock-remote answer, not real) this looks like {target_word or CLASSES[1]}.",  # noqa: E501
             "before_truncated": False,
             "after_truncated": False,
             "source_word": source_word,
@@ -476,7 +476,7 @@ class LocalQwenBackend:
             if log:
                 direction = "promotes" if delta > 0 else "suppresses"
                 log(
-                    f"  [{i}/{len(candidates)}] layer {layer}, neuron {n}: solo ablation -> {direction} (delta={delta:+.4f})"
+                    f"  [{i}/{len(candidates)}] layer {layer}, neuron {n}: solo ablation -> {direction} (delta={delta:+.4f})"  # noqa: E501
                 )
             scores.append(NeuronScore(neuron_id=n, delta=delta))
         scores.sort(key=lambda s: -abs(s.delta))
@@ -727,7 +727,7 @@ class LocalQwenBackend:
         src_id, tgt_id = source_ids[0], target_ids[0]
         if src_id == tgt_id:
             raise ValueError(
-                f"{source_word!r} and {target_word!r} start with the same token -- pick a different word."
+                f"{source_word!r} and {target_word!r} start with the same token -- pick a different word."  # noqa: E501
             )
 
         lo, hi = sorted((int(lo), int(hi)))

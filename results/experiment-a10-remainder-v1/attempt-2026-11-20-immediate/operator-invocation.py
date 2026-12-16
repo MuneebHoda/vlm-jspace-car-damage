@@ -10,8 +10,8 @@ from pathlib import Path
 
 REPO = Path("/Users/muneebhoda/Documents/Masters - Fall 2026/Chicago Capstone Project")
 sys.path.insert(0, str(REPO / "scripts"))
-import chameleon_a10 as op
-from chameleon_a10_auth_maintenance import cached_refresh_only
+import chameleon_a10 as op  # noqa: E402
+from chameleon_a10_auth_maintenance import cached_refresh_only  # noqa: E402
 
 os.umask(0o077)
 op.ROOT = Path.home() / ".local/share/vlm-jspace/experiment-a10-20261120-immediate"
@@ -58,7 +58,7 @@ def main():
         os.chmod(op.ROOT / name, 0o600)
     approved = json.loads((previous / "approval.json").read_text())
     approved.update(
-        authorization_source="User: See can we run immediately, I really need results; 2026-11-20 America/Los_Angeles",
+        authorization_source="User: See can we run immediately, I really need results; 2026-11-20 America/Los_Angeles",  # noqa: E501
         recorded_at_utc=datetime.now(UTC).isoformat(),
         previous_attempt="experiment-a10-20261117",
     )
@@ -146,4 +146,4 @@ except Exception as exc:
         error=str(exc)[:400],
         scientific_result_status="not_established",
     )
-    raise SystemExit(1)
+    raise SystemExit(1)  # noqa: B904

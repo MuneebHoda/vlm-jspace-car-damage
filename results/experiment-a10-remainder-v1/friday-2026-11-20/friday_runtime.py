@@ -150,7 +150,7 @@ def main() -> int:
     if args.action == "awake":
         return keep_awake()
     _, supervisor, auth = configure()
-    auth.cached_refresh_only()  # Patches existing-login renewal; never creates credentials/device flow.
+    auth.cached_refresh_only()  # noqa: E501 -- Patches existing-login renewal; never creates credentials/device flow.
     if args.action == "auth":
         result = auth.run()
         print(json.dumps(result), flush=True)

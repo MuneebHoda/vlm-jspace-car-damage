@@ -87,7 +87,7 @@ async def create_confirmed_finding(request: Request) -> JSONResponse:
     return JSONResponse(
         {
             "finding": asdict(created),
-            "note": "written to disk -- commit and push tool/confirmed_findings/ to share it with your team",
+            "note": "written to disk -- commit and push tool/confirmed_findings/ to share it with your team",  # noqa: E501
         }
     )
 
