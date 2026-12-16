@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import random
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from PIL import Image
@@ -197,7 +197,7 @@ def import_local_folder(name: str, root_path: str) -> dict:
         "description": f"Imported {sum(classes.values())} images across {len(classes)} classes from {root_path}",
         "root_path": str(root),
         "classes": classes,
-        "imported_at": datetime.now(timezone.utc).isoformat(),
+        "imported_at": datetime.now(UTC).isoformat(),
         "wired_in": False,
     }
     registry.append(entry)

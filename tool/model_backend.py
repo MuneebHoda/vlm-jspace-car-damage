@@ -12,10 +12,10 @@ import hashlib
 import os
 import random
 import threading
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from collections.abc import Callable
 from typing import Any, Protocol, cast
 
 import torch

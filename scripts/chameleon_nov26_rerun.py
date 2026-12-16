@@ -6,7 +6,6 @@ import argparse
 import fcntl
 import importlib.util
 import json
-import subprocess
 import sys
 import time
 from datetime import UTC, datetime, timedelta

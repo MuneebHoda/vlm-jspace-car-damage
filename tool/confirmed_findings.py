@@ -13,7 +13,7 @@ import json
 import re
 import sys
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 CONFIRMED_FINDINGS_DIR = Path(__file__).parent / "confirmed_findings"
@@ -82,7 +82,7 @@ def save_confirmed_finding(
         description=description,
         evidence_files=evidence_files,
         author=author,
-        created_at=datetime.now(timezone.utc).isoformat(),
+        created_at=datetime.now(UTC).isoformat(),
     )
     (directory / f"{slug}.json").write_text(json.dumps(asdict(record), indent=2))
     return record

@@ -1,10 +1,9 @@
 """CPU-only runtime adapter checks. All cloud actions are forbidden or mocked."""
 
+import hashlib
 import importlib.util
 import json
-import hashlib
 import plistlib
-import sys
 import tempfile
 import unittest
 from datetime import UTC, datetime

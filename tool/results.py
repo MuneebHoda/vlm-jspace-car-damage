@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 RESULTS_DIR = Path(__file__).parent.parent / "members" / "alex_wu" / "experiments" / "results"
@@ -60,7 +60,7 @@ def list_results(directory: Path = RESULTS_DIR) -> list[ResultFile]:
             ResultFile(
                 filename=path.name,
                 size_bytes=stat.st_size,
-                modified_at=datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat(),
+                modified_at=datetime.fromtimestamp(stat.st_mtime, tz=UTC).isoformat(),
                 preview=preview,
             )
         )

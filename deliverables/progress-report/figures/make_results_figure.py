@@ -2,14 +2,13 @@
 
 import hashlib
 import json
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
 
 REPORT = Path(__file__).resolve().parents[1]
 ROOT = REPORT.parent

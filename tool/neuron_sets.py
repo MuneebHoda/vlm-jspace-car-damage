@@ -10,7 +10,7 @@ import json
 import re
 import sys
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 NEURON_SETS_DIR = Path(__file__).parent / "neuron_sets"
@@ -92,7 +92,7 @@ def save_neuron_set(
         layer=layer,
         neuron_ids=neuron_ids,
         author=author,
-        created_at=datetime.now(timezone.utc).isoformat(),
+        created_at=datetime.now(UTC).isoformat(),
     )
     (directory / f"{slug}.json").write_text(json.dumps(asdict(record), indent=2))
     return record

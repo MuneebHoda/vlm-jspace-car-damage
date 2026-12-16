@@ -6,9 +6,9 @@ from copy import deepcopy
 from functools import lru_cache
 from hashlib import sha256
 from io import BytesIO
-from math import sin, pi
+from math import sin
 from pathlib import Path
-from subprocess import run, Popen, PIPE
+from subprocess import PIPE, Popen, run
 from zipfile import ZipFile
 
 from lxml import etree
@@ -20,7 +20,8 @@ from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE
 from pptx.opc.package import Part
 from pptx.oxml.ns import qn
 from pptx.oxml.xmlchemy import OxmlElement
-from pptx.util import Inches as I, Pt
+from pptx.util import Inches as I
+from pptx.util import Pt
 
 D = Path("Presentation")
 S = D / "animation-source"
