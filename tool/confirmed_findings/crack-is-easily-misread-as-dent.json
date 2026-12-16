@@ -1,0 +1,11 @@
+{
+  "slug": "crack-is-easily-misread-as-dent",
+  "title": "We Found That Crack Is Easily Misread as Dent",
+  "description": "Across 65 real crack photos, the model misread 23 of them as dent before any fix, for 44.6% crack accuracy. Closing one neuron in layer 34 raised crack accuracy to 90.8%, and raised accuracy on the full 390-photo set from 68.5% to 73.8%.",
+  "evidence_files": [
+    "crack_dent_fix_probe_results.json",
+    "batch_accuracy_overnight_results.json"
+  ],
+  "author": "alex_wu",
+  "created_at": "2026-11-20T15:47:26.054289+00:00"
+}

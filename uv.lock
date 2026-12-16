@@ -3534,6 +3534,11 @@ qwen = [
     { name = "accelerate" },
     { name = "transformers" },
 ]
+webapp = [
+    { name = "fastapi" },
+    { name = "python-multipart" },
+    { name = "uvicorn" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -3561,4 +3566,9 @@ lens = [{ name = "jlens", git = "https://github.com/anthropics/jacobian-lens.git
 qwen = [
     { name = "accelerate", specifier = "==1.15.0" },
     { name = "transformers", specifier = "==5.17.0" },
+]
+webapp = [
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "python-multipart", specifier = ">=0.0.12" },
+    { name = "uvicorn", specifier = ">=0.32" },
 ]

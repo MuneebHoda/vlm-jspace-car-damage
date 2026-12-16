@@ -1,0 +1,41 @@
+{
+  "absolute_reviewable_max_hours": 4,
+  "absolute_reviewable_max_project_service_units": 16,
+  "ancillary_resource_quote_required": true,
+  "approved": false,
+  "config_sha256": "65e0163c9ece2df060b6261c570ac030724d2a2eb12efdea496151d49b09925d",
+  "engineering_gate_required": true,
+  "forecast": {
+    "buffered_assessment_seconds": 1312.5,
+    "engineering_cells": 18,
+    "measured_a7_gpu_runtime": false,
+    "preservation_allowance_seconds": 900,
+    "scientific_cells": 192,
+    "seconds_per_cell": 5.0,
+    "setup_allowance_seconds": 600,
+    "total_planning_seconds": 2812.5
+  },
+  "gpu": "full H100 80 GB PCI passthrough",
+  "gpu_count": 1,
+  "gpu_vm_service_units_per_hour": 4,
+  "initial_gpu_vm_service_units": 4,
+  "initial_proposed_hours": 1,
+  "max_model_fit_seconds": 0,
+  "measured_runtime_reforecast_required": true,
+  "prepared_manifest_sha256": "a5fb84d92e19fc12241a8f0d16921745bc4e59638c15bf428db0f4126b1be3b8",
+  "private_preservation_copies_required": [
+    "local_checksum_verified",
+    "private_cloud_download_checksum_verified"
+  ],
+  "queues": 1,
+  "rate_checked_on": "2026-10-30",
+  "rate_source": "https://chameleoncloud.org/learn/frequently-asked-questions/",
+  "recommended_host_ram_gib": 64,
+  "recommended_initial_free_disk_gib": 60,
+  "recommended_persistent_disk_gib": 100,
+  "recommended_vcpus": 8,
+  "reserve_disk_bytes": 2147483648,
+  "separate_execution_approval_required": true,
+  "study": "experiment-a7-donor-independent-v1-h100",
+  "suggested_flavor": "g1.h100.pci.1"
+}

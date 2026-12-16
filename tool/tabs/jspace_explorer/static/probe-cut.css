@@ -1,0 +1,195 @@
+/* The left half is the photographic evidence. The right half is the report. */
+#stage .probe-page {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 51% 1fr;
+  container-type: size;
+  background: #f6f4ee;
+  color: #0e2940;
+  font-family: "Capstone Barlow", sans-serif;
+  --probe-orange: #a9441d;
+  --probe-teal: #12685f;
+}
+#stage .probe-page :where(figure, h2, p) { margin: 0; }
+.probe-visual {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  background: #0c2439;
+  color: white;
+}
+.probe-pair {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+}
+.probe-pair figure { position: relative; overflow: hidden; }
+.probe-pair [role="img"] {
+  position: absolute;
+  inset: 0;
+  background: url("teaching/probe/lamp-pair.webp") left 46% / 200% auto no-repeat;
+}
+.probe-pair figure + figure [role="img"] { background-position-x: right; }
+.probe-pair figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 10cqh 3.4cqw 3.4cqh;
+  background: linear-gradient(transparent, #03111fef);
+  color: white;
+  font-size: min(2.35cqw,4.35cqh);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.probe-pair figcaption::before {
+  content: "";
+  display: inline-block;
+  width: .38em;
+  height: .38em;
+  margin-right: .48em;
+  vertical-align: .13em;
+  border-radius: 50%;
+  background: #ffb26b;
+}
+.probe-pair figure + figure figcaption::before { background: #a6e6f1; }
+.probe-copy {
+  padding: 0 4.6cqw;
+  align-self: center;
+  min-width: 0;
+}
+#stage .probe-kicker, .probe-row > p, .probe-inspection figcaption span {
+  color: var(--probe-orange);
+  font-size: min(1.18cqw,2.15cqh);
+  letter-spacing: .105em;
+  text-transform: uppercase;
+  font-weight: 700;
+  line-height: 1.15;
+}
+#stage .probe-page h2 {
+  margin: 2.2cqh 0 5cqh;
+  font: 700 min(5.1cqw,9.5cqh)/.99 "Capstone Barlow",sans-serif;
+  color: inherit;
+  letter-spacing: -.048em;
+  text-wrap: balance;
+}
+#stage .probe-lesson, #stage .probe-hint, #stage .probe-definition {
+  color: #395363;
+  font-size: min(1.85cqw,3.45cqh);
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.probe-lesson strong {
+  display: block;
+  margin: 3.8cqh 0 .32em;
+  font-size: 1.22em;
+  line-height: 1.05;
+  letter-spacing: -.025em;
+  color: #112f46;
+}
+#stage .probe-definition {
+  margin-top: 4.6cqh;
+  padding-top: 3.1cqh;
+  border-top: 1px solid #b3c5c6;
+}
+.probe-definition b { color: var(--probe-teal); }
+
+.probe-inspection { align-self: stretch; display: grid; grid-template-rows: auto 1fr; }
+.probe-photo-frame {
+  position: relative;
+  width: min(100%, calc(80cqh * var(--photo-ratio)));
+  margin: 0 auto;
+  aspect-ratio: var(--photo-ratio);
+}
+.probe-photo-frame img { width: 100%; height: 100%; display: block; }
+.probe-inspection figcaption {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 4.6cqw;
+  gap: 1.6cqh;
+}
+.probe-inspection figcaption span { color: #b6d5e8; }
+.probe-inspection figcaption strong {
+  font-size: min(3.1cqw, 5.8cqh);
+  line-height: 1;
+  letter-spacing: -.025em;
+  color: #ffbf80;
+}
+.probe-page[data-cue="reader"] .probe-inspection figcaption strong { color: #f2f7fb; }
+[data-probe-box] {
+  position: absolute;
+  box-sizing: border-box;
+  border: clamp(2px,.26cqw,6px) solid #ffb962;
+  box-shadow: 0 0 0 1px #482a16aa inset, 0 0 0 1px #482a16aa;
+}
+.probe-row {
+  padding-block: 2.7cqh;
+  border-top: 1px solid #b3c5c6;
+}
+.probe-row > p { color: #516777; }
+.probe-row strong {
+  display: block;
+  margin-top: 1.15cqh;
+  font-size: min(3.12cqw,5.6cqh);
+  line-height: 1.09;
+  letter-spacing: -.025em;
+}
+[data-probe-signal] { color: var(--probe-orange); }
+[data-probe-edit] { color: var(--probe-teal); }
+.probe-page:not([data-cue="probe-learn"]) .probe-copy { align-self: start; padding-top: 9.5cqh; }
+#stage .probe-page:not([data-cue="probe-learn"]) h2 { min-height: 2em; }
+#stage .probe-hint { border-top: 1px solid #b3c5c6; padding-top: 3cqh; }
+.probe-record { font-size: min(1.12cqw,2.13cqh); color: #425a68; }
+.probe-record summary { width: fit-content; text-decoration: underline; text-underline-offset: .17em; cursor: pointer; }
+.probe-record p { padding-top: .5em; line-height: 1.25; }
+@media (prefers-reduced-motion: no-preference) {
+  .probe-pair [role="img"] { animation: probe-focus .85s cubic-bezier(.2,.66,.25,1) both; }
+  .probe-pair figure + figure [role="img"] { animation-delay: .16s; }
+  [data-cue="probe-reveal"] [data-probe-box] { animation: probe-outline .45s ease-out both; }
+  [data-cue="probe-reveal"] .probe-inspection figcaption { animation: probe-arrive .35s .18s both; }
+  [data-cue="probe-reveal"] .probe-result { animation: probe-arrive .38s .48s both; }
+  @keyframes probe-focus { from { transform: scale(1.09); } to { transform: scale(1); } }
+  @keyframes probe-outline { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes probe-arrive { from { opacity: 0; transform: translateY(-.4em); } to { opacity: 1; transform: none; } }
+}
+
+@media (max-aspect-ratio: 11/10) {
+  #stage .probe-page { grid-template-columns: 1fr; grid-template-rows: 41% 1fr; }
+  .probe-pair { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+  .probe-pair [role="img"] {
+    width: 100%;
+    height: 100%;
+    background-size: max(200%, 82cqh) auto;
+    background-position-x: calc(25% + 12.5cqw);
+  }
+  .probe-pair figure + figure [role="img"] { background-position-x: calc(75% - 12.5cqw); }
+  .probe-pair figcaption { font-size: min(4.5cqw,2.5cqh); padding: 10cqh 3.5cqw 2cqh; text-wrap: balance; }
+  .probe-pair figcaption::before { display: none; }
+  .probe-copy, .probe-page:not([data-cue="probe-learn"]) .probe-copy {
+    padding: 3.4cqh 6cqw 0;
+    align-self: start;
+  }
+  #stage .probe-kicker, .probe-row > p, .probe-inspection figcaption span { font-size: min(3cqw,1.75cqh); }
+  #stage .probe-page h2 { font-size: min(8.5cqw,5.25cqh); margin: 1.5cqh 0 2.35cqh; }
+  #stage .probe-lesson, #stage .probe-definition, #stage .probe-hint { font-size: min(4.4cqw,2.55cqh); line-height: 1.18; }
+  .probe-lesson strong { margin-block: 2.6cqh .5cqh; }
+  #stage .probe-definition { margin-top: 2.7cqh; padding-top: 2cqh; }
+  .probe-inspection { position: relative; display: flex; justify-content: center; }
+  .probe-photo-frame { width: min(100%, calc(41cqh * var(--photo-ratio))); align-self: center; }
+  .probe-inspection figcaption {
+    position: absolute;
+    inset: 0 0 auto;
+    padding: 1.6cqh 6cqw 4cqh;
+    gap: .7cqh;
+    background: linear-gradient(#071b2ff5, #071b2fd1 40%, transparent);
+  }
+  .probe-inspection figcaption strong { font-size: min(5cqw,3cqh); }
+  .probe-row { padding: 1.3cqh 0; }
+  .probe-row strong { font-size: min(6cqw,3.8cqh); margin-top: .75cqh; }
+  .probe-record { font-size: min(3.2cqw,1.9cqh); }
+}

@@ -1,0 +1,203 @@
+{
+  "annotated_positive_omissions": 64,
+  "annotated_positive_photos": 77,
+  "annotation_negative_omissions": 327,
+  "annotation_negative_photos": 328,
+  "baseline_reports_lamp": 14,
+  "correct_nonlamp_labels_lost": 0,
+  "eligible_discrimination": {
+    "auroc": 0.9766819571865444,
+    "average_precision": 0.90738690183109,
+    "n": 391,
+    "n_positive": 64,
+    "prevalence_ap_reference": 0.1636828644501279
+  },
+  "frozen_steering_subset": {
+    "annotated_positive_photos": 32,
+    "annotation_negative_photos": 32,
+    "gated_annotated_omissions": 23,
+    "gated_annotation_negative_suggestions": 1,
+    "invalid_outputs": 0,
+    "meets_support_minima": false,
+    "photos": 64,
+    "valid_omissions": 59
+  },
+  "gate": {
+    "annotated_recoveries": 47,
+    "annotation_negative_addition_rate": {
+      "ci95": [
+        0.01524390243902439,
+        0.055900621118012424
+      ],
+      "value": 0.03363914373088685
+    },
+    "annotation_negative_additions": 11,
+    "eligible_coverage": {
+      "ci95": [
+        0.11427094868955334,
+        0.18253645087226977
+      ],
+      "value": 0.1483375959079284
+    },
+    "fired": 58,
+    "intervention_frequency": {
+      "ci95": [
+        0.1111111111111111,
+        0.17777777777777778
+      ],
+      "value": 0.14320987654320988
+    },
+    "omission_recall": {
+      "ci95": [
+        0.6197183098591549,
+        0.8382471537001898
+      ],
+      "value": 0.734375
+    },
+    "precision": {
+      "ci95": [
+        0.7045244107744109,
+        0.9107142857142857
+      ],
+      "value": 0.8103448275862069
+    },
+    "threshold": 0.14499473571777344
+  },
+  "invalid_outputs": 0,
+  "lamp_reports_by_policy": {
+    "baseline": {
+      "annotated": 13,
+      "unannotated": 1
+    },
+    "direct_add": {
+      "annotated": 60,
+      "unannotated": 12
+    }
+  },
+  "n_photo_byte_groups": 405,
+  "n_photos": 405,
+  "new_unannotated_nonlamp_labels": 0,
+  "paired_metrics": {
+    "exact_match": {
+      "baseline": {
+        "ci95": [
+          0.42962962962962964,
+          0.528395061728395
+        ],
+        "value": 0.47901234567901235
+      },
+      "direct_add": {
+        "ci95": [
+          0.4567901234567901,
+          0.5555555555555556
+        ],
+        "value": 0.5061728395061729
+      },
+      "direct_add_minus_baseline": {
+        "ci95": [
+          0.012345679012345623,
+          0.046913580246913555
+        ],
+        "value": 0.027160493827160515
+      }
+    },
+    "lamp_precision": {
+      "baseline": {
+        "ci95": [
+          0.75,
+          1.0
+        ],
+        "value": 0.9285714285714286
+      },
+      "direct_add": {
+        "ci95": [
+          0.7446613907628438,
+          0.9166666666666666
+        ],
+        "value": 0.8333333333333334
+      },
+      "direct_add_minus_baseline": {
+        "ci95": [
+          -0.22581605222734258,
+          0.05714285714285716
+        ],
+        "value": -0.09523809523809523
+      }
+    },
+    "lamp_recall": {
+      "baseline": {
+        "ci95": [
+          0.08770022883295193,
+          0.25
+        ],
+        "value": 0.16883116883116883
+      },
+      "direct_add": {
+        "ci95": [
+          0.6835443037974683,
+          0.8666666666666667
+        ],
+        "value": 0.7792207792207793
+      },
+      "direct_add_minus_baseline": {
+        "ci95": [
+          0.5054775280898877,
+          0.7183098591549295
+        ],
+        "value": 0.6103896103896105
+      }
+    },
+    "macro_f1": {
+      "baseline": {
+        "ci95": [
+          0.6060530294889751,
+          0.6945168434255479
+        ],
+        "value": 0.6560350443454899
+      },
+      "direct_add": {
+        "ci95": [
+          0.6946063370425806,
+          0.7793275068153521
+        ],
+        "value": 0.7426441846459054
+      },
+      "direct_add_minus_baseline": {
+        "ci95": [
+          0.06617082630013661,
+          0.10826970717165013
+        ],
+        "value": 0.08660914030041555
+      }
+    },
+    "micro_f1": {
+      "baseline": {
+        "ci95": [
+          0.647685562902975,
+          0.7091590622257916
+        ],
+        "value": 0.6798206278026906
+      },
+      "direct_add": {
+        "ci95": [
+          0.6971519879001824,
+          0.7528038596815586
+        ],
+        "value": 0.7263427109974424
+      },
+      "direct_add_minus_baseline": {
+        "ci95": [
+          0.03253816662383788,
+          0.061606101738516585
+        ],
+        "value": 0.04652208319475182
+      }
+    }
+  },
+  "probe_lock_sha256": "10da8d8807114be14b8175b0d44357f7cf1ec64f5a534ba0649be03202b27468",
+  "protocol_sha256": "c3968880e15d2300b69aa21e94f2e5dfb899427f543109eb8a7187fbb3e02c01",
+  "scope": "exploratory development on previously examined validation photos",
+  "scoring_capture_sha256": "bed2501dc63f3fdf280bf43517cc70fd25762afa158c8fcec607f0034b6d49cf",
+  "test_split_used": false,
+  "valid_omissions": 391
+}

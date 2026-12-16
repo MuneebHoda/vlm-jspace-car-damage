@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Word Swap</title>
+<link rel="stylesheet" href="/static/shell.css?v=2">
+<style>
+  :root {
+    /* demo_app_swap_local.py's own RED/GREEN, not this site's usual
+       orange="supportive" convention -- kept literal for fidelity to his
+       original color choice. */
+    --swap-away: #C24A24;
+    --swap-toward: #2E8B57;
+  }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 36px 28px 80px; }
+  .page-head { margin-bottom: 22px; }
+  h1 { font-size: 30px; color: var(--text); margin: 0 0 10px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 17px; line-height: 1.65; max-width: 820px; margin: 0 0 8px; }
+  .sub b { color: var(--text); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; box-shadow: var(--shadow); margin-bottom: 22px;
+  }
+  .panel h3 {
+    font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--orange-text);
+    text-transform: uppercase; margin: 0 0 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .panel h3::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--orange); }
+  .panel p.lead-note { color: var(--muted); font-size: 15px; line-height: 1.6; margin: 0 0 16px; max-width: 780px; }
+
+  .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
+  .field label { font-size: 12.5px; color: var(--muted); font-weight: 600; letter-spacing: 0.02em; }
+  select, input[type=text], input[type=number], textarea {
+    background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: 8px;
+    color: var(--text); font-size: 14px; padding: 8px 10px; font-family: inherit;
+  }
+  textarea { width: 100%; resize: vertical; min-height: 72px; line-height: 1.5; }
+  input[type=number] { width: 80px; }
+  button {
+    background: var(--orange); color: #16130f; border: none; border-radius: 8px; font-weight: 700;
+    font-size: 14px; padding: 10px 18px; cursor: pointer;
+  }
+  button:disabled { background: var(--border-strong); color: var(--muted); cursor: not-allowed; }
+  button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border-strong); }
+  button.chip { background: var(--panel-2); color: var(--text); border: 1px solid var(--border-strong); font-weight: 600; padding: 6px 12px; font-size: 13px; }
+  button.chip:hover { border-color: var(--orange); color: var(--orange-text); }
+
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-bottom: 4px; }
+  .gallery .thumb {
+    border: 2px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--panel-2);
+    position: relative; aspect-ratio: 1 / 1;
+  }
+  .gallery .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gallery .thumb .tag {
+    position: absolute; bottom: 0; left: 0; right: 0; font-size: 10.5px; padding: 3px 6px; background: rgba(10,12,17,0.78);
+    color: var(--muted); text-align: center; text-transform: capitalize;
+  }
+  .gallery .thumb.selected { border-color: var(--orange); }
+
+  .photo-preview { max-width: 260px; border-radius: 10px; border: 1px solid var(--border); display: block; margin-top: 10px; }
+  .answer-box {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    font-size: 15px; color: var(--text); margin-top: 14px; min-height: 20px; line-height: 1.6;
+  }
+  .answer-box .gt { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .error-box { color: #ff8a7a; font-size: 14px; margin-top: 10px; }
+
+  details.raw-prompt { margin-top: 12px; }
+  details.raw-prompt summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  details.raw-prompt pre {
+    white-space: pre-wrap; font-family: "IBM Plex Mono", monospace; font-size: 12px; background: var(--panel-2);
+    color: var(--text); padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px;
+    max-height: 220px; overflow-y: auto;
+  }
+  details.raw-prompt mark { background: var(--orange-soft); color: var(--orange-text); border-radius: 3px; padding: 0 2px; }
+
+  .legend-grid { display: flex; flex-wrap: wrap; gap: 18px 30px; margin-bottom: 18px; }
+  .legend-item { display: flex; align-items: flex-start; gap: 9px; max-width: 320px; }
+  .legend-item .swatch { width: 13px; height: 13px; border-radius: 3px; flex-shrink: 0; margin-top: 2px; }
+  .legend-item .swatch.away { background: var(--swap-away); box-shadow: 0 0 8px rgba(194, 74, 36, 0.5); }
+  .legend-item .swatch.toward { background: var(--swap-toward); box-shadow: 0 0 8px rgba(46, 139, 87, 0.5); }
+  .legend-item .swatch.band { background: var(--blue-soft); border: 1px solid var(--blue); }
+  .legend-item span.t { font-size: 13.5px; color: var(--text); font-weight: 600; display: block; }
+  .legend-item span.d { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  .quickpicks { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+
+  .cards { display: flex; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+  .card { flex: 1; min-width: 240px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .card.after { border-color: var(--orange); }
+  .card .k { font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
+  .card .v { font-size: 16px; color: var(--text); margin: 6px 0 0; line-height: 1.5; }
+  .card .p { font-size: 12.5px; color: var(--muted); margin-top: 8px; font-family: "IBM Plex Mono", monospace; }
+  .card .p .away { color: var(--swap-away); } .card .p .toward { color: var(--swap-toward); }
+  .banner { margin-top: 12px; padding: 9px 14px; border-radius: 8px; font-weight: 600; font-size: 13.5px; }
+  .banner.ok { background: var(--good-soft); color: #7fe8c3; }
+  .banner.no { background: rgba(192, 82, 74, 0.16); color: #ff9b8f; }
+  .banner.info { background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); font-weight: 500; }
+
+  .chart-wrap { margin-top: 18px; }
+  .chart-wrap p.caption { color: var(--muted); font-size: 13px; margin: 8px 0 0; line-height: 1.6; }
+  svg.chart text { font-family: "IBM Plex Mono", monospace; fill: var(--muted); font-size: 10px; }
+
+  .layer-table-wrap { margin-top: 18px; max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table.layer-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.layer-table th { position: sticky; top: 0; background: var(--panel-2); color: var(--muted); text-align: left; padding: 7px 10px; }
+  table.layer-table td { padding: 5px 10px; border-top: 1px solid var(--border); color: var(--text); }
+  table.layer-table tr.swapped td { background: var(--blue-soft); }
+  table.layer-table .tok { font-family: "IBM Plex Mono", monospace; background: var(--panel-2); border-radius: 4px; padding: 1px 5px; margin-right: 4px; }
+
+  .answer-box mark.away, .card .v mark.away { background: rgba(194, 74, 36, 0.22); color: #ff9b7a; border-radius: 3px; padding: 0 2px; }
+  .answer-box mark.toward, .card .v mark.toward { background: rgba(46, 139, 87, 0.22); color: #7fe8c3; border-radius: 3px; padding: 0 2px; }
+</style>
+</head>
+<body>
+<nav class="tool-nav">
+  <span class="tool-brand">Neuron Tool</span>
+  <div id="nav-root" class="nav-links"></div>
+</nav>
+
+<main>
+  <div class="page-head">
+    <h1>Word Swap</h1>
+    <p class="sub">Ask the model about a photo, then replace one word of its own answer for another word
+      <b>inside the model's hidden states</b> (not in the text) and see whether the final answer follows.
+      This is the same intervention teammate Chenxin built as a standalone demo
+      (<code>demo_app_swap_local.py</code>), repackaged here so it runs on this tool's model instead of a
+      separate, CUDA-only copy.</p>
+  </div>
+
+  <div class="panel">
+    <h3>1 &middot; Pick a photo</h3>
+    <p class="lead-note">Click an example below to try it immediately. The
+      colored boxes on each photo are its real ground-truth damage annotations, one color per class
+      &mdash; not something the model drew.</p>
+    <div id="gallery" class="gallery"></div>
+    <img id="photo-preview" class="photo-preview" alt="Selected photo" hidden>
+  </div>
+
+  <div class="panel">
+    <h3>2 &middot; Ask the model</h3>
+    <p class="lead-note">This sends the photo and the prompt below to the model, no words changed yet
+      &mdash; this is the "before" answer the swap will try to change. Picking a photo above already asks
+      automatically; use this to re-ask after editing the prompt.</p>
+    <div class="field" style="min-width: 100%;">
+      <label for="prompt-box">Prompt</label>
+      <textarea id="prompt-box"></textarea>
+    </div>
+    <div class="row" style="margin-top: 12px;">
+      <button id="ask-btn">Ask the model</button>
+      <button id="reset-prompt-btn" class="secondary" type="button">Reset to the default prompt</button>
+      <div class="field">
+        <label for="max-tokens">Longest answer (tokens)</label>
+        <input type="number" id="max-tokens" value="64" min="8" max="256">
+      </div>
+    </div>
+    <div id="ask-answer" class="answer-box">Pick a photo above to see the model's answer.</div>
+    <div id="ask-error" class="error-box" hidden></div>
+    <details class="raw-prompt">
+      <summary>Exactly what the model receives</summary>
+      <pre id="raw-prompt-text">(loading…)</pre>
+    </details>
+  </div>
+
+  <div class="panel">
+    <h3>3 &middot; Swap a word</h3>
+    <p class="lead-note">Pick the word in the answer above to replace, and the word to put in its place.
+      At every position of the chosen layers, the model's hidden state loses its component along the
+      first word and gains the same amount along the second: <b>h &larr; h &minus; (h&middot;&#349;)&#349; + (h&middot;&#349;)t&#770;</b>,
+      where &#349; and t&#770; are the two words' own rows of the model's output layer. A word longer than
+      one token is represented by its first token, and the exact form the model wrote (plain, capitalized,
+      or with a leading space) is the one swapped. Nothing is trained and there is no strength knob
+      &mdash; the word is either swapped in by that formula or it isn't.</p>
+    <div class="legend-grid">
+      <div class="legend-item"><span class="swatch away"></span><span><span class="t">Word being replaced</span><span class="d">the word the swap removes from the hidden state</span></span></div>
+      <div class="legend-item"><span class="swatch toward"></span><span><span class="t">Word being pushed toward</span><span class="d">the word the swap adds to the hidden state</span></span></div>
+      <div class="legend-item"><span class="swatch band"></span><span><span class="t">Swapped layers</span><span class="d">the shaded range on the chart below is where the swap is actually applied</span></span></div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="source-word">Replace this word</label>
+        <input type="text" id="source-word" placeholder="e.g. crack">
+      </div>
+      <div class="field">
+        <label for="target-word">With this word</label>
+        <input type="text" id="target-word" placeholder="e.g. dent">
+      </div>
+      <div class="field">
+        <label for="lo-layer">From layer</label>
+        <input type="number" id="lo-layer" min="0">
+      </div>
+      <div class="field">
+        <label for="hi-layer">To layer</label>
+        <input type="number" id="hi-layer" min="0">
+      </div>
+      <button id="swap-btn">Swap</button>
+    </div>
+    <p class="lead-note" style="margin: 10px 0 0;">Quick picks for the new word (any word works, not just these):</p>
+    <div id="quickpicks" class="quickpicks"></div>
+    <div id="swap-error" class="error-box" hidden></div>
+    <div id="swap-result" hidden>
+      <div class="cards">
+        <div class="card">
+          <div class="k">Before</div><div class="v" id="before-text"></div>
+          <div class="p" id="before-probs"></div>
+        </div>
+        <div class="card after">
+          <div class="k">After swap</div><div class="v" id="after-text"></div>
+          <div class="p" id="after-probs"></div>
+        </div>
+      </div>
+      <div id="swap-banner"></div>
+      <div class="chart-wrap">
+        <svg id="chart" class="chart" viewBox="0 0 640 220" width="100%" height="220"></svg>
+        <p class="caption">Each layer's own best guess at the answer (the "logit lens"), read out at the
+          point the original answer was about to write the replaced word. Solid lines are after the swap,
+          dotted lines are before. Dark red tracks the replaced word's probability, orange tracks the word
+          it was pushed toward.</p>
+      </div>
+      <div class="layer-table-wrap">
+        <table class="layer-table">
+          <thead><tr><th>layer</th><th>top words before</th><th>top words after swap</th></tr></thead>
+          <tbody id="layer-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/static/nav.js?v=2" defer></script>
+<script>
+const BASE = '/tabs/word-swap';
+const gallery = document.getElementById('gallery');
+const photoPreview = document.getElementById('photo-preview');
+const promptBox = document.getElementById('prompt-box');
+const maxTokens = document.getElementById('max-tokens');
+const askBtn = document.getElementById('ask-btn');
+const resetPromptBtn = document.getElementById('reset-prompt-btn');
+const askAnswer = document.getElementById('ask-answer');
+const askError = document.getElementById('ask-error');
+const rawPromptText = document.getElementById('raw-prompt-text');
+const sourceWord = document.getElementById('source-word');
+const targetWord = document.getElementById('target-word');
+const loLayer = document.getElementById('lo-layer');
+const hiLayer = document.getElementById('hi-layer');
+const swapBtn = document.getElementById('swap-btn');
+const quickpicks = document.getElementById('quickpicks');
+const swapError = document.getElementById('swap-error');
+const swapResult = document.getElementById('swap-result');
+const beforeText = document.getElementById('before-text');
+const afterText = document.getElementById('after-text');
+const beforeProbs = document.getElementById('before-probs');
+const afterProbs = document.getElementById('after-probs');
+const swapBanner = document.getElementById('swap-banner');
+const layerTableBody = document.getElementById('layer-table-body');
+
+let defaultPrompt = '';
+let lastClasses = [];
+let currentIdentity = null;
+
+function showError(el, message) {
+  el.textContent = message;
+  el.hidden = !message;
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+}
+
+// Marks occurrences of the replaced/target word inside a longer answer,
+// same role as demo_app_swap_local.py's marked(). Short answers (a single
+// label, <= 30 chars) stay plain bold text, same threshold as its big().
+function bigText(text, source, target) {
+  if (!text || text.length <= 30 || (!source && !target)) return escapeHtml(text || '');
+  const words = [[source, 'away'], [target, 'toward']].filter(([w]) => w).sort((a, b) => b[0].length - a[0].length);
+  const escapeRe = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = words.map(([w]) => `(?<!\\w)${escapeRe(w)}`).join('|');
+  const re = new RegExp(`(${pattern})`, 'gi');
+  const classFor = part => {
+    const lower = part.toLowerCase();
+    const hit = words.find(([w]) => w.toLowerCase() === lower);
+    return hit ? hit[1] : null;
+  };
+  return text.split(re).map(part => {
+    if (part === undefined) return '';
+    const cls = classFor(part);
+    return cls ? `<mark class="${cls}">${escapeHtml(part)}</mark>` : escapeHtml(part);
+  }).join('');
+}
+
+async function loadGallery() {
+  const res = await fetch(`${BASE}/api/gallery`);
+  const data = await res.json();
+  gallery.innerHTML = data.examples.map(ex => `
+    <div class="thumb" data-identity="${ex.identity}" title="${ex.identity} (${ex.damage_class})">
+      <img src="${BASE}/api/photo?identity=${encodeURIComponent(ex.identity)}" loading="lazy" alt="${ex.damage_class}">
+      <span class="tag">${ex.damage_class}</span>
+    </div>`).join('');
+  gallery.querySelectorAll('.thumb').forEach(el => {
+    el.addEventListener('click', () => selectPhoto(el.dataset.identity, el));
+  });
+}
+
+function selectPhoto(identity, thumbEl) {
+  currentIdentity = identity;
+  gallery.querySelectorAll('.thumb').forEach(el => el.classList.toggle('selected', el === thumbEl));
+  photoPreview.src = `${BASE}/api/photo?identity=${encodeURIComponent(identity)}`;
+  photoPreview.hidden = false;
+  sourceWord.value = '';
+  askModel();
+}
+
+async function init() {
+  const [classesRes, rangeRes] = await Promise.all([
+    fetch(`${BASE}/api/classes`),
+    fetch(`${BASE}/api/layer-range`),
+  ]);
+  const classesData = await classesRes.json();
+  const rangeData = await rangeRes.json();
+  lastClasses = classesData.classes;
+  defaultPrompt = classesData.default_prompt;
+  promptBox.value = defaultPrompt;
+  loLayer.max = rangeData.num_layers - 1;
+  hiLayer.max = rangeData.num_layers - 1;
+  loLayer.value = rangeData.default_lo;
+  hiLayer.value = rangeData.default_hi;
+  quickpicks.innerHTML = [...lastClasses, ...classesData.wildcards].map(w =>
+    `<button type="button" class="chip" data-word="${w}">${w}</button>`).join('');
+  quickpicks.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => { targetWord.value = btn.dataset.word; });
+  });
+  await loadGallery();
+  await loadRawPrompt();
+}
+
+async function loadRawPrompt() {
+  try {
+    const res = await fetch(`${BASE}/api/raw-prompt`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: promptBox.value }),
+    });
+    const data = await res.json();
+    rawPromptText.innerHTML = escapeHtml(data.text).replace(/(&lt;\|.*?\|&gt;)/g, '<mark>$1</mark>');
+  } catch (_) {
+    rawPromptText.textContent = '(could not load)';
+  }
+}
+
+function suggestSourceWord(answer) {
+  const lower = answer.toLowerCase();
+  const hit = lastClasses.find(c => lower.includes(c));
+  if (hit) return hit;
+  const first = answer.trim().split(/\s+/)[0];
+  return first ? first.replace(/[^a-zA-Z]/g, '') : '';
+}
+
+function groundTruthHtml(gt) {
+  return gt && gt.length ? `<div class="gt">ground truth: <b>${gt.join(', ')}</b></div>` : '';
+}
+
+async function askModel() {
+  showError(askError, '');
+  if (!currentIdentity) { showError(askError, 'Pick a photo first.'); return; }
+  // Model calls take several seconds. If the user picks a different photo
+  // before this one comes back, currentIdentity will have moved on by then --
+  // discard this response instead of letting it overwrite the newer photo's
+  // display out of order.
+  const requestedIdentity = currentIdentity;
+  askBtn.disabled = true;
+  askAnswer.textContent = 'Asking the model…';
+  try {
+    const res = await fetch(`${BASE}/api/ask`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identity: requestedIdentity, prompt: promptBox.value, max_new_tokens: Number(maxTokens.value) }),
+    });
+    const data = await res.json();
+    if (requestedIdentity !== currentIdentity) return;
+    if (!res.ok) throw new Error(data.error || 'request failed');
+    const cutoff = data.truncated ? ' <i>(stopped at the length limit)</i>' : '';
+    askAnswer.innerHTML = `${escapeHtml(data.answer)}${cutoff}${groundTruthHtml(data.ground_truth)}`;
+    if (!sourceWord.value) sourceWord.value = suggestSourceWord(data.answer);
+  } catch (err) {
+    if (requestedIdentity !== currentIdentity) return;
+    askAnswer.textContent = "Pick a photo above to see the model's answer.";
+    showError(askError, err.message);
+  } finally {
+    askBtn.disabled = false;
+  }
+}
+askBtn.addEventListener('click', askModel);
+resetPromptBtn.addEventListener('click', () => { promptBox.value = defaultPrompt; loadRawPrompt(); });
+promptBox.addEventListener('change', loadRawPrompt);
+
+function layerChart(before, after, lo, hi) {
+  const w = 640, h = 220, padL = 34, padB = 22, padT = 10, padR = 10;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const n = before.length;
+  const x = i => padL + (i / (n - 1)) * plotW;
+  const y = p => padT + (1 - p) * plotH;
+  const bandX0 = x(lo), bandX1 = x(hi);
+  const line = (series, col, dashed) => {
+    const d = series.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(' ');
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2" ${dashed ? 'stroke-dasharray="4,3" opacity="0.65"' : ''}/>`;
+  };
+  const beforeSrc = before.map(r => r[0]), beforeTgt = before.map(r => r[1]);
+  const afterSrc = after.map(r => r[0]), afterTgt = after.map(r => r[1]);
+  const axisY = [0, 0.5, 1].map(p => `<line x1="${padL}" y1="${y(p)}" x2="${w - padR}" y2="${y(p)}" stroke="var(--border)" stroke-width="1"/><text x="2" y="${y(p) + 3}">${p.toFixed(1)}</text>`).join('');
+  return `
+    <rect x="${bandX0.toFixed(1)}" y="${padT}" width="${(bandX1 - bandX0).toFixed(1)}" height="${plotH}" fill="var(--blue-soft)"/>
+    ${axisY}
+    <text x="${padL}" y="${h - 4}">layer 0</text>
+    <text x="${w - padR - 50}" y="${h - 4}">layer ${n - 1}</text>
+    ${line(beforeSrc, 'var(--swap-away)', true)}
+    ${line(beforeTgt, 'var(--swap-toward)', true)}
+    ${line(afterSrc, 'var(--swap-away)', false)}
+    ${line(afterTgt, 'var(--swap-toward)', false)}
+  `;
+}
+
+function layerTableRows(beforeTop, afterTop, lo, hi) {
+  const cell = top => top.map(([word, p]) =>
+    `<span class="tok">${escapeHtml(word.replace(/ /g, '␣'))}</span><span style="color:var(--muted)">${p.toFixed(2)}</span>`
+  ).join(' ');
+  const n = beforeTop.length;
+  let rows = '';
+  for (let layer = n - 1; layer >= 0; layer--) {
+    const swapped = layer >= lo && layer <= hi;
+    rows += `<tr class="${swapped ? 'swapped' : ''}"><td><b>${layer}</b></td><td>${cell(beforeTop[layer])}</td><td>${cell(afterTop[layer])}</td></tr>`;
+  }
+  return rows;
+}
+
+swapBtn.addEventListener('click', async () => {
+  showError(swapError, '');
+  if (!currentIdentity) { showError(swapError, 'Pick a photo first.'); return; }
+  if (!sourceWord.value.trim() || !targetWord.value.trim()) {
+    showError(swapError, 'Write both the word to replace and the word to put in its place.');
+    return;
+  }
+  // Same out-of-order risk as askModel: if the user switches photos while
+  // a swap is still running, don't let its late response paint the wrong
+  // photo's result.
+  const requestedIdentity = currentIdentity;
+  swapBtn.disabled = true;
+  try {
+    const res = await fetch(`${BASE}/api/swap`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        identity: requestedIdentity, prompt: promptBox.value, max_new_tokens: Number(maxTokens.value),
+        source_word: sourceWord.value.trim(), target_word: targetWord.value.trim(),
+        lo: Number(loLayer.value), hi: Number(hiLayer.value),
+      }),
+    });
+    const data = await res.json();
+    if (requestedIdentity !== currentIdentity) return;
+    if (!res.ok) throw new Error(data.error || 'request failed');
+    swapResult.hidden = false;
+    const beforeCutoff = data.before_truncated ? ' <i>(stopped at the length limit)</i>' : '';
+    const afterCutoff = data.after_truncated ? ' <i>(stopped at the length limit)</i>' : '';
+    beforeText.innerHTML = `${bigText(data.before_text || '(empty answer)', data.source_word, data.target_word)}${beforeCutoff}${groundTruthHtml(data.ground_truth)}`;
+    afterText.innerHTML = `${bigText(data.after_text || '(empty answer)', data.source_word, data.target_word)}${afterCutoff}`;
+    const lastBefore = data.before_tracked[data.before_tracked.length - 1];
+    const lastAfter = data.after_tracked[data.after_tracked.length - 1];
+    beforeProbs.innerHTML = `P(<span class="away">${escapeHtml(data.source_token)}</span>) = ${lastBefore[0].toFixed(2)} &nbsp; P(<span class="toward">${escapeHtml(data.target_token)}</span>) = ${lastBefore[1].toFixed(2)}`;
+    afterProbs.innerHTML = `P(<span class="away">${escapeHtml(data.source_token)}</span>) = ${lastAfter[0].toFixed(2)} &nbsp; P(<span class="toward">${escapeHtml(data.target_token)}</span>) = ${lastAfter[1].toFixed(2)}`;
+    const targetSeen = (data.after_text || '').toLowerCase().includes(data.target_word.toLowerCase());
+    const changed = data.before_text !== data.after_text;
+    let bannerHtml;
+    if (!changed) {
+      bannerHtml = '<div class="banner no">The answer did not change.</div>';
+    } else if (targetSeen) {
+      bannerHtml = `<div class="banner ok">The answer followed the swap: it now says "${escapeHtml(data.target_word)}".</div>`;
+    } else {
+      bannerHtml = `<div class="banner no">The answer changed, but it does not say "${escapeHtml(data.target_word)}".</div>`;
+    }
+    if (!data.found) {
+      bannerHtml += `<div class="banner info">"${escapeHtml(data.source_word)}" was not in the original answer, so the layer readout below is taken at the start of the answer instead of at that word.</div>`;
+    }
+    swapBanner.innerHTML = bannerHtml;
+    document.getElementById('chart').innerHTML = layerChart(data.before_tracked, data.after_tracked, data.layers[0], data.layers[1]);
+    layerTableBody.innerHTML = layerTableRows(data.before_top, data.after_top, data.layers[0], data.layers[1]);
+  } catch (err) {
+    if (requestedIdentity !== currentIdentity) return;
+    showError(swapError, err.message);
+  } finally {
+    swapBtn.disabled = false;
+  }
+});
+
+init();
+</script>
+</body>
+</html>

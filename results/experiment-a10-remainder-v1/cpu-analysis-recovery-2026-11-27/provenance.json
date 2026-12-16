@@ -1,0 +1,37 @@
+{
+  "analysis_completed": true,
+  "analysis_repair_sha256": "8df64290d570b79313181b50853501e9262911f53ba9259be84897cf29c9bd8e",
+  "config_sha256": "282d2ad83dcf974b2dc240125335f6163735098717f1f286b80f89633cf2d78a",
+  "files": {
+    "a8-aggregate.json": {
+      "bytes": 2391564,
+      "sha256": "bd3d67d7dabca70a98fe02c1ff8d1df860e9427528a73b101395892d9ae75e7d"
+    },
+    "a8-aggregate.svg": {
+      "bytes": 3411,
+      "sha256": "6f2faa5da4431343af53112405e4f7ebe35100462095d00400e9366ef2c33dc0"
+    },
+    "label-audit-tables.json.gz": {
+      "bytes": 220653,
+      "derivation": "Retained all aggregate tables and omitted private archive references.",
+      "derived_from_verified_export_sha256": "73cc9d1f5c6403c6f9e6b16985a3f08967f448cf2d3339cbf69f36dabecc967e",
+      "sha256": "607ed314ee68be9077746224ce5a544535b1f54d8775ee97280f4e49dc248b0e"
+    },
+    "remainder-aggregate.json": {
+      "bytes": 1662934,
+      "sha256": "9538c20759e29b3f821dbd9a9d0a0ca4a5ed2b65fbee2ead3548a9dad38ded2e"
+    },
+    "remainder-aggregate.svg": {
+      "bytes": 2555,
+      "sha256": "7940941494ba1a8532bbad9490621876528116cce76c434e4018eb884b5e5a96"
+    }
+  },
+  "inference_source_sha256": "0a6b2d1aa467c2178d720d0c8bd384b9c69526c06e097e12f4bea0e94b2ff901",
+  "model_inference_performed_during_recovery": false,
+  "saved_assessments": {
+    "evaluation": 2800,
+    "pilot": 432
+  },
+  "study": "experiment-a10-remainder-v1",
+  "test_split_used": false
+}

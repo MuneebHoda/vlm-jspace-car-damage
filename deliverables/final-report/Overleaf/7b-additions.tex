@@ -1,0 +1,220 @@
+% CS 598 Chicago Capstone | 7B study additions to the team draft
+% Paste each block at the named location. The numbers are lines in the December 4
+% pasted draft. The short abstract block is for the shared abstract.
+% The full manuscript loads \usepackage{placeins} to keep figures with the 7B results.
+% Put the supplied figures in the team's figures/ directory. Both citation keys below
+% already occur in the team draft. Evidence pointers at the end are for the authors.
+
+% === Abstract | line 47 | optional addition to the shared abstract ===
+On Qwen2.5-VL-7B, a probe detected evidence of broken lamps that the model
+omitted. On previously examined validation photographs, appending the
+label when the probe fired recovered 47 of 64
+annotated omissions and added 11 labels on photographs without a
+lamp-damage annotation.
+
+% === Problem | line 82 ===
+A photograph can show both a dent and a broken lamp. A model that reports
+only the dent has given a plausible but incomplete assessment. We therefore
+also study multilabel reports from Qwen2.5-VL-7B-Instruct on CarDD. When a
+report omits a damage label, can we read evidence for it before the model
+writes its answer? If so, can we recover the missing label while preserving
+the rest of the assessment?
+
+% === Prior Work | line 118 ===
+The original J-Space method averages Jacobians across contexts to build a
+dictionary of directions, one per vocabulary token. It approximates hidden
+states with sparse, nonnegative combinations of those directions
+\citep{gurnee2026globalworkspace}. For 7B we fit a shared dictionary and
+ask how much of the change caused by masking damage can be expressed in
+its coordinates. Activation patching lets us test that approximation by
+regenerating the report after restoring selected activations
+\citep{zhang2024patching}.
+
+% === Our Solution | line 161 ===
+We built a pipeline for the 7B experiments and added \emph{J-Space Studio}
+to the team's diagnostic application. The pipeline captures hidden
+states, maps annotated damage to image-token positions, applies controlled
+edits, and scores every damage label in the regenerated assessment. Studio
+replays the saved experiments without a GPU. A reviewer can compare labels
+before and after an edit (Figure~\ref{fig:studio-comparison}), then check how
+often the method worked across photographs. The exhibition version adds a
+hands-on Jacobian lesson and a guided tour of the vehicle experiments.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,trim=85 280 495 482,clip]{figures/studio-comparison.png}
+  \caption{Detail of the J-Space Studio comparison view for one recorded 7B
+  pilot case. With the lamp masked, the model reported dent and crack
+  (left). A rank-25 SVD restoration brought back the annotated broken lamp
+  (right, green). It also brought back scratch and glass shatter (orange),
+  both present in the clean-image report and absent from the annotations.}
+  \label{fig:studio-comparison}
+\end{figure}
+
+% === Method | line 260 ===
+\subsection{Reading and restoring omitted damage in 7B}
+We kept the 7B model weights fixed. We first checked our lens implementation
+against the reference code on two held-out text prompts using SmolLM2-135M.
+On Qwen, we then computed the full $3{,}584\times3{,}584$ Jacobian from
+decoder block 0 to block 27, averaged over four clean image--prompt
+contexts. Combining it with the model's output weights and final
+normalization gains gave 151{,}651 token-linked directions.
+
+For each restoration trial, we ran the same prompt on a photograph before
+and after masking its annotated damage. A photo--prompt pair counted as a
+recovery opportunity when the clean report named the target and the masked
+report omitted it. Keeping the image masked, we copied clean activations
+or added a reconstruction of the clean-minus-masked change at the chosen
+positions. Figure~\ref{fig:lamp-token-map} shows how we used the lamp
+annotation to select visual tokens for copying. Compact edits used either 25 dictionary directions with signed
+coefficients or 25 directions fitted to lamp examples by singular value
+decomposition (SVD). We matched compact edit magnitudes and tracked changes
+to the other five labels. Repeated prompts were grouped by photograph for
+uncertainty estimates.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/lamp-token-map.pdf}
+  \caption{Selecting visual tokens for restoration. At left, each cell is one
+  visual token from a training photograph. Blue marks tiles for which the lamp
+  annotation covers at least 1\% of the tile area. This lamp occupies 542 of
+  864 tiles. Across all 24 photographs the mean fraction was 20\%. At right,
+  the bars count missing lamp reports recovered by copying clean block-0
+  states at the selected or complementary positions. The image remained masked.}
+  \label{fig:lamp-token-map}
+\end{figure}
+
+For naturally omitted lamps, we used the original, unmasked photographs.
+We fitted a supervised probe on training data to score the block-22 hidden
+state just before generation. We chose its threshold on 405 validation
+photographs and measured performance on a separate 405. Both partitions
+had been examined in earlier work. When a report omitted the lamp label
+and its probe score cleared the threshold, we appended the label directly
+to the output.
+
+% === Results | line 534 ===
+\subsection{Restoration and naturally omitted lamps in 7B}
+On 24 training photographs, copying the entire clean input prefix restored
+the missing lamp label in 35/36 eligible responses after block 0 and 0/36
+after block 19. On a separate set of 24 training photographs, copying clean
+block-0 activations at lamp-overlap positions restored 34/40 eligible reports.
+Copying the complementary tokens restored 3/40 (Figure~\ref{fig:lamp-token-map}).
+
+The larger study used two prompts on each of 200 training photographs. Of
+400 pairs, 53 from 42 photographs qualified for recovery (28 lamp, 25
+scratch). Copying the full clean state at the selected positions restored
+41/53 reports. Rank-25 SVD restored 33/53 and signed J-Space restored
+14/53. The gap was largest for broken lamps (Figure~\ref{fig:compact-restoration}).
+At matched edit magnitude,
+the change left over after subtracting the J-Space reconstruction also
+restored 18/53. The paired 95\% interval for the photo-averaged recovery
+difference (J-Space minus remainder) spanned $-21.4$ to $+10.7$
+percentage points.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/compact-restoration.pdf}
+  \caption{Target-label recovery following localized restoration. The 53
+  eligible photo--prompt pairs came from 42 training photographs. Bar
+  segments count recovered lamp and scratch reports. Of 28 lamp omissions,
+  rank-25 SVD recovered 19 and the signed J-Space edit recovered four.
+  Of 25 scratch omissions, the same methods recovered 14 and ten.}
+  \label{fig:compact-restoration}
+\end{figure}
+
+On unmasked photographs, 391 of the 405 scoring reports omitted the lamp
+label. Of these, 64 photographs had an annotated broken lamp and 327 had
+no lamp annotation. The probe ranked these groups more accurately than
+any of the three vocabulary readouts (Table~\ref{tab:lamp-readout}).
+The calibrated rule added 58 lamp labels. It recovered 47/64 annotated
+omissions and added a lamp on 11/327 annotation-negative photographs.
+Across all 405 photographs, lamp recall rose from 16.9\% to 77.9\% and
+lamp precision fell from 92.9\% to 83.3\% (Figure~\ref{fig:lamp-omissions}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Detecting annotated broken lamps among 391 reports that omitted
+  the label. All four methods score the same photographs. The positive
+  fraction, $64/391=0.164$, is the reference for average precision.}
+  \label{tab:lamp-readout}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Block-22 readout & AUROC & Average precision \\
+    \midrule
+    Supervised probe                          & 0.977 & 0.907 \\
+    Ordinary vocabulary score                 & 0.429 & 0.150 \\
+    Jacobian vocabulary score                 & 0.611 & 0.251 \\
+    Sparse J-Space lamp score ($K=25$)         & 0.500 & 0.164 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/lamp-omissions.pdf}
+  \caption{Effect of appending a lamp label at the calibrated probe threshold.
+  At left, the two rows separate the 391 reports that omitted the label
+  according to whether the photograph carried a lamp annotation. At right,
+  recall and precision include all 405 previously examined scoring photographs,
+  including 14 whose original report already named the lamp.}
+  \label{fig:lamp-omissions}
+\end{figure}
+\FloatBarrier
+
+% === Discussion | line 589 ===
+The probe found lamp evidence that a sum of nonnegative coefficients on
+fixed lamp-related tokens missed (Table~\ref{tab:lamp-readout}). Changing
+which positions we used to fit the early dictionary had limited benefit.
+Across 200 photos, the best of four variants retained 7.73\% of the energy
+in the clean-minus-masked activation change. Rank-25 SVD retained 49.53\%.
+
+Clean-image copying gives the experimenter a reference that a reviewer of
+a single assessment would lack. We therefore tested a fixed edit learned
+from other photos. On eight lamp-positive training photos with two prompts
+each, editing the lamp region produced six lamp reports in 16 assessments.
+Editing an equal-area unrelated region produced five. The paired 95\%
+interval for the difference was $-18.75$ to $+31.25$ percentage points,
+leaving spatial selectivity unresolved.
+
+% === Conclusion | line 615 ===
+The 7B model retained readable evidence of lamp damage even when it omitted
+the label. Early clean-image activations could restore missing reports,
+and a rank-25 SVD reconstruction recovered more of them than the tested
+sparse J-Space edit. On previously examined validation photographs, acting
+on the probe's signal recovered broken lamps at a measurable cost in precision.
+
+% === Future Work | line 652 ===
+A next test would freeze the probe and threshold before evaluating on
+previously unseen photographs, then have reviewers inspect both recovered
+lamps and additions on photographs without a lamp annotation. That would
+show how often a flagged omission helps a reviewer and how often it adds
+an incorrect label.
+
+% === Use of AI Tools | line 678 | under the 7B experiments and J-Space Studio heading ===
+I used Codex and ChatGPT to help develop the 7B experiments and J-Space
+Studio and to draft my contribution to this report. I personally inspected
+the generated assessments to see which damage labels the model reported or
+omitted. For the report, I used Codex to check the numerical claims against
+the saved experiment records.
+
+% --- Author's evidence notes; these comments do not print ---
+% Contribution history: earlier progress report; Studio
+% commits 8e5fac1 and df2270a; exhibition commit f41017a, tool/README.md.
+% Studio screenshot: runs/jspace-studio/qa/studio-compare.png (pilot, not A8 evaluation).
+% Reference lens: results/jlens-text-reference.json; theory and original method:
+% https://www.transformer-circuits.pub/2026/workspace/
+% Full-width 7B dictionary: results/experiment-a6-jspace-v1-h100/README.md.
+% Training cohorts and controls: results/experiment-a2-v1-a100/README.md,
+% results/experiment-a5-v1-h100/README.md, results/experiment-a8-v2/README.md.
+% Figure inputs: results/experiment-a5-v1-h100/figure-2-token-positions.svg
+% and aggregate.json, results/experiment-a8-v2/behavior-details.json,
+% and results/experiment-a12-exploratory/probe-direct-add.json.
+% Position-aware dictionary fits: results/experiment-a9-position-coverage/README.md.
+% Matched remainder: results/experiment-a10-remainder-v1/cpu-analysis-recovery-2026-11-27/report.md.
+% Donor-independent location control: git 0c75cd2,
+% results/experiment-a11-spatial-selectivity-v2/report.md and aggregate.json.
+% Natural omissions: git 1752bed, results/experiment-a12-exploratory/
+% readout-comparison.md, probe-direct-add.json, and probe-calibration.json.
+% December 4 follow-up: the A12-v2 frozen-final result manifest records 24
+% engineering and 449 scientific assessments, with no final-test use. Run
+% completion alone does not establish a benefit from hidden-state steering.

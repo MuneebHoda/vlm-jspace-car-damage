@@ -1,0 +1,30 @@
+{
+  "source": {
+    "commit": "0c75cd20646dc628c8ed353a42bee8dc904dc09b",
+    "path": "results/experiment-a11-spatial-selectivity-v2/aggregate.json",
+    "sha256": "954ebe0a9fbb1b0111f5ed97cb408c376a8308d56939cf3c2310b6594974e6fe"
+  },
+  "verified_release": {
+    "commit": "0c75cd20646dc628c8ed353a42bee8dc904dc09b",
+    "path": "results/experiment-a11-spatial-selectivity-v2/verified-release.json",
+    "sha256": "29e364ab98b5068afe2ad72a9c7b69dbcfb98865ce30cd169a300e2a8b96e437"
+  },
+  "photos": 8,
+  "pairs": 16,
+  "all_completed_cells": 192,
+  "delta": 0.0625,
+  "interval": [
+    -0.1875,
+    0.3125
+  ],
+  "target_reports": 6,
+  "wrong_reports": 5,
+  "reports": {
+    "baseline": 2,
+    "sham": 2,
+    "all_image_prototype": 11,
+    "target_region_prototype": 6,
+    "wrong_region_prototype": 5,
+    "target_region_random": 2
+  }
+}

@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neuron Attribution — Live Demo</title>
+<style>
+  :root {
+    --navy: #0f2a55;
+    --navy-light: #1d3f7a;
+    --orange: #f26722;
+    --blue: #0097d6;
+    --bg: #eef1f6;
+    --card: #ffffff;
+    --border: #dde2ec;
+    --muted: #7c879b;
+    --good: #1f9d55;
+    --strengthen: #0d9488;
+    --weaken: #be185d;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: linear-gradient(180deg, var(--bg) 0%, #e4e9f2 100%);
+    color: var(--navy);
+    margin: 0;
+    padding: 32px 24px 60px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+
+  header { margin-bottom: 28px; }
+  header .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 12px;
+    color: var(--blue);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  header h1 { font-size: 30px; margin: 0 0 6px; font-weight: 800; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .controls {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    box-shadow: 0 1px 3px rgba(15, 42, 85, 0.06);
+    margin-bottom: 22px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+  #photoPanel { background: var(--card); margin-bottom: 28px; }
+  #photoPanel h2 { color: var(--navy); background: #f5f7fb; border-bottom: 1px solid var(--border); }
+  #photoBody { padding: 18px; text-align: center; }
+  #photoPreview { max-width: 100%; max-height: 300px; border-radius: 10px; border: 1px solid var(--border); background: #eef1f6; display: block; margin: 0 auto; }
+  .preview-wrap .meta-line { margin-top: 10px; }
+  #promptPanel { background: var(--card); margin-bottom: 28px; }
+  #promptPanel h2 { color: var(--navy); background: #f5f7fb; border-bottom: 1px solid var(--border); }
+  .prompt-body { padding: 16px 18px; }
+  #describePrompt {
+    width: 100%; font-size: 14px; font-family: inherit; color: var(--navy);
+    padding: 10px 12px; border-radius: 9px; border: 1.5px solid var(--border);
+    background: #fbfcfe; resize: vertical;
+  }
+  #describePrompt:focus { outline: none; border-color: var(--orange); }
+  #forcedChoicePanel { background: var(--card); margin-bottom: 28px; }
+  #forcedChoicePanel h2 { color: var(--navy); background: #f5f7fb; border-bottom: 1px solid var(--border); }
+  .fixed-prompt {
+    font-size: 14px; color: var(--muted); line-height: 1.6;
+    padding: 10px 12px; border-radius: 9px; border: 1.5px dashed var(--border);
+    background: #f5f7fb;
+  }
+  select {
+    font-size: 15px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    background: #fbfcfe;
+    color: var(--navy);
+    min-width: 150px;
+  }
+  select:focus { outline: none; border-color: var(--blue); }
+
+  button {
+    font-size: 15px;
+    font-weight: 700;
+    padding: 11px 20px;
+    border-radius: 9px;
+    border: none;
+    cursor: pointer;
+    color: white;
+    transition: transform 0.08s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,0.16); }
+  button:active:not(:disabled) { transform: translateY(0); }
+  button:disabled { opacity: 0.45; cursor: progress; box-shadow: none; }
+  .btn-find { background: linear-gradient(135deg, var(--blue), #0073a8); }
+  .btn-ablate { background: linear-gradient(135deg, #6a4fc2, #4a2fa0); }
+  .btn-explain { background: linear-gradient(135deg, var(--orange), #c9500f); }
+  .step-badge {
+    display: inline-block; width: 18px; height: 18px; border-radius: 50%;
+    background: rgba(255,255,255,0.25); font-size: 11px; line-height: 18px;
+    text-align: center; margin-right: 6px;
+  }
+
+  .status-pill {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #eef1f6;
+    color: var(--muted);
+  }
+  .status-pill.running { background: #fff4e8; color: var(--orange); }
+  .status-pill.done { background: #e9f9ef; color: var(--good); }
+  .status-pill.error { background: #fdecea; color: #c0392b; }
+  .dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: currentColor; margin-right: 7px; vertical-align: middle;
+  }
+  .status-pill.running .dot { animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+  /* one block per demo: its own button (top-left) + its own process/result pair */
+  .demo-block { margin-bottom: 30px; }
+  .block-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+
+  .grid { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+  .col { flex: 1; min-width: 380px; }
+
+  .panel {
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 42, 85, 0.06);
+  }
+  .panel h2 {
+    margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 12px 18px; font-weight: 800;
+  }
+
+  /* process console */
+  .process-panel { background: #0b1626; }
+  .process-panel h2 { color: #7fb8ff; background: #0e1c33; border-bottom: 1px solid #1c2e4d; }
+  .log {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #cfe3ff;
+    padding: 16px 18px 20px;
+    min-height: 180px;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+  .log .line { opacity: 0; animation: fadeIn 0.3s ease forwards; }
+  .log .line.sub { color: #8aa6d6; padding-left: 14px; }
+  .log .line::before { content: "› "; color: var(--orange); }
+  .log .line.sub::before { content: "  · "; color: #4b6690; }
+  .log .placeholder { color: #4b6690; font-style: italic; }
+  .log .placeholder::before { content: ""; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px);} to { opacity: 1; transform: translateY(0);} }
+  .cursor {
+    display: inline-block; width: 7px; height: 14px; background: var(--orange);
+    vertical-align: middle; margin-left: 2px; animation: blink 0.9s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* result panel */
+  .result-panel { background: var(--card); }
+  .result-panel h2 { color: var(--navy); background: #f5f7fb; border-bottom: 1px solid var(--border); }
+  .result-body { padding: 18px; min-height: 180px; }
+  .empty-state { color: var(--muted); font-size: 14px; padding: 40px 10px; text-align: center; }
+
+  /* collapsible ranking panel -- closed by default so it doesn't crowd the main result */
+  .collapsible-panel summary {
+    margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 12px 18px; font-weight: 800;
+    color: var(--navy); background: #f5f7fb; border-bottom: 1px solid var(--border);
+    cursor: pointer; list-style: none; user-select: none;
+  }
+  .collapsible-panel summary::-webkit-details-marker { display: none; }
+  .collapsible-panel summary::before { content: "▸ "; }
+  .collapsible-panel[open] summary::before { content: "▾ "; }
+  .collapsible-panel:not([open]) summary { border-bottom: none; }
+
+  /* info dots + the slide-in drawer they open -- an overlay layer that
+     never pushes the page's own layout around */
+  .info-dot {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: rgba(15, 42, 85, 0.1); color: var(--navy);
+    font-size: 11px; font-weight: 800; font-style: italic;
+    cursor: pointer; margin-left: 6px; vertical-align: middle;
+    user-select: none; transition: background 0.15s, color 0.15s;
+    line-height: 1;
+  }
+  .info-dot:hover { background: var(--orange); color: #fff; }
+
+  .info-backdrop {
+    position: fixed; inset: 0; background: rgba(10, 20, 40, 0.15);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    z-index: 900;
+  }
+  .info-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .info-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: min(440px, 92vw);
+    background: rgba(255, 255, 255, 0.93);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: -10px 0 34px rgba(15, 42, 85, 0.2);
+    transform: translateX(100%);
+    transition: transform 0.28s ease;
+    z-index: 901;
+    display: flex; flex-direction: column;
+    border-left: 1px solid var(--border);
+  }
+  .info-drawer.open { transform: translateX(0); }
+  .info-drawer-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 22px; border-bottom: 1px solid var(--border);
+    background: rgba(245, 247, 251, 0.7); flex-shrink: 0;
+  }
+  .info-drawer-header h3 { margin: 0; font-size: 15px; color: var(--navy); font-weight: 800; }
+  .info-drawer-close {
+    cursor: pointer; border: none; background: none; font-size: 22px;
+    color: var(--muted); line-height: 1; padding: 2px 6px;
+  }
+  .info-drawer-close:hover { color: var(--navy); }
+  .info-drawer-body {
+    padding: 20px 22px 32px; overflow-y: auto; font-size: 14px; line-height: 1.7;
+    color: #243352;
+  }
+  .info-drawer-body p { margin: 0 0 12px; }
+  .info-drawer-body ul { margin: 0 0 14px; padding-left: 20px; }
+  .info-drawer-body li { margin-bottom: 7px; }
+  .info-drawer-body code {
+    background: rgba(15, 42, 85, 0.07); padding: 1px 5px; border-radius: 4px;
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px;
+  }
+  .info-drawer-body .formula {
+    background: rgba(15, 42, 85, 0.045); border-left: 3px solid var(--orange);
+    padding: 10px 14px; margin: 4px 0 14px;
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13px;
+    overflow-x: auto; white-space: pre-wrap;
+  }
+
+  .photo-row { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+  .photo-row img.thumb { width: 92px; height: 92px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
+  .predicted-badge {
+    display: inline-block; background: var(--navy); color: white; font-weight: 800;
+    font-size: 15px; padding: 7px 14px; border-radius: 8px; letter-spacing: 0.01em;
+  }
+  .meta-line { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+  .run-card { padding: 16px 0; border-bottom: 2px solid var(--border); }
+  .run-card:first-child { padding-top: 0; }
+  .run-card:last-child { border-bottom: none; padding-bottom: 0; }
+  .run-card-header { font-weight: 800; color: var(--navy); margin-bottom: 4px; font-size: 14px; }
+
+  .match-headline { text-align: center; padding: 14px 0 18px; }
+  .match-headline .big-num { font-size: 42px; font-weight: 800; color: var(--navy); line-height: 1; }
+  .match-headline .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .match-headline .big-num .good { color: var(--good); }
+
+  .chip-section { margin-bottom: 14px; }
+  .chip-section h4 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+    margin: 0 0 8px; font-weight: 700;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+  table.ranking { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.ranking th {
+    text-align: left; color: var(--muted); font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.05em; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  table.ranking td { padding: 5px 6px 5px 0; border-bottom: 1px solid #f0f2f6; font-family: "SF Mono", Menlo, Consolas, monospace; }
+  table.ranking td.strengthen { color: var(--strengthen); font-weight: 700; }
+  table.ranking td.weaken { color: var(--weaken); font-weight: 700; }
+  .chip {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px; padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border);
+    background: #f5f7fb; color: var(--muted);
+  }
+  .chip.hit { background: var(--good); border-color: var(--good); color: white; font-weight: 700; }
+  /* deliberately NOT green/red (demo1 already uses green for "matched") --
+     a distinct teal/rose pair reads as its own "strengthen vs weaken" scale */
+  .chip.strengthen { border-color: var(--strengthen); color: var(--strengthen); font-weight: 700; }
+  .chip.weaken { border-color: var(--weaken); color: var(--weaken); font-weight: 700; }
+  .chip.strengthen.selected { background: var(--strengthen); color: white; }
+  .chip.weaken.selected { background: var(--weaken); color: white; }
+  .chip.clickable { cursor: pointer; transition: transform 0.08s ease; }
+  .chip.clickable:hover { transform: scale(1.1); }
+  .chip.clickable:not(.selected) { opacity: 0.5; }
+
+  table.probs { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
+  table.probs th { text-align: left; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding-bottom: 8px; }
+  table.probs td { padding: 7px 0; border-top: 1px solid #f0f2f6; }
+  .bar-cell { width: 55%; }
+  .bar-track { background: #eef1f6; border-radius: 5px; height: 16px; position: relative; overflow: hidden; }
+  .bar-fill { position: absolute; top: 0; left: 0; height: 100%; border-radius: 5px; transition: width 0.6s cubic-bezier(.2,.8,.2,1); }
+  .bar-fill.baseline { background: var(--navy); opacity: 0.85; }
+  .bar-fill.ablated { background: var(--orange); }
+  .bar-pair { display: flex; flex-direction: column; gap: 3px; }
+  .cls-name { font-weight: 700; }
+  .cls-name.predicted::after { content: " ★"; color: var(--orange); }
+  .legend { display: flex; gap: 18px; font-size: 12px; color: var(--muted); margin: 10px 0 2px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+  .quote-box {
+    background: #fff8f3; border-left: 4px solid var(--orange); border-radius: 0 10px 10px 0;
+    padding: 14px 16px; font-size: 14.5px; line-height: 1.6; font-style: italic; color: #4a3220;
+    margin: 10px 0 18px;
+  }
+  .verdict {
+    background: #f5f7fb; border-radius: 10px; padding: 14px 16px; font-size: 14px;
+  }
+  .verdict .num { font-weight: 800; font-size: 20px; color: var(--navy); }
+  .verdict .arrow { color: var(--orange); font-weight: 800; }
+  .caveat { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Qwen2.5-VL · Car Damage · Neuron Attribution</div>
+    <h1>Live Demo <span class="info-dot" onclick="showInfo('intro')">i</span></h1>
+    <p>Pick a photo, run the model live — every number below is computed on the spot, not pre-baked.</p>
+  </header>
+
+  <div class="controls">
+    <div class="field">
+      <label for="cls">Class</label>
+      <select id="cls"></select>
+    </div>
+    <div class="field">
+      <label for="photo">Photo</label>
+      <select id="photo"></select>
+    </div>
+  </div>
+
+  <div class="panel" id="photoPanel">
+    <h2>Photo</h2>
+    <div id="photoBody"></div>
+  </div>
+
+  <div class="panel" id="forcedChoicePanel">
+    <h2>How step 1 asks the model (fixed, not editable) <span class="info-dot" onclick="showInfo('forced_choice')">i</span></h2>
+    <div class="prompt-body">
+      <div id="forcedChoiceText" class="fixed-prompt"></div>
+    </div>
+  </div>
+
+  <div class="demo-block">
+    <div class="block-header">
+      <button id="runFind" class="btn-find"><span class="step-badge">1</span>Find &amp; match neurons</button>
+      <div class="status-pill" id="statusFind"><span class="dot"></span><span class="status-text">idle</span></div>
+    </div>
+    <div class="grid">
+      <div class="col">
+        <div class="panel process-panel">
+          <h2>Process</h2>
+          <div class="log" id="logFind"><div class="placeholder">Pick a photo and press the button above.</div></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="panel result-panel">
+          <h2>Result</h2>
+          <div class="result-body" id="resultFind"><div class="empty-state">Results will appear here once this step finishes.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="promptPanel">
+    <h2>How to ask the model (used by 2a and 2b) <span class="info-dot" onclick="showInfo('describe_prompt_design')">i</span></h2>
+    <div class="prompt-body">
+      <textarea id="describePrompt" rows="3"></textarea>
+      <div class="meta-line">Freely edit this -- both step 2a (neurons intact) and step 2b (neurons closed) send whatever is in this box, unprimed by any prior answer.</div>
+    </div>
+  </div>
+
+  <div class="demo-block">
+    <div class="block-header">
+      <button id="runCheckSigns" class="btn-ablate" disabled><span class="step-badge">2a</span>Check directions</button>
+      <div class="status-pill" id="statusCheckSigns"><span class="dot"></span><span class="status-text">idle</span></div>
+    </div>
+    <div class="grid">
+      <div class="col">
+        <div class="panel process-panel">
+          <h2>Process</h2>
+          <div class="log" id="logCheckSigns"><div class="placeholder">Run step 1 on this photo first.</div></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="panel result-panel">
+          <h2>Result</h2>
+          <div class="result-body" id="resultCheckSigns"><div class="empty-state">Results will appear here once this step finishes.</div></div>
+        </div>
+      </div>
+    </div>
+    <details class="panel result-panel collapsible-panel" id="rankingPanel" style="margin-top:22px; display:none;">
+      <summary>Neuron ranking (by |&Delta;|) <span class="info-dot" onclick="event.preventDefault(); event.stopPropagation(); showInfo('delta_ranking')">i</span></summary>
+      <div class="result-body" id="rankingBody"></div>
+    </details>
+  </div>
+
+  <div class="demo-block">
+    <div class="block-header">
+      <button id="runCloseSelected" class="btn-ablate" disabled><span class="step-badge">2b</span>Close selected &amp; measure</button>
+      <div class="status-pill" id="statusCloseSelected"><span class="dot"></span><span class="status-text">idle</span></div>
+    </div>
+    <div class="grid">
+      <div class="col">
+        <div class="panel process-panel">
+          <h2>Process</h2>
+          <div class="log" id="logCloseSelected"><div class="placeholder">Run step 2a first, pick neurons there, then run this -- repeatable, no need to redo 2a each time.</div></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="panel result-panel">
+          <h2>Result</h2>
+          <div class="result-body" id="resultCloseSelected"><div class="empty-state">Results will appear here once this step finishes.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-block">
+    <div class="block-header">
+      <button id="runAutoFlip" class="btn-ablate" disabled><span class="step-badge">2c</span>Auto-find the flip point</button>
+      <span class="info-dot" onclick="showInfo('auto_flip_method')">i</span>
+      <div class="status-pill" id="statusAutoFlip"><span class="dot"></span><span class="status-text">idle</span></div>
+    </div>
+    <div class="grid">
+      <div class="col">
+        <div class="panel process-panel">
+          <h2>Process</h2>
+          <div class="log" id="logAutoFlip"><div class="placeholder">Run step 2a first. This closes step 2a's promoting neurons one more at a time, biggest effect first -- same full check as 2b each round -- until the answer flips.</div></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="panel result-panel">
+          <h2>Result</h2>
+          <div class="result-body" id="resultAutoFlip"><div class="empty-state">Results will appear here once this step finishes.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Layer 34 · joint teacher-forced neuron attribution · local model, local inference <span class="info-dot" onclick="showInfo('neuron_concept')">i</span></footer>
+
+  <div class="info-backdrop" id="infoBackdrop" onclick="closeInfo()"></div>
+  <div class="info-drawer" id="infoDrawer">
+    <div class="info-drawer-header">
+      <h3 id="infoDrawerTitle"></h3>
+      <button class="info-drawer-close" onclick="closeInfo()">&times;</button>
+    </div>
+    <div class="info-drawer-body" id="infoDrawerBody"></div>
+  </div>
+</div>
+
+<script>
+let PHOTOS = {};
+let pollTimer = null;
+let foundForIdentity = null; // which photo step 1 last succeeded on
+let signsCheckedForIdentity = null; // which photo step 2a last checked
+let anyJobRunning = false;
+let demo2Neurons = []; // [{id, promotes}, ...] from step 2a
+let demo2Selected = new Set(); // neuron ids currently picked for step 2b
+let closeSelectedRunCount = 0; // step 2b's accumulated run history, for this photo
+
+const DEMOS = {
+  find:           { log: 'logFind',          result: 'resultFind',          status: 'statusFind',          shown: 0 },
+  check_signs:    { log: 'logCheckSigns',    result: 'resultCheckSigns',    status: 'statusCheckSigns',    shown: 0 },
+  close_selected: { log: 'logCloseSelected', result: 'resultCloseSelected', status: 'statusCloseSelected', shown: 0 },
+  auto_flip:      { log: 'logAutoFlip',      result: 'resultAutoFlip',      status: 'statusAutoFlip',      shown: 0 },
+};
+
+// Background/reference content for the "i" dots -- things worth being
+// able to explain on the spot during a live presentation, but too dense
+// to put inline in the page itself. Each key is what a dot's onclick
+// passes to showInfo().
+const INFO = {
+  intro: {
+    title: 'What this demo shows',
+    body: `
+      <p>Question: inside Qwen2.5-VL-3B's MLP layers, are there individual neurons that causally drive a damage classification?</p>
+      <p><strong>Step 1</strong> finds this photo's candidate neurons and checks them against the neurons found in an earlier, larger offline experiment. <strong>Step 2a</strong> checks each candidate neuron individually. <strong>Step 2b</strong> closes the selected neurons and watches the prediction, the probabilities, and the model's own explanation change. <strong>Step 2c</strong> automates 2b to find the minimum number of neurons needed to flip the answer.</p>
+    `,
+  },
+  forced_choice: {
+    title: 'The forced-choice prompt',
+    body: `
+      <p>The photo and this prompt go to the model, and it generates its answer itself, one token at a time. Once it's done, the generated text is matched against the 6 known labels (exact string match, then substring fallback).</p>
+      <p>This is the project's one "official" answer format — used identically in every stage, not just this demo.</p>
+    `,
+  },
+  stable_neurons: {
+    title: 'The offline-verified neuron list — exact selection rule',
+    body: `
+      <p><strong>Not computed live.</strong> Computed offline, ahead of time, by a separate experiment script (stage3f), saved to a JSON file, and loaded once when the server starts (<code>load_merged_neuron_lists()</code>).</p>
+      <p>How: for each damage class, 3 separate real CarDD photos (not whatever photo you picked above) each get the same <code>importance</code> formula as <code>live_gradient</code>, top-20 kept per photo. A neuron only makes that class's final "stable" list if it lands in the top-20 for at least 2 of those 3 photos.</p>
+      <div class="formula">TOP_K = 20
+IMAGES_PER_CLASS = 3
+STABILITY_MIN_IMAGES = 2
+
+stable(class) = { neuron : in that class's top-20 for &ge; 2 of its 3 reference photos }</div>
+    `,
+  },
+  live_gradient: {
+    title: 'Live gradient ranking — exact formula',
+    body: `
+      <p><strong>Computed live.</strong> Every time you click "Find &amp; match neurons" for a photo, this runs fresh for that exact photo.</p>
+      <p>What runs: the photo goes through the model; the predicted class's log-probability is backpropagated to the 11,008-dim MLP activation at layer 34, giving one gradient value per dimension; each gradient is multiplied by that dimension's own activation value, giving every neuron an <code>importance</code> score; the 20 largest |importance| are kept.</p>
+      <div class="formula">h = MLP intermediate activation at layer 34, shape [11008]
+&nabla; = &part;(predicted class's logP) / &part;h      &larr; one backward pass, this photo
+importance = &nabla; &sdot; h       &larr; gradient &times; activation, elementwise
+top-20 = indices of the 20 largest |importance|</div>
+      <p>Not raw |gradient| — gradient&times;activation. A neuron can have a huge gradient but near-zero activation, contributing almost nothing to the actual forward pass; multiplying by activation filters those out.</p>
+    `,
+  },
+  sign_check: {
+    title: 'Promote vs. suppress — exact formula',
+    body: `
+      <div class="formula">baseline_logprob = joint_ablate_neurons_logprob(neuron_indices=[])
+solo_logprob     = joint_ablate_neurons_logprob(neuron_indices=[n])   &larr; only neuron n zeroed
+delta(n) = baseline_logprob &minus; solo_logprob</div>
+      <p>Both logprobs use the exact same joint teacher-forced formula as <code>joint_logprob</code> (one forward pass each, no backward pass here — this is cheap). Computed independently for all 20 candidates: 20 extra forward passes total, each with only one neuron zeroed at a time.</p>
+      <ul>
+        <li><strong>delta &gt; 0</strong> ("promotes", &#9650; teal): removing neuron n alone <em>lowers</em> logP &rarr; it was contributing toward the predicted class.</li>
+        <li><strong>delta &lt; 0</strong> ("suppresses", &#9660; rose): removing neuron n alone <em>raises</em> logP &rarr; it was working against the predicted class while still ranking in the same |importance| top-20.</li>
+      </ul>
+      <p>This split exists because |importance| ranking (<code>live_gradient</code>) cannot separate these two cases — a large-magnitude importance score says nothing about sign. Group-ablating an unfiltered top-20 can therefore move logP the <em>wrong</em> way if a large-|delta| suppressing neuron dominates the sum.</p>
+    `,
+  },
+  delta_ranking: {
+    title: 'Ranking by |&Delta;| — why magnitude, not just sign',
+    body: `
+      <p>Same <code>delta(n)</code> values as the sign-check, re-sorted by |delta(n)| descending. Sign alone groups neurons into two buckets; magnitude orders them within a bucket by how much logP actually moved when that one neuron was removed.</p>
+      <p>Example: delta = +0.2068 (neuron 7140 in the crack test case) vs delta = +0.0068 — both "promote," but the first one single-handedly accounts for most of a full group's effect. Steps 2b/2c close neurons in this order (biggest |delta| first) specifically so a small closed set captures most of the achievable probability movement.</p>
+    `,
+  },
+  describe_prompt_design: {
+    title: 'The unprimed describe-prompt — exact mechanics',
+    body: `
+      <p>One <code>model.generate()</code> call, <code>max_new_tokens=80</code> (vs. 16 for the forced-choice regeneration — this answer is longer because it includes reasoning, not just a label).</p>
+      <p>Critically: this prompt is <strong>never constructed from a prior answer</strong>. There is no "you said X, explain why" step — that would make generation condition on an asserted premise rather than reveal an independent judgment. The exact same prompt text runs unmodified in 2a (neurons intact) and 2b/2c (neurons closed); only the model's internal state differs between the two calls, not the input text.</p>
+      <p>It lists the same 6 labels the forced-choice prompt uses (so its pick is directly comparable to the forced-choice "official" answer) but is otherwise a separate, independent generation call — not a substitute for the forced-choice measurement.</p>
+    `,
+  },
+  ablation_mechanism: {
+    title: "'Closing' a neuron — exact mechanics",
+    body: `
+      <div class="formula">def zero_neurons(module, args):
+    ablated = args[0].clone()          # shape [..., 11008]
+    ablated[..., index_tensor] = 0.0   # zero exactly the selected neuron indices
+    return (ablated, *args[1:])
+
+handle = down_proj.register_forward_pre_hook(zero_neurons)</div>
+      <p>The hook intercepts <code>down_proj</code>'s input tensor (the 11,008-dim SwiGLU intermediate activation, after the gate), clones it, zeroes the selected indices, and lets the (unmodified) rest flow through <code>down_proj</code> back into the 2,048-dim residual stream. Removed via <code>handle.remove()</code> right after use, so it never leaks into an unrelated later call.</p>
+      <p>Two different durations, depending on what's being measured: for a probability readout, the hook is active for exactly <strong>one forward pass</strong>. For a regenerated answer (classification or explanation), the <strong>same hook stays registered for every token</strong> of the whole <code>generate()</code> call — so the free-text output reflects the ablated state at every decoding step, not just the prompt's own first pass.</p>
+    `,
+  },
+  joint_logprob: {
+    title: 'Joint teacher-forced probability — exact formula',
+    body: `
+      <p>These numbers are not the model's confidence while generating its answer. They're asked separately: a specific answer (say "crack") is forced into the sentence, one forward pass runs, and that gives the model's score for that one assumed answer. Doing this once per class gives these 6 bars.</p>
+      <div class="formula">logP(target_tokens) = &Sigma;<sub>i</sub> log_softmax(logits<sub>i</sub>)[target_token<sub>i</sub>]
+P = exp(logP)</div>
+      <p><strong>baseline</strong> = P with <code>neuron_indices=[]</code> (no hook). <strong>after</strong> = P with the selected neurons zeroed for that one pass.</p>
+      <p>This classification badge and these probability bars are computed separately. They usually agree, but can disagree right at a near-tie.</p>
+    `,
+  },
+  auto_flip_method: {
+    title: 'The auto-sweep — exact loop',
+    body: `
+      <div class="formula">promoting = sorted([n for n, d in deltas.items() if d &gt; 0], key=-d)   &larr; from 2a, biggest |&Delta;| first
+
+for k in 1 .. len(promoting):
+    selected = promoting[:k]
+    run = run_close_selected(selected)      &larr; full 2b: probs + real re-classification + real re-explanation
+    if predicted_class not in run.ablated_class_answer:
+        stop                                 &larr; flipped at k neurons</div>
+      <p>Each round is the full, real 2b computation — there's no cheaper proxy, because the stopping condition depends on <code>ablated_class_answer</code>, which only exists from real generation (see <code>forced_choice</code>). A round that doesn't flip costs the same as one that does; only the number of rounds run varies.</p>
+    `,
+  },
+  neuron_concept: {
+    title: "What's a 'neuron' here, and why layer 34",
+    body: `
+      <div class="formula">x &isin; R^2048                                  &larr; residual stream (hidden_size)
+gate = SiLU(gate_proj(x))        &isin; R^11008
+up   = up_proj(x)                &isin; R^11008
+h    = gate &odot; up            &isin; R^11008   &larr; "neuron i" = h[i], exactly what every hook above captures/zeroes
+out  = down_proj(h)              &isin; R^2048    &larr; added back into the residual stream</div>
+      <p>36 decoder layers total (<code>num_hidden_layers=36</code>). Layer 34 was fixed as the demo layer earlier in the project — late enough in the network that the classification is largely settled, where single-neuron causal effects are most legible.</p>
+      <p>"Joint teacher-forced" (see <code>joint_logprob</code>) describes every probability number on this page except the ones explicitly labeled as a regenerated answer, which come from real <code>generate()</code> calls instead (see <code>forced_choice</code>).</p>
+    `,
+  },
+};
+
+function showInfo(key) {
+  const entry = INFO[key];
+  if (!entry) return;
+  document.getElementById('infoDrawerTitle').innerText = entry.title;
+  document.getElementById('infoDrawerBody').innerHTML = entry.body;
+  document.getElementById('infoDrawer').classList.add('open');
+  document.getElementById('infoBackdrop').classList.add('open');
+}
+
+function closeInfo() {
+  document.getElementById('infoDrawer').classList.remove('open');
+  document.getElementById('infoBackdrop').classList.remove('open');
+}
+
+async function loadPhotos() {
+  const res = await fetch('/photos');
+  PHOTOS = await res.json();
+  const clsSel = document.getElementById('cls');
+  clsSel.innerHTML = Object.keys(PHOTOS).map(c => `<option value="${c}">${c}</option>`).join('');
+  fillPhotoOptions();
+  clsSel.onchange = () => { fillPhotoOptions(); onSelectionChanged(); };
+}
+
+async function loadConfig() {
+  const res = await fetch('/config');
+  const config = await res.json();
+  document.getElementById('describePrompt').value = config.default_describe_prompt;
+  document.getElementById('forcedChoiceText').innerText = config.forced_choice_prompt;
+}
+
+function fillPhotoOptions() {
+  const cls = document.getElementById('cls').value;
+  const photoSel = document.getElementById('photo');
+  photoSel.innerHTML = PHOTOS[cls].map(p => `<option value="${p}">${p}</option>`).join('');
+  photoSel.onchange = onSelectionChanged;
+  updatePhotoPreview();
+}
+
+function updatePhotoPreview() {
+  const identity = document.getElementById('photo').value;
+  document.getElementById('photoBody').innerHTML = `
+    <div class="preview-wrap">
+      <img id="photoPreview" src="/photo?identity=${encodeURIComponent(identity)}" alt="">
+      <div class="meta-line">${identity}</div>
+    </div>
+  `;
+}
+
+function onSelectionChanged() {
+  updatePhotoPreview();
+  // steps 2a/2b only ever apply to whatever photo step 1 was just run on
+  document.getElementById('runCheckSigns').disabled = true;
+  document.getElementById('runCloseSelected').disabled = true;
+  document.getElementById('runAutoFlip').disabled = true;
+  signsCheckedForIdentity = null;
+  demo2Neurons = [];
+  demo2Selected = new Set();
+  document.getElementById('rankingPanel').style.display = 'none';
+  document.getElementById('rankingPanel').removeAttribute('open');
+  // a new photo means step 2b's accumulated runs are for a different photo now -- clear them
+  closeSelectedRunCount = 0;
+  document.getElementById(DEMOS.close_selected.result).innerHTML =
+    '<div class="empty-state">Results will appear here once this step finishes.</div>';
+  document.getElementById(DEMOS.auto_flip.result).innerHTML =
+    '<div class="empty-state">Results will appear here once this step finishes.</div>';
+}
+
+function setStatus(mode, status, text) {
+  const pill = document.getElementById(DEMOS[mode].status);
+  pill.className = 'status-pill' + (status ? ' ' + status : '');
+  pill.querySelector('.status-text').innerText = text;
+}
+
+function setButtonsDisabled(disabled) {
+  anyJobRunning = disabled;
+  const identity = document.getElementById('photo').value;
+  document.getElementById('runFind').disabled = disabled;
+  document.getElementById('runCheckSigns').disabled = disabled || (foundForIdentity !== identity);
+  document.getElementById('runCloseSelected').disabled =
+    disabled || (signsCheckedForIdentity !== identity);
+  document.getElementById('runAutoFlip').disabled =
+    disabled || (signsCheckedForIdentity !== identity);
+}
+
+function resetLog(mode) {
+  DEMOS[mode].shown = 0;
+  document.getElementById(DEMOS[mode].log).innerHTML = '';
+}
+
+function appendLogLines(mode, lines) {
+  const logEl = document.getElementById(DEMOS[mode].log);
+  const cursor = logEl.querySelector('.cursor');
+  if (cursor) cursor.remove();
+  for (let i = DEMOS[mode].shown; i < lines.length; i++) {
+    const div = document.createElement('div');
+    div.className = 'line' + (lines[i].startsWith('  ') ? ' sub' : '');
+    div.innerText = lines[i].trim();
+    logEl.appendChild(div);
+  }
+  DEMOS[mode].shown = lines.length;
+  const c = document.createElement('span');
+  c.className = 'cursor';
+  logEl.appendChild(c);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function chipList(ids, hitSet) {
+  return ids.map(id => `<span class="chip${hitSet.has(id) ? ' hit' : ''}">${id}</span>`).join('');
+}
+
+function renderFindResult(data) {
+  const hitSet = new Set(data.overlap);
+  document.getElementById(DEMOS.find.result).innerHTML = `
+    <div class="photo-row">
+      <img class="thumb" src="${data.input_photo}">
+      <div>
+        <div class="predicted-badge">${data.predicted_class}</div>
+        <div class="meta-line">${data.identity}</div>
+      </div>
+    </div>
+    <div class="match-headline">
+      <div class="big-num"><span class="good">${data.overlap_count}</span> / ${data.verified_count} matched</div>
+      <div class="sub">jaccard overlap ${data.jaccard} &middot; green = found in both lists</div>
+    </div>
+    <div class="chip-section">
+      <h4>Biggest-role neurons found offline, earlier <span class="info-dot" onclick="showInfo('stable_neurons')">i</span></h4>
+      <div class="chips">${chipList(data.verified, hitSet)}</div>
+    </div>
+    <div class="chip-section">
+      <h4>Biggest-role neurons for this photo, computed just now <span class="info-dot" onclick="showInfo('live_gradient')">i</span></h4>
+      <div class="chips">${chipList(data.live_top20, hitSet)}</div>
+    </div>
+  `;
+  foundForIdentity = data.identity;
+}
+
+function buildProbsRows(data) {
+  let rows = '';
+  for (const c of Object.keys(data.baseline)) {
+    const isPred = c === data.predicted_class;
+    const bPct = Math.min(data.baseline[c] * 100, 100);
+    const aPct = Math.min(data.ablated[c] * 100, 100);
+    rows += `
+      <tr>
+        <td class="cls-name${isPred ? ' predicted' : ''}">${c}</td>
+        <td class="bar-cell">
+          <div class="bar-pair">
+            <div class="bar-track"><div class="bar-fill baseline" style="width:${bPct}%"></div></div>
+            <div class="bar-track"><div class="bar-fill ablated" style="width:${aPct}%"></div></div>
+          </div>
+        </td>
+        <td style="text-align:right; color:var(--muted); font-size:12px;">
+          ${data.baseline[c].toFixed(4)}<br>${data.ablated[c].toFixed(4)}
+        </td>
+      </tr>`;
+  }
+  return rows;
+}
+
+function renderDemo2Chips() {
+  return demo2Neurons.map(n => {
+    const cls = ['chip', 'clickable', n.promotes ? 'strengthen' : 'weaken'];
+    if (demo2Selected.has(n.id)) cls.push('selected');
+    const glyph = n.promotes ? '&#9650;' : '&#9660;'; // up/down triangle, not relying on color alone
+    return `<span class="${cls.join(' ')}" onclick="toggleDemo2Neuron(${n.id})">${glyph} ${n.id}</span>`;
+  }).join('');
+}
+
+function toggleDemo2Neuron(id) {
+  if (demo2Selected.has(id)) demo2Selected.delete(id); else demo2Selected.add(id);
+  const area = document.getElementById('demo2ChipArea');
+  if (area) area.innerHTML = renderDemo2Chips();
+}
+
+function renderRankingTable() {
+  const ranked = [...demo2Neurons].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+  const rows = ranked
+    .map((n, i) => {
+      const glyph = n.promotes ? '&#9650;' : '&#9660;';
+      const cls = n.promotes ? 'strengthen' : 'weaken';
+      return `
+        <tr>
+          <td>${i + 1}</td>
+          <td class="${cls}">${glyph} ${n.id}</td>
+          <td>${n.delta >= 0 ? '+' : ''}${n.delta.toFixed(4)}</td>
+        </tr>`;
+    })
+    .join('');
+  return `
+    <table class="ranking">
+      <tr><th>#</th><th>neuron</th><th>&Delta;</th></tr>
+      ${rows}
+    </table>`;
+}
+
+function renderCheckSignsResult(data) {
+  demo2Neurons = data.neurons;
+  demo2Selected = new Set(); // no default selection -- pick from scratch
+  document.getElementById(DEMOS.check_signs.result).innerHTML = `
+    <div class="predicted-badge" style="margin-bottom:10px;">${data.predicted_class}</div>
+    <h3 style="font-size:13px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin:0 0 4px;">What the model says (neurons all intact)</h3>
+    <div class="quote-box">&ldquo;${data.self_explanation}&rdquo;</div>
+    <h3 style="font-size:13px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin:16px 0 4px;">Pick which neurons to close</h3>
+    <div class="meta-line" style="margin-bottom:10px;">&#9650; teal = strengthens this class &middot; &#9660; rose = weakens it <span class="info-dot" onclick="showInfo('sign_check')">i</span> &middot; click cards to select, then run step 2b (repeatable -- no need to redo this step first)</div>
+    <div class="chips" id="demo2ChipArea">${renderDemo2Chips()}</div>
+  `;
+  signsCheckedForIdentity = data.identity;
+
+  document.getElementById('rankingPanel').style.display = 'block';
+  document.getElementById('rankingBody').innerHTML = `
+    <div class="meta-line" style="margin-bottom:8px;">biggest individual effect first</div>
+    ${renderRankingTable()}
+  `;
+}
+
+function buildRunCardHtml(data, headerLabel) {
+  const selectedSet = new Set(data.neurons_used);
+  const selectedChips = demo2Neurons
+    .filter(n => selectedSet.has(n.id))
+    .map(n => {
+      const cls = ['chip', n.promotes ? 'strengthen' : 'weaken'];
+      const glyph = n.promotes ? '&#9650;' : '&#9660;';
+      return `<span class="${cls.join(' ')}">${glyph} ${n.id}</span>`;
+    })
+    .join('');
+
+  return `
+    <div class="run-card-header">${headerLabel}</div>
+    <div class="predicted-badge" style="margin-bottom:10px;">${data.ablated_class_answer}</div>
+    <div class="quote-box">&ldquo;${data.ablated_explanation}&rdquo;</div>
+    <h3 style="font-size:13px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin:16px 0 4px;">Neurons closed this run <span class="info-dot" onclick="showInfo('ablation_mechanism')">i</span></h3>
+    <div class="chips" style="margin-bottom:12px;">${selectedChips || '<span class="meta-line">(none selected)</span>'}</div>
+    <div class="legend" style="margin-top:4px;">
+      <span><span class="swatch" style="background:var(--navy)"></span>baseline</span>
+      <span><span class="swatch" style="background:var(--orange)"></span>after closing those neurons</span>
+      <span class="info-dot" onclick="showInfo('joint_logprob')">i</span>
+    </div>
+    <table class="probs">${buildProbsRows(data)}</table>
+  `;
+}
+
+function appendRunCard(container, data, headerLabel) {
+  const card = document.createElement('div');
+  card.className = 'run-card';
+  card.innerHTML = buildRunCardHtml(data, headerLabel);
+  container.insertBefore(card, container.firstChild); // newest run on top
+}
+
+function renderCloseSelectedResult(data) {
+  closeSelectedRunCount += 1;
+  const container = document.getElementById(DEMOS.close_selected.result);
+  if (closeSelectedRunCount === 1) container.innerHTML = ''; // clear the placeholder once
+  const label = `Run #${closeSelectedRunCount} &middot; closed ${data.neurons_used.length} neuron(s) for ${data.predicted_class}`;
+  appendRunCard(container, data, label);
+}
+
+let autoFlipShown = 0; // how many of this sweep's rounds already have a card on screen
+
+function appendAutoFlipCards(partialResults) {
+  const container = document.getElementById(DEMOS.auto_flip.result);
+  if (partialResults.length > autoFlipShown && autoFlipShown === 0) {
+    container.innerHTML = ''; // clear the placeholder right before the first card lands
+  }
+  // each round's card appears the moment that round actually finishes, same
+  // live feel as the process log -- not a batch dump once the whole sweep
+  // is done. appendRunCard puts each newest-on-top, so the story builds up
+  // exactly like watching step 2b run by hand, round after round.
+  for (let i = autoFlipShown; i < partialResults.length; i++) {
+    const k = i + 1;
+    const label = `Round ${k} &middot; closed ${k} neuron(s) for ${partialResults[i].predicted_class}`;
+    appendRunCard(container, partialResults[i], label);
+  }
+  autoFlipShown = partialResults.length;
+}
+
+function finalizeAutoFlip(data) {
+  if (!data.runs.length) {
+    document.getElementById(DEMOS.auto_flip.result).innerHTML =
+      '<div class="empty-state">No promoting neurons to sweep for this photo.</div>';
+  }
+  // otherwise every round's card was already appended live as it finished --
+  // nothing left to render now that the job is done.
+}
+
+async function poll(jobId, mode) {
+  const res = await fetch('/status?job_id=' + jobId);
+  const data = await res.json();
+  if (data.log) appendLogLines(mode, data.log);
+  if (mode === 'auto_flip' && data.partial_results) appendAutoFlipCards(data.partial_results);
+
+  if (data.error) {
+    setStatus(mode, 'error', 'error: ' + data.error);
+    setButtonsDisabled(false);
+    clearInterval(pollTimer);
+    return;
+  }
+  if (data.done) {
+    setStatus(mode, 'done', 'done');
+    const logEl = document.getElementById(DEMOS[mode].log);
+    const cursor = logEl.querySelector('.cursor');
+    if (cursor) cursor.remove();
+    if (mode === 'find') renderFindResult(data.result);
+    else if (mode === 'check_signs') renderCheckSignsResult(data.result);
+    else if (mode === 'close_selected') renderCloseSelectedResult(data.result);
+    else if (mode === 'auto_flip') finalizeAutoFlip(data.result);
+    setButtonsDisabled(false);
+    clearInterval(pollTimer);
+  }
+}
+
+const ACCUMULATING_MODES = new Set(['close_selected']);
+
+async function run(mode, extra) {
+  const identity = document.getElementById('photo').value;
+  resetLog(mode);
+  if (mode === 'auto_flip') autoFlipShown = 0;
+  setButtonsDisabled(true);
+  setStatus(mode, 'running', 'running on the model...');
+  if (!ACCUMULATING_MODES.has(mode)) {
+    // accumulating modes keep a card per run below -- don't wipe earlier runs while this one computes
+    document.getElementById(DEMOS[mode].result).innerHTML = '<div class="empty-state">Computing…</div>';
+  }
+
+  const res = await fetch('/start', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(Object.assign({identity, mode}, extra || {})),
+  });
+  const data = await res.json();
+  if (data.error) {
+    setStatus(mode, 'error', data.error);
+    setButtonsDisabled(false);
+    return;
+  }
+  pollTimer = setInterval(() => poll(data.job_id, mode), 600);
+}
+
+document.getElementById('runFind').onclick = () => run('find');
+document.getElementById('runCheckSigns').onclick = () =>
+  run('check_signs', {describe_prompt: document.getElementById('describePrompt').value});
+document.getElementById('runCloseSelected').onclick = () =>
+  run('close_selected', {
+    selected: Array.from(demo2Selected),
+    describe_prompt: document.getElementById('describePrompt').value,
+  });
+document.getElementById('runAutoFlip').onclick = () =>
+  run('auto_flip', {describe_prompt: document.getElementById('describePrompt').value});
+loadPhotos();
+loadConfig();
+</script>
+</body>
+</html>

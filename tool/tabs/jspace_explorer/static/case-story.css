@@ -1,0 +1,236 @@
+#stage .case-story {
+  --case-amber: #ffc188;
+  --case-light: #c9dbe4;
+  --case-paper: #f6f3ea;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0,1.15fr) minmax(0,.92fr);
+  align-items: center;
+  gap: clamp(25px,4.4vw,94px);
+  min-height: 100%;
+  padding: clamp(20px,4.5vh,60px) clamp(24px,4.9vw,100px);
+  background: linear-gradient(112deg,#102d42,#0c2032 69%,#101f2c);
+  color: #f2f4ed;
+  font-family: "Capstone Barlow",sans-serif;
+}
+.case-story .case-photo { margin: 0; width: 100%; }
+.case-mount {
+  position: relative; isolation: isolate;
+  transform-origin: top left;
+  width: min(100%,calc(73vh * var(--case-ratio)));
+  aspect-ratio: var(--case-ratio);
+  margin-inline: auto;
+  background: #101b23;
+  box-shadow: 0 16px 40px #04101d42;
+}
+.case-mount img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#stage .case-photo figcaption {
+  width: min(100%,calc(73vh * var(--case-ratio)));
+  margin: .75em auto 0;
+  color: #bad0df;
+  font: 500 clamp(.75rem,1.1vw,1.2rem)/1.35 "Capstone Barlow",sans-serif;
+  letter-spacing: .03em;
+}
+.case-boxes { position: absolute; inset: 0; pointer-events: none; }
+.case-box {
+  box-sizing: border-box; position: absolute;
+  border: clamp(2px,.15vw,3px) solid #bcf2eb;
+  opacity: 0;
+  color: #122d39;
+}
+.case-box > span {
+  position: absolute; bottom: 100%; left: -2px;
+  padding: .09em .38em .14em; white-space: nowrap;
+  background: #bcf2eb;
+  font: 700 clamp(.7rem,.98vw,1.12rem)/1.1 "Capstone Barlow",sans-serif;
+}
+.case-box[data-label="lamp broken"] { border-color: var(--case-amber); }
+.case-box[data-label="lamp broken"] > span { background: var(--case-amber); }
+.case-box[data-label="scratch"] > span { bottom: auto; top: 100%; left: auto; right: -2px; }
+.case-story[data-case-view="reference"] .case-box,
+.case-story[data-case-view="output"][data-lamp-found="true"] .case-box[data-label="lamp broken"],
+.case-story[data-case-view="close"][data-reference-open="true"] .case-box[data-label="lamp broken"] { opacity: 1; }
+#stage .case-kicker, #stage .case-label-title {
+  font: 700 clamp(.74rem,1.02vw,1.15rem)/1.2 "Capstone Barlow",sans-serif;
+  letter-spacing: .135em; text-transform: uppercase;
+}
+#stage .case-kicker { margin: 0 0 .82em; color: var(--case-amber); }
+#stage .case-copy h2 {
+  margin: 0;
+  color: #f4f4ee;
+  font: 700 clamp(2.65rem,4.9vw,6.3rem)/1.01 "Capstone Barlow",sans-serif;
+  letter-spacing: -.045em; text-wrap: balance;
+}
+#stage .case-description, #stage .case-finding {
+  font: 400 clamp(1.08rem,1.65vw,2rem)/1.3 "Capstone Barlow",sans-serif;
+}
+#stage .case-description { margin: .85em 0 0; max-width: 35ch; color: var(--case-light); }
+#stage .case-reference {
+  border-top: 1px solid #617e8b; margin-top: clamp(1rem,2.7vh,2.1rem); padding-top: .8em;
+}
+#stage .case-label-title { margin: 0 0 .47em; color: #aec7d5; }
+.case-story .case-labels {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: .1em .28em;
+  margin: 0; padding: 0; list-style: none;
+  font: 600 clamp(1.22rem,2.3vw,2.7rem)/1.15 "Capstone Barlow",sans-serif;
+  letter-spacing: -.02em;
+}
+.case-labels li { padding: 0; margin: 0; }
+.case-labels li:not(:last-child)::after { content: ','; }
+.case-story[data-case-view="reference"] .case-reference-labels li[data-label="lamp broken"],
+.case-story[data-lamp-found="true"] .case-reference-labels li[data-label="lamp broken"] {
+  color: var(--case-amber);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.case-story .case-document, .case-review-flag {
+  margin-top: clamp(.8rem,2vh,1.7rem);
+  padding: clamp(12px,1.7vw,28px) clamp(14px,1.7vw,30px);
+  background: var(--case-paper);
+  border-left: 4px solid #9db7bd;
+  color: #173345;
+}
+#stage .case-document .case-label-title { color: #47636d; }
+#stage .case-finding {
+  margin: .7em 0 .4em; min-height: 2.6em;
+  color: var(--case-amber); max-width: 35ch;
+}
+.case-vocabulary summary, .case-review-flag button {
+  font: 600 clamp(.9rem,1.15vw,1.38rem)/1.2 "Capstone Barlow",sans-serif; cursor: pointer;
+  text-decoration: underline; text-underline-offset: .22em;
+}
+.case-vocabulary summary { color: #d0e0e8; width: fit-content; }
+.case-vocabulary .cut-lexicon { margin-top: .65em; max-width: none; }
+.case-vocabulary .cut-token-result { margin-top: .55em; }
+.case-vocabulary .cut-tokens { min-height: 0; font-size: clamp(1.3rem,2vw,2.4rem); }
+.case-vocabulary .cut-token-label { font: 400 clamp(.88rem,1.12vw,1.3rem)/1.3 "Capstone Barlow",sans-serif; }
+.case-vocabulary .cut-phrases button { font-size: clamp(.9rem,1.1vw,1.3rem); }
+.case-review-flag { background: #e7d6b7; border-color: #dda666; }
+#stage .case-review-flag .case-label-title { color: #70431f; }
+.case-review-flag strong {
+  font: 700 clamp(1.2rem,1.95vw,2.4rem)/1.12 "Capstone Barlow",sans-serif;
+  letter-spacing: -.015em;
+}
+#stage .case-review-flag > p:not(.case-label-title) {
+  margin: .48em 0; color: #294353;
+  font: 400 clamp(1rem,1.35vw,1.5rem)/1.27 "Capstone Barlow",sans-serif;
+}
+.case-review-flag button { display: block; padding: .25em 0; border: 0; background: none; color: #213f50; }
+.case-story :is(button,summary):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .case-box { transition: opacity .38s ease; }
+  .case-story[data-case-view="reference"] .case-box { transition-delay: calc(var(--box-order) * .07s); }
+  .case-story[data-lamp-found="true"] .case-finding { animation: case-word-arrives .4s ease both; }
+  @keyframes case-word-arrives { from { opacity: 0; } to { opacity: 1; } }
+}
+@media (max-width: 730px) {
+  #stage .case-story {
+    grid-template-columns: minmax(0,1fr); align-content: start;
+    gap: clamp(.65rem,1.8dvh,1rem); padding: clamp(1rem,4.1dvh,2.6rem) clamp(15px,5vw,35px) .95rem;
+  }
+  .case-mount, #stage .case-photo figcaption { width: min(100%,calc(30dvh * var(--case-ratio))); }
+  #stage .case-photo figcaption { margin-top: .3em; }
+  #stage .case-copy h2 { font-size: clamp(1.88rem,7.9vw,3rem); }
+  #stage .case-kicker { margin-bottom: .46em; }
+  #stage .case-description { margin-top: .5em; }
+  #stage .case-reference { margin-top: .66em; padding-top: .44em; }
+  .case-story .case-document, .case-review-flag { margin-top: .58em; padding: .54em .75em; }
+  #stage .case-finding { margin: .45em 0 .24em; min-height: 2.6em; }
+  .case-vocabulary[open] .cut-lexicon { margin: .4em 0; }
+}
+@media (max-height: 570px) and (min-width: 731px) {
+  #stage .case-story { padding-block: .7rem; }
+  #stage .case-copy h2 { font-size: 2.45rem; }
+  #stage .case-finding { min-height: 1.3em; }
+}
+
+/* Keep the actual inspection photo mounted from the task through the answer. */
+#stage .case-story[data-case-view="dataset"] {
+  --visual: min(18vw, 35dvh);
+  grid-template-columns: minmax(0, 29fr) minmax(0, 31fr) minmax(0, 40fr);
+  align-content: center; align-items: start; gap: min(9vh, 6vw) 2.2vw;
+  background: radial-gradient(ellipse at 44% 57%, #114363, transparent 44%), #0d2335;
+}
+[data-case-view="dataset"] .case-copy { display: contents; }
+[data-case-view="dataset"] header { grid-column: 1 / -1; grid-row: 1; }
+[data-case-view="dataset"] .case-photo { grid-row: 2; grid-column: 1; }
+[data-case-view="dataset"] .case-mount {
+  width: min(100%, calc(var(--visual) * var(--case-ratio))); align-self: center;
+}
+[data-case-view="dataset"] .case-mount::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: #35596e; transform: rotate(-4deg); border: 1px solid #7094a7;
+}
+[data-case-view="dataset"] :is(.task-model, .task-options, .case-photo) {
+  display: grid; grid-template-rows: var(--visual) auto; text-align: center;
+}
+#stage [data-case-view="dataset"] :is(h3, figcaption strong) {
+  display: block; margin: min(2.7vw, 5vh) 0 .24em; color: #f4f6f6;
+  font: 700 min(2.65vw, 5.3vh)/1.1 "Capstone Barlow", sans-serif; letter-spacing: -.03em;
+}
+#stage [data-case-view="dataset"] :is(.case-photo figcaption, .task-model p, .task-options p) {
+  margin: 0; width: auto; color: var(--case-light);
+  font: 400 min(1.75vw, 3.6vh)/1.2 "Capstone Barlow", sans-serif; letter-spacing: 0;
+}
+[data-case-view="dataset"] figcaption span {
+  display: block; margin-top: .35em; color: var(--case-amber); font-size: .78em;
+}
+.task-layers { width: 100%; height: 100%; overflow: visible; }
+.task-plane { fill: url(#task-glass); stroke: #70ddef; stroke-width: 1.5; }
+.task-ray, .task-pulse { fill: none; stroke: #96d4e6; stroke-width: 1.8; }
+.task-pulse { stroke: #ffbc75; stroke-width: 4; stroke-linecap: round; stroke-dasharray: .17 .83; stroke-dashoffset: -.72; }
+.task-options ul {
+  display: grid; grid-template-columns: repeat(3, 1fr); align-items: center;
+  gap: min(1.3vw, 3vh) .4vw; list-style: none; padding: 0; margin: 0;
+}
+.task-options li {
+  display: grid; justify-items: center; gap: .38em;
+  font: 500 min(1.53vw, 3.2vh)/1.12 "Capstone Barlow",sans-serif; color: #e8f4fc;
+}
+.task-options svg {
+  width: min(4.75vw, 9.6vh); fill: none; stroke: #95dcf6;
+  stroke-linecap: round; stroke-linejoin: round; stroke-width: 2;
+}
+[data-case-view="dataset"] .task-options [data-label="lamp broken"] { color: var(--case-amber); }
+[data-case-view="dataset"] .task-options [data-label="lamp broken"] svg { stroke: currentColor; }
+[data-case-view="vehicle"] .task-options { margin-top: min(3vw, 5vh); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-case-view="dataset"] header { animation: case-word-arrives .38s .35s both; }
+  .task-plane { animation: case-word-arrives .4s calc(.28s + var(--layer) * .085s) both; }
+  .task-pulse { animation: task-through-model .9s .28s cubic-bezier(.3,.7,.45,1) both; }
+  [data-case-view="dataset"] .task-options :is(li,h3,p) { animation: case-word-arrives .43s .64s both; }
+  @keyframes task-through-model { from { stroke-dashoffset: .17; } }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  #stage .case-story[data-case-view="dataset"] {
+    --visual: min(28vw, 18dvh);
+    grid-template-columns: repeat(2, minmax(0,1fr)); gap: 3.6dvh 3vw;
+  }
+  #stage [data-case-view="dataset"] :is(h3, figcaption strong) { font-size: 5vw; margin: .64em 0 .17em; }
+  #stage [data-case-view="dataset"] :is(.case-photo figcaption, .task-model p, .task-options p) { font-size: 3.75vw; }
+  [data-case-view="dataset"] .task-options {
+    grid-column: 1 / -1; grid-template-rows: auto auto auto;
+  }
+  .task-options ul { row-gap: 1.7dvh; }
+  .task-options li { font-size: 3.92vw; gap: .24em; }
+  .task-options svg { width: 10.5vw; }
+  [data-case-view="vehicle"] .task-options { margin-top: 2dvh; }
+}
+@media (min-width: 731px) and (max-width: 900px) and (orientation: portrait) {
+  #stage .case-story[data-case-view="vehicle"] {
+    grid-template-columns: 1fr; align-content: center; gap: 3dvh;
+  }
+  [data-case-view="vehicle"] .case-mount, #stage [data-case-view="vehicle"] .case-photo figcaption {
+    width: min(100%,calc(36dvh * var(--case-ratio)));
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #stage .case-story[data-case-view="dataset"] { gap: 4dvh 2vw; }
+  #stage .case-story[data-case-view="vehicle"] {
+    grid-template-columns: 1fr 1fr; align-content: center; gap: 3vw;
+  }
+  #stage .case-story:is([data-case-view="dataset"], [data-case-view="vehicle"]) .case-copy h2 {
+    font-size: min(4.6vw, 8.8dvh);
+  }
+  [data-case-view="vehicle"] .task-options { margin-top: 3dvh; }
+}

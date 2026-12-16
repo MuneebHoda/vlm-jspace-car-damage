@@ -1,0 +1,96 @@
+{
+  "actual_bf16_rank_range": [
+    864,
+    1008
+  ],
+  "aggregate_sha256": "7f863e3f6e9895c9ab5887d37addd89cfcf7af60ac123c3acf22fddbbd3b3707",
+  "applied_norm_range": [
+    1889.6894417370424,
+    2041.099120515946
+  ],
+  "archive_bytes": 1025626052,
+  "archive_sha256": "0ffc52e7612687d6ce47fee016892db418feb190095dda7861568d7ba06a5274",
+  "audit": {
+    "edits_reconstructed": 128,
+    "independent_replay_passed": true,
+    "new_model_inference": false,
+    "protected_hook_calls_checked": 2856,
+    "test_data_accessed": false
+  },
+  "bf16_rounding_relative_to_applied_norm_range": [
+    0.0021739629304920877,
+    0.0026627671336815944
+  ],
+  "billing_reconciled": false,
+  "conditions": 6,
+  "config_sha256": "65e0163c9ece2df060b6261c570ac030724d2a2eb12efdea496151d49b09925d",
+  "criteria_membership_verified": false,
+  "cuda": "12.6",
+  "engineering": {
+    "forecast": {
+      "buffered_assessment_seconds": 1312.5,
+      "engineering_cells": 18,
+      "measured_a7_gpu_runtime": false,
+      "preservation_allowance_seconds": 900,
+      "scientific_cells": 192,
+      "seconds_per_cell": 5.0,
+      "setup_allowance_seconds": 600,
+      "total_planning_seconds": 2812.5
+    },
+    "measured_cells": 18,
+    "passed": true,
+    "seconds_per_cell": 5.0
+  },
+  "exposure_amendment_sha256": "706019f01f9ee22bd3b9b8ecd5bf35f6afde87c18baf4850cf015498eda6d125",
+  "final_test_used": false,
+  "global_never_exposed_claim": false,
+  "gpu_name": "NVIDIA H100",
+  "implementation_commit": "102e2b629c1145cab8b44033067566a6975efc9e",
+  "intended_broadcast_rank": 1,
+  "invalid_json": 0,
+  "lease_original_end_central": "2026-10-30T12:30:00-05:00",
+  "lease_start_central": "2026-10-30T11:30:00-05:00",
+  "local_download_sha256_sha512_verified": true,
+  "max_gpu_vm_service_units": 4,
+  "max_norm_relative_error": 3.83745809654678e-07,
+  "max_reserved_hours": 1,
+  "new_model_fitting_seconds": 0,
+  "norm_relative_tolerance": 0.001,
+  "parity_atol": 1e-05,
+  "photographs": 16,
+  "prepared_manifest_sha256": "a5fb84d92e19fc12241a8f0d16921745bc4e59638c15bf428db0f4126b1be3b8",
+  "private_cloud_backup_verified": true,
+  "producer_commit": "54d23c741e27d3f936751c9b95b0a97a0defdd81",
+  "prompts_per_photo": 2,
+  "protocol_sha256": "8ef9d64455e78751f0e909bd1e8e2802bbf1e29bd3b5dfae2b96bb905a37fe39",
+  "published": false,
+  "python": "3.11.18",
+  "resource_approval_sha256": "110058412ae2205d59a8d1b73a2a8db0737b31d83e7737dd69e82331222e991f",
+  "runner_elapsed_seconds": 535.270841514,
+  "scientific_cells_completed": 192,
+  "scientific_cells_planned": 192,
+  "scientific_status": "exploratory_possible_prior_criteria_exposure",
+  "single_full_gpu": true,
+  "status_counts": {
+    "completed": 192
+  },
+  "study": "experiment-a7-donor-independent-v1-h100",
+  "teardown": {
+    "independent_oidc_verified": true,
+    "lease_inactive": true,
+    "local_archive_verified": true,
+    "maximum_gpu_vm_su": 4,
+    "maximum_reserved_hours": 1,
+    "owned_boot_volume_absent": true,
+    "private_cloud_backup_retained": true,
+    "security_group_absent": true,
+    "server_absent": true,
+    "temporary_credential_absent": true,
+    "verified_at_utc": "2026-10-30T16:47:39.165751+00:00"
+  },
+  "teardown_verified_central": "2026-10-30T11:47:39.165751-05:00",
+  "torch": "2.14.0+cu126",
+  "total_vram_bytes": 99981918208,
+  "unused_photo_requirement_waived_for_criteria_exposure": true,
+  "worker_job_elapsed_seconds": 611.64103
+}

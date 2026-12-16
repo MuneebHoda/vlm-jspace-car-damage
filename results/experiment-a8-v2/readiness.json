@@ -1,0 +1,98 @@
+{
+  "GPU_forecast": "pending complete24-photo representative pilot; 200-photo evaluation only if admitted",
+  "as_of_utc": "2026-10-30T17:49:32.425257+00:00",
+  "authorization_source": "Up to 4 H100 hours / 16 SUs total",
+  "budget_authorized": true,
+  "config_sha256": "9912470fb5859a1e089a95dfe60f89049a490588b28c3de89b00db28f0ffb83f",
+  "criteria_membership_verified": false,
+  "gpu_count": 1,
+  "historical_exposure_overlap": {
+    "evaluation": 200,
+    "pilot": 24
+  },
+  "inventory": {
+    "all_geometry_exclusions_before_inference": true,
+    "documented_exclusions": 2072,
+    "evaluation_focal_class_counts": {
+      "dent": 60,
+      "lamp broken": 80,
+      "scratch": 60
+    },
+    "evaluation_photos": 200,
+    "exact_byte_unique_selected_photos": 224,
+    "frozen_test_photos_not_accessed": 374,
+    "mask_precheck": "nominal footprints only for eligibility; actual pinned processor mapping is independently verified at execution",
+    "minimum_conditional_lamp_photos": 25,
+    "minimum_primary_complete_photos": 180,
+    "pilot_photos": 24,
+    "precision_plan": {
+      "binomial_worst_case_ci95_width": {
+        "100": 0.19233693926800877,
+        "200": 0.13727828079221632,
+        "24": 0.371451483608533,
+        "25": 0.36470197095530243,
+        "60": 0.2452995151688846,
+        "8": 0.5695678755722449,
+        "80": 0.21405169827760556
+      },
+      "independent_unit": "original_photo_or_exact_byte_duplicate_group",
+      "interpretation": "planning approximations, not promised power; 200 geometric pairs, only 80 lamp photos; conditional omission N is observed separately",
+      "paired_binary_halfwidth_at_discordance_0_2": {
+        "200": 0.06198064213930023,
+        "25": 0.17530772943598352,
+        "60": 0.11316065276116666,
+        "80": 0.098
+      }
+    },
+    "prior_validation_photos": 810,
+    "remaining_class_counts": {
+      "crack": 248,
+      "dent": 627,
+      "glass shatter": 68,
+      "lamp broken": 88,
+      "scratch": 593,
+      "tire flat": 37
+    },
+    "remaining_photos": 744,
+    "test_split_used": false,
+    "total_cardd_photos": 4000,
+    "train_class_counts": {
+      "crack": 434,
+      "dent": 1242,
+      "glass shatter": 469,
+      "lamp broken": 489,
+      "scratch": 1507,
+      "tire flat": 219
+    },
+    "train_photos": 2816,
+    "valid_nominal_region_counts": {
+      "crack": 248,
+      "dent": 627,
+      "glass shatter": 68,
+      "lamp broken": 88,
+      "scratch": 593,
+      "tire flat": 37
+    }
+  },
+  "max_h100_hours": 4,
+  "max_service_units": 16,
+  "new_model_inference_performed": false,
+  "prepared_manifest_sha256": "799c9c159fafe9d688662da6f083a0a2e3c60687784735512f10a36199f95b83",
+  "retrospective": {
+    "aggregate_sha256": "037d953a59bdeebb90398f4b95a8333a94b8d476099b00f5ec963aa1c5da85b5",
+    "analysis_source_sha256": "4de568614a04e45ef46a70382ed6c7c9073cc79f20b5f7d32ed5f350db510a9d",
+    "new_fit": false,
+    "new_model_inference": false,
+    "solver_source_sha256": "5bde602b6c395b35bf655c6616f4c3c9222b46a3e2f007cf8ee507fe0b133e23"
+  },
+  "state": "CPU implementation and retrospective complete; GPU not yet reserved",
+  "test_used": false,
+  "tests": {
+    "CPU_suite": "504 passed",
+    "changed_Python_lint_and_format": "passed",
+    "mypy": "72 source files passed",
+    "new_A8_tests": "14 passed",
+    "repository_lint_format": "pre-existing deliverables/progress-report/figures/make_results_figure.py failures; preserved unchanged",
+    "tracked_file_policy": "562 files passed including staged A8"
+  }
+}

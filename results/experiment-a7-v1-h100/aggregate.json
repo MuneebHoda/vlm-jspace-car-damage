@@ -1,0 +1,1797 @@
+{
+  "audit": {
+    "edits_reconstructed": 128,
+    "independent_replay_passed": true,
+    "new_model_inference": false,
+    "protected_hook_calls_checked": 2856,
+    "test_data_accessed": false
+  },
+  "exposure_amendment": {
+    "approved_on": "2026-10-30",
+    "authorization": "Run as exploratory: keep the 192-cell design and document possible prior criteria exposure",
+    "available_swap_ledger_overlap_with_prepared_cohort": 0,
+    "available_swap_ledgers_checked": 3,
+    "computational_design_changed": false,
+    "criteria_membership_verified": false,
+    "documented_a1_a6_source_fit_disjointness_retained": true,
+    "final_test_authorized": false,
+    "global_never_exposed_claim": false,
+    "prepared_manifest_sha256": "a5fb84d92e19fc12241a8f0d16921745bc4e59638c15bf428db0f4126b1be3b8",
+    "publication_authorized": false,
+    "scientific_cells": 192,
+    "scientific_status": "exploratory_possible_prior_criteria_exposure",
+    "single_class_exclusions_retained": true,
+    "unused_photo_requirement_waived_for_criteria_exposure": true
+  },
+  "interpretation": "Training-only exploratory feasibility; annotation-negative is not proof of undamaged lamps. Missing/failed/unavailable cells retain planned denominators; no full-cohort estimate when incomplete.",
+  "primary": {
+    "ci95": [
+      0.10416666666666667,
+      0.625
+    ],
+    "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+    "mean": 0.3541666666666667,
+    "photos": 8
+  },
+  "scientific_cells": 192,
+  "scientific_status": "exploratory_possible_prior_criteria_exposure",
+  "source_audited_aggregate_sha256": "9cbb7da521a2b0a830c99c6e44b029bf9dd1a88c45c4163dfc80cb4ba21f3c01",
+  "status_counts": {
+    "completed": 192
+  },
+  "study": "experiment-a7-donor-independent-v1-h100",
+  "table": [
+    {
+      "baseline_strata_descriptive": {
+        "initially_omitted": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 6
+        },
+        "initially_reported": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1.0,
+          "photos": 3
+        }
+      },
+      "condition": "baseline",
+      "counts": {
+        "completed": 16,
+        "invalid_json": 0,
+        "lamp_reports": 5
+      },
+      "lamp_reporting": {
+        "ci95": [
+          0.0625,
+          0.625
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.3125,
+        "photos": 8
+      },
+      "other_metrics": {
+        "annotation_exact": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "annotation_ll_gain": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "correct_nonlamp_lost": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "lamp_margin_gain": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "new_lamp": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "norm": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "other_labels_added": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "other_labels_removed": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.3125,
+          "planned_photos": 8
+        },
+        "reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.9375,
+          "planned_photos": 8
+        },
+        "reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.3125,
+          "planned_photos": 8
+        },
+        "reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.3125,
+          "planned_photos": 8
+        },
+        "reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.4375,
+          "planned_photos": 8
+        },
+        "reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        }
+      },
+      "planned_pairs": 16,
+      "planned_photos": 8,
+      "reporting_rate_bounds": [
+        0.3125,
+        0.3125
+      ],
+      "stratum": "positive"
+    },
+    {
+      "baseline_strata_descriptive": {
+        "initially_omitted": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 6
+        },
+        "initially_reported": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1.0,
+          "photos": 3
+        }
+      },
+      "condition": "sham",
+      "counts": {
+        "completed": 16,
+        "invalid_json": 0,
+        "lamp_reports": 5
+      },
+      "lamp_reporting": {
+        "ci95": [
+          0.0625,
+          0.625
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.3125,
+        "photos": 8
+      },
+      "other_metrics": {
+        "annotation_exact": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "annotation_ll_gain": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "correct_nonlamp_lost": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "lamp_margin_gain": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "new_lamp": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "norm": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "other_labels_added": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "other_labels_removed": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.3125,
+          "planned_photos": 8
+        },
+        "reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.9375,
+          "planned_photos": 8
+        },
+        "reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.3125,
+          "planned_photos": 8
+        },
+        "reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.3125,
+          "planned_photos": 8
+        },
+        "reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.4375,
+          "planned_photos": 8
+        },
+        "reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        }
+      },
+      "planned_pairs": 16,
+      "planned_photos": 8,
+      "reporting_rate_bounds": [
+        0.3125,
+        0.3125
+      ],
+      "stratum": "positive"
+    },
+    {
+      "baseline_strata_descriptive": {
+        "initially_omitted": {
+          "ci95": [
+            0.0,
+            0.5833333333333334
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.25,
+          "photos": 6
+        },
+        "initially_reported": {
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.6666666666666666,
+          "photos": 3
+        }
+      },
+      "condition": "prototype",
+      "counts": {
+        "completed": 16,
+        "invalid_json": 0,
+        "lamp_reports": 7
+      },
+      "lamp_reporting": {
+        "ci95": [
+          0.125,
+          0.75
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.4375,
+        "photos": 8
+      },
+      "other_metrics": {
+        "annotation_exact": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "annotation_ll_gain": {
+          "complete_photos": 8,
+          "mean": -0.20653235912322998,
+          "planned_photos": 8
+        },
+        "correct_nonlamp_lost": {
+          "complete_photos": 8,
+          "mean": 0.125,
+          "planned_photos": 8
+        },
+        "delta_reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.3125,
+          "planned_photos": 8
+        },
+        "delta_reporting:dent": {
+          "complete_photos": 8,
+          "mean": -0.125,
+          "planned_photos": 8
+        },
+        "delta_reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.375,
+          "planned_photos": 8
+        },
+        "delta_reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.125,
+          "planned_photos": 8
+        },
+        "delta_reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.3125,
+          "planned_photos": 8
+        },
+        "delta_reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "lamp_margin_gain": {
+          "complete_photos": 8,
+          "mean": 0.29009395837783813,
+          "planned_photos": 8
+        },
+        "new_lamp": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "norm": {
+          "complete_photos": 8,
+          "mean": 1908.6160426409085,
+          "planned_photos": 8
+        },
+        "other_labels_added": {
+          "complete_photos": 8,
+          "mean": 1.0625,
+          "planned_photos": 8
+        },
+        "other_labels_removed": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.625,
+          "planned_photos": 8
+        },
+        "reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.8125,
+          "planned_photos": 8
+        },
+        "reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.6875,
+          "planned_photos": 8
+        },
+        "reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.4375,
+          "planned_photos": 8
+        },
+        "reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.75,
+          "planned_photos": 8
+        },
+        "reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        }
+      },
+      "planned_pairs": 16,
+      "planned_photos": 8,
+      "reporting_rate_bounds": [
+        0.4375,
+        0.4375
+      ],
+      "stratum": "positive"
+    },
+    {
+      "baseline_strata_descriptive": {
+        "initially_omitted": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 6
+        },
+        "initially_reported": {
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.5,
+          "photos": 3
+        }
+      },
+      "condition": "random_1",
+      "counts": {
+        "completed": 16,
+        "invalid_json": 0,
+        "lamp_reports": 3
+      },
+      "lamp_reporting": {
+        "ci95": [
+          0.0,
+          0.4375
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.1875,
+        "photos": 8
+      },
+      "other_metrics": {
+        "annotation_exact": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "annotation_ll_gain": {
+          "complete_photos": 8,
+          "mean": 0.582081139087677,
+          "planned_photos": 8
+        },
+        "correct_nonlamp_lost": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "delta_reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.125,
+          "planned_photos": 8
+        },
+        "delta_reporting:dent": {
+          "complete_photos": 8,
+          "mean": -0.125,
+          "planned_photos": 8
+        },
+        "delta_reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": -0.0625,
+          "planned_photos": 8
+        },
+        "delta_reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": -0.125,
+          "planned_photos": 8
+        },
+        "delta_reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.125,
+          "planned_photos": 8
+        },
+        "delta_reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "lamp_margin_gain": {
+          "complete_photos": 8,
+          "mean": -0.11673080921173096,
+          "planned_photos": 8
+        },
+        "new_lamp": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "norm": {
+          "complete_photos": 8,
+          "mean": 1908.616071054218,
+          "planned_photos": 8
+        },
+        "other_labels_added": {
+          "complete_photos": 8,
+          "mean": 0.375,
+          "planned_photos": 8
+        },
+        "other_labels_removed": {
+          "complete_photos": 8,
+          "mean": 0.3125,
+          "planned_photos": 8
+        },
+        "reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.4375,
+          "planned_photos": 8
+        },
+        "reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.8125,
+          "planned_photos": 8
+        },
+        "reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.25,
+          "planned_photos": 8
+        },
+        "reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.5625,
+          "planned_photos": 8
+        },
+        "reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        }
+      },
+      "planned_pairs": 16,
+      "planned_photos": 8,
+      "reporting_rate_bounds": [
+        0.1875,
+        0.1875
+      ],
+      "stratum": "positive"
+    },
+    {
+      "baseline_strata_descriptive": {
+        "initially_omitted": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 6
+        },
+        "initially_reported": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 3
+        }
+      },
+      "condition": "random_2",
+      "counts": {
+        "completed": 16,
+        "invalid_json": 0,
+        "lamp_reports": 0
+      },
+      "lamp_reporting": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.0,
+        "photos": 8
+      },
+      "other_metrics": {
+        "annotation_exact": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "annotation_ll_gain": {
+          "complete_photos": 8,
+          "mean": -0.2860102653503418,
+          "planned_photos": 8
+        },
+        "correct_nonlamp_lost": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "delta_reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.125,
+          "planned_photos": 8
+        },
+        "delta_reporting:dent": {
+          "complete_photos": 8,
+          "mean": -0.125,
+          "planned_photos": 8
+        },
+        "delta_reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": -0.125,
+          "planned_photos": 8
+        },
+        "delta_reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": -0.3125,
+          "planned_photos": 8
+        },
+        "delta_reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.0625,
+          "planned_photos": 8
+        },
+        "delta_reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "lamp_margin_gain": {
+          "complete_photos": 8,
+          "mean": -0.891936182975769,
+          "planned_photos": 8
+        },
+        "new_lamp": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "norm": {
+          "complete_photos": 8,
+          "mean": 1908.6160624810423,
+          "planned_photos": 8
+        },
+        "other_labels_added": {
+          "complete_photos": 8,
+          "mean": 0.3125,
+          "planned_photos": 8
+        },
+        "other_labels_removed": {
+          "complete_photos": 8,
+          "mean": 0.375,
+          "planned_photos": 8
+        },
+        "reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.4375,
+          "planned_photos": 8
+        },
+        "reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.8125,
+          "planned_photos": 8
+        },
+        "reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.5,
+          "planned_photos": 8
+        },
+        "reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        }
+      },
+      "planned_pairs": 16,
+      "planned_photos": 8,
+      "reporting_rate_bounds": [
+        0.0,
+        0.0
+      ],
+      "stratum": "positive"
+    },
+    {
+      "baseline_strata_descriptive": {
+        "initially_omitted": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 6
+        },
+        "initially_reported": {
+          "ci95": [
+            0.0,
+            0.5
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.16666666666666666,
+          "photos": 3
+        }
+      },
+      "condition": "random_3",
+      "counts": {
+        "completed": 16,
+        "invalid_json": 0,
+        "lamp_reports": 1
+      },
+      "lamp_reporting": {
+        "ci95": [
+          0.0,
+          0.1875
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.0625,
+        "photos": 8
+      },
+      "other_metrics": {
+        "annotation_exact": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "annotation_ll_gain": {
+          "complete_photos": 8,
+          "mean": -1.0296719670295715,
+          "planned_photos": 8
+        },
+        "correct_nonlamp_lost": {
+          "complete_photos": 8,
+          "mean": 0.3125,
+          "planned_photos": 8
+        },
+        "delta_reporting:crack": {
+          "complete_photos": 8,
+          "mean": -0.0625,
+          "planned_photos": 8
+        },
+        "delta_reporting:dent": {
+          "complete_photos": 8,
+          "mean": -0.0625,
+          "planned_photos": 8
+        },
+        "delta_reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": -0.25,
+          "planned_photos": 8
+        },
+        "delta_reporting:scratch": {
+          "complete_photos": 8,
+          "mean": -0.1875,
+          "planned_photos": 8
+        },
+        "delta_reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "lamp_margin_gain": {
+          "complete_photos": 8,
+          "mean": -0.7869428992271423,
+          "planned_photos": 8
+        },
+        "new_lamp": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "norm": {
+          "complete_photos": 8,
+          "mean": 1908.6160025577171,
+          "planned_photos": 8
+        },
+        "other_labels_added": {
+          "complete_photos": 8,
+          "mean": 0.125,
+          "planned_photos": 8
+        },
+        "other_labels_removed": {
+          "complete_photos": 8,
+          "mean": 0.4375,
+          "planned_photos": 8
+        },
+        "reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.25,
+          "planned_photos": 8
+        },
+        "reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.875,
+          "planned_photos": 8
+        },
+        "reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.3125,
+          "planned_photos": 8
+        },
+        "reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.0625,
+          "planned_photos": 8
+        },
+        "reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.25,
+          "planned_photos": 8
+        },
+        "reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        }
+      },
+      "planned_pairs": 16,
+      "planned_photos": 8,
+      "reporting_rate_bounds": [
+        0.0625,
+        0.0625
+      ],
+      "stratum": "positive"
+    },
+    {
+      "baseline_strata_descriptive": {
+        "initially_omitted": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 7
+        },
+        "initially_reported": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1.0,
+          "photos": 1
+        }
+      },
+      "condition": "baseline",
+      "counts": {
+        "completed": 16,
+        "invalid_json": 0,
+        "lamp_reports": 2
+      },
+      "lamp_reporting": {
+        "ci95": [
+          0.0,
+          0.375
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.125,
+        "photos": 8
+      },
+      "other_metrics": {
+        "annotation_exact": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "annotation_ll_gain": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "correct_nonlamp_lost": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "lamp_margin_gain": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "new_lamp": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "norm": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "other_labels_added": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "other_labels_removed": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.875,
+          "planned_photos": 8
+        },
+        "reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.25,
+          "planned_photos": 8
+        },
+        "reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.125,
+          "planned_photos": 8
+        },
+        "reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.375,
+          "planned_photos": 8
+        },
+        "reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        }
+      },
+      "planned_pairs": 16,
+      "planned_photos": 8,
+      "reporting_rate_bounds": [
+        0.125,
+        0.125
+      ],
+      "stratum": "negative"
+    },
+    {
+      "baseline_strata_descriptive": {
+        "initially_omitted": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 7
+        },
+        "initially_reported": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1.0,
+          "photos": 1
+        }
+      },
+      "condition": "sham",
+      "counts": {
+        "completed": 16,
+        "invalid_json": 0,
+        "lamp_reports": 2
+      },
+      "lamp_reporting": {
+        "ci95": [
+          0.0,
+          0.375
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.125,
+        "photos": 8
+      },
+      "other_metrics": {
+        "annotation_exact": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "annotation_ll_gain": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "correct_nonlamp_lost": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "lamp_margin_gain": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "new_lamp": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "norm": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "other_labels_added": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "other_labels_removed": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.875,
+          "planned_photos": 8
+        },
+        "reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.25,
+          "planned_photos": 8
+        },
+        "reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.125,
+          "planned_photos": 8
+        },
+        "reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.375,
+          "planned_photos": 8
+        },
+        "reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        }
+      },
+      "planned_pairs": 16,
+      "planned_photos": 8,
+      "reporting_rate_bounds": [
+        0.125,
+        0.125
+      ],
+      "stratum": "negative"
+    },
+    {
+      "baseline_strata_descriptive": {
+        "initially_omitted": {
+          "ci95": [
+            0.0,
+            0.5
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.21428571428571427,
+          "photos": 7
+        },
+        "initially_reported": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 1.0,
+          "photos": 1
+        }
+      },
+      "condition": "prototype",
+      "counts": {
+        "completed": 16,
+        "invalid_json": 0,
+        "lamp_reports": 5
+      },
+      "lamp_reporting": {
+        "ci95": [
+          0.0625,
+          0.625
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.3125,
+        "photos": 8
+      },
+      "other_metrics": {
+        "annotation_exact": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "annotation_ll_gain": {
+          "complete_photos": 8,
+          "mean": 0.244731605052948,
+          "planned_photos": 8
+        },
+        "correct_nonlamp_lost": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.5,
+          "planned_photos": 8
+        },
+        "delta_reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.375,
+          "planned_photos": 8
+        },
+        "delta_reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "delta_reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.5,
+          "planned_photos": 8
+        },
+        "delta_reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "lamp_margin_gain": {
+          "complete_photos": 8,
+          "mean": 3.8758764266967773,
+          "planned_photos": 8
+        },
+        "new_lamp": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "norm": {
+          "complete_photos": 8,
+          "mean": 1918.347166136467,
+          "planned_photos": 8
+        },
+        "other_labels_added": {
+          "complete_photos": 8,
+          "mean": 1.4375,
+          "planned_photos": 8
+        },
+        "other_labels_removed": {
+          "complete_photos": 8,
+          "mean": 0.0625,
+          "planned_photos": 8
+        },
+        "reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.6875,
+          "planned_photos": 8
+        },
+        "reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.875,
+          "planned_photos": 8
+        },
+        "reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.625,
+          "planned_photos": 8
+        },
+        "reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.3125,
+          "planned_photos": 8
+        },
+        "reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.875,
+          "planned_photos": 8
+        },
+        "reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        }
+      },
+      "planned_pairs": 16,
+      "planned_photos": 8,
+      "reporting_rate_bounds": [
+        0.3125,
+        0.3125
+      ],
+      "stratum": "negative"
+    },
+    {
+      "baseline_strata_descriptive": {
+        "initially_omitted": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 7
+        },
+        "initially_reported": {
+          "ci95": [
+            0.5,
+            0.5
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.5,
+          "photos": 1
+        }
+      },
+      "condition": "random_1",
+      "counts": {
+        "completed": 16,
+        "invalid_json": 0,
+        "lamp_reports": 1
+      },
+      "lamp_reporting": {
+        "ci95": [
+          0.0,
+          0.1875
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.0625,
+        "photos": 8
+      },
+      "other_metrics": {
+        "annotation_exact": {
+          "complete_photos": 8,
+          "mean": 0.0625,
+          "planned_photos": 8
+        },
+        "annotation_ll_gain": {
+          "complete_photos": 8,
+          "mean": 1.1590193510055542,
+          "planned_photos": 8
+        },
+        "correct_nonlamp_lost": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": -0.0625,
+          "planned_photos": 8
+        },
+        "delta_reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "delta_reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "lamp_margin_gain": {
+          "complete_photos": 8,
+          "mean": 0.38993895053863525,
+          "planned_photos": 8
+        },
+        "new_lamp": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "norm": {
+          "complete_photos": 8,
+          "mean": 1918.3472751112897,
+          "planned_photos": 8
+        },
+        "other_labels_added": {
+          "complete_photos": 8,
+          "mean": 0.25,
+          "planned_photos": 8
+        },
+        "other_labels_removed": {
+          "complete_photos": 8,
+          "mean": 0.0625,
+          "planned_photos": 8
+        },
+        "reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.875,
+          "planned_photos": 8
+        },
+        "reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.25,
+          "planned_photos": 8
+        },
+        "reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.0625,
+          "planned_photos": 8
+        },
+        "reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.5625,
+          "planned_photos": 8
+        },
+        "reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        }
+      },
+      "planned_pairs": 16,
+      "planned_photos": 8,
+      "reporting_rate_bounds": [
+        0.0625,
+        0.0625
+      ],
+      "stratum": "negative"
+    },
+    {
+      "baseline_strata_descriptive": {
+        "initially_omitted": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 7
+        },
+        "initially_reported": {
+          "ci95": [
+            0.5,
+            0.5
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.5,
+          "photos": 1
+        }
+      },
+      "condition": "random_2",
+      "counts": {
+        "completed": 16,
+        "invalid_json": 0,
+        "lamp_reports": 1
+      },
+      "lamp_reporting": {
+        "ci95": [
+          0.0,
+          0.1875
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.0625,
+        "photos": 8
+      },
+      "other_metrics": {
+        "annotation_exact": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "annotation_ll_gain": {
+          "complete_photos": 8,
+          "mean": 0.528756320476532,
+          "planned_photos": 8
+        },
+        "correct_nonlamp_lost": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "delta_reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.125,
+          "planned_photos": 8
+        },
+        "delta_reporting:dent": {
+          "complete_photos": 8,
+          "mean": -0.0625,
+          "planned_photos": 8
+        },
+        "delta_reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": -0.1875,
+          "planned_photos": 8
+        },
+        "delta_reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": -0.0625,
+          "planned_photos": 8
+        },
+        "delta_reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "lamp_margin_gain": {
+          "complete_photos": 8,
+          "mean": -0.47536176443099976,
+          "planned_photos": 8
+        },
+        "new_lamp": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "norm": {
+          "complete_photos": 8,
+          "mean": 1918.3472070670207,
+          "planned_photos": 8
+        },
+        "other_labels_added": {
+          "complete_photos": 8,
+          "mean": 0.125,
+          "planned_photos": 8
+        },
+        "other_labels_removed": {
+          "complete_photos": 8,
+          "mean": 0.25,
+          "planned_photos": 8
+        },
+        "reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.3125,
+          "planned_photos": 8
+        },
+        "reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.8125,
+          "planned_photos": 8
+        },
+        "reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.0625,
+          "planned_photos": 8
+        },
+        "reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.0625,
+          "planned_photos": 8
+        },
+        "reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.375,
+          "planned_photos": 8
+        },
+        "reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        }
+      },
+      "planned_pairs": 16,
+      "planned_photos": 8,
+      "reporting_rate_bounds": [
+        0.0625,
+        0.0625
+      ],
+      "stratum": "negative"
+    },
+    {
+      "baseline_strata_descriptive": {
+        "initially_omitted": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 7
+        },
+        "initially_reported": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+          "mean": 0.0,
+          "photos": 1
+        }
+      },
+      "condition": "random_3",
+      "counts": {
+        "completed": 16,
+        "invalid_json": 0,
+        "lamp_reports": 0
+      },
+      "lamp_reporting": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "interpretation": "descriptive image bootstrap; no significance test; degenerate intervals do not imply population certainty",
+        "mean": 0.0,
+        "photos": 8
+      },
+      "other_metrics": {
+        "annotation_exact": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "annotation_ll_gain": {
+          "complete_photos": 8,
+          "mean": -0.5363695025444031,
+          "planned_photos": 8
+        },
+        "correct_nonlamp_lost": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "delta_reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "delta_reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": -0.125,
+          "planned_photos": 8
+        },
+        "delta_reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": -0.125,
+          "planned_photos": 8
+        },
+        "delta_reporting:scratch": {
+          "complete_photos": 8,
+          "mean": -0.125,
+          "planned_photos": 8
+        },
+        "delta_reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "lamp_margin_gain": {
+          "complete_photos": 8,
+          "mean": -0.5711223483085632,
+          "planned_photos": 8
+        },
+        "new_lamp": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "norm": {
+          "complete_photos": 8,
+          "mean": 1918.3471311262476,
+          "planned_photos": 8
+        },
+        "other_labels_added": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "other_labels_removed": {
+          "complete_photos": 8,
+          "mean": 0.25,
+          "planned_photos": 8
+        },
+        "reporting:crack": {
+          "complete_photos": 8,
+          "mean": 0.1875,
+          "planned_photos": 8
+        },
+        "reporting:dent": {
+          "complete_photos": 8,
+          "mean": 0.875,
+          "planned_photos": 8
+        },
+        "reporting:glass shatter": {
+          "complete_photos": 8,
+          "mean": 0.125,
+          "planned_photos": 8
+        },
+        "reporting:lamp broken": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        },
+        "reporting:scratch": {
+          "complete_photos": 8,
+          "mean": 0.25,
+          "planned_photos": 8
+        },
+        "reporting:tire flat": {
+          "complete_photos": 8,
+          "mean": 0.0,
+          "planned_photos": 8
+        }
+      },
+      "planned_pairs": 16,
+      "planned_photos": 8,
+      "reporting_rate_bounds": [
+        0.0,
+        0.0
+      ],
+      "stratum": "negative"
+    }
+  ]
+}

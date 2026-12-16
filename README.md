@@ -103,6 +103,44 @@ reproduced **8/10**, and native copying **9/10**. All 290 slots completed. The f
 cohort has known parent outcomes, so this is not new blind confirmation. The H100
 and owned resources are released; original A6 results and its cap remain unchanged.
 
+[Experiment A8](results/experiment-a8-v2/README.md) completed a 24-photo pilot and
+all 200 exploratory evaluation photos (80 lamp, 60 dent, 60 scratch). J-OLS25
+reduces unscaled reconstruction error from **0.967701 to 0.961385**, versus
+**0.708687 for SVD25**. J-OMP25 and J-OLS25 each restore **14/53** eligible prompt
+cases, versus **33/53** for SVD25 and **41/53** for native copying; these cases come
+from only 42 photos. Lamp conditional coverage is below the planned minimum and
+dent has no eligible omissions. Other labels and unannotated-label reports are
+explicit; all six categories are tracked, but only three have dedicated causal
+cohorts. The [next plan](docs/experiment-a8-next-plan.md) addresses representation
+coverage, reusable selective edits, independent data and the remaining categories.
+
+[Experiment A9](results/experiment-a9-position-coverage/README.md) completed its
+24-photo pilot, all 200 geometry photos and the 60-photo behavioral subset on
+Chameleon. The predeclared coverage criterion was **not met**: image→prediction
+retained **5.91%** of activation-change energy, versus
+**7.67%** for balanced pooled→pooled and the 20% requirement.
+Its relative reconstruction error was higher; the pooled-minus-image/prediction
+mean was **-0.009156**, with 95% photo-bootstrap interval
+**[-0.009768, -0.008586]**. Behavioral recovery had only
+nine eligible prompt pairs from eight photos; dent recovery was not estimable.
+Independent remote replay passed. Both complete private archives remain on
+Chameleon; compute, working volumes and temporary access were released after
+verification. Only the approved small reports/figures reached the Mac. Results
+remain exploratory, with human scientific review pending.
+
+[Experiment A10](results/experiment-a10-remainder-v1/cpu-analysis-recovery-2026-11-27/report.md)
+compared J-OLS25 with the remaining activation change at the early visual-token
+site on 200 training photos. At matched BF16 magnitude, the paired difference in
+focal reporting was **+1.25 percentage points** for J-OLS25
+(95% photo-bootstrap interval **−1.50 to +4.00**). The report includes conditional
+recovery, collateral labels and the recovery of the original GPU outputs.
+
+[Experiment A11](results/experiment-a11-spatial-selectivity-v1/README.md)
+completed its engineering pilot and saved all **192 evaluation records** on
+Chameleon on November 28. The independent saved-edit audit failed after
+inference. The verified inference archive remains on Chameleon and aggregate
+results are pending.
+
 The completed preliminary study measures closed-set behavior, vocabulary
 readouts, whole-image grounding controls and numerical sensitivity. It does not
 establish sparse decomposition or semantic steering. Final primary contrasts,

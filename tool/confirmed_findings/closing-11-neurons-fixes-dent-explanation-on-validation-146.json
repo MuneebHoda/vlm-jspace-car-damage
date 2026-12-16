@@ -1,0 +1,10 @@
+{
+  "slug": "closing-11-neurons-fixes-dent-explanation-on-validation-146",
+  "title": "Closing 11 Neurons Fixes the Dent-vs-Crack Explanation Mismatch",
+  "description": "On photo validation:146, the model's forced-choice answer was already crack, but its free-text explanation said dent. Closing 11 neurons in layer 34 changed the explanation to crack, matching the answer. The label itself stayed crack the whole time.",
+  "evidence_files": [
+    "explorer-validation-146-1796346585394.json"
+  ],
+  "author": "alex_wu",
+  "created_at": "2026-12-04T01:09:45.413328+00:00"
+}

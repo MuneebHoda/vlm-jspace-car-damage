@@ -1,0 +1,131 @@
+{
+  "identity": "validation:149",
+  "damage_class": "crack",
+  "num_layers": 36,
+  "layer": 34,
+  "note": "Real data captured live from this tool's own rank/close-selected endpoints (same model, same math as tab 1), frozen here so this explainer page never needs to load the model or wait on a job queue.",
+  "neurons": [
+    {
+      "id": 9379,
+      "delta": -0.9529184490675107,
+      "role": "inhibitory"
+    },
+    {
+      "id": 7140,
+      "delta": 0.22164595045614988,
+      "role": "supportive"
+    },
+    {
+      "id": 439,
+      "delta": 0.16480923449853435,
+      "role": "supportive"
+    },
+    {
+      "id": 9470,
+      "delta": 0.16194559552241117,
+      "role": "supportive"
+    },
+    {
+      "id": 260,
+      "delta": 0.1564901156234555,
+      "role": "supportive"
+    },
+    {
+      "id": 6366,
+      "delta": 0.14576748019317165,
+      "role": "supportive"
+    },
+    {
+      "id": 6864,
+      "delta": -0.11354586554807611,
+      "role": "inhibitory"
+    },
+    {
+      "id": 9563,
+      "delta": -0.11324155196780339,
+      "role": "inhibitory"
+    },
+    {
+      "id": 2098,
+      "delta": 0.09701275802217424,
+      "role": "supportive"
+    },
+    {
+      "id": 2770,
+      "delta": -0.09689424623502418,
+      "role": "inhibitory"
+    },
+    {
+      "id": 2580,
+      "delta": 0.09296738990815356,
+      "role": "supportive"
+    },
+    {
+      "id": 7338,
+      "delta": -0.09261822717962787,
+      "role": "inhibitory"
+    },
+    {
+      "id": 9959,
+      "delta": -0.09045335242990404,
+      "role": "inhibitory"
+    },
+    {
+      "id": 5749,
+      "delta": -0.08180198061745614,
+      "role": "inhibitory"
+    },
+    {
+      "id": 4541,
+      "delta": 0.0645039162482135,
+      "role": "supportive"
+    },
+    {
+      "id": 9024,
+      "delta": -0.06432842399226502,
+      "role": "inhibitory"
+    },
+    {
+      "id": 10758,
+      "delta": 0.04442479900899343,
+      "role": "supportive"
+    },
+    {
+      "id": 8208,
+      "delta": -0.0031493601854890585,
+      "role": "inhibitory"
+    },
+    {
+      "id": 10186,
+      "delta": -0.0026222464512102306,
+      "role": "inhibitory"
+    },
+    {
+      "id": 6377,
+      "delta": 0.0014389755669981241,
+      "role": "supportive"
+    }
+  ],
+  "closed_neuron_ids": [
+    9379
+  ],
+  "baseline_logprobs": {
+    "crack": -1.4545802852371708,
+    "dent": -0.7040494084358215,
+    "scratch": -1.8290493488311768,
+    "glass shatter": -6.517763241415196,
+    "lamp broken": -10.82941954425769,
+    "tire flat": -3.454943514085244
+  },
+  "ablated_logprobs": {
+    "crack": -0.5016618361696601,
+    "dent": -1.3763139247894287,
+    "scratch": -2.5013139247894287,
+    "glass shatter": -7.31502805532682,
+    "lamp broken": -11.751676374638919,
+    "tire flat": -4.252221547401859
+  },
+  "baseline_top_class": "dent",
+  "ablated_top_class": "crack",
+  "flipped": true
+}

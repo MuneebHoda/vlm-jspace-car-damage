@@ -1,0 +1,188 @@
+{
+  "actual_billing_verified": false,
+  "as_of_utc": "2026-11-06T05:49:20.561346+00:00",
+  "authorization": {
+    "gpu_count": 1,
+    "max_h100_hours": 4,
+    "max_service_units": 16,
+    "source": "Up to 4 H100 hours / 16 SUs total"
+  },
+  "branch": "research/experiment-a8-v2-jspace",
+  "budget_extension": {
+    "actual_status": "TERMINATED; no recorded continuation launch",
+    "additional_reservation_end_central": "2026-10-31T05:26:00-05:00",
+    "additional_reservation_start_central": "2026-10-31T01:26:00-05:00",
+    "automatic_cancel_if_initial_run_completes": true,
+    "canceled_before_start": false,
+    "current_job_deadline_unchanged": true,
+    "maximum_total_h100_hours": 8,
+    "maximum_total_service_units": 32,
+    "record": "budget-extension.json",
+    "source": "Add additional 4 hours"
+  },
+  "cleanup": {
+    "actual_billing_verified": false,
+    "backup_canceled_before_start": false,
+    "backup_instance_launch_record_exists": false,
+    "both_reservations_terminated": true,
+    "expected_reserved_gpu_vm_su": 32,
+    "independent_oidc_verified": true,
+    "late_recovery": true,
+    "lease_inactive": true,
+    "local_archive_verified": true,
+    "maximum_reserved_hours": 8,
+    "owned_boot_volume_absent": true,
+    "private_cloud_backup_retained": true,
+    "recorded_rate_su_per_hour": 4,
+    "security_group_absent": true,
+    "server_absent": true,
+    "temporary_credential_absent": true,
+    "verified_at_utc": "2026-11-06T05:31:21.618432+00:00",
+    "volume_absence_evidence": "All remaining project volumes were created before the A8 launch; no unrelated volumes deleted."
+  },
+  "cohort_annotation_class_counts": {
+    "evaluation": {
+      "crack": 64,
+      "dent": 175,
+      "glass shatter": 8,
+      "lamp broken": 80,
+      "scratch": 151,
+      "tire flat": 1
+    },
+    "pilot": {
+      "crack": 4,
+      "dent": 20,
+      "glass shatter": 2,
+      "lamp broken": 8,
+      "scratch": 21,
+      "tire flat": 1
+    }
+  },
+  "cohort_multilabel_counts": {
+    "evaluation": {
+      "2": 131,
+      "3": 59,
+      "4": 10
+    },
+    "pilot": {
+      "2": 17,
+      "3": 6,
+      "4": 1
+    }
+  },
+  "completion_audit_and_cleanup": "verified",
+  "conditional_eligible_photos_by_class": {
+    "dent": 0,
+    "lamp broken": 21,
+    "scratch": 21
+  },
+  "conditional_eligible_prompt_pairs": 53,
+  "expected_service_units_at_recorded_rate": 32,
+  "final_test_accessed": false,
+  "first_photo_checks": "Pilot identity/parity and final-block checks passed; full pilot independent replay passed before evaluation",
+  "hardware": {
+    "bf16": true,
+    "cuda": "12.6",
+    "gpu_count": 1,
+    "gpu_name": "NVIDIA H100",
+    "owned_boot_volume_gib": 200,
+    "python": "3.11.18",
+    "test_data_staged": false,
+    "torch": "2.14.0+cu126",
+    "total_vram_bytes": 99981918208
+  },
+  "historical_exposure": {
+    "criteria_membership_verified": false,
+    "evaluation": 200,
+    "pilot": 24
+  },
+  "human_scientific_cross_review": "pending; exploratory results",
+  "independent_evaluation_audit": {
+    "actual_edits_checked": 3200,
+    "all_other_components": "all signed coefficients/geometry replayed; greedy selection spot-audited",
+    "component_payloads_checked": 3200,
+    "exhaustive_greedy_sequences_checked": 6,
+    "greedy_coverage": "first cohort photo per focal class, first prompt, OMP/OLS K25; all atoms/steps",
+    "independent_replay_passed": true,
+    "limitation": "saved native states/log-likelihoods are not new CPU model forward computations",
+    "missing_cells": 0,
+    "no_model_inference": true,
+    "pairs_checked": 400,
+    "planned_photos": 200,
+    "protected_hook_calls_checked": 52976,
+    "stage": "evaluation",
+    "statuses": {
+      "completed": 4400
+    },
+    "test_data_accessed": false
+  },
+  "independent_unit_scope": "original TRAIN photo IDs; all2816 byte hashes distinct; perceptual/vehicle/scene independence not certified",
+  "measured_large_study_forecast": {
+    "admitted": true,
+    "buffer": 1.25,
+    "class_seconds_per_photo": {
+      "dent": 38.057926785875,
+      "lamp broken": 39.232770372875,
+      "scratch": 38.508452669749985
+    },
+    "evaluation_photos": 200,
+    "evaluation_physical_assessments": 4000,
+    "forecast_evaluation_seconds": 9665.755496459373,
+    "if_rejected": "preserve pilot; request a cost-versus-precision design decision",
+    "preservation_seconds_already_reserved": 1200,
+    "remaining_execution_seconds": 11449.730004
+  },
+  "minimum_conditional_lamp_coverage_met": false,
+  "minimum_primary_coverage_met": true,
+  "monitor": "Guest completed and uploaded the final archive. Local follow-through did not finish; archive recovered and verified later. Unused backup reservation elapsed without a recorded continuation launch.",
+  "new_model_inference_started": true,
+  "pilot_independent_replay_passed": true,
+  "preservation": {
+    "all_attempted_files_preserved": true,
+    "archive_bytes": 16608407958,
+    "archive_sha256": "8da047c9dab10664364994a964e729e7c5a1ab9a76fca7def7e0ed1b4e77e48d",
+    "cloud_private_hidden_active_verified": true,
+    "local_download_and_sha512_verified": true,
+    "preserved_at_utc": "2026-11-06T05:31:15.558051+00:00"
+  },
+  "previous_A7_commit_pushed": "c887e6ff65f62bc8a6c2834261928040926bdcac",
+  "private_ownership_ledger": "~/.local/share/vlm-jspace/experiment-a8-h100-20261030-attempt01",
+  "producer_commit": "4c9a380afa8cb437e4d928044880bfaf854d12de",
+  "reservation": {
+    "boot_volume_gib": 200,
+    "central_window": "October 30, 2026, 12:53\u201316:53 CDT",
+    "end_utc": "2026-10-30T21:53:00+00:00",
+    "extra_reserved_network_resources": false,
+    "kvm_storage_service_units": 0,
+    "rate_source": "https://chameleoncloud.org/learn/frequently-asked-questions/",
+    "rate_su_per_hour": 4,
+    "start_utc": "2026-10-30T17:53:00+00:00"
+  },
+  "reserved_gpu_hours_across_both_leases": 8,
+  "scientific_job_returncode": 0,
+  "scientific_runner_elapsed_seconds": 9154.785578654,
+  "scientific_session_ended_at_central": "2026-10-30T15:31:01.837290-05:00",
+  "scientific_session_ended_at_utc": "2026-10-30T20:31:01.837290+00:00",
+  "server_status": "ABSENT",
+  "stages": {
+    "evaluation_complete": true,
+    "evaluation_complete_photos": 200,
+    "evaluation_complete_prompt_pairs": 400,
+    "evaluation_completed_physical_assessments": 4000,
+    "evaluation_logical_cells": 4400,
+    "evaluation_photographs": 200,
+    "evaluation_physical_assessments": 4000,
+    "evaluation_records_observed": 4400,
+    "large_study_admitted": true,
+    "large_study_decision": "measured representative pilot forecast admitted",
+    "pilot_complete_assessments_planned": 624,
+    "pilot_complete_photos": 24,
+    "pilot_complete_prompt_pairs": 48,
+    "pilot_extra_prefill_forwards": 96,
+    "pilot_extra_prefill_sanity_comparisons": 48,
+    "pilot_photographs": 24,
+    "pilot_records_observed": 624
+  },
+  "state": "Completed 24-photo pilot and 200-photo evaluation; independent artifact audit, preservation and access cleanup verified",
+  "worker_observed_job_end_utc": "2026-10-30T20:42:36.988761+00:00"
+}

@@ -1,0 +1,1373 @@
+{
+  "context_diagnostics": {
+    "contexts": 4,
+    "distinct_fitting_photographs": 3,
+    "pairwise_frobenius_cosine": [
+      [
+        0.999999999999533,
+        0.9957507708082469,
+        0.26253532357732146,
+        0.24567101993693238
+      ],
+      [
+        0.9957507708082469,
+        0.9999999999997092,
+        0.25769298050019535,
+        0.24112614558093923
+      ],
+      [
+        0.26253532357732146,
+        0.25769298050019535,
+        0.9999999999994661,
+        0.38674205261007427
+      ],
+      [
+        0.24567101993693238,
+        0.24112614558093923,
+        0.38674205261007427,
+        0.9999999999993896
+      ]
+    ],
+    "relative_frobenius_distance_to_mean": [
+      0.762938664704189,
+      0.7779231387820694,
+      0.9537882061932655,
+      0.9728547457290083
+    ]
+  },
+  "interpretation": [
+    "Poor reconstruction/low alignment are compatible with failure, not an identified causal explanation.",
+    "Four contexts cover three photographs; context dependence is descriptive, not a transfer intervention.",
+    "Vocabulary labels and signed support are candidate descriptions, not validated concepts.",
+    "Squared edit magnitude is not semantic information; random controls match magnitude by design.",
+    "SVD error decreases from K10 to K25 while recovery decreases; geometry alone is insufficient.",
+    "No gain/site/sign/context sweep was run. New contexts, layers and prompts require separate experiments."
+  ],
+  "jspace_k25_token_distribution": [
+    {
+      "decoded_piece": "如果玩家",
+      "selected_pairs": 6,
+      "selected_photos": 5,
+      "sum_mean_absolute_coefficients": 20.361147739215408,
+      "token_id": 116849
+    },
+    {
+      "decoded_piece": "缭",
+      "selected_pairs": 6,
+      "selected_photos": 5,
+      "sum_mean_absolute_coefficients": 42.73247303966971,
+      "token_id": 119498
+    },
+    {
+      "decoded_piece": "ovenant",
+      "selected_pairs": 4,
+      "selected_photos": 3,
+      "sum_mean_absolute_coefficients": 21.664455848448462,
+      "token_id": 38602
+    },
+    {
+      "decoded_piece": "买卖",
+      "selected_pairs": 4,
+      "selected_photos": 3,
+      "sum_mean_absolute_coefficients": 15.34837355102243,
+      "token_id": 105513
+    },
+    {
+      "decoded_piece": " ‎",
+      "selected_pairs": 4,
+      "selected_photos": 3,
+      "sum_mean_absolute_coefficients": 21.12251170229394,
+      "token_id": 53564
+    },
+    {
+      "decoded_piece": "风尚",
+      "selected_pairs": 4,
+      "selected_photos": 3,
+      "sum_mean_absolute_coefficients": 17.79353093440082,
+      "token_id": 115214
+    },
+    {
+      "decoded_piece": "属于自己",
+      "selected_pairs": 4,
+      "selected_photos": 4,
+      "sum_mean_absolute_coefficients": 18.063543141374193,
+      "token_id": 111528
+    },
+    {
+      "decoded_piece": "吒",
+      "selected_pairs": 4,
+      "selected_photos": 3,
+      "sum_mean_absolute_coefficients": 10.706379012152574,
+      "token_id": 122157
+    },
+    {
+      "decoded_piece": "很多玩家",
+      "selected_pairs": 4,
+      "selected_photos": 3,
+      "sum_mean_absolute_coefficients": 14.707060206298632,
+      "token_id": 108219
+    },
+    {
+      "decoded_piece": "〃",
+      "selected_pairs": 3,
+      "selected_photos": 2,
+      "sum_mean_absolute_coefficients": 15.800812612501963,
+      "token_id": 144802
+    },
+    {
+      "decoded_piece": "刑侦",
+      "selected_pairs": 3,
+      "selected_photos": 3,
+      "sum_mean_absolute_coefficients": 12.905122542926517,
+      "token_id": 114721
+    },
+    {
+      "decoded_piece": "用自己的",
+      "selected_pairs": 3,
+      "selected_photos": 3,
+      "sum_mean_absolute_coefficients": 11.038843396651924,
+      "token_id": 111256
+    },
+    {
+      "decoded_piece": "诰",
+      "selected_pairs": 3,
+      "selected_photos": 2,
+      "sum_mean_absolute_coefficients": 24.50117406026025,
+      "token_id": 120257
+    },
+    {
+      "decoded_piece": "鞑",
+      "selected_pairs": 3,
+      "selected_photos": 2,
+      "sum_mean_absolute_coefficients": 11.987973199738592,
+      "token_id": 121561
+    },
+    {
+      "decoded_piece": "一百多",
+      "selected_pairs": 3,
+      "selected_photos": 2,
+      "sum_mean_absolute_coefficients": 10.929143623939991,
+      "token_id": 118140
+    },
+    {
+      "decoded_piece": "⼊",
+      "selected_pairs": 3,
+      "selected_photos": 2,
+      "sum_mean_absolute_coefficients": 16.963827184726476,
+      "token_id": 147795
+    },
+    {
+      "decoded_piece": "院副院长",
+      "selected_pairs": 3,
+      "selected_photos": 2,
+      "sum_mean_absolute_coefficients": 14.102703642921998,
+      "token_id": 117532
+    },
+    {
+      "decoded_piece": "盦",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 14.794369297090947,
+      "token_id": 123560
+    },
+    {
+      "decoded_piece": "娟",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 12.379172249306635,
+      "token_id": 107655
+    },
+    {
+      "decoded_piece": "Ỏ",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 12.146958440531328,
+      "token_id": 144386
+    },
+    {
+      "decoded_piece": "今天小编",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.46580861434332,
+      "token_id": 108454
+    },
+    {
+      "decoded_piece": "了个",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 20.173707372963438,
+      "token_id": 106352
+    },
+    {
+      "decoded_piece": "提现",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 7.463509250485037,
+      "token_id": 109996
+    },
+    {
+      "decoded_piece": "[C",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 15.402343503400312,
+      "token_id": 43504
+    },
+    {
+      "decoded_piece": "大自然",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 8.99239716993804,
+      "token_id": 108479
+    },
+    {
+      "decoded_piece": "颁",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 10.45179887832884,
+      "token_id": 100967
+    },
+    {
+      "decoded_piece": "��",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 7.838212280993569,
+      "token_id": 89179
+    },
+    {
+      "decoded_piece": "ナン",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 13.589129671491104,
+      "token_id": 138077
+    },
+    {
+      "decoded_piece": "新加",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 9.27642091257105,
+      "token_id": 105393
+    },
+    {
+      "decoded_piece": "男神",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 8.7558728013848,
+      "token_id": 118156
+    },
+    {
+      "decoded_piece": "的时间里",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 15.642560842940954,
+      "token_id": 113468
+    },
+    {
+      "decoded_piece": "少不了",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 10.788100280085441,
+      "token_id": 116404
+    },
+    {
+      "decoded_piece": "�",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 8.556721442854526,
+      "token_id": 125000
+    },
+    {
+      "decoded_piece": "治病",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 12.953308357481033,
+      "token_id": 113725
+    },
+    {
+      "decoded_piece": "就得",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 13.042465032839079,
+      "token_id": 110392
+    },
+    {
+      "decoded_piece": "应该如何",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 13.712279698490224,
+      "token_id": 112741
+    },
+    {
+      "decoded_piece": " bumper",
+      "selected_pairs": 2,
+      "selected_photos": 2,
+      "sum_mean_absolute_coefficients": 12.097925600656783,
+      "token_id": 58885
+    },
+    {
+      "decoded_piece": "馐",
+      "selected_pairs": 2,
+      "selected_photos": 2,
+      "sum_mean_absolute_coefficients": 11.00898121347968,
+      "token_id": 121269
+    },
+    {
+      "decoded_piece": "反响",
+      "selected_pairs": 2,
+      "selected_photos": 2,
+      "sum_mean_absolute_coefficients": 12.8223021047399,
+      "token_id": 113781
+    },
+    {
+      "decoded_piece": " Cũng",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 14.337816605830332,
+      "token_id": 139014
+    },
+    {
+      "decoded_piece": "市政协",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 9.16476015052637,
+      "token_id": 115558
+    },
+    {
+      "decoded_piece": "乱象",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 13.582652628988178,
+      "token_id": 115655
+    },
+    {
+      "decoded_piece": "﻿\n\n",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.692540906555391,
+      "token_id": 97833
+    },
+    {
+      "decoded_piece": "年由",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 8.964876143387219,
+      "token_id": 117967
+    },
+    {
+      "decoded_piece": "矫正",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 12.419768986258141,
+      "token_id": 111850
+    },
+    {
+      "decoded_piece": "至上",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 9.43757960830604,
+      "token_id": 110724
+    },
+    {
+      "decoded_piece": "流淌",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 8.844253461642928,
+      "token_id": 116301
+    },
+    {
+      "decoded_piece": "‹",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 10.568795909007683,
+      "token_id": 144040
+    },
+    {
+      "decoded_piece": ".\\",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.704753397992483,
+      "token_id": 7110
+    },
+    {
+      "decoded_piece": "淋",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 11.569662937207507,
+      "token_id": 101724
+    },
+    {
+      "decoded_piece": "组图",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.120792278322373,
+      "token_id": 114185
+    },
+    {
+      "decoded_piece": "友善",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 11.394776573124046,
+      "token_id": 116174
+    },
+    {
+      "decoded_piece": "一味",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 7.944466056177974,
+      "token_id": 111042
+    },
+    {
+      "decoded_piece": "ulls",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.305686034136523,
+      "token_id": 70423
+    },
+    {
+      "decoded_piece": " semiclass",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 9.564208358536856,
+      "token_id": 94277
+    },
+    {
+      "decoded_piece": ".cf",
+      "selected_pairs": 2,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 10.18789888551248,
+      "token_id": 75619
+    },
+    {
+      "decoded_piece": " Ivanka",
+      "selected_pairs": 2,
+      "selected_photos": 2,
+      "sum_mean_absolute_coefficients": 6.445770052647041,
+      "token_id": 82332
+    },
+    {
+      "decoded_piece": "但仍",
+      "selected_pairs": 2,
+      "selected_photos": 2,
+      "sum_mean_absolute_coefficients": 9.623203481904078,
+      "token_id": 115873
+    },
+    {
+      "decoded_piece": "ӣ",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.714927174057191,
+      "token_id": 146447
+    },
+    {
+      "decoded_piece": "идент",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 7.031247418314678,
+      "token_id": 127941
+    },
+    {
+      "decoded_piece": "Ｄ",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.897512224174061,
+      "token_id": 137620
+    },
+    {
+      "decoded_piece": "不吃",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 7.296611765753593,
+      "token_id": 110668
+    },
+    {
+      "decoded_piece": "剧组",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.625505572726974,
+      "token_id": 116360
+    },
+    {
+      "decoded_piece": "整车",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 8.103957081708215,
+      "token_id": 108347
+    },
+    {
+      "decoded_piece": "houette",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.665845390139261,
+      "token_id": 45625
+    },
+    {
+      "decoded_piece": "溆",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.595816203770134,
+      "token_id": 121051
+    },
+    {
+      "decoded_piece": " swinger",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.741838813423198,
+      "token_id": 23624
+    },
+    {
+      "decoded_piece": " ```",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.732860698888039,
+      "token_id": 54275
+    },
+    {
+      "decoded_piece": "宰",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 7.962463162035572,
+      "token_id": 101829
+    },
+    {
+      "decoded_piece": "打断",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 7.76128473581997,
+      "token_id": 115458
+    },
+    {
+      "decoded_piece": "哀",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.565033402846005,
+      "token_id": 103000
+    },
+    {
+      "decoded_piece": "给别人",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 3.184463786941211,
+      "token_id": 117615
+    },
+    {
+      "decoded_piece": "一角",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.373687293530899,
+      "token_id": 115297
+    },
+    {
+      "decoded_piece": "充分肯定",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.090460652724699,
+      "token_id": 115557
+    },
+    {
+      "decoded_piece": "一个是",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.478862302322986,
+      "token_id": 108075
+    },
+    {
+      "decoded_piece": "dział",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 7.8251417634192375,
+      "token_id": 128706
+    },
+    {
+      "decoded_piece": "售卖",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.468365570694475,
+      "token_id": 114991
+    },
+    {
+      "decoded_piece": ";.",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.4854798606699555,
+      "token_id": 78698
+    },
+    {
+      "decoded_piece": "麻将",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.531731812045774,
+      "token_id": 112492
+    },
+    {
+      "decoded_piece": " вещ",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 3.7908487610081383,
+      "token_id": 136788
+    },
+    {
+      "decoded_piece": "енко",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.904706302743926,
+      "token_id": 134496
+    },
+    {
+      "decoded_piece": "您的孩子",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.3230571565196785,
+      "token_id": 107990
+    },
+    {
+      "decoded_piece": "全镇",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.826024255498617,
+      "token_id": 114970
+    },
+    {
+      "decoded_piece": "致します",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 3.214888639868602,
+      "token_id": 142798
+    },
+    {
+      "decoded_piece": "џ",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 2.5260659261493354,
+      "token_id": 144835
+    },
+    {
+      "decoded_piece": "才干",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.528686151920508,
+      "token_id": 117517
+    },
+    {
+      "decoded_piece": " kvinder",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.7454464649145764,
+      "token_id": 41425
+    },
+    {
+      "decoded_piece": "供图",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 3.5593194162115833,
+      "token_id": 116152
+    },
+    {
+      "decoded_piece": "五六",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.453620934784689,
+      "token_id": 112755
+    },
+    {
+      "decoded_piece": " subTitle",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.681381355713381,
+      "token_id": 91910
+    },
+    {
+      "decoded_piece": "了不少",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 3.2456581489826313,
+      "token_id": 105836
+    },
+    {
+      "decoded_piece": "一个小",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.711012351671226,
+      "token_id": 107861
+    },
+    {
+      "decoded_piece": "+'&",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 2.906946436518988,
+      "token_id": 62929
+    },
+    {
+      "decoded_piece": "需要用到",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 3.570071584815258,
+      "token_id": 118977
+    },
+    {
+      "decoded_piece": "建造",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 8.505746558965251,
+      "token_id": 105543
+    },
+    {
+      "decoded_piece": "(DataType",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 7.060114360287786,
+      "token_id": 63941
+    },
+    {
+      "decoded_piece": "揭牌",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 2.8102618486218125,
+      "token_id": 117950
+    },
+    {
+      "decoded_piece": "细细",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.427049786679615,
+      "token_id": 113276
+    },
+    {
+      "decoded_piece": ".|",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 7.038882930011547,
+      "token_id": 56270
+    },
+    {
+      "decoded_piece": "ョン",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 8.04035957517261,
+      "token_id": 124457
+    },
+    {
+      "decoded_piece": "████",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 8.288175952025668,
+      "token_id": 51678
+    },
+    {
+      "decoded_piece": "躅",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 3.7680615592932236,
+      "token_id": 122060
+    },
+    {
+      "decoded_piece": "平凡",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.190883325188667,
+      "token_id": 107167
+    },
+    {
+      "decoded_piece": "人生的",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.874923599719573,
+      "token_id": 108813
+    },
+    {
+      "decoded_piece": "无疑",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.071333571587219,
+      "token_id": 101632
+    },
+    {
+      "decoded_piece": " tslint",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.731016174072861,
+      "token_id": 48681
+    },
+    {
+      "decoded_piece": "�",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.313243481110408,
+      "token_id": 10081
+    },
+    {
+      "decoded_piece": "集装",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.6361343920330125,
+      "token_id": 108929
+    },
+    {
+      "decoded_piece": "揆",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.213890603691091,
+      "token_id": 120870
+    },
+    {
+      "decoded_piece": "쉘",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.6102766871677385,
+      "token_id": 145174
+    },
+    {
+      "decoded_piece": "椟",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.563109297449391,
+      "token_id": 120886
+    },
+    {
+      "decoded_piece": "原先",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 7.96981348566294,
+      "token_id": 111685
+    },
+    {
+      "decoded_piece": "etime",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 8.121702128795485,
+      "token_id": 4107
+    },
+    {
+      "decoded_piece": "严厉打击",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.264621459275691,
+      "token_id": 116809
+    },
+    {
+      "decoded_piece": ")(__",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.925539942589658,
+      "token_id": 74699
+    },
+    {
+      "decoded_piece": "求职",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.944979375447316,
+      "token_id": 113025
+    },
+    {
+      "decoded_piece": "娱",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.246756161074097,
+      "token_id": 99920
+    },
+    {
+      "decoded_piece": "喈",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.74498165270099,
+      "token_id": 120916
+    },
+    {
+      "decoded_piece": "    \t ",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.897690219683537,
+      "token_id": 80840
+    },
+    {
+      "decoded_piece": "难民",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.5164514740445645,
+      "token_id": 118883
+    },
+    {
+      "decoded_piece": "统领",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.968358043541563,
+      "token_id": 117996
+    },
+    {
+      "decoded_piece": "国情",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.634779826348376,
+      "token_id": 114371
+    },
+    {
+      "decoded_piece": "两个维护",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.114689786600222,
+      "token_id": 118908
+    },
+    {
+      "decoded_piece": "摘编",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 3.5165099948218828,
+      "token_id": 118799
+    },
+    {
+      "decoded_piece": "昨日",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.301196845403026,
+      "token_id": 105188
+    },
+    {
+      "decoded_piece": "陈某",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.672215522035264,
+      "token_id": 116591
+    },
+    {
+      "decoded_piece": ".hits",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 10.992602276038015,
+      "token_id": 97808
+    },
+    {
+      "decoded_piece": "国际在线",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.6687294377026065,
+      "token_id": 116733
+    },
+    {
+      "decoded_piece": " ​",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 3.321014458141531,
+      "token_id": 29748
+    },
+    {
+      "decoded_piece": "冤",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.04947838912222,
+      "token_id": 109744
+    },
+    {
+      "decoded_piece": "缺陷",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 8.350020308736303,
+      "token_id": 106136
+    },
+    {
+      "decoded_piece": "циальн",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.64164901568902,
+      "token_id": 127530
+    },
+    {
+      "decoded_piece": ",\"\n",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.6292239491910365,
+      "token_id": 42252
+    },
+    {
+      "decoded_piece": "患上",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.519849862438945,
+      "token_id": 113281
+    },
+    {
+      "decoded_piece": "鸯",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.907748401175147,
+      "token_id": 119380
+    },
+    {
+      "decoded_piece": "族自治",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.162222225686744,
+      "token_id": 103840
+    },
+    {
+      "decoded_piece": "⾳",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.790800484851557,
+      "token_id": 150172
+    },
+    {
+      "decoded_piece": "赶",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 7.3260564973171425,
+      "token_id": 99970
+    },
+    {
+      "decoded_piece": "惊艳",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.524606311102549,
+      "token_id": 111273
+    },
+    {
+      "decoded_piece": "谢邀",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 3.462968229845368,
+      "token_id": 118855
+    },
+    {
+      "decoded_piece": "举止",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.070607585511971,
+      "token_id": 117546
+    },
+    {
+      "decoded_piece": "党和",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.308304499078668,
+      "token_id": 103743
+    },
+    {
+      "decoded_piece": "一秒",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.947906578209408,
+      "token_id": 114825
+    },
+    {
+      "decoded_piece": "ჭ",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.470196517870775,
+      "token_id": 149547
+    },
+    {
+      "decoded_piece": "保险公司",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.411273776843213,
+      "token_id": 107747
+    },
+    {
+      "decoded_piece": " wed",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.6979675951791355,
+      "token_id": 10840
+    },
+    {
+      "decoded_piece": "丕",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 3.6264627173895607,
+      "token_id": 119559
+    },
+    {
+      "decoded_piece": "⽰",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.2082050434479195,
+      "token_id": 149390
+    },
+    {
+      "decoded_piece": "明知",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 3.7074107638473652,
+      "token_id": 117510
+    },
+    {
+      "decoded_piece": "\tDEBUG",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.17461702037488,
+      "token_id": 52346
+    },
+    {
+      "decoded_piece": "妖",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.662430092685557,
+      "token_id": 102409
+    },
+    {
+      "decoded_piece": "noinspection",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.875181730795618,
+      "token_id": 89267
+    },
+    {
+      "decoded_piece": "璀",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 7.444454148628751,
+      "token_id": 103712
+    },
+    {
+      "decoded_piece": "体彩",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 2.4944047391048234,
+      "token_id": 118037
+    },
+    {
+      "decoded_piece": "白领",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 5.5496947828164265,
+      "token_id": 114338
+    },
+    {
+      "decoded_piece": "omez",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.121720154369888,
+      "token_id": 53594
+    },
+    {
+      "decoded_piece": "徂",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 3.0995819442016996,
+      "token_id": 119916
+    },
+    {
+      "decoded_piece": "不爱",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.634099839956804,
+      "token_id": 111017
+    },
+    {
+      "decoded_piece": "刘某",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 6.501822951203776,
+      "token_id": 115192
+    },
+    {
+      "decoded_piece": "贵宾",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.4562695750551,
+      "token_id": 118833
+    },
+    {
+      "decoded_piece": "主义思想",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 3.634417867338895,
+      "token_id": 108413
+    },
+    {
+      "decoded_piece": "泄露",
+      "selected_pairs": 1,
+      "selected_photos": 1,
+      "sum_mean_absolute_coefficients": 4.629150982187199,
+      "token_id": 112125
+    }
+  ],
+  "new_fitting": false,
+  "new_model_inference": false,
+  "scientific_status": "exploratory_saved_data_analysis",
+  "source_dictionary_manifest_sha256": "e72820f58f0b2b9d933bb7999ca3496a1c117c821d8bf0bc015cf04b66613a38",
+  "source_producer": "80e03972bd57f545c80d81b65965bb0d1d5dc440",
+  "source_protocol_sha256": "795049957c4a97609863a8ed8d5fcdabdd098272410a02e3313d3685f9fa3512",
+  "study": "experiment-a6-diagnostics-v1",
+  "table": [
+    {
+      "absolute_cosine_change_after_bf16": 1.2531709966151494e-05,
+      "absolute_error_change_after_bf16": 6.249064928576242e-06,
+      "applied_rank": 130.0,
+      "cosine": 0.43820065215826876,
+      "error": 0.8982984807794143,
+      "k": 1,
+      "method": "svd",
+      "norm": 305.32329939592654,
+      "pairs": 10,
+      "photos": 8,
+      "recovery": 0.0625,
+      "rounding_relative_to_edit": 0.0038661339010799094,
+      "squared_magnitude_ratio": 0.19287978067939696
+    },
+    {
+      "absolute_cosine_change_after_bf16": 5.752362707694969e-06,
+      "absolute_error_change_after_bf16": 4.344817605028695e-06,
+      "applied_rank": 130.0,
+      "cosine": 0.609055442098292,
+      "error": 0.792495062838716,
+      "k": 5,
+      "method": "svd",
+      "norm": 421.4029981794466,
+      "pairs": 10,
+      "photos": 8,
+      "recovery": 0.75,
+      "rounding_relative_to_edit": 0.002698225212311657,
+      "squared_magnitude_ratio": 0.3716027371426921
+    },
+    {
+      "absolute_cosine_change_after_bf16": 6.53822160862072e-06,
+      "absolute_error_change_after_bf16": 6.234161913615255e-06,
+      "applied_rank": 130.0,
+      "cosine": 0.6846084513052891,
+      "error": 0.7280550600310605,
+      "k": 10,
+      "method": "svd",
+      "norm": 473.6230407092179,
+      "pairs": 10,
+      "photos": 8,
+      "recovery": 0.8125,
+      "rounding_relative_to_edit": 0.002419497234648058,
+      "squared_magnitude_ratio": 0.46937577527489194
+    },
+    {
+      "absolute_cosine_change_after_bf16": 2.7311959901327176e-06,
+      "absolute_error_change_after_bf16": 3.215818886612154e-06,
+      "applied_rank": 130.0,
+      "cosine": 0.7669554151610914,
+      "error": 0.6405365078558473,
+      "k": 25,
+      "method": "svd",
+      "norm": 531.1265296196282,
+      "pairs": 10,
+      "photos": 8,
+      "recovery": 0.6875,
+      "rounding_relative_to_edit": 0.0021884047928677442,
+      "squared_magnitude_ratio": 0.5888644802509202
+    },
+    {
+      "absolute_cosine_change_after_bf16": 0.00011022717891471644,
+      "absolute_error_change_after_bf16": 6.059057207075114e-06,
+      "applied_rank": 130.0,
+      "cosine": 0.055126287834049895,
+      "error": 0.9984750992383511,
+      "k": 1,
+      "method": "jspace",
+      "norm": 37.98932237004593,
+      "pairs": 10,
+      "photos": 8,
+      "recovery": 0.0,
+      "rounding_relative_to_edit": 0.025792200834874445,
+      "squared_magnitude_ratio": 0.0030576918539383397
+    },
+    {
+      "absolute_cosine_change_after_bf16": 4.313125135367579e-05,
+      "absolute_error_change_after_bf16": 5.998334392395832e-06,
+      "applied_rank": 130.0,
+      "cosine": 0.1371985767962334,
+      "error": 0.990536186091497,
+      "k": 5,
+      "method": "jspace",
+      "norm": 94.59540361008938,
+      "pairs": 10,
+      "photos": 8,
+      "recovery": 0.0,
+      "rounding_relative_to_edit": 0.010639586220942581,
+      "squared_magnitude_ratio": 0.018852030362647817
+    },
+    {
+      "absolute_cosine_change_after_bf16": 3.23105080386292e-05,
+      "absolute_error_change_after_bf16": 5.972854317026766e-06,
+      "applied_rank": 130.0,
+      "cosine": 0.1784618643360698,
+      "error": 0.9839232986813942,
+      "k": 10,
+      "method": "jspace",
+      "norm": 122.608142884135,
+      "pairs": 10,
+      "photos": 8,
+      "recovery": 0.0,
+      "rounding_relative_to_edit": 0.00823865422653536,
+      "squared_magnitude_ratio": 0.031889770748272935
+    },
+    {
+      "absolute_cosine_change_after_bf16": 1.2270557365693519e-05,
+      "absolute_error_change_after_bf16": 3.1970405351688935e-06,
+      "applied_rank": 130.0,
+      "cosine": 0.2514329331911044,
+      "error": 0.9678335467190899,
+      "k": 25,
+      "method": "jspace",
+      "norm": 173.22284417537284,
+      "pairs": 10,
+      "photos": 8,
+      "recovery": 0.0,
+      "rounding_relative_to_edit": 0.005904201034946663,
+      "squared_magnitude_ratio": 0.06330008341327609
+    },
+    {
+      "absolute_cosine_change_after_bf16": 0.00013548851652200183,
+      "absolute_error_change_after_bf16": 6.277377158261932e-06,
+      "applied_rank": 130.0,
+      "cosine": 0.04544549818069743,
+      "error": 0.9989588137814857,
+      "k": 1,
+      "method": "ordinary",
+      "norm": 31.27110162542536,
+      "pairs": 10,
+      "photos": 8,
+      "recovery": 0.0,
+      "rounding_relative_to_edit": 0.03044278659577504,
+      "squared_magnitude_ratio": 0.002080723593447996
+    },
+    {
+      "absolute_cosine_change_after_bf16": 3.58328179812014e-05,
+      "absolute_error_change_after_bf16": 3.204010045734784e-06,
+      "applied_rank": 130.0,
+      "cosine": 0.09145054909807651,
+      "error": 0.9957948974958883,
+      "k": 5,
+      "method": "ordinary",
+      "norm": 62.69373170714827,
+      "pairs": 10,
+      "photos": 8,
+      "recovery": 0.0,
+      "rounding_relative_to_edit": 0.015786846259418095,
+      "squared_magnitude_ratio": 0.008397155684119764
+    },
+    {
+      "absolute_cosine_change_after_bf16": 3.739085420855284e-05,
+      "absolute_error_change_after_bf16": 4.592873002084996e-06,
+      "applied_rank": 130.0,
+      "cosine": 0.12366616195391011,
+      "error": 0.9923020568581323,
+      "k": 10,
+      "method": "ordinary",
+      "norm": 84.79318362456426,
+      "pairs": 10,
+      "photos": 8,
+      "recovery": 0.0,
+      "rounding_relative_to_edit": 0.011746710460311503,
+      "squared_magnitude_ratio": 0.015335935517794202
+    },
+    {
+      "absolute_cosine_change_after_bf16": 1.8204157677954858e-05,
+      "absolute_error_change_after_bf16": 3.3872262167333744e-06,
+      "applied_rank": 130.0,
+      "cosine": 0.18312555637968786,
+      "error": 0.9830449921492643,
+      "k": 25,
+      "method": "ordinary",
+      "norm": 125.24456044819223,
+      "pairs": 10,
+      "photos": 8,
+      "recovery": 0.0,
+      "rounding_relative_to_edit": 0.00800526662950831,
+      "squared_magnitude_ratio": 0.033620866875215726
+    }
+  ],
+  "test_data_accessed": false,
+  "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+}

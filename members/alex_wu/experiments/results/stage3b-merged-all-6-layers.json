@@ -1,0 +1,950 @@
+{
+  "10": {
+    "crack": {
+      "crack": {
+        "stable_minus_control": 0.0414,
+        "stable_minus_control_renorm": 0.0098
+      },
+      "dent": {
+        "stable_minus_control": -0.0117,
+        "stable_minus_control_renorm": -0.0434
+      },
+      "glass shatter": {
+        "stable_minus_control": 0.0541,
+        "stable_minus_control_renorm": 0.0225
+      },
+      "lamp broken": {
+        "stable_minus_control": 0.0848,
+        "stable_minus_control_renorm": 0.0532
+      },
+      "scratch": {
+        "stable_minus_control": 0.0508,
+        "stable_minus_control_renorm": 0.0191
+      },
+      "tire flat": {
+        "stable_minus_control": 0.0547,
+        "stable_minus_control_renorm": 0.023
+      }
+    },
+    "dent": {
+      "crack": {
+        "stable_minus_control": -0.0222,
+        "stable_minus_control_renorm": -0.0163
+      },
+      "dent": {
+        "stable_minus_control": 0.0033,
+        "stable_minus_control_renorm": 0.0092
+      },
+      "glass shatter": {
+        "stable_minus_control": 0.0194,
+        "stable_minus_control_renorm": 0.0254
+      },
+      "lamp broken": {
+        "stable_minus_control": 0.0179,
+        "stable_minus_control_renorm": 0.0238
+      },
+      "scratch": {
+        "stable_minus_control": -0.0181,
+        "stable_minus_control_renorm": -0.0121
+      },
+      "tire flat": {
+        "stable_minus_control": -0.0284,
+        "stable_minus_control_renorm": -0.0224
+      }
+    },
+    "glass shatter": {
+      "crack": {
+        "stable_minus_control": 0.033,
+        "stable_minus_control_renorm": 0.0088
+      },
+      "dent": {
+        "stable_minus_control": -0.0394,
+        "stable_minus_control_renorm": -0.0636
+      },
+      "glass shatter": {
+        "stable_minus_control": 0.0887,
+        "stable_minus_control_renorm": 0.0645
+      },
+      "lamp broken": {
+        "stable_minus_control": 0.1238,
+        "stable_minus_control_renorm": 0.0997
+      },
+      "scratch": {
+        "stable_minus_control": 0.0486,
+        "stable_minus_control_renorm": 0.0244
+      },
+      "tire flat": {
+        "stable_minus_control": 0.0763,
+        "stable_minus_control_renorm": 0.0522
+      }
+    },
+    "lamp broken": {
+      "crack": {
+        "stable_minus_control": 0.0091,
+        "stable_minus_control_renorm": -0.0054
+      },
+      "dent": {
+        "stable_minus_control": -0.0086,
+        "stable_minus_control_renorm": -0.0231
+      },
+      "glass shatter": {
+        "stable_minus_control": 0.0534,
+        "stable_minus_control_renorm": 0.0389
+      },
+      "lamp broken": {
+        "stable_minus_control": 0.044,
+        "stable_minus_control_renorm": 0.0294
+      },
+      "scratch": {
+        "stable_minus_control": 0.0247,
+        "stable_minus_control_renorm": 0.0102
+      },
+      "tire flat": {
+        "stable_minus_control": 0.0247,
+        "stable_minus_control_renorm": 0.0102
+      }
+    },
+    "scratch": {
+      "crack": {
+        "stable_minus_control": -0.0044,
+        "stable_minus_control_renorm": 0.0011
+      },
+      "dent": {
+        "stable_minus_control": -0.0002,
+        "stable_minus_control_renorm": 0.0053
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.003,
+        "stable_minus_control_renorm": 0.0024
+      },
+      "lamp broken": {
+        "stable_minus_control": 0.0011,
+        "stable_minus_control_renorm": 0.0065
+      },
+      "scratch": {
+        "stable_minus_control": -0.0148,
+        "stable_minus_control_renorm": -0.0093
+      },
+      "tire flat": {
+        "stable_minus_control": -0.0224,
+        "stable_minus_control_renorm": -0.0169
+      }
+    },
+    "tire flat": {
+      "crack": {
+        "stable_minus_control": 0.0897,
+        "stable_minus_control_renorm": 0.0074
+      },
+      "dent": {
+        "stable_minus_control": 0.0704,
+        "stable_minus_control_renorm": -0.0119
+      },
+      "glass shatter": {
+        "stable_minus_control": 0.1032,
+        "stable_minus_control_renorm": 0.021
+      },
+      "lamp broken": {
+        "stable_minus_control": 0.1149,
+        "stable_minus_control_renorm": 0.0327
+      },
+      "scratch": {
+        "stable_minus_control": 0.0855,
+        "stable_minus_control_renorm": 0.0032
+      },
+      "tire flat": {
+        "stable_minus_control": 0.0836,
+        "stable_minus_control_renorm": 0.0014
+      }
+    }
+  },
+  "16": {
+    "crack": {
+      "crack": {
+        "stable_minus_control": 0.0033,
+        "stable_minus_control_renorm": -0.0117
+      },
+      "dent": {
+        "stable_minus_control": 0.0263,
+        "stable_minus_control_renorm": 0.0112
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.0021,
+        "stable_minus_control_renorm": -0.0172
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.0026,
+        "stable_minus_control_renorm": -0.0177
+      },
+      "scratch": {
+        "stable_minus_control": 0.0096,
+        "stable_minus_control_renorm": -0.0055
+      },
+      "tire flat": {
+        "stable_minus_control": -0.0108,
+        "stable_minus_control_renorm": -0.0259
+      }
+    },
+    "dent": {
+      "crack": {
+        "stable_minus_control": 0.0152,
+        "stable_minus_control_renorm": -0.0278
+      },
+      "dent": {
+        "stable_minus_control": 0.0527,
+        "stable_minus_control_renorm": 0.0097
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.0335,
+        "stable_minus_control_renorm": -0.0765
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.0385,
+        "stable_minus_control_renorm": -0.0816
+      },
+      "scratch": {
+        "stable_minus_control": 0.0413,
+        "stable_minus_control_renorm": -0.0018
+      },
+      "tire flat": {
+        "stable_minus_control": 0.0238,
+        "stable_minus_control_renorm": -0.0193
+      }
+    },
+    "glass shatter": {
+      "crack": {
+        "stable_minus_control": 0.006,
+        "stable_minus_control_renorm": 0.0118
+      },
+      "dent": {
+        "stable_minus_control": -0.0242,
+        "stable_minus_control_renorm": -0.0184
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.0234,
+        "stable_minus_control_renorm": -0.0176
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.0255,
+        "stable_minus_control_renorm": -0.0197
+      },
+      "scratch": {
+        "stable_minus_control": 0.006,
+        "stable_minus_control_renorm": 0.0118
+      },
+      "tire flat": {
+        "stable_minus_control": -0.0064,
+        "stable_minus_control_renorm": -0.0005
+      }
+    },
+    "lamp broken": {
+      "crack": {
+        "stable_minus_control": -0.023,
+        "stable_minus_control_renorm": -0.0376
+      },
+      "dent": {
+        "stable_minus_control": 0.028,
+        "stable_minus_control_renorm": 0.0134
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.0488,
+        "stable_minus_control_renorm": -0.0634
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.0523,
+        "stable_minus_control_renorm": -0.0669
+      },
+      "scratch": {
+        "stable_minus_control": 0.0103,
+        "stable_minus_control_renorm": -0.0043
+      },
+      "tire flat": {
+        "stable_minus_control": -0.0073,
+        "stable_minus_control_renorm": -0.0219
+      }
+    },
+    "scratch": {
+      "crack": {
+        "stable_minus_control": -0.0375,
+        "stable_minus_control_renorm": -0.0777
+      },
+      "dent": {
+        "stable_minus_control": 0.0771,
+        "stable_minus_control_renorm": 0.0369
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.038,
+        "stable_minus_control_renorm": -0.0782
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.0402,
+        "stable_minus_control_renorm": -0.0804
+      },
+      "scratch": {
+        "stable_minus_control": 0.0229,
+        "stable_minus_control_renorm": -0.0173
+      },
+      "tire flat": {
+        "stable_minus_control": -0.0228,
+        "stable_minus_control_renorm": -0.0631
+      }
+    },
+    "tire flat": {
+      "crack": {
+        "stable_minus_control": -0.0456,
+        "stable_minus_control_renorm": -0.064
+      },
+      "dent": {
+        "stable_minus_control": 0.0257,
+        "stable_minus_control_renorm": 0.0073
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.0287,
+        "stable_minus_control_renorm": -0.0471
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.0355,
+        "stable_minus_control_renorm": -0.0539
+      },
+      "scratch": {
+        "stable_minus_control": 0.0148,
+        "stable_minus_control_renorm": -0.0036
+      },
+      "tire flat": {
+        "stable_minus_control": -0.0071,
+        "stable_minus_control_renorm": -0.0256
+      }
+    }
+  },
+  "22": {
+    "crack": {
+      "crack": {
+        "stable_minus_control": -0.1193,
+        "stable_minus_control_renorm": -0.0311
+      },
+      "dent": {
+        "stable_minus_control": -0.1834,
+        "stable_minus_control_renorm": -0.0952
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.1227,
+        "stable_minus_control_renorm": -0.0345
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.1885,
+        "stable_minus_control_renorm": -0.1003
+      },
+      "scratch": {
+        "stable_minus_control": -0.0621,
+        "stable_minus_control_renorm": 0.0262
+      },
+      "tire flat": {
+        "stable_minus_control": -0.1325,
+        "stable_minus_control_renorm": -0.0443
+      }
+    },
+    "dent": {
+      "crack": {
+        "stable_minus_control": -0.0982,
+        "stable_minus_control_renorm": 0.0889
+      },
+      "dent": {
+        "stable_minus_control": -0.304,
+        "stable_minus_control_renorm": -0.1168
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.0219,
+        "stable_minus_control_renorm": 0.1652
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.0574,
+        "stable_minus_control_renorm": 0.1298
+      },
+      "scratch": {
+        "stable_minus_control": -0.1795,
+        "stable_minus_control_renorm": 0.0077
+      },
+      "tire flat": {
+        "stable_minus_control": -0.015,
+        "stable_minus_control_renorm": 0.1722
+      }
+    },
+    "glass shatter": {
+      "crack": {
+        "stable_minus_control": -0.2665,
+        "stable_minus_control_renorm": -0.1633
+      },
+      "dent": {
+        "stable_minus_control": -0.1592,
+        "stable_minus_control_renorm": -0.056
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.1811,
+        "stable_minus_control_renorm": -0.0778
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.301,
+        "stable_minus_control_renorm": -0.1978
+      },
+      "scratch": {
+        "stable_minus_control": -0.0884,
+        "stable_minus_control_renorm": 0.0149
+      },
+      "tire flat": {
+        "stable_minus_control": -0.228,
+        "stable_minus_control_renorm": -0.1248
+      }
+    },
+    "lamp broken": {
+      "crack": {
+        "stable_minus_control": -0.2271,
+        "stable_minus_control_renorm": -0.0798
+      },
+      "dent": {
+        "stable_minus_control": -0.2312,
+        "stable_minus_control_renorm": -0.084
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.1721,
+        "stable_minus_control_renorm": -0.0248
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.2615,
+        "stable_minus_control_renorm": -0.1142
+      },
+      "scratch": {
+        "stable_minus_control": -0.1396,
+        "stable_minus_control_renorm": 0.0077
+      },
+      "tire flat": {
+        "stable_minus_control": -0.2144,
+        "stable_minus_control_renorm": -0.0671
+      }
+    },
+    "scratch": {
+      "crack": {
+        "stable_minus_control": -0.1294,
+        "stable_minus_control_renorm": -0.0006
+      },
+      "dent": {
+        "stable_minus_control": -0.2138,
+        "stable_minus_control_renorm": -0.085
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.1023,
+        "stable_minus_control_renorm": 0.0264
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.1427,
+        "stable_minus_control_renorm": -0.014
+      },
+      "scratch": {
+        "stable_minus_control": -0.1179,
+        "stable_minus_control_renorm": 0.0108
+      },
+      "tire flat": {
+        "stable_minus_control": -0.0394,
+        "stable_minus_control_renorm": 0.0894
+      }
+    },
+    "tire flat": {
+      "crack": {
+        "stable_minus_control": -0.2396,
+        "stable_minus_control_renorm": -0.1349
+      },
+      "dent": {
+        "stable_minus_control": -0.1344,
+        "stable_minus_control_renorm": -0.0297
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.1753,
+        "stable_minus_control_renorm": -0.0706
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.2568,
+        "stable_minus_control_renorm": -0.1521
+      },
+      "scratch": {
+        "stable_minus_control": -0.1115,
+        "stable_minus_control_renorm": -0.0068
+      },
+      "tire flat": {
+        "stable_minus_control": -0.2391,
+        "stable_minus_control_renorm": -0.1344
+      }
+    }
+  },
+  "28": {
+    "crack": {
+      "crack": {
+        "stable_minus_control": -0.006649303436279297,
+        "stable_minus_control_renorm": -0.12388557593027752
+      },
+      "dent": {
+        "stable_minus_control": 0.13345503012339274,
+        "stable_minus_control_renorm": 0.016218575897316137
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.01420130729675293,
+        "stable_minus_control_renorm": -0.13143770694732665
+      },
+      "lamp broken": {
+        "stable_minus_control": 0.06314256985982258,
+        "stable_minus_control_renorm": -0.054093972841898603
+      },
+      "scratch": {
+        "stable_minus_control": 0.12668413321177163,
+        "stable_minus_control_renorm": 0.009447754453867674
+      },
+      "tire flat": {
+        "stable_minus_control": 0.14113739331563313,
+        "stable_minus_control_renorm": 0.02390085856119792
+      }
+    },
+    "dent": {
+      "crack": {
+        "stable_minus_control": -0.02590788205464681,
+        "stable_minus_control_renorm": -0.16266618172327676
+      },
+      "dent": {
+        "stable_minus_control": 0.1574254035949707,
+        "stable_minus_control_renorm": 0.020667182033260664
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.011845429738362629,
+        "stable_minus_control_renorm": -0.1486035724480947
+      },
+      "lamp broken": {
+        "stable_minus_control": 0.0716180165608724,
+        "stable_minus_control_renorm": -0.06514004071553547
+      },
+      "scratch": {
+        "stable_minus_control": 0.11471710999806722,
+        "stable_minus_control_renorm": -0.02204115136216084
+      },
+      "tire flat": {
+        "stable_minus_control": 0.023636245727539064,
+        "stable_minus_control_renorm": -0.11312172412872315
+      }
+    },
+    "glass shatter": {
+      "crack": {
+        "stable_minus_control": -0.0977651278177897,
+        "stable_minus_control_renorm": -0.05236833095550537
+      },
+      "dent": {
+        "stable_minus_control": -0.09516088167826335,
+        "stable_minus_control_renorm": -0.0497641925389568
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.16417140960693358,
+        "stable_minus_control_renorm": -0.11877463459968568
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.1287547747294108,
+        "stable_minus_control_renorm": -0.08335795402526855
+      },
+      "scratch": {
+        "stable_minus_control": -0.05401508013407389,
+        "stable_minus_control_renorm": -0.008618361285577218
+      },
+      "tire flat": {
+        "stable_minus_control": -0.09952303568522136,
+        "stable_minus_control_renorm": -0.05412617524464925
+      }
+    },
+    "lamp broken": {
+      "crack": {
+        "stable_minus_control": -0.003166707356770833,
+        "stable_minus_control_renorm": -0.1927156627178192
+      },
+      "dent": {
+        "stable_minus_control": 0.16922914187113444,
+        "stable_minus_control_renorm": -0.020319856392840542
+      },
+      "glass shatter": {
+        "stable_minus_control": 0.025479125976562503,
+        "stable_minus_control_renorm": -0.16406984527905782
+      },
+      "lamp broken": {
+        "stable_minus_control": 0.0785390059153239,
+        "stable_minus_control_renorm": -0.11100993156433106
+      },
+      "scratch": {
+        "stable_minus_control": 0.20204163392384847,
+        "stable_minus_control_renorm": 0.012492652889341116
+      },
+      "tire flat": {
+        "stable_minus_control": 0.07905990282694499,
+        "stable_minus_control_renorm": -0.11048912207285563
+      }
+    },
+    "scratch": {
+      "crack": {
+        "stable_minus_control": 0.018466599782307944,
+        "stable_minus_control_renorm": -0.07885414759318034
+      },
+      "dent": {
+        "stable_minus_control": 0.14190409978230795,
+        "stable_minus_control_renorm": 0.0445833733305335
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.029970868428548174,
+        "stable_minus_control_renorm": -0.1272916833559672
+      },
+      "lamp broken": {
+        "stable_minus_control": 0.016253026326497395,
+        "stable_minus_control_renorm": -0.08106771310170491
+      },
+      "scratch": {
+        "stable_minus_control": 0.10179991722106933,
+        "stable_minus_control_renorm": 0.004479215977092584
+      },
+      "tire flat": {
+        "stable_minus_control": 0.07784159978230795,
+        "stable_minus_control_renorm": -0.01947913964589437
+      }
+    },
+    "tire flat": {
+      "crack": {
+        "stable_minus_control": -0.035538641611735027,
+        "stable_minus_control_renorm": -0.09458212455113729
+      },
+      "dent": {
+        "stable_minus_control": 0.011857128143310545,
+        "stable_minus_control_renorm": -0.047186262781421344
+      },
+      "glass shatter": {
+        "stable_minus_control": 0.000398826599121094,
+        "stable_minus_control_renorm": -0.05864458282788595
+      },
+      "lamp broken": {
+        "stable_minus_control": 0.027091503143310547,
+        "stable_minus_control_renorm": -0.031951888402303064
+      },
+      "scratch": {
+        "stable_minus_control": 0.06654468377431234,
+        "stable_minus_control_renorm": 0.007501232251524926
+      },
+      "tire flat": {
+        "stable_minus_control": 0.042325894037882485,
+        "stable_minus_control_renorm": -0.01671748161315918
+      }
+    }
+  },
+  "34": {
+    "crack": {
+      "crack": {
+        "stable_minus_control": -2.434089930852254,
+        "stable_minus_control_renorm": -1.0800609494249025
+      },
+      "dent": {
+        "stable_minus_control": -1.9465899308522543,
+        "stable_minus_control_renorm": -0.5925609454823038
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.564819049835205,
+        "stable_minus_control_renorm": 0.7892098387082418
+      },
+      "lamp broken": {
+        "stable_minus_control": -1.9631263415018718,
+        "stable_minus_control_renorm": -0.6090974092483521
+      },
+      "scratch": {
+        "stable_minus_control": -0.7486732800801595,
+        "stable_minus_control_renorm": 0.6053557177695136
+      },
+      "tire flat": {
+        "stable_minus_control": -1.7006914456685385,
+        "stable_minus_control_renorm": -0.34666256109873456
+      }
+    },
+    "dent": {
+      "crack": {
+        "stable_minus_control": -2.077711868286133,
+        "stable_minus_control_renorm": -0.399973002076149
+      },
+      "dent": {
+        "stable_minus_control": -2.340211808681488,
+        "stable_minus_control_renorm": -0.6624730157665909
+      },
+      "glass shatter": {
+        "stable_minus_control": -1.4706806659698486,
+        "stable_minus_control_renorm": 0.20705811182657877
+      },
+      "lamp broken": {
+        "stable_minus_control": -2.2103942235310874,
+        "stable_minus_control_renorm": -0.5326554338137309
+      },
+      "scratch": {
+        "stable_minus_control": -1.1422951777776083,
+        "stable_minus_control_renorm": 0.5354436328013737
+      },
+      "tire flat": {
+        "stable_minus_control": -2.052777163187663,
+        "stable_minus_control_renorm": -0.37503822247187296
+      }
+    },
+    "glass shatter": {
+      "crack": {
+        "stable_minus_control": -1.1038982232411703,
+        "stable_minus_control_renorm": -0.4203433662652969
+      },
+      "dent": {
+        "stable_minus_control": -1.34452334245046,
+        "stable_minus_control_renorm": -0.6609683600564797
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.9018149693806966,
+        "stable_minus_control_renorm": -0.21826001008351642
+      },
+      "lamp broken": {
+        "stable_minus_control": -1.4976484298706054,
+        "stable_minus_control_renorm": -0.8140933314959208
+      },
+      "scratch": {
+        "stable_minus_control": -0.2299399693806966,
+        "stable_minus_control_renorm": 0.4536149577858547
+      },
+      "tire flat": {
+        "stable_minus_control": -1.2441978931427002,
+        "stable_minus_control_renorm": -0.5606428384780884
+      }
+    },
+    "lamp broken": {
+      "crack": {
+        "stable_minus_control": -1.5779774983723958,
+        "stable_minus_control_renorm": -0.33792289296785993
+      },
+      "dent": {
+        "stable_minus_control": -1.7982899983723957,
+        "stable_minus_control_renorm": -0.5582353571429849
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.9355295340220133,
+        "stable_minus_control_renorm": 0.30452504356702165
+      },
+      "lamp broken": {
+        "stable_minus_control": -1.9318837960561117,
+        "stable_minus_control_renorm": -0.6918291091918946
+      },
+      "scratch": {
+        "stable_minus_control": -0.8873524904251099,
+        "stable_minus_control_renorm": 0.3527021398457388
+      },
+      "tire flat": {
+        "stable_minus_control": -1.490803066889445,
+        "stable_minus_control_renorm": -0.2507484157880147
+      }
+    },
+    "scratch": {
+      "crack": {
+        "stable_minus_control": -1.631271727879842,
+        "stable_minus_control_renorm": -0.42342409292856853
+      },
+      "dent": {
+        "stable_minus_control": -1.5620008865992228,
+        "stable_minus_control_renorm": -0.35415330321217575
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.44976135889689123,
+        "stable_minus_control_renorm": 0.7580862005551656
+      },
+      "lamp broken": {
+        "stable_minus_control": -1.5745010375976562,
+        "stable_minus_control_renorm": -0.36665338675181075
+      },
+      "scratch": {
+        "stable_minus_control": -0.8448133945465088,
+        "stable_minus_control_renorm": 0.36303416698550184
+      },
+      "tire flat": {
+        "stable_minus_control": -1.2925348599751791,
+        "stable_minus_control_renorm": -0.08468726476033528
+      }
+    },
+    "tire flat": {
+      "crack": {
+        "stable_minus_control": -1.7435623168945313,
+        "stable_minus_control_renorm": -0.5428767790397008
+      },
+      "dent": {
+        "stable_minus_control": -1.5149165312449135,
+        "stable_minus_control_renorm": -0.31423090435564516
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.958406146367391,
+        "stable_minus_control_renorm": 0.2422794799009959
+      },
+      "lamp broken": {
+        "stable_minus_control": -1.823380184173584,
+        "stable_minus_control_renorm": -0.622694464524587
+      },
+      "scratch": {
+        "stable_minus_control": -0.9977290074030558,
+        "stable_minus_control_renorm": 0.20295658381655812
+      },
+      "tire flat": {
+        "stable_minus_control": -1.8215572675069172,
+        "stable_minus_control_renorm": -0.6208715438842773
+      }
+    }
+  },
+  "4": {
+    "crack": {
+      "crack": {
+        "stable_minus_control": 0.0037,
+        "stable_minus_control_renorm": -0.0258
+      },
+      "dent": {
+        "stable_minus_control": 0.0438,
+        "stable_minus_control_renorm": 0.0143
+      },
+      "glass shatter": {
+        "stable_minus_control": 0.0164,
+        "stable_minus_control_renorm": -0.0131
+      },
+      "lamp broken": {
+        "stable_minus_control": 0.0055,
+        "stable_minus_control_renorm": -0.024
+      },
+      "scratch": {
+        "stable_minus_control": 0.0255,
+        "stable_minus_control_renorm": -0.004
+      },
+      "tire flat": {
+        "stable_minus_control": 0.0306,
+        "stable_minus_control_renorm": 0.0011
+      }
+    },
+    "dent": {
+      "crack": {
+        "stable_minus_control": -0.0055,
+        "stable_minus_control_renorm": -0.0169
+      },
+      "dent": {
+        "stable_minus_control": 0.0096,
+        "stable_minus_control_renorm": -0.0018
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.011,
+        "stable_minus_control_renorm": -0.0224
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.0181,
+        "stable_minus_control_renorm": -0.0295
+      },
+      "scratch": {
+        "stable_minus_control": 0.0226,
+        "stable_minus_control_renorm": 0.0112
+      },
+      "tire flat": {
+        "stable_minus_control": -0.003,
+        "stable_minus_control_renorm": -0.0144
+      }
+    },
+    "glass shatter": {
+      "crack": {
+        "stable_minus_control": 0.0253,
+        "stable_minus_control_renorm": 0.0127
+      },
+      "dent": {
+        "stable_minus_control": 0.0134,
+        "stable_minus_control_renorm": 0.0007
+      },
+      "glass shatter": {
+        "stable_minus_control": 0.0092,
+        "stable_minus_control_renorm": -0.0035
+      },
+      "lamp broken": {
+        "stable_minus_control": 0.0061,
+        "stable_minus_control_renorm": -0.0066
+      },
+      "scratch": {
+        "stable_minus_control": 0.0045,
+        "stable_minus_control_renorm": -0.0082
+      },
+      "tire flat": {
+        "stable_minus_control": 0.0273,
+        "stable_minus_control_renorm": 0.0146
+      }
+    },
+    "lamp broken": {
+      "crack": {
+        "stable_minus_control": 0.0123,
+        "stable_minus_control_renorm": -0.0162
+      },
+      "dent": {
+        "stable_minus_control": 0.0269,
+        "stable_minus_control_renorm": -0.0016
+      },
+      "glass shatter": {
+        "stable_minus_control": 0.0045,
+        "stable_minus_control_renorm": -0.024
+      },
+      "lamp broken": {
+        "stable_minus_control": 0.016,
+        "stable_minus_control_renorm": -0.0125
+      },
+      "scratch": {
+        "stable_minus_control": 0.0467,
+        "stable_minus_control_renorm": 0.0182
+      },
+      "tire flat": {
+        "stable_minus_control": 0.0023,
+        "stable_minus_control_renorm": -0.0262
+      }
+    },
+    "scratch": {
+      "crack": {
+        "stable_minus_control": 0.0146,
+        "stable_minus_control_renorm": -0.0265
+      },
+      "dent": {
+        "stable_minus_control": 0.038,
+        "stable_minus_control_renorm": -0.0031
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.0034,
+        "stable_minus_control_renorm": -0.0445
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.0132,
+        "stable_minus_control_renorm": -0.0542
+      },
+      "scratch": {
+        "stable_minus_control": 0.0541,
+        "stable_minus_control_renorm": 0.0131
+      },
+      "tire flat": {
+        "stable_minus_control": 0.0245,
+        "stable_minus_control_renorm": -0.0166
+      }
+    },
+    "tire flat": {
+      "crack": {
+        "stable_minus_control": 0.0387,
+        "stable_minus_control_renorm": 0.0069
+      },
+      "dent": {
+        "stable_minus_control": 0.0304,
+        "stable_minus_control_renorm": -0.0014
+      },
+      "glass shatter": {
+        "stable_minus_control": -0.0068,
+        "stable_minus_control_renorm": -0.0387
+      },
+      "lamp broken": {
+        "stable_minus_control": -0.0273,
+        "stable_minus_control_renorm": -0.0591
+      },
+      "scratch": {
+        "stable_minus_control": 0.0325,
+        "stable_minus_control_renorm": 0.0007
+      },
+      "tire flat": {
+        "stable_minus_control": 0.0201,
+        "stable_minus_control_renorm": -0.0118
+      }
+    }
+  }
+}

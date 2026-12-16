@@ -1,0 +1,362 @@
+% =====================================================================
+% CS 598 Capstone -- Final Report
+% Format required by the assignment: 12 pt font, 1-inch margins,
+% about 8--12 pages of text (excluding tables, figures and references).
+% Required sections: Problem, Prior Work, Your Solution, Method, Results,
+% Discussion, Conclusion, Future Work, Bibliography, plus a separate
+% section near the end describing the use of AI tools.
+%
+% Placeholders: \todo{...} prints a red note in the PDF so that gaps are
+% easy to spot. Set \showtodosfalse below to hide every note at once.
+% The grey "%%" comments under each heading are the section prompts
+% from the team draft; they are not printed.
+% =====================================================================
+\documentclass[12pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{placeins}
+\usepackage{natbib}
+\setcitestyle{numbers,square}
+\usepackage[colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}
+
+\renewcommand{\floatpagefraction}{0.78}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.12}
+\captionsetup{font=small, labelfont=bf}
+\graphicspath{{figures/}}
+
+% ---------------------------------------------------------------- placeholders
+\newif\ifshowtodos
+\showtodostrue
+\newcommand{\todo}[1]{\ifshowtodos{\color{red}\textbf{[TODO:} #1\textbf{]}}\fi}
+
+% ---------------------------------------------------------------- title
+\title{Discovering and Manipulating Reasoning Workspaces in\\
+Vision-Language Models using J-Space}
+\author{Shang-Ming Wu \and Chenxin Yan}
+\date{CS 598 Capstone, Fall 2026}
+
+\begin{document}
+\maketitle
+
+
+\begin{abstract}
+A vehicle-damage report can give a plausible answer and still miss a broken lamp. To understand when a reviewer could detect such errors, we examined how Qwen2.5-VL represents damage in CarDD photographs. In the 3B model, suppressing one neuron improved crack classification on the discovery cohort but cost correct predictions on other damage types. Editing a damage word redirected the answer, even when the replacement was wrong. In the 7B model, copying early activations from a clean photograph recovered damage labels lost after masking. A probe also detected lamps omitted from unmasked photographs. On previously examined validation data, appending a lamp label recovered 47 of 64 annotated omissions and added 11 labels on photographs without a lamp annotation. We built interactive tools that let a reviewer inspect the image, model output and experimental controls together.
+\end{abstract}
+
+\section{Problem}
+\label{sec:problem}
+
+Vehicle assessors at CCC need to know when a model's report warrants a second look. A crack can resemble a dent, and a photograph may show several kinds of damage. A correct label can accompany an inaccurate explanation, or a report can name one damaged part and overlook another. An overall accuracy score hides these differences.
+
+We studied six CarDD labels (crack, dent, glass shatter, broken lamp, scratch and flat tire) using Qwen2.5-VL \citep{wang2023cardd,bai2025qwen25vl}. Which neurons contribute to recurring crack-to-dent mistakes? When does a damage word become readable in the 3B model, and can changing that word or masking part of the image redirect the answer? When the 7B model writes a multilabel report, does it retain evidence for damage it omits, and can we recover a label without introducing other errors?
+
+\section{Prior Work}
+\label{sec:prior}
+
+The logit lens applies a model's output layer to an intermediate state, while the tuned lens learns a correction for each layer \citep{nostalgebraist2020logitlens,belrose2023tunedlens}. The Jacobian lens uses the local sensitivity of later layers to project earlier states into the output vocabulary. J-Space averages these Jacobians over contexts to derive a dictionary of vocabulary-linked directions, then approximates states with sparse, nonnegative combinations of the directions \citep{gurnee2026globalworkspace}. In 3B we compared an input-specific lens with direct vocabulary projection and adapted Neuronpedia's word-swap experiment \citep{lin2023neuronpedia}. In 7B we fitted a shared dictionary to test which changes caused by masking damage could be reconstructed in those coordinates.
+
+Attribution provides candidates for intervention. Ablation measures what changes when a component is suppressed, and activation patching measures what changes when a stored activation is restored \citep{zhang2024patching}. Occlusion sensitivity applies a related test to the input by hiding image regions and measuring the change in an answer's score \citep{zeiler2014visualizing}. The pointing game motivates checking whether the strongest evidence lies inside a human annotation \citep{zhang2018excitation}.
+
+\section{Our Solution}
+\label{sec:solution}
+
+We built two applications for inspecting predictions. In the shared diagnostic application, Neuron Explorer lets a reviewer select a neuron, compare the model's explanation and label scores before and after ablation, and run the same intervention across an image batch. Its J-Space Studio tab replays the saved 7B experiments without a GPU. The underlying pipeline captures hidden states, maps annotations to visual tokens, applies edits and scores all six labels in the regenerated report. Studio displays changes to the other labels alongside the target recovery (Figure~\ref{fig:studio-comparison}). An exhibition mode adds a hands-on Jacobian lesson and guided tour.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,trim=85 280 495 482,clip]{figures/studio-comparison.png}
+  \caption{J-Space Studio replays a 7B case. Masking the lamp left dent and crack in the report (left). Rank-25 SVD restoration recovered the annotated broken lamp (right, green) and also restored scratch and glass shatter (orange). Both appeared in the clean report and lacked annotations.}
+  \label{fig:studio-comparison}
+\end{figure}
+
+In the second application, a reviewer can select a 3B image and target word in \emph{Swap}, inspect 36 layer readouts and change a word in \emph{Reasoning}, or identify which image regions support the answer in \emph{Occlusion}. Saved results can be replayed without loading model weights. Figure~\ref{fig:demo-occlusion} shows a dent where masking the annotated area lowers confidence more than an average window.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{demo_occlusion_tab.png}
+  \caption{The 3B Occlusion tab shows the source photograph, the dent prediction ($P=0.96$) and its evidence map. Masking all damage boxes lowers the answer's log-probability by 2.20, compared with 0.34 for an average window. The green box is shown for evaluation.}
+  \label{fig:demo-occlusion}
+\end{figure}
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Neuron attribution and ablation}
+\label{sec:method-neurons}
+On 390 CarDD images (65 per class), Qwen2.5-VL-3B selected the highest-scoring complete label among six candidates. We ranked neurons by gradient $\times$ activation and set selected activations to zero during inference. We investigated 23 crack images classified as dents, tested candidate neurons individually, and evaluated layer-34 neuron 9379 on the full 390-image set. A separate 90-image experiment compared pruning the layer to 72 attribution-selected or 72 random neurons with retaining the full layer.
+
+\subsection{Word-level interventions and image evidence in 3B}
+\label{sec:method-jspace}
+We ran the word experiments on the 4-bit NF4 Qwen2.5-VL-3B-Instruct model. For a swap, we took the first token of the model's answer as the source and used normalized rows of the output weight matrix $W_U$ as the source and target directions $\hat s,\hat t$. At every position in decoder layers 10--35, we replaced the source component of the hidden state $h$ with an equal contribution in the target direction,
+\[
+   h_{\mathrm{edited}} = h - (h\cdot\hat s)\hat s + (h\cdot\hat s)\hat t .
+\] Success required the new answer to contain the target. Separately, we traced the first layer where the correct label became the top-ranked word at the prompt boundary. For a state $h_\ell$ at layer $\ell$, the per-input lens ranks words by
+\[
+   \mathrm{softmax}\!\left(W_U \rho(J_\ell h_\ell)\right),\qquad
+   J_\ell=\partial h_L /\partial h_\ell ,
+\]
+where $h_L$ is the final state and $\rho$ is the final normalization. We checked the per-input Jacobian-vector product against the identity at the final layer. The logit-lens comparison sets $J_\ell=I$.
+
+For class-specific yes/no questions, we compared direct answers with a prompt that requested an observation and a review of written criteria before answering yes or no. Each class had equal numbers of positive and negative images (400 total per class, 978 for broken lamps). On 80 rule-selected images we intervened at the single position producing the observation's first crack, dent, or scratch word. A control inserted the replacement word directly into the text before generation resumed.
+
+For occlusion, we fine-tuned with rank-16 QLoRA on 300 balanced, single-label training images for two epochs \citep{hu2022lora,dettmers2023qlora}. We moved a mean-color window one quarter of the image side across 49 positions and averaged the drop in the model's own answer log-probability over windows covering each pixel. We used boxes only for scoring. Pixel AUROC ranks inside-box against outside-box drops. Hot-region intersection over union (IoU) compares the answered class's boxes to pixels with positive drops at least 20\% of the maximum. The peak-in-box fraction measures how many pixels tied at the maximum fall inside an annotated box. We scored 18 single-label validation photographs (three per class) and 30 multilabel validation photographs.
+
+\subsection{Reading and restoring omitted damage in 7B}
+We used Qwen2.5-VL-7B-Instruct with frozen weights. We first checked our lens implementation
+against the reference code on two held-out text prompts using SmolLM2-135M.
+On Qwen, we then computed the full $3{,}584\times3{,}584$ Jacobian from
+decoder block 0 to block 27, averaged over four clean image--prompt
+contexts. Combining it with the model's output weights and final
+normalization gains gave 151{,}651 token-linked directions.
+
+For each restoration trial, we ran the same prompt on a photograph before
+and after masking its annotated damage. A photo--prompt pair counted as a
+recovery opportunity when the clean report named the target and the masked
+report omitted it. Keeping the image masked, we copied clean activations
+or added a reconstruction of the clean-minus-masked change at the chosen
+positions. Figure~\ref{fig:lamp-token-map} shows how we used the lamp
+annotation to select visual tokens for copying. Compact edits used either 25 dictionary directions with signed
+coefficients or 25 directions fitted to lamp examples by singular value
+decomposition (SVD). We matched compact edit magnitudes and tracked changes
+to the other five labels. Repeated prompts were grouped by photograph for
+uncertainty estimates.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/lamp-token-map.pdf}
+  \caption{Selecting visual tokens for restoration. At left, each cell is one
+  visual token from a training photograph. Blue marks tiles for which the lamp
+  annotation covers at least 1\% of the tile area. This lamp occupies 542 of
+  864 tiles. Across all 24 photographs the mean fraction was 20\%. At right,
+  the bars count missing lamp reports recovered by copying clean block-0
+  states at the selected or complementary positions. The image remained masked.}
+  \label{fig:lamp-token-map}
+\end{figure}
+
+For naturally omitted lamps, we used the original, unmasked photographs.
+We fitted a supervised probe on training data to score the block-22 hidden
+state just before generation. We chose its threshold on 405 validation
+photographs and measured performance on a separate 405. Both partitions
+had been examined in earlier work. When a report omitted the lamp label
+and its probe score cleared the threshold, we appended the label directly
+to the output.
+
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Neuron ablation}
+\label{sec:results-neurons}
+Ablating neuron 9379 raised crack accuracy from 29/65 to 59/65 (44.6\% to 90.8\%) and overall accuracy from 267/390 to 288/390 (68.5\% to 73.8\%). The other five classes lost nine correct predictions in total, five on scratches. On the separate pruning set, keeping the 72 selected neurons out of 11{,}008 yielded 64.4\% accuracy, compared with 67.8\% for the full layer and 71.1\% for 72 random neurons.
+
+In one recorded example, the model chose crack but described a dent. After ablating 11 neurons the explanation described a crack and the label stayed crack (Figure~\ref{fig:explorer-ablation}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.82\linewidth,trim=363 190 366 354,clip]{neuron_explorer_ablation.png}
+  \caption{Neuron Explorer shows the baseline explanation above the regenerated explanation after ablation. At right, crack remains the highest-scoring label.}
+  \label{fig:explorer-ablation}
+\end{figure}
+
+\subsection{Word swaps and layer readouts in 3B}
+All 1,003 target-label attempts on 200 images emitted the requested label. Of these, 985 swapped between recognized labels across all 30 directed class pairs. Three images had unmatched baseline answers and received all six targets, accounting for the remaining 18 attempts. Unrelated words succeeded in 1,576 of 2,400 attempts (65.7\%) on 240 images. Swaps toward unrelated targets varied by source class. Averaged over ten targets, swaps from glass shatter and flat tire each succeeded in 97.8\% of attempts, compared with 37.3\% from scratch.
+
+On one example, the direct-prompt label first ranked highest at layer 16 under the Jacobian lens and layer 32 under the logit lens. Under the reasoning prompt it first ranked highest at layer 6 under the Jacobian lens and never led the logit-lens ranking. The depth of the top-ranked label also varied across images (Figure~\ref{fig:jlens}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\linewidth]{demo_reasoning_jlens.png}
+  \caption{For this photograph, the direct answer (dent) first ranks highest at layer 33. This trace follows the probability of that word under a reasoning prompt that ultimately gives a wrong answer.}
+  \label{fig:jlens}
+\end{figure}
+
+\subsection{Reasoning and image evidence in 3B}
+The criteria prompt lowered yes/no accuracy in all six classes (Table~\ref{tab:reasoning-acc}). For flat tires, false positives rose from 1 to 164 of 200 negative images, while false negatives fell from 38 to zero of 200 positives. All 80 single-position interventions changed the written word. The final answer followed the replacement in 20/20 attempted corrections, 92\% of 37 attempts to break a correct answer, and 13\% of 15 glass-shatter cases whose observation mentioned a crack. Across the 80 images, direct text replacement and hidden-state editing produced similar target-following rates (78\% and 79\%).
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lrrrrcc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Accuracy (\%)} & False positives & False negatives \\
+\cmidrule(lr){3-5}
+Class & $n$ & Direct & Reasoning & $\Delta$ & direct $\to$ reasoning & direct $\to$ reasoning \\
+\midrule
+crack         & 400 & 61.8 & 50.7 & $-11.0$ &  90 $\to$ 195 & 63 $\to$ 2 \\
+dent          & 400 & 64.2 & 53.2 & $-11.0$ & 128 $\to$ 184 & 15 $\to$ 3 \\
+glass shatter & 400 & 94.8 & 70.0 & $-24.8$ &  18 $\to$ 119 &  3 $\to$ 1 \\
+lamp broken   & 978 & 80.5 & 69.4 & $-11.1$ & 122 $\to$ 268 & 69 $\to$ 31 \\
+scratch       & 400 & 69.2 & 50.5 & $-18.8$ &  91 $\to$ 196 & 32 $\to$ 2 \\
+tire flat     & 400 & 90.2 & 59.0 & $-31.2$ &   1 $\to$ 164 & 38 $\to$ 0 \\
+\bottomrule
+\end{tabular}
+\caption{Yes/no accuracy with a direct and a reasoning prompt. Half of the images of each
+class show the damage and false positives are counted on the other half.}
+\label{tab:reasoning-acc}
+\end{table}
+
+On the 18 single-label images, mean pixel AUROC was 0.733 (above 0.5 on 17 images), and 68.5\% of peak pixels lay inside annotated boxes on average. On the 30 multilabel images, mean pixel AUROC was 0.636 against all boxes and 0.724 against boxes of the class the model named. Figure~\ref{fig:occ-example} shows how the overlap and ranking metrics differ on one image. On multilabel photographs the hot region can concentrate on the damage named in the answer while overlooking another annotated part (Figure~\ref{fig:occ-best-multi}). Table~\ref{tab:occlusion} reports the averages, including images where the peak fell outside the damage.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.50\linewidth]{occlusion_example_857.png}
+  \caption{Occlusion of a correctly predicted crack. Masking the highlighted region lowers the answer's log-probability. The strongest pixels fall inside the annotation, and the larger hot region extends past it (IoU 0.40, pixel AUROC 0.89).}
+  \label{fig:occ-example}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{occlusion_best_multi.png}
+  \caption{The three highest-scoring multilabel examples, selected by the sum of IoU, pixel AUROC and peak-in-box fraction. Thick boxes mark the class named in the answer and thin boxes mark other classes. Red regions indicate where masking most reduced the answer's probability.}
+  \label{fig:occ-best-multi}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Photographs & $n$ & Hot-region IoU & Pixel AUROC & Peak in box \\
+    \midrule
+    Single-label & 18 & 0.337 & 0.733 & 0.685 \\
+    Multilabel   & 30 & 0.259 & 0.636 & 0.675 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Mean occlusion scores across photographs. IoU is defined only when the predicted class has an annotated box (16 single-label and 27 multilabel cases). The other columns score all boxes. A random pixel ranking gives AUROC 0.5.}
+  \label{tab:occlusion}
+\end{table}
+
+\FloatBarrier
+\subsection{Restoration and naturally omitted lamps in 7B}
+On 24 training photographs, copying the entire clean input prefix restored
+the missing lamp label in 35/36 eligible responses after block 0 and 0/36
+after block 19. On a separate set of 24 training photographs, copying clean
+block-0 activations at lamp-overlap positions restored 34/40 eligible reports.
+Copying the complementary tokens restored 3/40 (Figure~\ref{fig:lamp-token-map}).
+
+The larger study used two prompts on each of 200 training photographs. Of
+400 pairs, 53 from 42 photographs qualified for recovery (28 lamp, 25
+scratch). Copying the full clean state at the selected positions restored
+41/53 reports. Rank-25 SVD restored 33/53 and signed J-Space restored
+14/53. The ordinary vocabulary and random-direction edits each recovered 1/53. The gap between SVD and signed J-Space was largest for broken lamps (Figure~\ref{fig:compact-restoration}).
+SVD retained 49.53\% of the energy in the localized activation change, compared with 7.57\% for the signed J-Space reconstruction. We also checked the other five labels. On all 400 assessments, SVD lost a previously correct non-target label in 19 cases and signed J-Space in 36, compared with 71 after masking alone.
+
+At matched edit magnitude,
+the change left over after subtracting the J-Space reconstruction also
+restored 18/53. The paired 95\% interval for the photo-averaged recovery
+difference (J-Space minus remainder) spanned $-21.4$ to $+10.7$
+percentage points.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/compact-restoration.pdf}
+  \caption{Target-label recovery following localized restoration. The 53
+  eligible photo--prompt pairs came from 42 training photographs. Bar
+  segments count recovered lamp and scratch reports. Of 28 lamp omissions,
+  rank-25 SVD recovered 19 and the signed J-Space edit recovered four.
+  Of 25 scratch omissions, the same methods recovered 14 and ten.}
+  \label{fig:compact-restoration}
+\end{figure}
+
+On unmasked photographs, 391 of the 405 scoring reports omitted the lamp
+label. Of these, 64 photographs had an annotated broken lamp and 327 had
+no lamp annotation. The probe ranked these groups more accurately than
+any of the three vocabulary readouts (Table~\ref{tab:lamp-readout}).
+The calibrated rule added 58 lamp labels. It recovered 47/64 annotated
+omissions and added a lamp on 11/327 annotation-negative photographs.
+Across all 405 photographs, lamp recall rose from 16.9\% to 77.9\% and
+lamp precision fell from 92.9\% to 83.3\% (Figure~\ref{fig:lamp-omissions}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Detecting annotated broken lamps among 391 reports that omitted
+  the label. All four methods score the same photographs. The positive
+  fraction, $64/391=0.164$, is the reference for average precision.}
+  \label{tab:lamp-readout}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Block-22 readout & AUROC & Average precision \\
+    \midrule
+    Supervised probe                          & 0.977 & 0.907 \\
+    Ordinary vocabulary score                 & 0.429 & 0.150 \\
+    Jacobian vocabulary score                 & 0.611 & 0.251 \\
+    Sparse J-Space lamp score ($K=25$)         & 0.500 & 0.164 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/lamp-omissions.pdf}
+  \caption{Effect of appending a lamp label at the calibrated probe threshold.
+  At left, the two rows separate the 391 reports that omitted the label
+  according to whether the photograph carried a lamp annotation. At right,
+  recall and precision include all 405 previously examined scoring photographs,
+  including 14 whose original report already named the lamp.}
+  \label{fig:lamp-omissions}
+\end{figure}
+\FloatBarrier
+
+\section{Discussion}
+\label{sec:discussion}
+
+The 390-image evaluation reused examples that identified neuron 9379 and lacked a matched random-neuron control for that batch. Its gains therefore describe this cohort. The pruning comparison suggests that the 72 selected neurons alone cannot preserve full-model performance. The single explanation change illustrates why a label and its accompanying description warrant separate evaluation.
+
+Deep-layer swaps can bias the emitted word directly. Similar effects from editing the written observation show how an early word can propagate to the answer, including a wrong answer. The layer-depth comparisons concern individual images at one read position. Occlusion used a fine-tuned model, coarse windows, and only three single-label images per class.
+
+The 7B restoration and readout experiments answer different questions. Restoring a clean activation shows that visual evidence at the chosen positions can change a report, but the donor photograph provides information unavailable during ordinary assessment. A fixed edit learned from other photographs produced six lamp reports in 16 assessments at the lamp region and five at an equal-area unrelated region. The paired 95\% interval ($-18.75$ to $+31.25$ percentage points) leaves spatial selectivity unresolved. Rank-25 SVD's advantage on induced omissions also cautions against assuming that sparse vocabulary directions capture the most useful change.
+
+The probe needs only the unmasked photograph and can flag an omitted lamp before review. Its evaluation measured a direct change to the output. The threshold increased recall at a cost in precision, and both validation partitions had been examined during earlier work. An addition on an annotation-negative photograph requires review to distinguish a false report from an incomplete annotation.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+In the 3B model, the same crack prediction could survive a change in its explanation, while editing a word in an observation could reverse the final answer. A reviewer therefore needs to inspect both the label and its supporting evidence. In the 7B model, early visual states carried enough information to restore masked damage, and a trained probe could flag naturally omitted lamps. For CCC, the clearest use explored here is to point a reviewer to a possible omission and show the evidence and the measured cost of acting on it.
+
+\section{Future Work}
+\label{sec:future}
+
+Evaluate neuron 9379 against matched random neurons on disjoint photographs, recording both per-class errors and disagreement between explanations and labels. For word swaps, vary the layer and compare success with the target's pre-edit readout to see whether earlier edits redirect the answer. Applying identical occlusion windows to the base and fine-tuned models on a larger sample would test whether tuning changes which image regions support the label.
+
+For lamp omissions, freeze the probe and threshold before evaluating on previously unseen photographs. Have reviewers inspect recovered lamps and annotation-negative additions so that accuracy, reviewer workload and the consequences of an incorrect addition can be measured together.
+
+\section{Use of AI Tools}
+\label{sec:ai}
+%% Describe each author's actual use of AI during development and writing, and what
+%% the author verified. (Required by the assignment: a separate section near the end.)
+
+\paragraph{Shang-Ming Wu.}
+I used Claude Code to assist with implementation, debugging, and organizing experiment
+records. I directed the work, tested the application, and reviewed the results. For this
+report, I used Claude Code to reconstruct my project experience from available records.
+I selected the material to include and explained my ideas in my own words. ChatGPT helped
+turn these ideas into English drafts and revise their tone and phrasing. AI also helped combine the team's contributions and shorten the report.
+
+\paragraph{Chenxin Yan.}
+I used Claude Code to help implement and debug the experiment notebooks (swap, Jacobian-lens
+readout, reasoning swaps, occlusion maps and their metrics), to build the J-Space web
+application, and to prepare figures and slides. For this report, Claude Code converted the
+team draft into this LaTeX project and drafted the J-Space parts of each section from my
+notebooks, results, and earlier progress report. I checked every number against the
+notebook outputs and revised the text.
+
+\paragraph{7B experiments and J-Space Studio.}
+I used Codex and ChatGPT to help develop the 7B experiments and J-Space
+Studio and to draft my contribution to this report. I personally inspected
+the generated assessments to see which damage labels the model reported or
+omitted. For the report, I used Codex to check the numerical claims against
+the saved experiment records.
+
+% =====================================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

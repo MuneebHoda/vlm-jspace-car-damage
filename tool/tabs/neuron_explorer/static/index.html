@@ -1,0 +1,1320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Neuron Explorer</title>
+<link rel="stylesheet" href="/static/shell.css?v=2">
+<style>
+  /* Scoped to this page: baseline vs. after-closing needs its own color
+     pair, distinct from orange/blue (already meaning supportive/inhibitory
+     on the neuron role chips and list) so a bar's color doesn't get
+     misread as a role. Neutral gray-white = the unchanged reference;
+     violet = the changed state -- picked specifically to not be orange or
+     blue. */
+  :root { --state-baseline: #c9cedb; --state-ablated: #c084fc; --state-ablated-soft: rgba(192, 132, 252, 0.16); }
+
+  main { max-width: 1040px; margin: 0 auto; padding: 36px 28px 72px; }
+
+  .page-head { margin-bottom: 28px; }
+  h1 { font-size: 24px; color: var(--text); margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; max-width: 680px; line-height: 1.5; }
+
+  /* ---- step structure: one block per step, hidden until its turn ---- */
+  /* padding-right leaves room for the corner zoom button below, so it
+     never sits on top of the step-header's own status pill */
+  .step { margin-bottom: 18px; position: relative; padding-right: 38px; }
+  .step-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .step-badge {
+    min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: var(--blue); color: #0a0c11;
+    font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; box-shadow: 0 0 14px rgba(91, 157, 255, 0.35);
+  }
+  .step[data-done="true"] .step-badge { background: var(--orange); box-shadow: 0 0 14px rgba(242, 103, 34, 0.45); }
+  .step-title { font-size: 15.5px; font-weight: 700; color: var(--text); }
+  .status-pill {
+    margin-left: auto; font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 999px;
+    background: var(--panel-2); color: var(--muted); display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border);
+  }
+  .status-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .status-pill.running { background: var(--orange-soft); color: var(--orange-text); border-color: transparent; }
+  .status-pill.running .dot { animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .status-pill.done { background: var(--good-soft); color: var(--good); border-color: transparent; }
+  .status-pill.error { background: rgba(255, 90, 90, 0.14); color: #ff8080; border-color: transparent; }
+
+  .step-body { display: none; }
+  .step[data-visible="true"] .step-body { display: block; }
+
+  /* ---- click-to-enlarge: same pattern as Neuron Flow's panels -- a
+     corner button blows the whole step up into a centered overlay, for
+     reading off a projector. A step has no box of its own normally, so
+     .zoomed gives it one for the duration. ---- */
+  .zoom-btn {
+    position: absolute; top: 0; right: 0; width: 28px; height: 28px; border-radius: 7px;
+    background: var(--panel-2); border: 1px solid var(--border-strong); color: var(--muted);
+    display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px;
+    z-index: 2; line-height: 1;
+  }
+  .zoom-btn:hover { color: var(--orange-text); border-color: var(--orange); }
+  .step.zoomed {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(92vw, 1100px); max-height: 88vh; overflow: auto; z-index: 501;
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  }
+  .zoom-backdrop {
+    position: fixed; inset: 0; background: rgba(5, 7, 12, 0.72); z-index: 500;
+    opacity: 0; pointer-events: none; transition: opacity 0.15s ease;
+  }
+  .zoom-backdrop.active { opacity: 1; pointer-events: auto; }
+
+  .controls {
+    display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: var(--shadow);
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  select, textarea {
+    font-family: inherit; font-size: 13.5px; font-weight: 500; color: var(--text);
+    padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px;
+    background: var(--panel-2);
+    transition: border-color 0.15s ease;
+  }
+  select {
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238b93a6' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+    appearance: none; cursor: pointer; min-width: 150px;
+  }
+  select:hover, textarea:hover { border-color: var(--orange); }
+  select:focus, textarea:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(242, 103, 34, 0.18); }
+
+  button.primary {
+    font-family: inherit; font-size: 13.5px; font-weight: 600; color: #1a0e06;
+    background: linear-gradient(180deg, #ff8a4c, var(--orange));
+    border: none; border-radius: 8px; padding: 10px 20px; cursor: pointer;
+    box-shadow: 0 4px 16px -4px rgba(242, 103, 34, 0.5);
+    transition: filter 0.15s ease, transform 0.1s ease;
+  }
+  button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+  button.primary:active:not(:disabled) { transform: translateY(1px); }
+  button.primary:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
+
+  button.cancel {
+    font-family: inherit; font-size: 13px; font-weight: 600; color: var(--muted);
+    background: transparent; border: 1px solid var(--border-strong); border-radius: 8px;
+    padding: 9px 16px; cursor: pointer; margin-left: 8px; display: none;
+  }
+  button.cancel:hover:not(:disabled) { border-color: #ff8080; color: #ff8080; }
+  button.cancel:disabled { opacity: 0.5; cursor: default; }
+
+  button.secondary {
+    font-family: inherit; font-size: 12.5px; font-weight: 600; color: var(--text);
+    background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: 8px;
+    padding: 8px 16px; cursor: pointer;
+  }
+  button.secondary:hover:not(:disabled) { border-color: var(--orange); }
+  button.secondary:disabled { opacity: 0.5; cursor: default; }
+
+  /* Save-to-Results: lives in the page head since it captures the whole
+     run so far (step 1 through whatever's been run below), not any one
+     card -- same snapshot shape sessionStorage already uses for
+     tab-switch persistence, just handed to the Results tab to keep. */
+  .save-to-results .save-form {
+    display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 12px;
+  }
+  .save-to-results input[type=text] {
+    font-family: inherit; font-size: 13.5px; font-weight: 500; color: var(--text);
+    padding: 9px 12px; border: 1px solid var(--border-strong); border-radius: 8px;
+    background: var(--panel-2); transition: border-color 0.15s ease;
+  }
+  .save-to-results input[type=text]:hover { border-color: var(--orange); }
+  .save-to-results input[type=text]:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(242, 103, 34, 0.18); }
+  .save-to-results .field { display: flex; flex-direction: column; gap: 6px; }
+  .save-to-results .field.grow { flex: 1 1 260px; }
+  .save-to-results .field label { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .save-note { font-size: 12px; color: var(--good); margin-top: 10px; }
+
+  .layout { display: flex; gap: 20px; align-items: flex-start; }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; box-shadow: var(--shadow);
+  }
+  .panel h3 {
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--orange-text);
+    text-transform: uppercase; margin: 0 0 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .panel h3::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--orange); }
+
+  /* the one glass panel -- the live comparison result, per the "reserve
+     glass for AI output panels" convention, not used anywhere else */
+  .result-panel {
+    flex: 0 0 320px; position: sticky; top: 76px;
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  }
+  .list-panel { flex: 1 1 auto; min-width: 0; }
+
+  .bars-legend { display: flex; gap: 18px; font-size: 11.5px; color: var(--muted); margin-bottom: 14px; }
+  .bars-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .bars-legend .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .bars-legend .swatch.baseline { background: var(--state-baseline); }
+  .bars-legend .swatch.ablated { background: var(--state-ablated); }
+
+  .class-bar-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+  .class-bar-row + .class-bar-row { border-top: 1px solid var(--border); }
+  .class-bar-row .name { width: 88px; font-size: 12.5px; font-weight: 600; flex-shrink: 0; text-transform: capitalize; }
+  .class-bar-row .name.predicted::after { content: " \2605"; color: var(--orange); font-size: 11px; }
+  .bar-pair { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .class-bar-track { height: 9px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; }
+  .class-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s cubic-bezier(.3,.8,.4,1); }
+  .class-bar-fill.baseline { background: var(--state-baseline); box-shadow: 0 0 8px rgba(201, 206, 219, 0.4); }
+  .class-bar-fill.ablated { background: var(--state-ablated); box-shadow: 0 0 8px rgba(192, 132, 252, 0.5); }
+  .class-bar-row .vals { width: 72px; text-align: right; font-size: 10.5px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; line-height: 1.6; }
+
+  .closed-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .closed-chip-row .caption { width: 100%; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+  .chip {
+    font-size: 11.5px; font-weight: 600; color: var(--orange-text); background: var(--orange-soft);
+    border: 1px solid rgba(242, 103, 34, 0.3); border-radius: 999px; padding: 3px 10px;
+  }
+  .chip.inhibitory { color: var(--blue); background: rgba(91, 157, 255, 0.12); border-color: rgba(91, 157, 255, 0.4); }
+
+  /* colors neuron IDs in a "Closed: 123, 456" summary line by the same
+     supportive/inhibitory split as the chip grid above, instead of one
+     flat muted color for every ID regardless of direction. */
+  .measure-card-neurons .role-id.supportive { color: var(--orange-text); }
+  .measure-card-neurons .role-id.inhibitory { color: var(--blue); }
+
+  .stable-stat { display: flex; gap: 22px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .stable-stat .item { font-size: 12px; color: var(--muted); }
+  .stable-stat .item b { color: var(--text); font-family: "IBM Plex Mono", monospace; font-weight: 600; }
+
+  /* collapsible detailed neuron list */
+  details.collapsible { border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); }
+  details.collapsible summary {
+    cursor: pointer; padding: 12px 16px; font-size: 12.5px; font-weight: 700; color: var(--text);
+    list-style: none; display: flex; align-items: center; gap: 8px; user-select: none;
+  }
+  details.collapsible summary::-webkit-details-marker { display: none; }
+  details.collapsible summary::before { content: "\25B8"; color: var(--muted); transition: transform 0.15s ease; }
+  details.collapsible[open] summary::before { transform: rotate(90deg); }
+  details.collapsible .collapsible-body { padding: 0 16px 14px; max-height: 360px; overflow-y: auto; }
+
+  /* One of these per "Close selected & measure" run -- every run is kept,
+     newest at the bottom, so picking a different neuron set and running
+     again never loses the previous result (see the batch-note above the
+     button). */
+  .measure-card {
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel);
+    box-shadow: var(--shadow); margin-top: 14px;
+  }
+  .measure-card summary {
+    cursor: pointer; padding: 14px 18px; list-style: none; user-select: none;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .measure-card summary::-webkit-details-marker { display: none; }
+  .measure-card summary::before { content: "\25B8"; color: var(--muted); transition: transform 0.15s ease; flex-shrink: 0; }
+  .measure-card[open] summary::before { transform: rotate(90deg); }
+  .measure-card summary .measure-card-neurons { font-size: 12px; font-family: "IBM Plex Mono", monospace; color: var(--muted); }
+  .measure-card summary .flip-badge { margin-top: 0; }
+  .measure-card-body { padding: 0 18px 18px; }
+
+  .neuron-row {
+    display: flex; align-items: center; gap: 12px; padding: 10px 10px; border-radius: 9px;
+    cursor: pointer; transition: background 0.1s ease;
+  }
+  .neuron-row:hover { background: var(--panel); }
+  .neuron-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--orange); cursor: pointer; flex-shrink: 0; }
+  .neuron-row .nid { width: 92px; font-size: 13px; font-weight: 600; font-family: "IBM Plex Mono", monospace; flex-shrink: 0; }
+  .neuron-row .role {
+    width: 82px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    flex-shrink: 0; padding: 3px 0;
+  }
+  .neuron-row .role.supportive { color: var(--orange-text); }
+  .neuron-row .role.inhibitory { color: var(--blue); }
+  .neuron-bar-track { flex: 1; height: 8px; background: var(--panel); border-radius: 999px; overflow: hidden; }
+  .neuron-bar-fill { height: 100%; border-radius: 999px; }
+  .neuron-row .delta { width: 64px; text-align: right; font-size: 11px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; }
+  .neuron-row + .neuron-row { border-top: 1px solid var(--border); }
+
+  /* linked simple chip-grid selector -- same closedIds state as the list above */
+  .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pick-chip {
+    font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 700;
+    border-radius: 8px; padding: 7px 11px; cursor: pointer; border: 1.5px solid; background: transparent;
+    transition: transform 0.08s ease, background 0.1s ease;
+  }
+  .pick-chip:hover { transform: scale(1.05); }
+  .pick-chip.supportive { color: var(--orange-text); border-color: rgba(242, 103, 34, 0.4); }
+  .pick-chip.inhibitory { color: var(--blue); border-color: rgba(91, 157, 255, 0.4); }
+  .pick-chip.selected.supportive { background: var(--orange); color: #1a0e06; }
+  .pick-chip.selected.inhibitory { background: var(--blue); color: #0a1424; }
+
+  /* live job log */
+  .job-log {
+    font-family: "IBM Plex Mono", monospace; font-size: 11.5px; line-height: 1.7; color: var(--muted);
+    background: #07080c; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    max-height: 180px; overflow-y: auto; white-space: pre-wrap; margin-top: 14px; display: none;
+  }
+  .job-log.visible { display: block; }
+  .job-log .line.fresh { color: var(--text); }
+
+  .quote-box {
+    background: var(--orange-soft); border-left: 3px solid var(--orange); border-radius: 0 10px 10px 0;
+    padding: 12px 15px; font-size: 13.5px; line-height: 1.6; font-style: italic; color: var(--text);
+    margin-top: 14px;
+  }
+  .quote-box .label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--orange-text); font-style: normal; margin-bottom: 6px; }
+  /* Baseline/ablated pair (step 2's two explanation boxes): same
+     before/after color pair as the probability bars, not the default
+     orange, so the two boxes read as "before" and "after" at a glance. */
+  .quote-box.baseline { background: rgba(201, 206, 219, 0.08); border-left-color: var(--state-baseline); }
+  .quote-box.baseline .label { color: var(--state-baseline); }
+  .quote-box.ablated { background: var(--state-ablated-soft); border-left-color: var(--state-ablated); }
+  .quote-box.ablated .label { color: var(--state-ablated); }
+
+  .flip-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-top: 14px; }
+  .flip-badge.yes { background: var(--good-soft); color: var(--good); }
+  .flip-badge.no { background: var(--panel-2); color: var(--muted); }
+
+  .answer-badge { font-size: 15px; font-weight: 700; color: var(--text); }
+  .answer-badge .cls { color: var(--orange-text); text-transform: capitalize; }
+  .result-photo { display: block; max-width: 220px; border-radius: 10px; border: 1px solid var(--border); box-shadow: var(--shadow); margin-top: 12px; }
+  .diff-word { background: var(--state-ablated-soft); color: var(--state-ablated); border-radius: 3px; padding: 0 2px; font-style: normal; }
+  .result-panel.compact .class-bar-row { padding: 6px 0; }
+  .result-panel.compact .class-bar-row .name { width: 72px; font-size: 11.5px; }
+  .result-panel.compact .class-bar-row .vals { width: 56px; font-size: 10px; }
+
+  .empty { color: var(--muted); font-size: 13px; padding: 4px 2px; }
+
+  .batch-note { color: var(--muted); font-size: 12.5px; margin: 0 0 16px; }
+  .batch-controls { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+  .stat-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 18px; }
+  .stat-card { flex: 1 1 160px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .stat-card .num { font-size: 28px; font-weight: 700; color: var(--blue); line-height: 1; }
+  .stat-card.targeted .num { color: var(--orange-text); }
+  .stat-card .cap { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  .batch-rows { margin-top: 18px; max-height: 220px; overflow-y: auto; }
+  .batch-row {
+    display: flex; align-items: center; gap: 10px; padding: 6px 4px; font-size: 12px;
+    font-family: "IBM Plex Mono", monospace; color: var(--muted);
+  }
+  .batch-row + .batch-row { border-top: 1px solid var(--border); }
+  .batch-row .flip-tag { font-family: "IBM Plex Sans", sans-serif; font-weight: 700; font-size: 10.5px; padding: 2px 8px; border-radius: 999px; }
+  .batch-row .flip-tag.yes { background: var(--orange-soft); color: var(--orange-text); }
+  .batch-row .flip-tag.no { background: var(--panel-2); color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .layout { flex-direction: column; }
+    .result-panel { flex-basis: auto; width: 100%; position: static; }
+  }
+</style>
+</head>
+<body>
+<nav class="tool-nav">
+  <span class="tool-brand">Neuron Tool</span>
+  <div id="nav-root" class="nav-links"></div>
+  <div id="model-switcher-root" class="model-switcher"></div>
+</nav>
+
+<main>
+  <div class="page-head">
+    <h1>Neuron Explorer</h1>
+    <p class="sub">Four steps. Find a photo's most influential neurons. Close the ones you pick and see what changes. Auto-sweep until the answer flips. Run that fix on a sample of the whole class.</p>
+    <div class="save-to-results" id="save-to-results" style="display:none; margin-top:14px;">
+      <button class="secondary" id="save-to-results-toggle">Save to Results</button>
+      <div class="save-form" id="save-to-results-form" style="display:none;">
+        <div class="field grow">
+          <label for="str-title">Title</label>
+          <input type="text" id="str-title" placeholder="e.g. neuron 9379 fixes crack misread as dent">
+        </div>
+        <div class="field grow">
+          <label for="str-desc">What's the finding, in 1-2 sentences</label>
+          <input type="text" id="str-desc" placeholder="the causal story in plain language">
+        </div>
+        <div class="field">
+          <label for="str-author">Your name</label>
+          <input type="text" id="str-author" placeholder="alex">
+        </div>
+        <button class="primary" id="str-confirm-btn">Save</button>
+      </div>
+      <p class="save-note" id="str-note" style="display:none"></p>
+    </div>
+  </div>
+
+  <div class="step" id="step-1" data-visible="true" data-done="false">
+    <button class="zoom-btn" type="button" title="Enlarge">&#10021;</button>
+    <div class="step-header">
+      <span class="step-badge">1</span>
+      <span class="step-title">Find &amp; match neurons</span>
+      <span class="status-pill" id="step1-status"><span class="dot"></span><span>idle</span></span>
+    </div>
+    <div class="step-body" style="display:block">
+      <div class="controls">
+        <div class="field">
+          <label for="class-select">Class</label>
+          <select id="class-select"></select>
+        </div>
+        <div class="field">
+          <label for="image-select">Photo</label>
+          <select id="image-select"></select>
+        </div>
+        <div class="field">
+          <label for="topk-select">Candidates</label>
+          <select id="topk-select">
+            <option value="10">Top 10</option>
+            <option value="20" selected>Top 20</option>
+            <option value="30">Top 30</option>
+          </select>
+        </div>
+        <button class="primary" id="rank-btn">Find &amp; match neurons</button>
+        <button class="cancel" id="rank-cancel-btn">Cancel</button>
+      </div>
+      <img id="photo-preview" alt="selected photo" style="display:none; margin:16px auto 0; max-width:280px; border-radius:10px; border:1px solid var(--border); box-shadow:var(--shadow);">
+      <div class="layout" id="step1-result" style="margin-top:16px; display:none;">
+        <div class="list-panel">
+          <div class="answer-badge" id="step1-answer-badge"></div>
+          <img id="photo-result-1" class="result-photo" alt="tested photo">
+          <div id="baseline-explanation-box"></div>
+        </div>
+        <div class="panel result-panel compact">
+          <h3>All 6 classes, baseline</h3>
+          <div class="bars-legend">
+            <span><span class="swatch baseline"></span>baseline</span>
+          </div>
+          <div id="class-bars-step1"></div>
+          <div class="stable-stat" id="stable-stat"></div>
+        </div>
+      </div>
+      <div class="job-log" id="log-1"></div>
+      <div class="panel" id="pick-neurons-panel" style="margin-top:16px; display:none;">
+        <h3>Pick neurons to close</h3>
+        <p class="batch-note">Promote/suppress direction comes from the solo-ablation test above. Picking here just marks which ones to close. Either list updates the other instantly, and no model call runs until you press "Close selected &amp; measure."</p>
+        <div class="chip-grid" id="chip-grid" style="margin-bottom:16px;"></div>
+        <details class="collapsible" id="neuron-details">
+          <summary>Full numeric data (click id/role/&Delta; per neuron)</summary>
+          <div class="collapsible-body" id="neuron-list"></div>
+        </details>
+        <div class="closed-chip-row" id="closed-chips" style="display:none">
+          <span class="caption">Closed neurons</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step" id="step-2b" data-visible="false" data-done="false">
+    <button class="zoom-btn" type="button" title="Enlarge">&#10021;</button>
+    <div class="step-header">
+      <span class="step-badge">2</span>
+      <span class="step-title">Close selected &amp; measure</span>
+      <span class="status-pill" id="step2b-status"><span class="dot"></span><span>waiting for a selection</span></span>
+    </div>
+    <div class="step-body">
+      <div class="panel">
+        <p class="batch-note">Full check on exactly the neurons picked above: all 6 classes' probabilities before/after, whether the forced-choice answer flips, and the model's self-explanation regenerated with those neurons closed. Every run is kept below. Pick a different set of neurons and run again to compare.</p>
+        <button class="primary" id="close-selected-btn">Close selected &amp; measure</button>
+        <button class="cancel" id="close-selected-cancel-btn">Cancel</button>
+        <div class="job-log" id="log-2b"></div>
+        <div id="measure-history-2b"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step" id="step-2c" data-visible="false" data-done="false">
+    <button class="zoom-btn" type="button" title="Enlarge">&#10021;</button>
+    <div class="step-header">
+      <span class="step-badge">3</span>
+      <span class="step-title">Auto-find the flip point</span>
+      <span class="status-pill" id="step2c-status"><span class="dot"></span><span>waiting for step 1</span></span>
+    </div>
+    <div class="step-body">
+      <div class="panel">
+        <p class="batch-note">Closes step 1's supportive neurons one more at a time, biggest |&Delta;| first, running the same full check as step 2 each round, until the forced-choice answer flips or the list runs out.</p>
+        <button class="primary" id="auto-flip-btn">Auto-find the flip point</button>
+        <button class="cancel" id="auto-flip-cancel-btn">Cancel</button>
+        <div class="job-log" id="log-2c"></div>
+        <div id="rounds-2c"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step" id="step-3" data-visible="false" data-done="false">
+    <button class="zoom-btn" type="button" title="Enlarge">&#10021;</button>
+    <div class="step-header">
+      <span class="step-badge">4</span>
+      <span class="step-title">Apply this set to a sample of the whole class</span>
+      <span class="status-pill" id="step3-status"><span class="dot"></span><span>waiting for a selection</span></span>
+    </div>
+    <div class="step-body">
+      <div class="panel">
+        <p class="batch-note">Runs the closed neurons above across a sample of the class, only on images the untouched model already gets right, with an automatic same-size random-neuron control for comparison.</p>
+        <div class="batch-controls">
+          <div class="field">
+            <label for="batch-size">Sample size</label>
+            <select id="batch-size">
+              <option value="10">10 images</option>
+              <option value="15" selected>15 images</option>
+              <option value="25">25 images</option>
+            </select>
+          </div>
+          <button class="primary" id="batch-btn">Run on this class</button>
+          <button class="cancel" id="batch-cancel-btn">Cancel</button>
+        </div>
+        <div class="job-log" id="log-3"></div>
+        <div id="batch-results"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<div class="zoom-backdrop" id="zoom-backdrop"></div>
+
+<script>
+const classSelect = document.getElementById('class-select');
+const imageSelect = document.getElementById('image-select');
+const topkSelect = document.getElementById('topk-select');
+const photoPreviewEl = document.getElementById('photo-preview');
+const rankBtn = document.getElementById('rank-btn');
+const rankCancelBtn = document.getElementById('rank-cancel-btn');
+const classBarsStep1El = document.getElementById('class-bars-step1');
+const stableStatEl = document.getElementById('stable-stat');
+const step1ResultEl = document.getElementById('step1-result');
+const step1AnswerBadgeEl = document.getElementById('step1-answer-badge');
+const photoResult1El = document.getElementById('photo-result-1');
+const pickNeuronsPanelEl = document.getElementById('pick-neurons-panel');
+
+const neuronListEl = document.getElementById('neuron-list');
+const chipGridEl = document.getElementById('chip-grid');
+const closedChipsEl = document.getElementById('closed-chips');
+const baselineExplanationBoxEl = document.getElementById('baseline-explanation-box');
+
+const closeSelectedBtn = document.getElementById('close-selected-btn');
+const closeSelectedCancelBtn = document.getElementById('close-selected-cancel-btn');
+const measureHistory2bEl = document.getElementById('measure-history-2b');
+
+const autoFlipBtn = document.getElementById('auto-flip-btn');
+const autoFlipCancelBtn = document.getElementById('auto-flip-cancel-btn');
+const rounds2cEl = document.getElementById('rounds-2c');
+
+const batchBtn = document.getElementById('batch-btn');
+const batchCancelBtn = document.getElementById('batch-cancel-btn');
+const batchSizeSelect = document.getElementById('batch-size');
+const batchResultsEl = document.getElementById('batch-results');
+
+const saveToResultsEl = document.getElementById('save-to-results');
+const saveToResultsToggle = document.getElementById('save-to-results-toggle');
+const saveToResultsForm = document.getElementById('save-to-results-form');
+const strTitleInput = document.getElementById('str-title');
+const strDescInput = document.getElementById('str-desc');
+const strAuthorInput = document.getElementById('str-author');
+const strConfirmBtn = document.getElementById('str-confirm-btn');
+const strNoteEl = document.getElementById('str-note');
+
+const steps = {};
+['1', '2b', '2c', '3'].forEach(id => {
+  steps[id] = {
+    el: document.getElementById('step-' + id),
+    status: document.getElementById('step' + id + '-status'),
+  };
+});
+
+let currentIdentity = null;
+let currentNeurons = [];       // [{id, delta, role}]
+let currentBaseline = null;    // step 1's baseline logprobs
+let currentStableComparison = null; // step 1's {overlap_count, stable_count, jaccard}
+let closedIds = new Set();
+let baselineExplanation = null; // from step 1, neurons intact -- the reference point 2/2c explanations compare against
+let history2b = [];    // every "Close selected & measure" run: [{result, baselineText}]
+let rounds2cData = []; // every auto-flip round, in order: [{result}]
+let batchData = null;  // last "Run on this class" result
+
+// Switching tabs is a full page navigation (each tab is its own static
+// page, not an SPA route), which would otherwise wipe every result on
+// screen. sessionStorage survives that -- cleared only when the tab/window
+// closes, not on navigating away and back.
+const STORAGE_KEY = 'neuron-explorer-state-v1';
+function buildSnapshot() {
+  return {
+    classValue: classSelect.value,
+    imageValue: imageSelect.value,
+    topkValue: topkSelect.value,
+    batchSizeValue: batchSizeSelect.value,
+    currentIdentity, currentNeurons, currentBaseline, currentStableComparison,
+    baselineExplanation, closedIds: Array.from(closedIds),
+    history2b, rounds2cData, batchData,
+  };
+}
+function saveState() {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(buildSnapshot()));
+  } catch (_) { /* storage full/unavailable -- state just won't survive a tab switch */ }
+}
+
+// A running job lives server-side in a background thread (see jobs.py) --
+// navigating to another tab only kills the browser's poll loop, not the
+// job itself. Tracking which job is in flight lets init() re-attach to it
+// on return instead of just showing whatever the last *finished* run was.
+const PENDING_JOB_KEY = 'neuron-explorer-pending-job-v1';
+function savePendingJob(step, jobId) {
+  try { sessionStorage.setItem(PENDING_JOB_KEY, JSON.stringify({ step, jobId })); } catch (_) { /* ignore */ }
+}
+function clearPendingJob() {
+  try { sessionStorage.removeItem(PENDING_JOB_KEY); } catch (_) { /* ignore */ }
+}
+
+function setStatus(el, text, kind) {
+  el.className = 'status-pill' + (kind ? ' ' + kind : '');
+  el.querySelector('span:last-child').textContent = text;
+}
+
+function setStepVisible(id, visible) {
+  steps[id].el.dataset.visible = visible ? 'true' : 'false';
+}
+
+function setStepDone(id, done) {
+  steps[id].el.dataset.done = done ? 'true' : 'false';
+}
+
+// ---- generic background-job runner: start, poll, stream log, report partials/result ----
+async function runJob(startUrl, payload, { logEl, onPartial, pollMs = 500, cancelBtn, resumeJobId, onJobId, skipPartials = 0 } = {}) {
+  if (logEl) {
+    logEl.classList.add('visible');
+    if (!resumeJobId) logEl.innerHTML = '';
+  }
+  let jobId = resumeJobId;
+  if (!jobId) {
+    const startRes = await fetch(startUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const startData = await startRes.json();
+    if (!startRes.ok || startData.error) {
+      throw new Error(startData.error || 'could not start job');
+    }
+    jobId = startData.job_id;
+  }
+  if (onJobId) onJobId(jobId);
+
+  let cancelHandler = null;
+  if (cancelBtn) {
+    cancelBtn.style.display = 'inline-block';
+    cancelBtn.disabled = false;
+    cancelBtn.textContent = 'Cancel';
+    cancelHandler = () => {
+      cancelBtn.disabled = true;
+      cancelBtn.textContent = 'Cancelling...';
+      // Cooperative: the job only actually stops at its next checkpoint,
+      // not mid-forward-pass -- see tool/tabs/neuron_explorer/jobs.py.
+      fetch(`/tabs/neuron-explorer/api/jobs/${jobId}/cancel`, { method: 'POST' });
+    };
+    cancelBtn.addEventListener('click', cancelHandler);
+  }
+
+  try {
+    let seenLogLines = 0;
+    let seenPartials = skipPartials;
+    while (true) {
+      await new Promise(r => setTimeout(r, pollMs));
+      const res = await fetch(`/tabs/neuron-explorer/api/jobs/${jobId}`);
+      const data = await res.json();
+      if (data.error && !('log' in data)) throw new Error(data.error);
+      if (logEl) {
+        for (let i = seenLogLines; i < data.log.length; i++) {
+          const line = document.createElement('div');
+          line.className = 'line fresh';
+          line.textContent = data.log[i];
+          logEl.appendChild(line);
+        }
+        seenLogLines = data.log.length;
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+      if (onPartial) {
+        for (let i = seenPartials; i < data.partial_results.length; i++) {
+          onPartial(data.partial_results[i]);
+        }
+        seenPartials = data.partial_results.length;
+      }
+      if (data.done) {
+        if (data.error === 'cancelled') {
+          const err = new Error('cancelled');
+          err.cancelled = true;
+          throw err;
+        }
+        if (data.error) throw new Error(data.error);
+        return data.result;
+      }
+    }
+  } finally {
+    if (cancelBtn) {
+      cancelBtn.style.display = 'none';
+      if (cancelHandler) cancelBtn.removeEventListener('click', cancelHandler);
+    }
+  }
+}
+
+async function loadClasses() {
+  const res = await fetch('/tabs/neuron-explorer/api/classes');
+  const data = await res.json();
+  classSelect.innerHTML = data.classes.map(c => `<option value="${c}">${c}</option>`).join('');
+  await loadImages();
+}
+
+async function loadImages() {
+  const res = await fetch(`/tabs/neuron-explorer/api/images?damage_class=${encodeURIComponent(classSelect.value)}`);
+  const data = await res.json();
+  imageSelect.innerHTML = data.identities.length
+    ? data.identities.map(id => `<option value="${id}">${id}</option>`).join('')
+    : '<option value="">(no cleared photo for this class)</option>';
+  loadPhotoPreview();
+}
+
+function loadPhotoPreview() {
+  if (!imageSelect.value) {
+    photoPreviewEl.style.display = 'none';
+    return;
+  }
+  // No model call, just a file read + resize -- shows the real picture the
+  // instant the dropdown changes, not only its identity string.
+  photoPreviewEl.src = `/tabs/neuron-explorer/api/photo?identity=${encodeURIComponent(imageSelect.value)}`;
+  photoPreviewEl.style.display = 'block';
+}
+
+function logprobToPct(v) {
+  // exp(logprob), same convention demo_server.py used -- not a normalized
+  // softmax across the 6 classes (the sequences differ in token length),
+  // but bounded in [0, 1] and a direct, honest transform of the real number.
+  return Math.min(Math.exp(v) * 100, 100);
+}
+
+function topClass(logprobs) {
+  return Object.entries(logprobs).sort((a, b) => b[1] - a[1])[0][0];
+}
+
+function escapeHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+// Word-level diff: highlights words in `b` not present (via LCS alignment)
+// in `a`, and vice versa -- lets two explanation quotes show exactly what
+// changed instead of making the reader re-read both end to end.
+function diffTwoTexts(a, b) {
+  const aw = a.split(/\s+/).filter(Boolean);
+  const bw = b.split(/\s+/).filter(Boolean);
+  const n = aw.length, m = bw.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i][j] = aw[i] === bw[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const aMatched = new Array(n).fill(false);
+  const bMatched = new Array(m).fill(false);
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (aw[i] === bw[j]) { aMatched[i] = true; bMatched[j] = true; i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) { i++; }
+    else { j++; }
+  }
+  const render = (words, matched) => words.map((w, k) => matched[k] ? escapeHtml(w) : `<mark class="diff-word">${escapeHtml(w)}</mark>`).join(' ');
+  return { a: render(aw, aMatched), b: render(bw, bMatched) };
+}
+
+function renderSingleBars(el, logprobs) {
+  const predictedClass = Object.entries(logprobs).sort((a, b) => b[1] - a[1])[0][0];
+  el.innerHTML = Object.keys(logprobs).map(cls => {
+    const pct = logprobToPct(logprobs[cls]);
+    return `
+    <div class="class-bar-row">
+      <span class="name${cls === predictedClass ? ' predicted' : ''}">${cls}</span>
+      <div class="bar-pair">
+        <div class="class-bar-track"><div class="class-bar-fill baseline" style="width:${pct}%"></div></div>
+      </div>
+      <span class="vals">${logprobs[cls].toFixed(3)}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderClassBars(el, baseline, ablated) {
+  const predictedClass = Object.entries(ablated).sort((a, b) => b[1] - a[1])[0][0];
+  const order = Object.keys(baseline);
+  el.innerHTML = order.map(cls => {
+    const bPct = logprobToPct(baseline[cls]);
+    const aPct = logprobToPct(ablated[cls]);
+    return `
+    <div class="class-bar-row">
+      <span class="name${cls === predictedClass ? ' predicted' : ''}">${cls}</span>
+      <div class="bar-pair">
+        <div class="class-bar-track"><div class="class-bar-fill baseline" style="width:${bPct}%"></div></div>
+        <div class="class-bar-track"><div class="class-bar-fill ablated" style="width:${aPct}%"></div></div>
+      </div>
+      <span class="vals">${baseline[cls].toFixed(3)}<br>${ablated[cls].toFixed(3)}</span>
+    </div>`;
+  }).join('');
+}
+
+function maxAbsDelta() {
+  return Math.max(...currentNeurons.map(n => Math.abs(n.delta)), 0.001);
+}
+
+function roleOf(id) {
+  const n = currentNeurons.find(n => n.id === id);
+  return n ? n.role : 'supportive';
+}
+
+// ---- the two linked selection surfaces: detailed list + simple chip grid ----
+function renderNeurons() {
+  const maxDelta = maxAbsDelta();
+  neuronListEl.innerHTML = currentNeurons.map(n => {
+    const pct = Math.round((Math.abs(n.delta) / maxDelta) * 100);
+    const checked = closedIds.has(n.id) ? 'checked' : '';
+    return `
+      <label class="neuron-row">
+        <input type="checkbox" data-id="${n.id}" ${checked}>
+        <span class="nid">neuron ${n.id}</span>
+        <span class="role ${n.role}">${n.role === 'supportive' ? '▲' : '▼'} ${n.role}</span>
+        <div class="neuron-bar-track"><div class="neuron-bar-fill" style="width:${pct}%; background:${n.role === 'supportive' ? 'var(--orange)' : 'var(--blue)'}"></div></div>
+        <span class="delta">${n.delta.toFixed(3)}</span>
+      </label>
+    `;
+  }).join('');
+  neuronListEl.querySelectorAll('input[type=checkbox]').forEach(box => {
+    box.addEventListener('change', e => onToggleNeuron(Number(e.target.dataset.id)));
+  });
+
+  chipGridEl.innerHTML = currentNeurons.map(n => {
+    const selected = closedIds.has(n.id) ? ' selected' : '';
+    return `<button type="button" class="pick-chip ${n.role}${selected}" data-id="${n.id}">${n.id}</button>`;
+  }).join('');
+  chipGridEl.querySelectorAll('.pick-chip').forEach(chip => {
+    chip.addEventListener('click', () => onToggleNeuron(Number(chip.dataset.id)));
+  });
+}
+
+// Only toggles the button/status for the CURRENT selection -- never hides
+// step 2b or step 4 themselves, so deselecting every neuron (e.g. to pick
+// a different set) never hides results from runs already done. Visibility
+// of those steps is set once, when step 1 finishes (see onRank).
+function renderClosedChips() {
+  const hasClosed = closedIds.size > 0;
+  closeSelectedBtn.disabled = !hasClosed;
+  batchBtn.disabled = !hasClosed;
+  setStatus(steps['2b'].status, hasClosed ? 'ready' : 'waiting for a selection', null);
+  setStatus(steps['3'].status, hasClosed ? 'ready' : 'waiting for a selection', null);
+  if (!hasClosed) {
+    closedChipsEl.style.display = 'none';
+    return;
+  }
+  closedChipsEl.style.display = 'flex';
+  const chips = Array.from(closedIds).map(id => `<span class="chip ${roleOf(id)}">neuron ${id}</span>`).join('');
+  closedChipsEl.innerHTML = `<span class="caption">Closed neurons</span>${chips}`;
+}
+
+// Pure UI state -- picking a neuron here never touches the model. The
+// real comparison only runs when step 2's "Close selected & measure" is
+// pressed. (Clicking used to fire a real forward pass on every toggle,
+// which is what was burning real compute for nothing -- see the note on
+// this step.)
+function onToggleNeuron(id) {
+  if (closedIds.has(id)) closedIds.delete(id); else closedIds.add(id);
+  renderNeurons();
+  renderClosedChips();
+  saveState();
+}
+
+// Rebuilds everything on screen from a saved snapshot -- same render calls
+// each step's own success handler uses, just fed saved data instead of a
+// fresh job result.
+function restoreState(saved) {
+  currentIdentity = saved.currentIdentity;
+  currentNeurons = saved.currentNeurons || [];
+  currentBaseline = saved.currentBaseline;
+  currentStableComparison = saved.currentStableComparison;
+  baselineExplanation = saved.baselineExplanation;
+  closedIds = new Set(saved.closedIds || []);
+  history2b = saved.history2b || [];
+  rounds2cData = saved.rounds2cData || [];
+  batchData = saved.batchData || null;
+
+  if (saved.topkValue) topkSelect.value = saved.topkValue;
+  if (saved.batchSizeValue) batchSizeSelect.value = saved.batchSizeValue;
+
+  if (!currentBaseline) return; // only dropdown choices were saved, nothing ran yet
+
+  step1ResultEl.style.display = 'flex';
+  const predicted = topClass(currentBaseline);
+  step1AnswerBadgeEl.innerHTML = `Model's answer: <span class="cls">${predicted}</span>`;
+  photoResult1El.src = `/tabs/neuron-explorer/api/photo?identity=${encodeURIComponent(currentIdentity)}`;
+  renderSingleBars(classBarsStep1El, currentBaseline);
+  if (currentStableComparison) {
+    stableStatEl.innerHTML = `
+      <span class="item">Live top-${currentNeurons.length} vs. stable list: <b>${currentStableComparison.overlap_count}/${currentStableComparison.stable_count}</b> overlap</span>
+      <span class="item">Jaccard: <b>${currentStableComparison.jaccard}</b></span>
+    `;
+  }
+  baselineExplanationBoxEl.innerHTML = baselineExplanation
+    ? `<div class="quote-box"><span class="label">Baseline self-explanation (neurons intact)</span>${baselineExplanation}</div>`
+    : '';
+  renderNeurons();
+  renderClosedChips();
+  pickNeuronsPanelEl.style.display = 'block';
+  setStepDone('1', true);
+  setStatus(steps['1'].status, 'done', 'done');
+  setStepVisible('2b', true);
+  setStepVisible('2c', true);
+  setStepVisible('3', true);
+  setStatus(steps['2c'].status, currentNeurons.some(n => n.role === 'supportive') ? 'ready' : 'no supportive neurons to sweep', null);
+  saveToResultsEl.style.display = 'block';
+
+  history2b.forEach(h => appendMeasureCard(measureHistory2bEl, h.result, h.baselineText));
+  if (history2b.length) {
+    setStepDone('2b', true);
+    setStatus(steps['2b'].status, 'done', 'done');
+  }
+
+  rounds2cData.forEach((h, idx) => appendMeasureCard(rounds2cEl, h.result, baselineExplanation, `Round ${idx + 1} — closed: `));
+  if (rounds2cData.length) {
+    const lastRound = rounds2cData[rounds2cData.length - 1].result;
+    setStepDone('2c', true);
+    setStatus(steps['2c'].status, lastRound.flipped ? `flipped at round ${rounds2cData.length}` : 'never flipped', 'done');
+  }
+
+  if (batchData) {
+    renderBatchResults(batchData);
+    setStepDone('3', true);
+    setStatus(steps['3'].status, 'done', 'done');
+  }
+}
+
+// ---- Step 1: find & match ----
+// `resumeJobId` re-attaches to a rank job that was already running when the
+// page navigated away (see PENDING_JOB_KEY) -- the reset-to-a-new-photo UI
+// state below only applies to a fresh click, never to resuming one already
+// in flight server-side.
+async function onRank(resumeJobId = null) {
+  const identity = resumeJobId ? currentIdentity : imageSelect.value;
+  if (!identity) return;
+  if (!resumeJobId) {
+    currentIdentity = identity;
+    // Clearing these (not just hiding step1ResultEl) is what makes the
+    // saveState() below an honest "nothing has run yet for this photo"
+    // snapshot -- restoreState() decides whether to redraw step 1 purely
+    // from currentBaseline, so leaving the previous run's data sitting
+    // here would make a tab switch mid-run come back showing that old
+    // result underneath the new job's "running" status.
+    currentNeurons = [];
+    currentBaseline = null;
+    currentStableComparison = null;
+    closedIds = new Set();
+    baselineExplanation = null;
+    history2b = [];
+    rounds2cData = [];
+    batchData = null;
+    batchResultsEl.innerHTML = '';
+    baselineExplanationBoxEl.innerHTML = '';
+    step1ResultEl.style.display = 'none';
+    measureHistory2bEl.innerHTML = '';
+    rounds2cEl.innerHTML = '';
+    pickNeuronsPanelEl.style.display = 'none';
+    setStepDone('1', false);
+    setStepVisible('2b', false);
+    setStepVisible('2c', false);
+    setStepVisible('3', false);
+  }
+  setStatus(steps['1'].status, 'running', 'running');
+  rankBtn.disabled = true;
+  // Persist the reset-to-this-photo state immediately, before the job
+  // even starts -- otherwise switching tabs mid-run leaves sessionStorage
+  // holding the previous photo's finished result, and coming back just
+  // redraws that stale run instead of showing this one is still going.
+  saveState();
+  try {
+    const data = await runJob(
+      '/tabs/neuron-explorer/api/rank/start',
+      { identity, damage_class: classSelect.value, top_k: Number(topkSelect.value) },
+      {
+        logEl: document.getElementById('log-1'), cancelBtn: rankCancelBtn, resumeJobId,
+        onJobId: (jobId) => savePendingJob('rank', jobId),
+      },
+    );
+    currentNeurons = data.neurons;
+    currentBaseline = data.baseline;
+    currentStableComparison = data.stable_comparison;
+    baselineExplanation = data.baseline_explanation;
+    step1ResultEl.style.display = 'flex';
+    const predicted = topClass(currentBaseline);
+    step1AnswerBadgeEl.innerHTML = `Model's answer: <span class="cls">${predicted}</span>`;
+    photoResult1El.src = `/tabs/neuron-explorer/api/photo?identity=${encodeURIComponent(identity)}`;
+    renderSingleBars(classBarsStep1El, currentBaseline);
+    const sc = data.stable_comparison;
+    stableStatEl.innerHTML = `
+      <span class="item">Live top-${currentNeurons.length} vs. stable list: <b>${sc.overlap_count}/${sc.stable_count}</b> overlap</span>
+      <span class="item">Jaccard: <b>${sc.jaccard}</b></span>
+    `;
+    baselineExplanationBoxEl.innerHTML = `<div class="quote-box"><span class="label">Baseline self-explanation (neurons intact)</span>${data.baseline_explanation}</div>`;
+    renderNeurons();
+    renderClosedChips();
+    pickNeuronsPanelEl.style.display = 'block';
+    setStepDone('1', true);
+    setStatus(steps['1'].status, 'done', 'done');
+    setStepVisible('2b', true);
+    setStepVisible('2c', true);
+    setStepVisible('3', true);
+    setStatus(steps['2c'].status, currentNeurons.some(n => n.role === 'supportive') ? 'ready' : 'no supportive neurons to sweep', null);
+    saveToResultsEl.style.display = 'block';
+    saveState();
+    clearPendingJob();
+  } catch (err) {
+    setStatus(steps['1'].status, err.cancelled ? 'cancelled' : err.message, err.cancelled ? null : 'error');
+    clearPendingJob();
+  } finally {
+    rankBtn.disabled = false;
+  }
+}
+
+// ---- Step 2: close selected & measure (job) ----
+function renderFlipBadge(el, result) {
+  const flipped = result.flipped;
+  el.className = 'flip-badge ' + (flipped ? 'yes' : 'no');
+  el.textContent = `${flipped ? '✓' : '—'} ${result.baseline_top_class} → ${result.ablated_top_class}${flipped ? ' (flipped)' : ' (held)'}`;
+}
+
+function renderExplanationDiff(el, baselineText, ablatedText) {
+  if (!baselineText) {
+    el.innerHTML = `<div class="quote-box ablated"><span class="label">Explanation with these neurons closed</span>${escapeHtml(ablatedText)}</div>`;
+    return;
+  }
+  const diff = diffTwoTexts(baselineText, ablatedText);
+  el.innerHTML = `
+    <div class="quote-box baseline"><span class="label">Baseline explanation (step 1)</span>${diff.a}</div>
+    <div class="quote-box ablated"><span class="label">Explanation with these neurons closed</span>${diff.b}</div>
+  `;
+}
+
+// Builds one self-contained card for a single "Close selected & measure"
+// run and appends it to `container` -- never overwrites a previous run's
+// card. Collapses every existing card first so the page doesn't grow into
+// a wall of open panels; the new one opens by default since it's the one
+// just run.
+function appendMeasureCard(container, result, baselineText, labelPrefix = 'Closed: ') {
+  container.querySelectorAll('details.measure-card[open]').forEach(d => { d.open = false; });
+
+  const details = document.createElement('details');
+  details.className = 'measure-card';
+  details.open = true;
+
+  const summary = document.createElement('summary');
+  const neuronsLabel = document.createElement('span');
+  neuronsLabel.className = 'measure-card-neurons';
+  const idsHtml = result.neuron_ids.map(id => `<span class="role-id ${roleOf(id)}">${id}</span>`).join(', ');
+  neuronsLabel.innerHTML = `${escapeHtml(labelPrefix)}${idsHtml}`;
+  const badge = document.createElement('span');
+  renderFlipBadge(badge, result);
+  summary.appendChild(neuronsLabel);
+  summary.appendChild(badge);
+  details.appendChild(summary);
+
+  const body = document.createElement('div');
+  body.className = 'measure-card-body layout';
+  const listPanel = document.createElement('div');
+  listPanel.className = 'list-panel';
+  renderExplanationDiff(listPanel, baselineText, result.ablated_explanation);
+
+  const resultPanel = document.createElement('div');
+  resultPanel.className = 'panel result-panel compact';
+  resultPanel.innerHTML = `
+    <h3>All 6 classes</h3>
+    <div class="bars-legend">
+      <span><span class="swatch baseline"></span>baseline</span>
+      <span><span class="swatch ablated"></span>after closing</span>
+    </div>
+    <div class="measure-card-bars"></div>
+  `;
+  renderClassBars(resultPanel.querySelector('.measure-card-bars'), result.baseline_logprobs, result.ablated_logprobs);
+
+  body.appendChild(listPanel);
+  body.appendChild(resultPanel);
+  details.appendChild(body);
+  container.appendChild(details);
+  details.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function onCloseSelected(resumeJobId = null) {
+  if (!resumeJobId && closedIds.size === 0) return;
+  closeSelectedBtn.disabled = true;
+  setStatus(steps['2b'].status, 'running', 'running');
+  try {
+    const result = await runJob(
+      '/tabs/neuron-explorer/api/close-selected/start',
+      { identity: currentIdentity, neuron_ids: Array.from(closedIds) },
+      {
+        logEl: document.getElementById('log-2b'), cancelBtn: closeSelectedCancelBtn, resumeJobId,
+        onJobId: (jobId) => savePendingJob('close-selected', jobId),
+      },
+    );
+    appendMeasureCard(measureHistory2bEl, result, baselineExplanation);
+    history2b.push({ result, baselineText: baselineExplanation });
+    setStepDone('2b', true);
+    setStatus(steps['2b'].status, 'done', 'done');
+    saveState();
+    clearPendingJob();
+  } catch (err) {
+    setStatus(steps['2b'].status, err.cancelled ? 'cancelled' : err.message, err.cancelled ? null : 'error');
+    clearPendingJob();
+  } finally {
+    closeSelectedBtn.disabled = closedIds.size === 0;
+  }
+}
+
+// ---- Step 3: auto-find the flip point (job, streams one round card at a time) ----
+async function onAutoFlip(resumeJobId = null) {
+  const supportiveIds = currentNeurons.filter(n => n.role === 'supportive').sort((a, b) => b.delta - a.delta).map(n => n.id);
+  if (!resumeJobId && supportiveIds.length === 0) {
+    setStatus(steps['2c'].status, 'no supportive neurons to sweep', 'error');
+    return;
+  }
+  autoFlipBtn.disabled = true;
+  setStatus(steps['2c'].status, 'running', 'running');
+  // On resume, rounds2cData already holds every round restoreState() just
+  // replayed onto the page -- round numbering and skipPartials both pick
+  // up from there instead of restarting at round 1 and re-appending
+  // duplicates of rounds already shown.
+  if (!resumeJobId) rounds2cEl.innerHTML = '';
+  let round = resumeJobId ? rounds2cData.length : 0;
+  try {
+    const result = await runJob(
+      '/tabs/neuron-explorer/api/auto-flip/start',
+      { identity: currentIdentity, supportive_neuron_ids: supportiveIds },
+      {
+        logEl: document.getElementById('log-2c'),
+        cancelBtn: autoFlipCancelBtn,
+        resumeJobId,
+        skipPartials: round,
+        onJobId: (jobId) => savePendingJob('auto-flip', jobId),
+        onPartial: (partial) => {
+          round += 1;
+          appendMeasureCard(rounds2cEl, partial, baselineExplanation, `Round ${round} — closed: `);
+          rounds2cData.push({ result: partial });
+          saveState();
+        },
+      },
+    );
+    const lastRound = result.rounds[result.rounds.length - 1];
+    setStepDone('2c', true);
+    setStatus(steps['2c'].status, lastRound && lastRound.flipped ? `flipped at round ${result.rounds.length}` : 'never flipped', 'done');
+    clearPendingJob();
+  } catch (err) {
+    setStatus(steps['2c'].status, err.cancelled ? `cancelled after ${round} round(s)` : err.message, err.cancelled ? null : 'error');
+    clearPendingJob();
+  } finally {
+    autoFlipBtn.disabled = false;
+  }
+}
+
+// ---- Step 4: apply to a sample of the class (job) ----
+function renderBatchResults(data) {
+  const targetedPct = data.targeted.n_testable ? Math.round((data.targeted.n_flipped / data.targeted.n_testable) * 100) : 0;
+  const randomPct = data.random_control.n_draws ? Math.round((data.random_control.n_flipped / data.random_control.n_draws) * 100) : 0;
+  const rows = data.per_image.map(img => {
+    if (!img.baseline_correct) {
+      return `<div class="batch-row"><span class="flip-tag no">skip</span>${img.identity} &mdash; baseline wasn't ${classSelect.value}</div>`;
+    }
+    return `<div class="batch-row"><span class="flip-tag ${img.flipped ? 'yes' : 'no'}">${img.flipped ? 'flipped' : 'held'}</span>${img.identity} &rarr; ${img.after_top_class} &middot; random control ${img.random_control_flips}/${img.random_control_draws}</div>`;
+  }).join('');
+  batchResultsEl.innerHTML = `
+    <div class="stat-row">
+      <div class="stat-card targeted">
+        <div class="num">${data.targeted.n_flipped} / ${data.targeted.n_testable}</div>
+        <div class="cap">flipped with these neurons closed (${targetedPct}%)</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">${data.random_control.n_flipped} / ${data.random_control.n_draws}</div>
+        <div class="cap">flipped with a same-size random set (${randomPct}%)</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">${data.n_baseline_correct} / ${data.sample_size}</div>
+        <div class="cap">sampled images already correct at baseline (pool of ${data.pool_total} total)</div>
+      </div>
+    </div>
+    <div class="batch-rows">${rows}</div>
+  `;
+}
+
+async function onRunBatch(resumeJobId = null) {
+  if (!resumeJobId && (!currentIdentity || closedIds.size === 0)) return;
+  batchBtn.disabled = true;
+  setStatus(steps['3'].status, 'running', 'running');
+  if (!resumeJobId) batchResultsEl.innerHTML = '';
+  try {
+    const data = await runJob(
+      '/tabs/neuron-explorer/api/batch/start',
+      { damage_class: classSelect.value, neuron_ids: Array.from(closedIds), sample_size: Number(batchSizeSelect.value) },
+      {
+        logEl: document.getElementById('log-3'), cancelBtn: batchCancelBtn, resumeJobId,
+        onJobId: (jobId) => savePendingJob('batch', jobId),
+      },
+    );
+    batchData = data;
+    renderBatchResults(data);
+    setStepDone('3', true);
+    setStatus(steps['3'].status, 'done', 'done');
+    saveState();
+    clearPendingJob();
+  } catch (err) {
+    setStatus(steps['3'].status, err.cancelled ? 'cancelled' : err.message, err.cancelled ? null : 'error');
+    clearPendingJob();
+  } finally {
+    batchBtn.disabled = closedIds.size === 0;
+  }
+}
+
+// ---- Save to Results: hands the whole run so far to the Results tab as
+// a new evidence file, then as a confirmed finding pointing at it. The
+// snapshot is exactly what sessionStorage already holds for tab-switch
+// persistence, so "Continue experimenting" from Results can later just
+// drop it back into sessionStorage and open this page.
+async function onSaveToResults() {
+  const title = strTitleInput.value.trim();
+  if (!title) {
+    alert('Give it a title first.');
+    return;
+  }
+  strConfirmBtn.disabled = true;
+  strNoteEl.style.display = 'none';
+  try {
+    const snapshot = buildSnapshot();
+    const lastRun = history2b[history2b.length - 1] || null;
+    const lastRound = rounds2cData[rounds2cData.length - 1] || null;
+    const summary = {
+      damage_class: classSelect.value,
+      identity: currentIdentity,
+      closed_neuron_ids: Array.from(closedIds),
+      layer: 34,
+      flipped: (lastRun && lastRun.result.flipped) || (lastRound && lastRound.result.flipped) || false,
+    };
+    const saveRes = await fetch('/tabs/results/api/results', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        data: { _source_tab: 'neuron-explorer', summary, snapshot },
+        filename_hint: `explorer-${currentIdentity}-${Date.now()}`,
+      }),
+    });
+    const saveData = await saveRes.json();
+    if (!saveRes.ok || saveData.error) throw new Error(saveData.error || `save failed (HTTP ${saveRes.status})`);
+
+    const findingRes = await fetch('/tabs/results/api/confirmed-findings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title, description: strDescInput.value.trim(),
+        evidence_files: [saveData.filename], author: strAuthorInput.value.trim(),
+      }),
+    });
+    const findingData = await findingRes.json();
+    if (!findingRes.ok || findingData.error) throw new Error(findingData.error || `save failed (HTTP ${findingRes.status})`);
+
+    strNoteEl.textContent = `Saved to Results as "${findingData.finding.title}".`;
+    strNoteEl.style.color = 'var(--good)';
+    strNoteEl.style.display = 'block';
+    strTitleInput.value = '';
+    strDescInput.value = '';
+    saveToResultsForm.style.display = 'none';
+  } catch (err) {
+    strNoteEl.textContent = `save failed: ${err.message}`;
+    strNoteEl.style.color = '#ff8080';
+    strNoteEl.style.display = 'block';
+  } finally {
+    strConfirmBtn.disabled = false;
+  }
+}
+
+classSelect.addEventListener('change', async () => { await loadImages(); saveState(); });
+imageSelect.addEventListener('change', () => { loadPhotoPreview(); saveState(); });
+topkSelect.addEventListener('change', saveState);
+batchSizeSelect.addEventListener('change', saveState);
+// Plain () => onX() wrappers, not onX directly -- addEventListener passes
+// the click Event as the first argument, which would otherwise land in
+// onX's `resumeJobId` param and be mistaken for a job to resume.
+rankBtn.addEventListener('click', () => onRank());
+closeSelectedBtn.addEventListener('click', () => onCloseSelected());
+autoFlipBtn.addEventListener('click', () => onAutoFlip());
+batchBtn.addEventListener('click', () => onRunBatch());
+saveToResultsToggle.addEventListener('click', () => {
+  saveToResultsForm.style.display = saveToResultsForm.style.display === 'none' ? 'flex' : 'none';
+});
+strConfirmBtn.addEventListener('click', onSaveToResults);
+
+async function init() {
+  await loadClasses();
+  const raw = sessionStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      const saved = JSON.parse(raw);
+      if (saved.classValue && Array.from(classSelect.options).some(o => o.value === saved.classValue)) {
+        classSelect.value = saved.classValue;
+        await loadImages();
+      }
+      if (saved.imageValue && Array.from(imageSelect.options).some(o => o.value === saved.imageValue)) {
+        imageSelect.value = saved.imageValue;
+        loadPhotoPreview();
+      }
+      restoreState(saved);
+    } catch (_) { /* corrupt or old-shape saved state -- ignore and start fresh */ }
+  }
+  resumePendingJob();
+}
+
+// Re-attaches to a job that was still running when this page was last
+// navigated away from -- the job itself never stopped (see jobs.py), only
+// this page's poll loop did, so this just reconnects it instead of
+// restarting the work or silently showing it as finished.
+function resumePendingJob() {
+  const raw = sessionStorage.getItem(PENDING_JOB_KEY);
+  if (!raw) return;
+  let pending;
+  try { pending = JSON.parse(raw); } catch (_) { clearPendingJob(); return; }
+  if (!pending || !pending.jobId) { clearPendingJob(); return; }
+  const resumers = {
+    'rank': onRank, 'close-selected': onCloseSelected, 'auto-flip': onAutoFlip, 'batch': onRunBatch,
+  };
+  const resume = resumers[pending.step];
+  if (!resume) { clearPendingJob(); return; }
+  resume(pending.jobId);
+}
+init();
+
+// ---- click-to-enlarge ----
+const zoomBackdrop = document.getElementById('zoom-backdrop');
+
+function closeZoom() {
+  document.querySelectorAll('.step.zoomed').forEach(s => s.classList.remove('zoomed'));
+  zoomBackdrop.classList.remove('active');
+}
+
+document.querySelectorAll('.zoom-btn').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const step = btn.closest('.step');
+    const wasZoomed = step.classList.contains('zoomed');
+    closeZoom();
+    if (!wasZoomed) {
+      step.classList.add('zoomed');
+      zoomBackdrop.classList.add('active');
+    }
+  });
+});
+
+zoomBackdrop.addEventListener('click', closeZoom);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeZoom(); });
+</script>
+<script src="/static/nav.js?v=2" defer></script>
+<script src="/static/model-switcher.js" defer></script>
+</body>
+</html>

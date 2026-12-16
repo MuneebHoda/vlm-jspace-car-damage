@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Neuron Flow</title>
+<link rel="stylesheet" href="/static/shell.css?v=2">
+<style>
+  /* Same baseline/ablated pair as neuron_explorer and batch_validation --
+     kept separate from --orange/--blue, which mean supportive/inhibitory
+     here (this page's whole point is explaining that distinction), so the
+     final-answer bars below never collide with the role colors above them. */
+  :root {
+    --state-baseline: #c9cedb;
+    --state-ablated: #c084fc;
+  }
+
+  main { max-width: 1040px; margin: 0 auto; padding: 36px 28px 80px; }
+  .page-head { margin-bottom: 22px; }
+  h1 { font-size: 30px; color: var(--text); margin: 0 0 10px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 17px; line-height: 1.65; max-width: 760px; margin: 0; }
+
+  /* ---- page-head drill-down: three distinct objects, one per scale --
+     a single model block, then a row of layer bars, then a cluster of
+     neuron dots. Clicking the object itself (not a separate control)
+     advances one level in; the breadcrumb lets her jump back during a
+     run-through without reloading. ---- */
+  .drill { margin: 20px auto 0; max-width: 760px; }
+  .drill-crumbs {
+    display: flex; justify-content: center; gap: 8px; align-items: center; margin-bottom: 14px;
+    font-size: 12px; font-family: "IBM Plex Mono", monospace; color: var(--muted);
+  }
+  .drill-crumbs .crumb { cursor: pointer; padding: 2px 2px; }
+  .drill-crumbs .crumb.active { color: var(--orange-text); font-weight: 700; }
+  .drill-crumbs .crumb.done { color: var(--text); }
+  .drill-crumbs .crumb-sep { opacity: 0.4; }
+
+  .drill-viewport { position: relative; height: 165px; }
+  .drill-stage {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(0.92); pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .drill-stage.active { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+  .model-block {
+    font-family: inherit; cursor: pointer; background: var(--panel-2); border: 2px solid var(--border-strong);
+    border-radius: 14px; padding: 20px 32px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
+    transition: border-color 0.2s ease, transform 0.15s ease; animation: drill-pulse 2.2s ease-in-out infinite;
+  }
+  .model-block:hover { border-color: var(--orange); transform: translateY(-2px); animation: none; }
+  @keyframes drill-pulse { 0%, 100% { box-shadow: 0 0 0 rgba(242, 103, 34, 0); } 50% { box-shadow: 0 0 0 6px rgba(242, 103, 34, 0.08); } }
+  .model-name { font-size: 20px; font-weight: 800; color: var(--text); }
+  .model-sub { font-size: 12.5px; color: var(--muted); }
+
+  .layer-bars-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .layer-bars { display: flex; align-items: flex-end; gap: 4px; height: 90px; }
+  .layer-bar { width: 13px; background: var(--border-strong); border-radius: 3px 3px 0 0; }
+  .layer-bar.focus {
+    background: var(--orange); cursor: pointer; box-shadow: 0 0 14px rgba(242, 103, 34, 0.5);
+    transition: transform 0.15s ease; animation: drill-pulse 2.2s ease-in-out infinite;
+  }
+  .layer-bar.focus:hover { transform: scaleY(1.06); animation: none; }
+  .layer-bars-caption {
+    display: flex; justify-content: center; width: 100%;
+    font-size: 11px; font-family: "IBM Plex Mono", monospace; color: var(--muted);
+  }
+  .layer-bars-caption .caption-count { color: var(--muted); font-weight: 400; }
+
+  .layer-bar-col { position: relative; display: flex; align-items: flex-end; }
+  .layer-bar-focus-label {
+    position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 5px;
+    font-size: 10.5px; font-family: "IBM Plex Mono", monospace; color: var(--orange-text);
+    font-weight: 700; white-space: nowrap;
+  }
+
+  .neuron-cluster-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 420px; }
+  .neuron-cluster { display: flex; flex-wrap: wrap; gap: 7px; max-height: 110px; overflow: hidden; }
+  .neuron-dot { width: 13px; height: 13px; border-radius: 50%; background: var(--border-strong); flex-shrink: 0; }
+  .neuron-dot.supportive { background: var(--orange); box-shadow: 0 0 8px rgba(242, 103, 34, 0.6); }
+  .neuron-dot.inhibitory { background: var(--blue); box-shadow: 0 0 8px rgba(91, 157, 255, 0.6); }
+  .neuron-cluster-caption {
+    font-size: 11px; font-family: "IBM Plex Mono", monospace; color: var(--orange-text); font-weight: 700;
+  }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; box-shadow: var(--shadow); margin-bottom: 22px;
+  }
+  .panel h3 {
+    font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--orange-text);
+    text-transform: uppercase; margin: 0 0 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .panel h3::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--orange); }
+  .panel p.lead-note { color: var(--muted); font-size: 15.5px; line-height: 1.6; margin: 0 0 18px; max-width: 780px; }
+
+  /* ---- legend: every color/shape on this page explained up front ---- */
+  .legend-grid { display: flex; flex-wrap: wrap; gap: 20px 32px; }
+  .legend-item { display: flex; align-items: flex-start; gap: 10px; max-width: 260px; }
+  .legend-item .swatch { width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; }
+  .legend-item .swatch.supportive { background: var(--orange); box-shadow: 0 0 8px rgba(242, 103, 34, 0.5); }
+  .legend-item .swatch.inhibitory { background: var(--blue); box-shadow: 0 0 8px rgba(91, 157, 255, 0.5); }
+  .legend-item .swatch.size { background: var(--muted); border-radius: 50%; }
+  .legend-item .swatch.size.big { width: 18px; height: 18px; margin-top: 0; }
+  .legend-item .swatch.chosen { background: var(--panel-2); border: 2px solid #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.18); }
+  .legend-item .swatch.gray { background: var(--border-strong); }
+  .legend-item .txt { font-size: 14.5px; color: var(--muted); line-height: 1.5; }
+  .legend-item .txt b { color: var(--text); font-weight: 600; }
+
+  /* ---- the network: a column of circles per layer, every circle in one
+     column wired to every circle in the next -- same visual grammar as the
+     textbook "input / hidden / output layers" diagram, just applied to the
+     36 real layers this model actually has. Most columns are gray
+     placeholders (we didn't test those layers for this example); one
+     column is real, measured data. ---- */
+  .network-wrap { position: relative; margin-top: 4px; min-height: 190px; overflow: hidden; }
+  .network-lines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .network-lines line { stroke: rgba(139, 147, 166, 0.16); stroke-width: 1; transition: stroke 0.25s ease, stroke-width 0.25s ease; }
+  .network-lines line.lit { stroke: rgba(242, 103, 34, 0.75); stroke-width: 1.4; }
+  .network-lines line.visited { stroke: rgba(242, 103, 34, 0.22); }
+  .network-cols { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; padding: 14px 0; }
+  .network-col { width: 40px; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .net-dot {
+    border-radius: 50%; background: var(--border-strong); flex-shrink: 0; position: relative; z-index: 1;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .net-dot.real.supportive { background: var(--orange); }
+  .net-dot.real.inhibitory { background: var(--blue); }
+  .net-dot.real.chosen { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25); }
+  .net-dot.real { cursor: pointer; }
+  .net-dot.real:hover { transform: scale(1.22); }
+  .net-dot.real.selected { outline: 2px solid #fff; outline-offset: 2px; }
+  .net-dot.lit { transform: scale(1.3); box-shadow: 0 0 14px rgba(242, 103, 34, 0.85); }
+  .net-dot.visited:not(.real) { background: rgba(242, 103, 34, 0.28); }
+
+  .network-labels { display: flex; justify-content: space-between; padding: 0 0 2px; margin-top: 2px; }
+  .network-labels span { width: 40px; text-align: center; font-size: 11.5px; font-family: "IBM Plex Mono", monospace; color: var(--muted); white-space: nowrap; }
+  .network-labels span.focus { color: var(--orange-text); font-weight: 700; }
+
+  .flow-controls { display: flex; align-items: center; gap: 12px; margin-top: 22px; }
+  button.primary {
+    font-family: inherit; font-size: 15px; font-weight: 600; color: #1a0e06;
+    background: linear-gradient(180deg, #ff8a4c, var(--orange));
+    border: none; border-radius: 8px; padding: 11px 22px; cursor: pointer;
+  }
+  button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+  button.primary:disabled { opacity: 0.5; cursor: default; }
+  .flow-status { font-size: 14px; color: var(--muted); }
+
+  /* ---- neuron detail, below the diagram ---- */
+  /* ---- final answer card ---- */
+  .answer-section { opacity: 0; max-height: 0; overflow: hidden; transition: opacity 0.4s ease, max-height 0.5s ease, margin 0.4s ease; }
+  .answer-section.open { opacity: 1; max-height: 900px; margin-top: 4px; }
+  .answer-badge { font-size: 23px; font-weight: 700; margin-bottom: 4px; }
+  .answer-badge .cls { text-transform: capitalize; }
+  .answer-badge .from { color: var(--muted); }
+  .answer-badge .to { color: var(--orange-text); }
+  .expect-got { font-size: 15.5px; color: var(--muted); line-height: 1.6; margin: 10px 0 18px; max-width: 680px; }
+  .expect-got b { color: var(--text); }
+  .score-note { font-size: 14px; color: var(--muted); line-height: 1.55; margin: 0 0 14px; max-width: 680px; }
+  .bars-legend { display: flex; gap: 18px; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .bars-legend .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+  .bars-legend .swatch.baseline { background: var(--state-baseline); }
+  .bars-legend .swatch.ablated { background: var(--state-ablated); }
+  .class-bar-row { display: flex; align-items: center; gap: 12px; padding: 5px 0; }
+  .class-bar-row .name { width: 100px; font-size: 14px; font-weight: 600; flex-shrink: 0; text-transform: capitalize; }
+  .class-bar-row .name.predicted::after { content: " \2605"; color: var(--orange); font-size: 12.5px; }
+  .bar-pair { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .class-bar-track { height: 9px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; }
+  .class-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s cubic-bezier(.3,.8,.4,1); }
+  .class-bar-fill.baseline { background: var(--state-baseline); }
+  .class-bar-fill.ablated { background: var(--state-ablated); box-shadow: 0 0 8px rgba(192, 132, 252, 0.5); }
+  .class-bar-row .vals { width: 70px; text-align: right; font-size: 12px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; line-height: 1.6; }
+
+  /* ---- mechanism diagram: the forward/backward pass, then the three-step
+     rank/test/identify procedure -- same orange=supportive/blue=inhibitory
+     colors as the legend below, since this panel is what those colors come
+     from in the first place ---- */
+  .pass-section { margin-bottom: 24px; }
+  .mechanism-row { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  /* a single highlighted card so the photo and prompt read as one combined
+     input, not two loose elements that happen to sit next to each other */
+  .mech-photo-wrap {
+    display: flex; flex-direction: column; gap: 8px; max-width: 160px;
+    background: var(--blue-soft); border: 1.5px solid var(--blue); border-radius: 12px; padding: 10px;
+  }
+  .mech-input-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue);
+  }
+  .mech-photo { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border-strong); }
+  .mech-prompt { font-size: 11px; font-style: italic; color: var(--muted); line-height: 1.5; }
+  .mech-label { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; }
+  .mech-label small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .mech-target-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .mech-target-bars { display: flex; flex-direction: column; gap: 5px; min-width: 210px; }
+  .mech-target-bar-row { display: flex; align-items: center; gap: 8px; }
+  .mech-target-bar-row .cls { width: 80px; font-size: 10.5px; color: var(--muted); text-transform: capitalize; flex-shrink: 0; }
+  .mech-target-bar-row.target .cls { color: var(--orange-text); font-weight: 700; }
+  .mech-target-bar-track { flex: 1; height: 7px; background: rgba(255, 255, 255, 0.06); border-radius: 999px; overflow: hidden; }
+  .mech-target-bar-fill { height: 100%; border-radius: 999px; background: var(--border-strong); }
+  .mech-target-bar-row.target .mech-target-bar-fill { background: var(--orange); box-shadow: 0 0 6px rgba(242, 103, 34, 0.5); }
+  .mech-target-bar-row .val { width: 38px; text-align: right; font-size: 10px; font-family: "IBM Plex Mono", monospace; color: var(--muted); flex-shrink: 0; }
+  .mech-arrow { color: var(--muted); font-size: 18px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .mech-arrow small { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .mech-neurons-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .mech-neurons { display: flex; gap: 4px; }
+  .mech-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--border-strong); }
+  .mech-dot.hot { background: var(--orange); box-shadow: 0 0 8px rgba(242, 103, 34, 0.6); }
+  .mech-sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .mechanism-back {
+    display: flex; align-items: center; justify-content: center; gap: 10px; margin: 20px 0;
+    color: var(--orange-text); font-size: 13px; font-weight: 600;
+  }
+  .mechanism-back .mech-arrow { color: var(--orange-text); flex-direction: row; font-size: 16px; }
+
+  /* ---- score definition: its own clearly-separated block, introduced
+     once here so the three steps below can just use "score" by name
+     instead of re-deriving the formula ---- */
+  .score-define {
+    display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;
+    background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: 10px;
+    padding: 14px 18px; margin: 4px auto 0; max-width: 640px;
+  }
+  .score-formula { font-family: "IBM Plex Mono", monospace; font-size: 17px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .score-caption { font-size: 13px; color: var(--muted); line-height: 1.5; max-width: 480px; }
+
+  .process-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+    padding-top: 22px; border-top: 1px solid var(--border);
+  }
+  .process-title { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+  .process-caption { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .rank-bars { display: flex; align-items: flex-end; gap: 2px; height: 24px; margin-bottom: 8px; }
+  .rank-bars span { width: 5px; background: var(--border-strong); border-radius: 1px; }
+  .rank-bars span.kept { background: var(--blue); }
+  .test-dots { display: flex; gap: 6px; margin-bottom: 10px; }
+  .test-dots span {
+    width: 17px; height: 17px; border-radius: 50%; background: var(--blue); flex-shrink: 0;
+  }
+  .test-dots span.zero {
+    background: var(--panel-2); border: 1px solid var(--border-strong); color: var(--muted);
+    font-size: 9.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  }
+  .role-box { font-size: 12px; line-height: 1.5; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; }
+  .role-box b { display: block; font-size: 13px; margin-top: 2px; }
+  .role-box.supportive { background: var(--orange-soft); color: var(--orange-text); }
+  .role-box.inhibitory { background: var(--blue-soft); color: var(--blue); }
+
+  /* ---- click-to-enlarge: every panel gets a corner button that blows it
+     up into a centered overlay, for reading text off a projector ---- */
+  .panel { position: relative; }
+  .zoom-btn {
+    position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 7px;
+    background: var(--panel-2); border: 1px solid var(--border-strong); color: var(--muted);
+    display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px;
+    z-index: 2; line-height: 1;
+  }
+  .zoom-btn:hover { color: var(--orange-text); border-color: var(--orange); }
+  .panel.zoomed {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(92vw, 1100px); max-height: 88vh; overflow: auto; z-index: 501;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  }
+  .zoom-backdrop {
+    position: fixed; inset: 0; background: rgba(5, 7, 12, 0.72); z-index: 500;
+    opacity: 0; pointer-events: none; transition: opacity 0.15s ease;
+  }
+  .zoom-backdrop.active { opacity: 1; pointer-events: auto; }
+</style>
+</head>
+<body>
+<nav class="tool-nav">
+  <span class="tool-brand">Neuron Tool</span>
+  <div id="nav-root" class="nav-links"></div>
+  <div id="model-switcher-root" class="model-switcher"></div>
+</nav>
+<main>
+  <div class="page-head">
+    <h1>How a Neuron Pushes the Answer</h1>
+    <div class="drill" id="drill">
+      <div class="drill-crumbs" id="drill-crumbs">
+        <span class="crumb" data-stage="model">Model</span>
+        <span class="crumb-sep">/</span>
+        <span class="crumb" data-stage="layers">Layers</span>
+        <span class="crumb-sep">/</span>
+        <span class="crumb" data-stage="neurons">Neurons</span>
+      </div>
+      <div class="drill-viewport">
+        <div class="drill-stage" data-stage-view="model" id="stage-model">
+          <button class="model-block" id="model-block" type="button">
+            <span class="model-name">Qwen2.5-VL</span>
+            <span class="model-sub">36 layers &middot; ~11,000 neurons / layer</span>
+          </button>
+        </div>
+        <div class="drill-stage" data-stage-view="layers" id="stage-layers">
+          <div class="layer-bars-wrap">
+            <div class="layer-bars" id="layer-bars"></div>
+            <div class="layer-bars-caption">
+              <span class="caption-count">36 layers</span>
+            </div>
+          </div>
+        </div>
+        <div class="drill-stage" data-stage-view="neurons" id="stage-neurons">
+          <div class="neuron-cluster-wrap">
+            <div class="neuron-cluster" id="neuron-cluster"></div>
+            <div class="neuron-cluster-caption">11,008 neurons in layer 34</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <button class="zoom-btn" type="button" title="Enlarge">&#10021;</button>
+    <h3>How we find a neuron's role</h3>
+    <div class="pass-section">
+      <div class="mechanism-row">
+        <div class="mech-photo-wrap">
+          <span class="mech-input-label">Input</span>
+          <img class="mech-photo" id="mech-photo" alt="the example photo">
+          <span class="mech-prompt" id="mech-prompt"></span>
+        </div>
+        <span class="mech-arrow">&rarr;<small>forward pass</small></span>
+        <div class="mech-neurons-wrap">
+          <div class="mech-neurons">
+            <span class="mech-dot"></span><span class="mech-dot hot"></span><span class="mech-dot"></span>
+            <span class="mech-dot"></span><span class="mech-dot"></span><span class="mech-dot"></span>
+          </div>
+          <span class="mech-sub">layer 34 &middot; 11,008 MLP neurons</span>
+        </div>
+        <span class="mech-arrow">&rarr;</span>
+        <div class="mech-target-wrap">
+          <span class="mech-label">Target label<small>S = log probability of the full label</small></span>
+          <div class="mech-target-bars" id="mech-target-bars"></div>
+        </div>
+      </div>
+      <div class="mechanism-back">
+        <span class="mech-arrow">&larr;</span>
+        <span>Backpropagate S to get each neuron's gradient &part;S/&part;a<sub>i</sub>.</span>
+      </div>
+      <div class="score-define">
+        <div class="score-formula">score = |a<sub>i</sub> &times; &part;S/&part;a<sub>i</sub>|</div>
+        <div class="score-caption">How much the neuron was firing, times how much the answer actually depended on it. This is the number every neuron gets ranked by below.</div>
+      </div>
+    </div>
+
+    <div class="process-grid">
+      <div class="process-col">
+        <div class="process-title">1&nbsp;&nbsp;Rank candidate neurons</div>
+        <div class="rank-bars">
+          <span style="height:40%"></span><span class="kept" style="height:95%"></span><span class="kept" style="height:80%"></span>
+          <span style="height:30%"></span><span class="kept" style="height:70%"></span><span style="height:20%"></span>
+          <span style="height:50%"></span><span class="kept" style="height:60%"></span><span style="height:15%"></span>
+          <span style="height:35%"></span>
+        </div>
+        <div class="process-caption">Keep the 20 neurons with the highest score.</div>
+      </div>
+      <div class="process-col">
+        <div class="process-title">2&nbsp;&nbsp;Test one at a time</div>
+        <div class="test-dots">
+          <span></span><span></span><span class="zero">0</span><span></span><span></span>
+        </div>
+        <div class="process-caption">Set one activation to zero. For the same photo, compare the target label's probability before and after.</div>
+      </div>
+      <div class="process-col">
+        <div class="process-title">3&nbsp;&nbsp;Identify its role</div>
+        <div class="role-box supportive">Probability drops when off<b>Supports the target concept</b></div>
+        <div class="role-box inhibitory">Probability rises when off<b>Inhibits the target concept</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <button class="zoom-btn" type="button" title="Enlarge">&#10021;</button>
+    <h3>What the colors and shapes mean</h3>
+    <p class="lead-note">This walkthrough uses "crack" as the example concept, tested on a photo actually labeled crack. Finding a concept's neurons always works this way: test with photos of that concept. We check each neuron by closing it alone and watching how much "crack"'s score moves. That's how we decide supportive vs. inhibitory below.</p>
+    <div class="legend-grid">
+      <div class="legend-item">
+        <span class="swatch supportive"></span>
+        <span class="txt"><b>Orange, supportive.</b> This neuron normally pushes the model toward "crack". Turning it off would lower crack's score.</span>
+      </div>
+      <div class="legend-item">
+        <span class="swatch inhibitory"></span>
+        <span class="txt"><b>Blue, inhibitory.</b> This neuron normally pushes the model away from "crack". Turning it off raises crack's score instead.</span>
+      </div>
+      <div class="legend-item">
+        <span class="swatch size big"></span>
+        <span class="txt"><b>Dot size.</b> Bigger dot, bigger effect, measured by closing each neuron alone and seeing how much "crack"'s score moves.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <button class="zoom-btn" type="button" title="Enlarge">&#10021;</button>
+    <h3>Layer by layer, left to right</h3>
+    <div class="network-wrap" id="network-wrap">
+      <svg class="network-lines" id="network-lines"></svg>
+      <div class="network-cols" id="network-cols"></div>
+    </div>
+    <div class="network-labels" id="network-labels"></div>
+    <div class="flow-controls">
+      <button class="primary" id="play-btn">&#9654; Play</button>
+      <span class="flow-status" id="flow-status">click any colored dot, or press play</span>
+    </div>
+  </div>
+
+  <div class="panel answer-section" id="answer-section">
+    <button class="zoom-btn" type="button" title="Enlarge">&#10021;</button>
+    <h3>What closing it actually did</h3>
+    <div class="answer-badge" id="answer-badge"></div>
+    <p class="expect-got" id="expect-got"></p>
+    <p class="score-note">The numbers below are scores, not percentages. Closer to 0 means the model is more confident in that class; a bigger negative number means it is less confident.</p>
+    <div class="bars-legend">
+      <span><span class="swatch baseline"></span>baseline (neuron left on)</span>
+      <span><span class="swatch ablated"></span>after closing it</span>
+    </div>
+    <div id="class-bars"></div>
+  </div>
+</main>
+<div class="zoom-backdrop" id="zoom-backdrop"></div>
+<script>
+// Representative layers, left to right -- not all 36 (that's unreadable),
+// but spread across the real depth so the gaps between them are honest
+// about "we skipped these," not hiding them. DATA.layer (34) is always
+// included and is the only column with real measurements.
+const PLACEHOLDER_LAYERS = [0, 5, 10, 15, 20, 25, 30, 35];
+const PLACEHOLDER_DOTS_PER_COL = 5;
+const REAL_DOTS_SHOWN = 8; // top-N of DATA.neurons by |delta| -- the rest are near zero anyway
+
+let DATA = null;
+let COLUMN_LAYERS = [];
+let playing = false;
+
+const networkColsEl = document.getElementById('network-cols');
+const networkLinesEl = document.getElementById('network-lines');
+const networkLabelsEl = document.getElementById('network-labels');
+const playBtn = document.getElementById('play-btn');
+const flowStatusEl = document.getElementById('flow-status');
+const answerSectionEl = document.getElementById('answer-section');
+
+function maxAbsDelta() {
+  return Math.max(...DATA.neurons.map(n => Math.abs(n.delta)), 0.001);
+}
+
+function buildColumns() {
+  COLUMN_LAYERS = [...PLACEHOLDER_LAYERS, DATA.layer].sort((a, b) => a - b);
+  const maxDelta = maxAbsDelta();
+  const realSorted = [...DATA.neurons].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, REAL_DOTS_SHOWN);
+
+  networkColsEl.innerHTML = '';
+  networkLabelsEl.innerHTML = '';
+
+  COLUMN_LAYERS.forEach(layer => {
+    const col = document.createElement('div');
+    col.className = 'network-col';
+    col.dataset.layer = layer;
+
+    if (layer === DATA.layer) {
+      realSorted.forEach(n => {
+        const size = Math.round(9 + (Math.abs(n.delta) / maxDelta) * 13);
+        const isChosen = DATA.closed_neuron_ids.includes(n.id);
+        const dot = document.createElement('div');
+        dot.className = `net-dot real ${n.role}${isChosen ? ' chosen' : ''}`;
+        dot.style.width = size + 'px';
+        dot.style.height = size + 'px';
+        dot.dataset.id = n.id;
+        dot.title = `neuron ${n.id}`;
+        dot.addEventListener('click', () => selectNeuron(n.id));
+        col.appendChild(dot);
+      });
+    } else {
+      for (let i = 0; i < PLACEHOLDER_DOTS_PER_COL; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'net-dot';
+        dot.style.width = '12px';
+        dot.style.height = '12px';
+        dot.title = `layer ${layer}, not tested`;
+        col.appendChild(dot);
+      }
+    }
+    networkColsEl.appendChild(col);
+
+    const label = document.createElement('span');
+    label.textContent = `layer ${layer}`;
+    if (layer === DATA.layer) label.className = 'focus';
+    networkLabelsEl.appendChild(label);
+  });
+
+  requestAnimationFrame(drawLines);
+}
+
+function drawLines() {
+  const wrapRect = document.getElementById('network-wrap').getBoundingClientRect();
+  networkLinesEl.setAttribute('width', wrapRect.width);
+  networkLinesEl.setAttribute('height', wrapRect.height);
+  networkLinesEl.innerHTML = '';
+
+  const cols = Array.from(networkColsEl.children);
+  const centersByCol = cols.map(col =>
+    Array.from(col.children).map(dot => {
+      const r = dot.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - wrapRect.left, y: r.top + r.height / 2 - wrapRect.top };
+    })
+  );
+
+  for (let c = 0; c < centersByCol.length - 1; c++) {
+    centersByCol[c].forEach(a => {
+      centersByCol[c + 1].forEach(b => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', a.x); line.setAttribute('y1', a.y);
+        line.setAttribute('x2', b.x); line.setAttribute('y2', b.y);
+        line.dataset.fromCol = c;
+        networkLinesEl.appendChild(line);
+      });
+    });
+  }
+}
+
+function selectNeuron(id) {
+  networkColsEl.querySelectorAll('.net-dot.real').forEach(d => {
+    d.classList.toggle('selected', Number(d.dataset.id) === id);
+  });
+}
+
+function showAnswer() {
+  const baseTop = topClass(DATA.baseline_logprobs);
+  const ablTop = topClass(DATA.ablated_logprobs);
+  document.getElementById('answer-badge').innerHTML =
+    `<span class="cls from">${baseTop}</span> &rarr; <span class="cls to">${ablTop}</span>`;
+  document.getElementById('expect-got').innerHTML =
+    `<b>We expected:</b> closing an inhibitory neuron (one that was suppressing "${DATA.damage_class}") should raise "${DATA.damage_class}"'s score. ` +
+    `<b>We got:</b> the forced-choice answer flipped from "${baseTop}" to "${ablTop}" after closing neuron ${DATA.closed_neuron_ids.join(', ')} alone.`;
+  renderClassBars(document.getElementById('class-bars'), DATA.baseline_logprobs, DATA.ablated_logprobs, ablTop);
+  answerSectionEl.classList.add('open');
+}
+
+function topClass(logprobs) {
+  return Object.entries(logprobs).sort((a, b) => b[1] - a[1])[0][0];
+}
+
+function logprobToPct(v) {
+  return Math.min(Math.exp(v) * 100, 100);
+}
+
+function renderClassBars(el, baseline, ablated, predictedClass) {
+  el.innerHTML = Object.keys(baseline).map(cls => {
+    const bPct = logprobToPct(baseline[cls]);
+    const aPct = logprobToPct(ablated[cls]);
+    return `
+    <div class="class-bar-row">
+      <span class="name${cls === predictedClass ? ' predicted' : ''}">${cls}</span>
+      <div class="bar-pair">
+        <div class="class-bar-track"><div class="class-bar-fill baseline" style="width:${bPct}%"></div></div>
+        <div class="class-bar-track"><div class="class-bar-fill ablated" style="width:${aPct}%"></div></div>
+      </div>
+      <span class="vals">${baseline[cls].toFixed(2)}<br>${ablated[cls].toFixed(2)}</span>
+    </div>`;
+  }).join('');
+}
+
+function waitMs(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function playSequence() {
+  if (playing) return;
+  playing = true;
+  playBtn.disabled = true;
+  answerSectionEl.classList.remove('open');
+
+  const cols = Array.from(networkColsEl.children);
+  const lines = Array.from(networkLinesEl.children);
+  cols.forEach(c => c.querySelectorAll('.net-dot').forEach(d => d.classList.remove('lit', 'visited')));
+  lines.forEach(l => l.classList.remove('lit', 'visited'));
+
+  for (let i = 0; i < cols.length; i++) {
+    const layer = Number(cols[i].dataset.layer);
+    flowStatusEl.textContent = layer === DATA.layer
+      ? `layer ${layer}: this is where we tested candidates`
+      : `passing through layer ${layer}...`;
+
+    lines.filter(l => Number(l.dataset.fromCol) === i - 1).forEach(l => l.classList.add('lit'));
+    cols[i].querySelectorAll('.net-dot').forEach(d => d.classList.add('lit'));
+    if (layer === DATA.layer) {
+      const chosen = DATA.closed_neuron_ids[0];
+      if (chosen !== undefined) selectNeuron(chosen);
+    }
+    await waitMs(layer === DATA.layer ? 650 : 280);
+
+    lines.filter(l => Number(l.dataset.fromCol) === i - 1).forEach(l => { l.classList.remove('lit'); l.classList.add('visited'); });
+    cols[i].querySelectorAll('.net-dot').forEach(d => { d.classList.remove('lit'); d.classList.add('visited'); });
+  }
+
+  flowStatusEl.textContent = 'done';
+  showAnswer();
+  playBtn.textContent = '↻ Replay';
+  playBtn.disabled = false;
+  playing = false;
+}
+
+playBtn.addEventListener('click', playSequence);
+window.addEventListener('resize', () => { if (DATA) drawLines(); });
+
+// ---- page-head drill-down: click the object itself to go one level
+// deeper. Model block -> 36 layer bars (one pulsing, clickable) -> that
+// layer's neurons (a few colored in, the rest gray). Breadcrumb lets her
+// jump back to replay a stage without reloading.
+const DRILL_STAGES = ['model', 'layers', 'neurons'];
+const DRILL_FOCUS_LAYER = 34; // same layer the rest of this page's example data uses
+const DRILL_LAYER_HEIGHT_PATTERN = [26, 34, 20, 40, 30, 24, 36, 32, 28];
+// A representative sample, not all 11,008 -- but enough gray dots that the
+// few colored ones read as "a handful out of many," not "half of them."
+const DRILL_NEURON_TOTAL = 70;
+const DRILL_NEURON_PICKED = { 6: 'supportive', 14: 'inhibitory', 23: 'supportive', 41: 'inhibitory', 52: 'supportive' };
+const DRILL_NEURON_ROLES = Array.from({ length: DRILL_NEURON_TOTAL }, (_, i) => DRILL_NEURON_PICKED[i] || '');
+
+const layerBarsEl = document.getElementById('layer-bars');
+const neuronClusterEl = document.getElementById('neuron-cluster');
+
+for (let i = 0; i < 36; i++) {
+  const col = document.createElement('div');
+  col.className = 'layer-bar-col';
+  const bar = document.createElement('div');
+  const isFocus = i === DRILL_FOCUS_LAYER;
+  bar.className = 'layer-bar' + (isFocus ? ' focus' : '');
+  bar.style.height = (isFocus ? 78 : DRILL_LAYER_HEIGHT_PATTERN[i % DRILL_LAYER_HEIGHT_PATTERN.length]) + 'px';
+  if (isFocus) bar.addEventListener('click', () => goToDrillStage(2));
+  col.appendChild(bar);
+  if (isFocus) {
+    const label = document.createElement('span');
+    label.className = 'layer-bar-focus-label';
+    label.textContent = `layer ${DRILL_FOCUS_LAYER}`;
+    col.appendChild(label);
+  }
+  layerBarsEl.appendChild(col);
+}
+
+DRILL_NEURON_ROLES.forEach(role => {
+  const dot = document.createElement('div');
+  dot.className = 'neuron-dot' + (role ? ' ' + role : '');
+  neuronClusterEl.appendChild(dot);
+});
+
+function goToDrillStage(idx) {
+  const name = DRILL_STAGES[idx];
+  document.querySelectorAll('.drill-stage').forEach(el => {
+    el.classList.toggle('active', el.dataset.stageView === name);
+  });
+  document.querySelectorAll('.crumb').forEach(c => {
+    const cIdx = DRILL_STAGES.indexOf(c.dataset.stage);
+    c.classList.toggle('active', cIdx === idx);
+    c.classList.toggle('done', cIdx < idx);
+  });
+}
+
+document.getElementById('model-block').addEventListener('click', () => goToDrillStage(1));
+document.querySelectorAll('.crumb').forEach(c => {
+  c.addEventListener('click', () => goToDrillStage(DRILL_STAGES.indexOf(c.dataset.stage)));
+});
+
+goToDrillStage(0);
+
+// ---- click-to-enlarge ----
+const zoomBackdrop = document.getElementById('zoom-backdrop');
+
+function closeZoom() {
+  document.querySelectorAll('.panel.zoomed').forEach(p => p.classList.remove('zoomed'));
+  zoomBackdrop.classList.remove('active');
+  // the network diagram's SVG lines were sized for the enlarged panel --
+  // redraw once it has shrunk back down, or they keep the old, wider size
+  // and poke out past this panel's now-smaller right edge.
+  requestAnimationFrame(() => { if (DATA) drawLines(); });
+}
+
+document.querySelectorAll('.zoom-btn').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const panel = btn.closest('.panel');
+    const wasZoomed = panel.classList.contains('zoomed');
+    closeZoom();
+    if (!wasZoomed) {
+      panel.classList.add('zoomed');
+      zoomBackdrop.classList.add('active');
+      // the network diagram's SVG lines are positioned from getBoundingClientRect,
+      // which just changed -- redraw once the zoomed layout settles.
+      requestAnimationFrame(() => { if (DATA) drawLines(); });
+    }
+  });
+});
+
+zoomBackdrop.addEventListener('click', closeZoom);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeZoom(); });
+
+// An excerpt of tool/model_backend.py's DEFAULT_DESCRIBE_PROMPT (the real
+// prompt sent on every tab) -- just enough of the real wording to show
+// "Photo + prompt" is an actual prompt, not the whole thing verbatim.
+const REAL_PROMPT_EXCERPT = '"Look at the damage... choose ONE: crack, dent, scratch..."';
+document.getElementById('mech-prompt').textContent = REAL_PROMPT_EXCERPT;
+
+function buildTargetBars() {
+  const el = document.getElementById('mech-target-bars');
+  const entries = Object.entries(DATA.baseline_logprobs).sort((a, b) => b[1] - a[1]);
+  el.innerHTML = entries.map(([cls, logprob]) => {
+    const pct = Math.min(Math.exp(logprob) * 100, 100);
+    const isTarget = cls === DATA.damage_class;
+    return `
+    <div class="mech-target-bar-row${isTarget ? ' target' : ''}">
+      <span class="cls">${cls}</span>
+      <div class="mech-target-bar-track"><div class="mech-target-bar-fill" style="width:${pct}%"></div></div>
+      <span class="val">${pct.toFixed(1)}%</span>
+    </div>`;
+  }).join('');
+}
+
+fetch('/tabs/neuron-flow/static/example_data.json')
+  .then(r => r.json())
+  .then(data => {
+    DATA = data;
+    document.getElementById('mech-photo').src = `/tabs/neuron-flow/api/photo?identity=${encodeURIComponent(DATA.identity)}`;
+    buildTargetBars();
+    buildColumns();
+  });
+</script>
+<script src="/static/nav.js?v=2" defer></script>
+<script src="/static/model-switcher.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap');
+
+:root {
+  --bg: #0a0c11;
+  --panel: #14171f;
+  --panel-2: #1b1f29;
+  --border: #262b37;
+  --border-strong: #393f4f;
+  --muted: #8b93a6;
+  --text: #e9ebf1;
+  --blue: #5b9dff;
+  --blue-soft: rgba(91, 157, 255, 0.14);
+  --orange: #f26722;
+  --orange-text: #ff9256;
+  --orange-soft: rgba(242, 103, 34, 0.16);
+  --good: #34d399;
+  --good-soft: rgba(52, 211, 153, 0.14);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 60px -24px rgba(0, 0, 0, 0.75);
+  --radius: 14px;
+  --glass-bg: rgba(20, 23, 31, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+}
+
+html {
+  /* Reserves the scrollbar's width on every page, even a short one that
+     has no scrollbar of its own -- without this, switching from a tall
+     page (scrollbar visible) to a short one (no scrollbar) shifts the
+     whole page, nav included, sideways by the scrollbar's width. */
+  scrollbar-gutter: stable;
+}
+
+body {
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 12% -10%, rgba(242, 103, 34, 0.08), transparent 40%),
+    radial-gradient(circle at 88% 0%, rgba(91, 157, 255, 0.06), transparent 45%);
+  background-attachment: fixed;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tool-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  /* Centers the same way J-Space Studio's content column does, instead of
+     hugging the browser's actual left/right edges -- on a wide screen the
+     bar now floats over the same centered column every page's content
+     already sits in, rather than spanning edge to edge while the content
+     underneath it is narrower. */
+  padding-inline: max(28px, calc((100vw - 1400px) / 2));
+  background: rgba(10, 12, 17, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  height: 60px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.tool-brand {
+  color: var(--text);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  margin-right: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tool-brand::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--orange);
+  box-shadow: 0 0 12px rgba(242, 103, 34, 0.7);
+  display: inline-block;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nav-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 9px 16px;
+  border-radius: 8px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+}
+
+.nav-link.active {
+  background: var(--orange-soft);
+  color: var(--orange-text);
+}
+
+.tool-redirect {
+  padding: 48px 24px;
+  color: var(--muted);
+}
+
+/* Right side of the nav, after the nav links (margin-left: auto pushes it
+   there since .tool-nav is a flex row). Tried its own full-width bar below
+   the nav instead -- reverted, top-right in the nav is where it belongs. */
+.model-switcher {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.model-switcher .switcher-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.model-switcher select {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.model-switcher select:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.model-switcher .switcher-status {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: "IBM Plex Mono", monospace;
+  white-space: nowrap;
+}
+
+.model-switcher .switcher-status.error {
+  color: #ff8080;
+}

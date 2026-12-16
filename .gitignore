@@ -20,12 +20,18 @@ build/
 .env.*
 !.env.example
 *.local.toml
+jspace-talk.local.json
 
 # Licensed datasets and local image material
 /data/
 /datasets/
 /cardd/
 /CarDD*/
+
+# Locally-imported tool datasets: machine-specific paths, not portable
+# across teammates, and may point at licensed image material -- see
+# tool/datasets.py's import_local_folder().
+tool/imported_datasets.json
 
 # Models, lenses, activations, and heavy experiment artifacts
 /models/

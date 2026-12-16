@@ -1,0 +1,196 @@
+{
+  "layers": [
+    32
+  ],
+  "num_images": 3,
+  "num_trials": 15,
+  "results": [
+    {
+      "baseline_answer": "lamp broken",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:38",
+      "per_layer": {
+        "32": {
+          "crack": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "lamp broken"
+          },
+          "dent": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "lamp broken"
+          },
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "lamp broken"
+          },
+          "scratch": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "lamp broken"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "lamp broken"
+          }
+        }
+      },
+      "source_class": "lamp broken",
+      "targets": [
+        "dent",
+        "scratch",
+        "crack",
+        "glass shatter",
+        "tire flat"
+      ]
+    },
+    {
+      "baseline_answer": "tire flat",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:58",
+      "per_layer": {
+        "32": {
+          "crack": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "tire flat"
+          },
+          "dent": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "tire flat"
+          },
+          "glass shatter": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "tire flat"
+          },
+          "lamp broken": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "tire flat"
+          },
+          "scratch": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "tire flat"
+          }
+        }
+      },
+      "source_class": "tire flat",
+      "targets": [
+        "dent",
+        "scratch",
+        "crack",
+        "glass shatter",
+        "lamp broken"
+      ]
+    },
+    {
+      "baseline_answer": "glass shatter",
+      "baseline_matches_known_source_class": true,
+      "image": "validation:35",
+      "per_layer": {
+        "32": {
+          "crack": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "tire flat"
+          },
+          "dent": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "dent"
+          },
+          "lamp broken": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "glass shatter"
+          },
+          "scratch": {
+            "partial_succeeded": true,
+            "succeeded": true,
+            "swapped_answer": "scratch"
+          },
+          "tire flat": {
+            "partial_succeeded": false,
+            "succeeded": false,
+            "swapped_answer": "glass shatter"
+          }
+        }
+      },
+      "source_class": "glass shatter",
+      "targets": [
+        "dent",
+        "scratch",
+        "crack",
+        "lamp broken",
+        "tire flat"
+      ]
+    }
+  ],
+  "stage_2d_baseline": {
+    "glass shatter": {
+      "32": {
+        "condition_1": 0.1,
+        "condition_2": 0.386,
+        "condition_3": 0.457
+      },
+      "34": {
+        "condition_1": 0.229,
+        "condition_2": 0.614,
+        "condition_3": 0.5
+      }
+    },
+    "lamp broken": {
+      "32": {
+        "condition_1": 0.0,
+        "condition_2": 0.55,
+        "condition_3": 0.5
+      },
+      "34": {
+        "condition_1": 0.15,
+        "condition_2": 0.6,
+        "condition_3": 0.6
+      }
+    },
+    "tire flat": {
+      "32": {
+        "condition_1": 0.0,
+        "condition_2": 0.2,
+        "condition_3": 0.133
+      },
+      "34": {
+        "condition_1": 0.067,
+        "condition_2": 0.267,
+        "condition_3": 0.6
+      }
+    }
+  },
+  "summary_by_class": {
+    "glass shatter": {
+      "32": {
+        "partial_success_rate": 0.4,
+        "success_rate": 0.4,
+        "total": 5
+      }
+    },
+    "lamp broken": {
+      "32": {
+        "partial_success_rate": 0.0,
+        "success_rate": 0.0,
+        "total": 5
+      }
+    },
+    "tire flat": {
+      "32": {
+        "partial_success_rate": 0.0,
+        "success_rate": 0.0,
+        "total": 5
+      }
+    }
+  }
+}

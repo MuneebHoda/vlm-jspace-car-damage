@@ -1,0 +1,238 @@
+{
+  "_source_tab": "neuron-explorer",
+  "summary": {
+    "damage_class": "crack",
+    "identity": "validation:146",
+    "closed_neuron_ids": [
+      9379,
+      9563,
+      5422,
+      2675,
+      3184,
+      10186,
+      2770,
+      5749,
+      9024,
+      9959,
+      6864
+    ],
+    "layer": 34,
+    "flipped": false
+  },
+  "snapshot": {
+    "classValue": "crack",
+    "imageValue": "validation:146",
+    "topkValue": "20",
+    "batchSizeValue": "15",
+    "currentIdentity": "validation:146",
+    "currentNeurons": [
+      {
+        "id": 9379,
+        "delta": -0.6360779433744028,
+        "role": "inhibitory"
+      },
+      {
+        "id": 7140,
+        "delta": 0.206785085843876,
+        "role": "supportive"
+      },
+      {
+        "id": 9470,
+        "delta": 0.0999332030187361,
+        "role": "supportive"
+      },
+      {
+        "id": 260,
+        "delta": 0.0861610957654193,
+        "role": "supportive"
+      },
+      {
+        "id": 439,
+        "delta": 0.064847047557123,
+        "role": "supportive"
+      },
+      {
+        "id": 6366,
+        "delta": 0.06163108802866191,
+        "role": "supportive"
+      },
+      {
+        "id": 10186,
+        "delta": -0.059844429313670844,
+        "role": "inhibitory"
+      },
+      {
+        "id": 2770,
+        "delta": -0.057687830354552716,
+        "role": "inhibitory"
+      },
+      {
+        "id": 2098,
+        "delta": 0.047802511195186526,
+        "role": "supportive"
+      },
+      {
+        "id": 4541,
+        "delta": 0.04607873916393146,
+        "role": "supportive"
+      },
+      {
+        "id": 5749,
+        "delta": -0.04475009860470891,
+        "role": "inhibitory"
+      },
+      {
+        "id": 9959,
+        "delta": -0.04120785475242883,
+        "role": "inhibitory"
+      },
+      {
+        "id": 9024,
+        "delta": -0.03718445694539696,
+        "role": "inhibitory"
+      },
+      {
+        "id": 2580,
+        "delta": 0.03287482442101464,
+        "role": "supportive"
+      },
+      {
+        "id": 6864,
+        "delta": -0.030928607564419508,
+        "role": "inhibitory"
+      },
+      {
+        "id": 9563,
+        "delta": -0.030010877817403525,
+        "role": "inhibitory"
+      },
+      {
+        "id": 5422,
+        "delta": -0.028893228096421808,
+        "role": "inhibitory"
+      },
+      {
+        "id": 2675,
+        "delta": -0.024119077483192086,
+        "role": "inhibitory"
+      },
+      {
+        "id": 3184,
+        "delta": -0.021544044197071344,
+        "role": "inhibitory"
+      },
+      {
+        "id": 6377,
+        "delta": 0.0006755031063221395,
+        "role": "supportive"
+      }
+    ],
+    "currentBaseline": {
+      "crack": -0.7092292488086969,
+      "dent": -1.4584808349609375,
+      "scratch": -2.0834808349609375,
+      "glass shatter": -3.3347061584772746,
+      "lamp broken": -7.458890354202595,
+      "tire flat": -3.5838396001618094
+    },
+    "currentStableComparison": {
+      "stable_neurons": [
+        260,
+        439,
+        2098,
+        2580,
+        2770,
+        4541,
+        5749,
+        6366,
+        6377,
+        6864,
+        7133,
+        7140,
+        7338,
+        9379,
+        9470,
+        9959,
+        10186,
+        10758
+      ],
+      "overlap": [
+        260,
+        439,
+        2098,
+        2580,
+        2770,
+        4541,
+        5749,
+        6366,
+        6377,
+        6864,
+        7140,
+        9379,
+        9470,
+        9959,
+        10186
+      ],
+      "overlap_count": 15,
+      "stable_count": 18,
+      "jaccard": 0.652
+    },
+    "baselineExplanation": "The image shows a dent in the side of a car. The indentation is clearly visible and appears to be caused by an impact, as indicated by the curved shape and the surrounding area showing signs of deformation.",
+    "closedIds": [
+      9379,
+      9563,
+      5422,
+      2675,
+      3184,
+      10186,
+      2770,
+      5749,
+      9024,
+      9959,
+      6864
+    ],
+    "history2b": [
+      {
+        "result": {
+          "identity": "validation:146",
+          "neuron_ids": [
+            9379,
+            9563,
+            5422,
+            2675,
+            3184,
+            10186,
+            2770,
+            5749,
+            9024,
+            9959,
+            6864
+          ],
+          "baseline_logprobs": {
+            "crack": -0.7092292488086969,
+            "dent": -1.4584808349609375,
+            "scratch": -2.0834808349609375,
+            "glass shatter": -3.3347061584772746,
+            "lamp broken": -7.458890354202595,
+            "tire flat": -3.5838396001618094
+          },
+          "ablated_logprobs": {
+            "crack": -0.036687191866803914,
+            "dent": -4.66120719909668,
+            "scratch": -5.53620719909668,
+            "glass shatter": -5.7877362088593145,
+            "lamp broken": -11.099092647637008,
+            "tire flat": -6.6615075691133825
+          },
+          "baseline_top_class": "crack",
+          "ablated_top_class": "crack",
+          "flipped": false,
+          "ablated_explanation": "The image shows a crack in the side panel of a vehicle. The crack appears to be relatively shallow and runs horizontally across the surface, suggesting it may have been caused by an impact from a small object or a minor collision. The edges of the crack are jagged, indicating that the material has been displaced rather than simply broken. This type of damage is often seen in everyday accidents where a car hits"
+        },
+        "baselineText": "The image shows a dent in the side of a car. The indentation is clearly visible and appears to be caused by an impact, as indicated by the curved shape and the surrounding area showing signs of deformation."
+      }
+    ],
+    "rounds2cData": [],
+    "batchData": null
+  }
+}

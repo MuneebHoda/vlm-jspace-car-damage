@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>J-Space Studio · Speaker notes</title>
+  <style>
+    @font-face { font-family: Barlow; src: url("cover/Barlow-Regular.woff"); }
+    @font-face { font-family: Barlow; src: url("cover/Barlow-Bold.woff"); font-weight: 700; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f5f2; color: #182c40; font: 19px/1.55 Barlow, system-ui, sans-serif; }
+    main { width: min(100% - 36px, 46rem); margin: 3rem auto; }
+    h1, h2 { line-height: 1.15; text-wrap: balance; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); }
+    h2 { padding-top: 1.4rem; border-top: 1px solid #c2ced4; margin: 2rem 0 .5rem; }
+    p { margin: .6rem 0; }
+    time { color: #934125; font-variant-numeric: tabular-nums; margin-right: .65em; }
+    .direction { color: #475b6c; font-style: italic; }
+    a { color: #195580; }
+    @media print {
+      main { width: 100%; margin: 0; }
+      body { font-size: 11pt; background: white; }
+      h2 { break-after: avoid; }
+      .notes-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="notes-links"><a href="capstone-notes.md" download>Download editable notes</a></p>
+    <article id="notes" aria-live="polite">Loading speaker notes…</article>
+  </main>
+  <script>
+    // The editable cue sheet is the single source for this printable reading view.
+    const notes = document.querySelector('#notes');
+    async function showNotes() {
+      const response = await fetch('capstone-notes.md', {cache: 'no-cache'});
+      if (!response.ok) throw new Error('Notes unavailable');
+      const blocks = (await response.text()).trim().split(/\n\s*\n/);
+      const article = document.createDocumentFragment();
+      for (const block of blocks) {
+        if (block === '---') continue;
+        for (const line of block.split('\n')) {
+          const heading = line.startsWith('## ') ? 'h2' : line.startsWith('# ') ? 'h1' : 'p';
+          const element = document.createElement(heading);
+          const plain = line.replace(/^#{1,2} /, '').replace(/^- /, '').replaceAll('*', '');
+          const cue = heading === 'h2' && plain.match(/^(\d+:\d+) · (.+)$/);
+          if (cue) {
+            const time = document.createElement('time');
+            time.textContent = cue[1];
+            element.append(time, cue[2]);
+          } else {
+            element.textContent = plain;
+          }
+          if (line.startsWith('*') && line.endsWith('*')) element.className = 'direction';
+          article.append(element);
+        }
+      }
+      notes.replaceChildren(article);
+    }
+    showNotes().catch(() => { notes.textContent = 'Open the editable notes using the link above.'; });
+  </script>
+</body>
+</html>

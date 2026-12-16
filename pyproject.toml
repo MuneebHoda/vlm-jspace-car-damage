@@ -47,6 +47,7 @@ qwen = [
     "transformers==5.17.0",
 ]
 demo = ["gradio>=5,<7", "matplotlib>=3.9,<4"]
+webapp = ["fastapi>=0.115", "uvicorn>=0.32", "python-multipart>=0.0.12"]
 
 [tool.uv]
 conflicts = [
@@ -89,6 +90,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100
@@ -96,6 +98,24 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["B", "E", "F", "I", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+# Lines inside the served HTML/CSS template string -- a trailing noqa
+# comment would land inside the triple-quoted literal and corrupt the page.
+"tool/app.py" = ["E501"]
+# Narration/caption strings for the presentation animation; not part of the
+# live demo app.
+"deliverables/presentation/animation-source/build_showcase.py" = ["E501", "B905", "E741", "B007", "B023"]
+# Personal research/deck-building scratch scripts, not part of the live
+# demo app. Long lines are mostly narration/log strings. python-pptx's
+# Inches()/Pt() return immutable Length objects, so using them as default
+# argument values (B008) is safe despite the usual mutable-default risk.
+"members/alex_wu/private/*.py" = ["E501", "B008"]
+# Frozen figure-generation script for an already-published report; its
+# lint failures are pre-existing and documented in
+# results/experiment-a8-v2/readiness.json as "preserved unchanged" --
+# config-level suppression instead of touching its content.
+"deliverables/progress-report/figures/make_results_figure.py" = ["E501", "B905"]
 
 [tool.mypy]
 files = [
