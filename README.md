@@ -6,17 +6,14 @@ CCC | UIUC Capstone Project #1 · Fall 2026
 
 This project investigates whether a vision-language model (VLM) uses stable,
 verbalizable internal representations while reasoning about vehicle damage. We
-will apply the Jacobian lens (J-lens) to Qwen2.5-VL activations, locate latent
-damage concepts, test whether manipulating those directions causally changes
-the model's conclusions, and expose the resulting workflow through a polished
-working demo.
-
-The research core is source-faithful J-lens reproduction, full-vocabulary sparse
-J-Space decomposition, visual grounding, selective intervention and cross-task
-use. The demo supports inspection
-of that evidence. A carefully measured null result is valid; preliminary findings
-and pending confirmatory review are distinguished in
-[the milestone plan](docs/milestones.md).
+applied the Jacobian lens (J-lens) to Qwen2.5-VL activations, located neurons
+and directions tied to specific damage concepts, tested whether manipulating
+them causally changes the model's conclusions, and exposed the resulting
+workflow through a working demo. The [Results](#results) section below has
+the short version of what we found; the
+[final report](deliverables/final-report/Overleaf/main.tex) has the full
+write-up, and [the milestone plan](docs/milestones.md) has the history of how
+the project got there.
 
 ```mermaid
 flowchart LR
@@ -41,117 +38,54 @@ flowchart LR
 4. Do targeted interventions change the intended damage conclusion more than
    norm-matched random and wrong-class controls?
 
-### Current evidence and protocol status
+### Results
 
-The completed [H100 causal follow-up](results/h100-followup-2026-10-02/README.md) adds supervised probes, 21,600 sparse decomposition cells, 3,360 region cells and 2,880 restoration cells on real CarDD with pinned Qwen2.5-VL-7B. It finds readable omitted damage and region sensitivity, with no lamp-report recovery from the tested J-Space patch. Its four-tab private findings demo and aggregate figures are complete; validation remains exploratory and the test split is frozen.
+The semester's research is written up in full in the
+[final report](deliverables/final-report/Overleaf/main.tex). Short version:
 
-[Experiment A v1](docs/experiment-a-v1.md) extends restoration to selected decoder
-layers and aligned prefix positions, with separate numerical, complete-answer and
-behavioral endpoints. Its implementation has CPU validation; the H100 pilot is
-[pending available capacity](results/experiment-a-v1/README.md).
-The separately authorized [A100 pilot is complete](results/experiment-a-v1-a100/README.md):
-full-prefix patches improved answer scores and reproduced clean next-token logits,
-but every tested site had zero generated lamp-report recovery. All numerical
-controls passed; the training-only results and image-disjoint confirmation are
-reported separately from the unrun H100 replication.
+**Neuron ablation (3B).** Closing one neuron (layer 34, index 9379) raised
+crack accuracy from 29/65 to 59/65 (44.6% to 90.8%) and overall accuracy from
+267/390 to 288/390 (68.5% to 73.8%), at a cost of 9 correct predictions on
+other classes. Keeping only the 72 attribution-selected neurons out of
+11,008 reached 64.4% accuracy, below both the full layer (67.8%) and 72
+random neurons (71.1%) -- the selected neurons alone don't preserve overall
+performance. Code:
+[`members/alex_wu/experiments/stage3a_neuron_attribution.py`](members/alex_wu/experiments/stage3a_neuron_attribution.py)
+and
+[`stage3f_corrected_neuron_attribution.py`](members/alex_wu/experiments/stage3f_corrected_neuron_attribution.py);
+demo: [Neuron Explorer](tool/tabs/neuron_explorer/).
 
-[Experiment A2 is complete](results/experiment-a2-v1-a100/README.md): full clean-prefix
-copying at block 0 recovered lamp reports in **35/36 eligible pairs from 24 fresh
-training photographs**, versus **0/36** at the block-19 patched reference. Mean
-within-photo recovery was **95.8%** (median 100%). Numerical checks and independent
-audit passed; compute was released. This is privileged full-prefix restoration,
-with exploratory training-only scope and human cross-review pending.
+**Word swaps and layer readouts (3B).** All 1,003 forced-choice target
+swaps across 200 images succeeded; unrelated-word swaps succeeded on
+65.7% of 2,400 attempts. Editing one word in a model-written observation
+changed the final answer in most attempts, including 92% of attempts to
+break an already-correct answer. The layer at which a label first ranks
+highest under the Jacobian lens varies by image and by prompt. Code:
+[`members/alex_wu/experiments/stage2_lens_swap.py`](members/alex_wu/experiments/stage2_lens_swap.py);
+demo: [Word Swap](tool/tabs/word_swap/).
 
-[Experiment A3 is complete](results/experiment-a3-v1-a100/README.md): on 24 fresh
-training photographs (34 eligible pairs), image-only/non-image/full-prefix copying
-recovered **29/34**, **0/34** and **33/34** lamp reports.
-The report keeps collateral labels, scores and conditional exploration separate.
-Independent audit passed; compute was released. Results remain exploratory and
-privileged; human cross-review is pending.
+**Restoring omitted damage (7B).** Copying early clean-image activations
+into a masked photo's forward pass recovered 35/36 induced lamp omissions
+(full prefix) and 34/40 (localized to the lamp's visual tokens). Across a
+broader 53-case set, full-prefix copying recovered 41/53, rank-25 SVD
+recovered 33/53, and the sparse J-Space edit recovered 14/53. A supervised
+probe reading the pre-generation hidden state reached AUROC 0.977 at
+detecting naturally omitted lamps, and recovered 47/64 missed labels at a
+calibrated threshold (with 11 false additions on 327 lamp-free photos).
+Code: [`src/vlm_jspace/restoration.py`](src/vlm_jspace/restoration.py) and
+the other `restoration_*.py` modules in the same folder; demo:
+[J-Space Studio](tool/tabs/jspace_explorer/).
 
-[Experiment A4 completed on H100](results/experiment-a4-v1-h100/README.md): on 24 fresh
-training photographs (34 eligible pairs), image-only/non-image/full-prefix copying
-recovered **32/34**, **0/34** and **33/34** lamp reports. Fixed component and
-leave-one-out scopes, paired cases, collateral labels and magnitude diagnostics
-are reported separately. Independent audit and private backups passed; all owned
-compute was released. Human scientific cross-review remains pending.
+**Occlusion.** On 18 single-label and 30 multilabel validation photos,
+masking the region a fine-tuned 3B model named as evidence lowered its own
+answer probability more inside the annotated damage box than outside it
+(mean pixel AUROC 0.733 single-label, 0.636 multilabel) -- but on multilabel
+photos the model's evidence can concentrate on the damage it named while
+missing a second, co-occurring one.
 
-[Experiment A5 completed on H100](results/experiment-a5-v1-h100/README.md): on 24
-fresh training photographs (40 eligible pairs), lamp-region/all-image/full-prefix
-copying recovered **34/40**, **38/40** and **39/40** lamp reports. The lamp region
-uses a photo-averaged **20.00%** of visual tokens; unavailable controls and collateral
-changes are explicit. The saved-state audit passed, private backups are verified,
-and owned compute was released. Human scientific cross-review remains pending;
-A5 remains open as PR #42; A4 / PR #41 is now merged into main.
-
-[Experiment A6](results/experiment-a6-v1-h100/README.md) completed an independently
-audited H100 study at A5's verified block-0 lamp region: on eight new training
-photos / ten eligible pairs, SVD K=10 recovered **8/10** lamp reports (81.25%
-photo-averaged), versus **9/10** (87.50%) for native copying. Ordinary vocabulary
-and available rank/norm-matched random controls recovered **0/10** at every K.
-Collateral-label additions did not improve. A compatible J-Space fit was blocked
-because its buffered 20.92-minute forecast exceeded the frozen 20-minute cap;
-no J-Space behavioral advantage was measured. All 290 slots and six real-data
-figures are preserved; raw backups verified and owned compute released. A7's
-training-only interface is prepared but unvalidated. A6 / draft PR #43 depends
-on unmerged A5 / PR #42.
-
-The completed [A6 J-Space follow-up](results/experiment-a6-jspace-v1-h100/README.md)
-built and independently verified the full 3,584-by-3,584 transport and 151,651-token
-dictionary. J-Space restored **0/10** missing lamp reports at K=1,5,10,25; SVD K=10
-reproduced **8/10**, and native copying **9/10**. All 290 slots completed. The fixed
-cohort has known parent outcomes, so this is not new blind confirmation. The H100
-and owned resources are released; original A6 results and its cap remain unchanged.
-
-[Experiment A8](results/experiment-a8-v2/README.md) completed a 24-photo pilot and
-all 200 exploratory evaluation photos (80 lamp, 60 dent, 60 scratch). J-OLS25
-reduces unscaled reconstruction error from **0.967701 to 0.961385**, versus
-**0.708687 for SVD25**. J-OMP25 and J-OLS25 each restore **14/53** eligible prompt
-cases, versus **33/53** for SVD25 and **41/53** for native copying; these cases come
-from only 42 photos. Lamp conditional coverage is below the planned minimum and
-dent has no eligible omissions. Other labels and unannotated-label reports are
-explicit; all six categories are tracked, but only three have dedicated causal
-cohorts. The [next plan](docs/experiment-a8-next-plan.md) addresses representation
-coverage, reusable selective edits, independent data and the remaining categories.
-
-[Experiment A9](results/experiment-a9-position-coverage/README.md) completed its
-24-photo pilot, all 200 geometry photos and the 60-photo behavioral subset on
-Chameleon. The predeclared coverage criterion was **not met**: image→prediction
-retained **5.91%** of activation-change energy, versus
-**7.67%** for balanced pooled→pooled and the 20% requirement.
-Its relative reconstruction error was higher; the pooled-minus-image/prediction
-mean was **-0.009156**, with 95% photo-bootstrap interval
-**[-0.009768, -0.008586]**. Behavioral recovery had only
-nine eligible prompt pairs from eight photos; dent recovery was not estimable.
-Independent remote replay passed. Both complete private archives remain on
-Chameleon; compute, working volumes and temporary access were released after
-verification. Only the approved small reports/figures reached the Mac. Results
-remain exploratory, with human scientific review pending.
-
-[Experiment A10](results/experiment-a10-remainder-v1/cpu-analysis-recovery-2026-11-27/report.md)
-compared J-OLS25 with the remaining activation change at the early visual-token
-site on 200 training photos. At matched BF16 magnitude, the paired difference in
-focal reporting was **+1.25 percentage points** for J-OLS25
-(95% photo-bootstrap interval **−1.50 to +4.00**). The report includes conditional
-recovery, collateral labels and the recovery of the original GPU outputs.
-
-[Experiment A11](results/experiment-a11-spatial-selectivity-v1/README.md)
-completed its engineering pilot and saved all **192 evaluation records** on
-Chameleon on November 28. The independent saved-edit audit failed after
-inference. The verified inference archive remains on Chameleon and aggregate
-results are pending.
-
-The completed preliminary study measures closed-set behavior, vocabulary
-readouts, whole-image grounding controls and numerical sensitivity. It does not
-establish sparse decomposition or semantic steering. Final primary contrasts,
-precision, multiplicity and exposure handling require second-contributor review
-under [issue #21](https://github.com/MuneebHoda/vlm-jspace-car-damage/issues/21)
-before the one held-out test evaluation.
-
-The inherited adjacent-layer and four-of-six rules are historical proposals,
-not current preregistered acceptance thresholds. Their source and the current
-execution decision remain traceable in
-[the dated scope decision](docs/decisions/2026-10-01-research-scope.md).
+Full per-run data for every experiment referenced above (and the earlier,
+exploratory A1-A11 series that led to these results) lives under
+[`results/`](results/), one subfolder per run.
 
 ## Team
 
@@ -208,20 +142,23 @@ The implementation sequence, controls, metrics, risks, and exit criteria are in
 
 ## Product demo
 
-The project will ship a local, GPU-backed Gradio application that uses the same
-versioned experiment functions as the research CLI. It will:
+The shipped demo is the local FastAPI app in [`tool/`](tool/README.md)
+(`uv run python -m tool.app`, `CARDD_ROOT` required). Each finding above has
+its own tab:
 
-- accept a user-owned or authorized vehicle image;
-- show the baseline damage assessment;
-- visualize the strongest J-space concepts across the selected layer band;
-- let the user steer, suppress, or swap an available concept within validated
-  strength limits once those directions have validation evidence;
-- compare baseline and intervened conclusions side by side; and
-- export a result record without persisting the uploaded image.
+| Tab | Folder | What it shows |
+| --- | --- | --- |
+| Neuron Flow | [`tool/tabs/neuron_flow/`](tool/tabs/neuron_flow/) | How gradient × activation ranks a neuron like 9379, with a click-through model → layers → neurons walkthrough |
+| Neuron Explorer | [`tool/tabs/neuron_explorer/`](tool/tabs/neuron_explorer/) | Live ablation on one photo: baseline vs. post-ablation label and explanation |
+| Batch Validation | [`tool/tabs/batch_validation/`](tool/tabs/batch_validation/) | The same ablation run across a batch, e.g. the 72-selected-vs-random-neuron pruning comparison |
+| Word Swap | [`tool/tabs/word_swap/`](tool/tabs/word_swap/) | The 3B forced-choice and unrelated-word swaps, and the layer-by-layer Jacobian-lens readout |
+| J-Space Studio | [`tool/tabs/jspace_explorer/`](tool/tabs/jspace_explorer/) | Replays the saved 7B restoration cases (Figure 1 in the final report) with no GPU needed |
+| Results | [`tool/tabs/results/`](tool/tabs/results/) | Browses every saved result file and the confirmed-findings writeups |
 
-The demo will include input validation, clear loading and error states, a reset
-path, run/model/lens provenance, and a single-user GPU queue suitable for a live
-presentation. No licensed CarDD image will be bundled with it.
+The underlying experiment code each tab calls lives in
+[`members/alex_wu/experiments/`](members/alex_wu/experiments/) (3B neuron
+attribution and word-swap) and [`src/vlm_jspace/`](src/vlm_jspace/) (7B
+restoration and the supervised omission probe).
 
 ### Separate 3B exploratory tools
 
@@ -267,20 +204,41 @@ running, interrupted, and failed runs. Licensed images remain outside Git.
 
 ## Repository map
 
+New to this repo? Start here:
+
+- **Live demo:** `tool/` — the six-tab diagnostic/demo web app
+  (`uv run python -m tool.app`). See [tool/README.md](tool/README.md).
+- **Final report and poster:** `deliverables/final-report/` and
+  `deliverables/presentation/`. Earlier drafts are in
+  `deliverables/progress-report/` and `deliverables/proposal/`.
+- **Research code:** `src/vlm_jspace/` — the versioned experiment library
+  the CLI and demo both import.
+- **Experiment results:** `results/` — one subfolder per experiment run,
+  referenced throughout this README.
+- **Per-contributor work:** `members/` — personal experiment scripts,
+  plans, and private notes.
+
 ```text
 .
 ├── README.md
 ├── LICENSE
 ├── pyproject.toml
-├── configs/
-│   └── smoke.toml
-├── docs/
-│   ├── architecture.md
-│   ├── milestones.md
-│   ├── reproducibility.md
-│   └── setup.md
-├── src/vlm_jspace/
-└── tests/
+├── run.bat                  # Windows launcher for tool/ (sets CARDD_ROOT + MODEL_4BIT)
+├── configs/                 # experiment and smoke-test config files
+├── docs/                    # architecture notes, per-experiment writeups, setup guides
+├── deliverables/
+│   ├── proposal/            # semester proposal (LaTeX + PDF)
+│   ├── progress-report/     # mid-semester progress report (LaTeX + PDF)
+│   ├── final-report/        # final report (Overleaf source)
+│   └── presentation/        # poster/slide deck + animation source
+├── members/
+│   └── alex_wu/             # one contributor's experiment scripts, plans, and private notes
+├── planning/                # weekly plan, capacity checkpoints
+├── results/                 # one subfolder per experiment run -- aggregate metrics, figures, manifests
+├── scripts/                 # one-off operational scripts (environment checks, remote worker launchers)
+├── src/vlm_jspace/          # the versioned research library (CLI, models, restoration, lens fitting)
+├── tests/                   # pytest suite (CPU-only, no model/dataset/credentials required)
+└── tool/                    # the live demo web app (FastAPI) -- see tool/README.md
 ```
 
 See [development setup](docs/setup.md) for the CPU-only install, CLI, and synthetic
@@ -291,38 +249,19 @@ Authorized CarDD copies are handled through the documented
 
 ## Current status
 
-- [x] Project scope and research gates defined.
-- [x] Repository and semester plan initialized.
-- [x] CarDD authorization confirmed and safe local import route implemented.
-- [x] H100 CUDA 12.6 / BF16 environment and real six-image GPU checks validated.
-- [x] Preliminary behavioral baseline: all 810 validation images, two prompts.
-- [x] Pinned 7B Jacobian lens fitted through all 100 frozen WikiText prompts.
-- [ ] Multimodal discovery and causal experiments completed.
-- [x] Preliminary private demo stabilized with saved-result fallback.
-- [x] October 2 briefing, presentation script, offline viewers, and recordings completed.
-- [ ] Semester final report and held-out evaluation completed.
+The semester is complete:
 
-The October 2 preliminary implementation uses real CarDD and the pinned 7B
-checkpoint. Six/30-image runs are engineering checks. The primary evaluation
-uses all 810 validation images, two prompts, compact closed-set and label-free
-captures, ordinary/Jacobian readouts, and visual controls. All 374 test images
-stay frozen. Numerical perturbation diagnostics are implemented; semantic
-steering and a sparse J-Space dictionary remain gated. See
-[setup and protocol](docs/setup.md) and [private demo](docs/research-demo.md).
+- [x] Research questions scoped and the CarDD import boundary implemented.
+- [x] 3B neuron attribution, ablation, and word-swap experiments complete.
+- [x] 7B restoration and the omitted-lamp probe complete.
+- [x] Live demo (`tool/`) covering every finding above.
+- [x] Final report, poster, and presentation complete (`deliverables/`).
 
-The completed baseline has micro F1 0.675 / 0.711 and exact-set accuracy
-46.5% / 44.3% for `closed_v1` / `closed_v2`, with no parse failures. The
-2,780-image train discovery cohort excludes the 36 reserved engineering images.
-The completed grounding controls cover all 810 validation images under both
-prompts: blank-image damage claims occur on 49 / 810 and 810 / 810 inputs,
-respectively. Blank images have no classification-accuracy target. Shuffled
-displayed-image accuracy equals the original aggregate by the frozen donor
-permutation; paired output changes and exclusive replaced-label retention are
-the useful diagnostics. These preliminary measurements still require the
-second-contributor review specified above.
-
-Aggregate metrics, figures, immutable run manifests and the briefing are
-versioned in [the October 2 preliminary results](results/h100-2026-10-02/README.md).
+The exploratory A1-A11 experiment series that led to the final 7B restoration
+results is preserved under [`results/`](results/) and
+[`docs/`](docs/) for anyone who wants the full trail, but the
+[final report](deliverables/final-report/Overleaf/main.tex) is the
+authoritative summary.
 
 ## References
 
