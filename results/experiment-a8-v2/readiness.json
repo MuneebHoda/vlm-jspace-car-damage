@@ -92,7 +92,7 @@
     "changed_Python_lint_and_format": "passed",
     "mypy": "72 source files passed",
     "new_A8_tests": "14 passed",
-    "repository_lint_format": "pre-existing Progress Report/figures/make_results_figure.py failures; preserved unchanged",
+    "repository_lint_format": "pre-existing deliverables/progress-report/figures/make_results_figure.py failures; preserved unchanged",
     "tracked_file_policy": "562 files passed including staged A8"
   }
 }

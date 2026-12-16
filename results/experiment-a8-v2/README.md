@@ -196,7 +196,7 @@ checkpointed one-GPU execution, paired photo statistics, artifact replay and eig
 measurement-only views. The 504-test CPU suite passes, including14 new A8 tests;
 strict typing passes across72 source files. Changed Python lint/format passes.
 Whole-repository lint/format currently has pre-existing failures in the unchanged
-Progress Report figure-generation script; no prior report/result was rewritten.
+deliverables/progress-report figure-generation script; no prior report/result was rewritten.
 
 The primary larger-study contrast is photo-mean unscaled error J-OMP25 minus
 J-OLS25. At N200, a worst-case binary95% interval is approximately13.7 percentage
