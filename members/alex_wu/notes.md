@@ -104,3 +104,31 @@ project-authored images (no CarDD).
 ## Next
 - Stage 1 (Jacobian computation) depends on the team's `src/vlm_jspace/lens/`
   work landing — not started yet.
+
+## Future directions — raised in a feedback discussion (2026-10-16), not started
+
+Not yet scoped or actioned — just recording the directions while they're
+fresh, from a conversation about the live demo tool
+(`members/alex_wu/private/demo_server.py`).
+
+- **Image ambiguity vs. conceptual overlap**: is the crack↔dent confusion
+  specific to the one test photo currently used, or does it hold across
+  multiple real crack photos? Re-run the 2c auto-flip sweep on several
+  different crack images and compare.
+- **Consistency of the flip point across images**: for the crack↔dent pair,
+  is "how many neurons it takes to flip" (currently 3-4 for the one test
+  photo) roughly the same number across different crack images, or does it
+  vary a lot photo to photo?
+- **Model confidence**: practical interest in surfacing the model's
+  confidence level more directly — e.g. flagging in the UI when a result
+  is near a probability tie (the kind of near-tie that produced the
+  crack/dent badge flip-flop at K=3 in testing).
+- **Why reasoning and the final answer can disagree**: dig into *why*
+  generated reasoning text and the regenerated forced-choice label
+  sometimes don't match (not just that it's possible because they're two
+  separate generations — see `demo_server_page.html`'s `forced_choice`/
+  `joint_logprob` info cards for the mechanical explanation already
+  written up).
+- **Localizing what drives low confidence**: which part of the image is
+  responsible for the model's confidence dropping — a spatial/visual
+  question, not yet connected to anything built so far.

@@ -255,51 +255,6 @@ def build_baseline_results_slide(prs: Presentation) -> None:
     )
 
 
-def build_evidence_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "EXPERIMENT 2 RESULTS", "Closing Specific Neurons Causes the Same Flip")
-    add_textbox(
-        slide, MARGIN, Inches(2.2), prs.slide_width - 2 * MARGIN, Inches(0.35),
-        "NEURON PROBE -- 35 CRACK IMAGES, 13 ALREADY CORRECT", size=Pt(13), color=ORANGE, bold=True,
-    )
-    add_lines(
-        slide, MARGIN, Inches(2.65), prs.slide_width - 2 * MARGIN, Inches(1.3),
-        [
-            "6 / 13 flipped to dent after closing selected neurons",
-            "0 / 30 random-neuron attempts flipped (5 draws × 6 images)",
-        ],
-        size=Pt(22), color=TEXT, space_after=Pt(8), bullet=True,
-    )
-    add_textbox(
-        slide, MARGIN, Inches(4.35), prs.slide_width - 2 * MARGIN, Inches(1.1),
-        "Neuron 7140 was in the closed group for all 6 flips, alone enough in only one. "
-        "This pushes already-correct images toward dent -- it doesn't yet show the swap "
-        "can fix a wrong answer.",
-        size=Pt(13), color=MUTED,
-    )
-    set_notes(
-        slide,
-        "Now, the baseline tells us the confusion is real, but not why. So I tested whether "
-        "specific neurons are driving it. I picked 35 crack images. Of "
-        "those, only 13 were images the model already got right as crack to begin with, the "
-        "other 22 were already wrong before I touched anything, so there was nothing to test "
-        "on them. For each of those 13, I ranked the neurons most tied to crack and turned off "
-        "the ones helping crack the most, one at a time, until dent's score passed crack's. "
-        "That happened on 6 of the 13 images. As a comparison, I also tried turning off the "
-        "same number of randomly picked neurons instead, 30 attempts total across those 6 "
-        "images, and none of them caused the same flip, zero out of 30.\n\n"
-        "One more thing I noticed: one particular neuron, 7140, was part of the group I turned "
-        "off in every single one of those 6 flips. In one case it was enough by itself. In the "
-        "other five, I also had to close other neurons alongside it, so I can't say yet that "
-        "7140 alone is doing this in general.\n\n"
-        "I want to be careful about what this does and doesn't show. All 13 of these images "
-        "were already correct. So what I've shown is that closing these neurons can push a "
-        "correct crack answer toward dent. I haven't shown that this can fix a wrong answer, "
-        "and that's a different question I still need to test. One small aside: in one of the "
-        "6 flips the model actually landed on scratch rather than dent once I checked all six "
-        "classes, so I'm counting that one carefully too.",
-    )
-
-
 def build_idea_two_slide(prs: Presentation) -> None:
     slide = new_question_slide(
         prs, "RESEARCH QUESTION, STILL OPEN",
@@ -393,7 +348,6 @@ def main() -> int:
     build_demo_origin_slide(prs)
     build_idea_one_slide(prs)
     build_baseline_results_slide(prs)
-    build_evidence_slide(prs)
     build_idea_two_slide(prs)
     build_approach_slide(prs)
     build_open_directions_slide(prs)
