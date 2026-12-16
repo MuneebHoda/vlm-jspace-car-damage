@@ -50,7 +50,10 @@ BASELINE_RESULTS_PATH = (
     Path(__file__).parent.parent / "experiments" / "results" / "confusion_matrix_results.json"
 )
 RESULTS_PATH = (
-    Path(__file__).parent.parent / "experiments" / "results" / "batch_accuracy_overnight_results.json"
+    Path(__file__).parent.parent
+    / "experiments"
+    / "results"
+    / "batch_accuracy_overnight_results.json"
 )
 
 
@@ -71,7 +74,9 @@ def main() -> int:
 
     sets = {s.slug: s for s in list_neuron_sets()}
     if SET_SLUG not in sets:
-        print(f"no neuron set named {SET_SLUG!r} found in tool/neuron_sets/ -- run the tab or re-pull the branch")
+        print(
+            f"no neuron set named {SET_SLUG!r} found in tool/neuron_sets/ -- run the tab or re-pull the branch"
+        )
         return 1
     neuron_set = sets[SET_SLUG]
     neuron_ids = neuron_set.neuron_ids
@@ -104,14 +109,21 @@ def main() -> int:
             after_correct = after_top == cls
             n_after += int(after_correct)
 
-            per_image.append({
-                "identity": identity,
-                "before_predicted_class": before_predicted, "before_correct": before_correct,
-                "after_logprobs": after_logprobs, "after_predicted_class": after_top, "after_correct": after_correct,
-                "flipped": before_predicted != after_top,
-            })
+            per_image.append(
+                {
+                    "identity": identity,
+                    "before_predicted_class": before_predicted,
+                    "before_correct": before_correct,
+                    "after_logprobs": after_logprobs,
+                    "after_predicted_class": after_top,
+                    "after_correct": after_correct,
+                    "flipped": before_predicted != after_top,
+                }
+            )
 
-            print(f"[{cls} {img_idx}/{n}] {identity}: before={'correct' if before_correct else before_predicted}, after={'correct' if after_correct else after_top}")
+            print(
+                f"[{cls} {img_idx}/{n}] {identity}: before={'correct' if before_correct else before_predicted}, after={'correct' if after_correct else after_top}"
+            )
 
         classes[cls] = {
             "sample_size": n,
@@ -123,7 +135,9 @@ def main() -> int:
         total_before += n_before
         total_after += n_after
 
-        print(f"[{cls_idx}/{len(CLASSES)}] {cls}: before={classes[cls]['accuracy_before']}, after={classes[cls]['accuracy_after']}")
+        print(
+            f"[{cls_idx}/{len(CLASSES)}] {cls}: before={classes[cls]['accuracy_before']}, after={classes[cls]['accuracy_after']}"
+        )
 
         # Partial write after every class -- a Colab disconnect loses at
         # most the class in progress, matching scratch_crack_dent_fix_probe.py's
@@ -147,7 +161,9 @@ def main() -> int:
         "accuracy_before": total_before / total_n if total_n else None,
         "accuracy_after": total_after / total_n if total_n else None,
     }
-    print(f"\noverall: before={overall['accuracy_before']}, after={overall['accuracy_after']} (n={overall['total_images']})")
+    print(
+        f"\noverall: before={overall['accuracy_before']}, after={overall['accuracy_after']} (n={overall['total_images']})"
+    )
 
     summary = {
         "neuron_set_slug": SET_SLUG,
@@ -168,7 +184,9 @@ def main() -> int:
     # separately so copying this and all six class blocks together
     # reconstructs the exact file this script would have written.
     print("=== COPY-IF-DOWNLOAD-FAILS: top-level metadata + overall (start) ===")
-    print(json.dumps({k: v for k, v in summary.items() if k != "classes"}, indent=2, sort_keys=True))
+    print(
+        json.dumps({k: v for k, v in summary.items() if k != "classes"}, indent=2, sort_keys=True)
+    )
     print("=== COPY-IF-DOWNLOAD-FAILS: top-level metadata + overall (end) ===")
     print(f"\nwrote {RESULTS_PATH}")
     print(f"total wall clock: {time.time() - t_start:.1f}s")

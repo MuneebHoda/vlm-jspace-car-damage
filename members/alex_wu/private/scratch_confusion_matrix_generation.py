@@ -119,7 +119,9 @@ def main() -> int:
         for img in split.images:
             by_identity[img.identity] = img
 
-    confusion: dict[str, dict[str, int]] = {t: {p: 0 for p in classes + [UNPARSED]} for t in classes}
+    confusion: dict[str, dict[str, int]] = {
+        t: {p: 0 for p in classes + [UNPARSED]} for t in classes
+    }
     agree_count = 0
     agree_by_class: dict[str, dict[str, int]] = {c: {"agree": 0, "total": 0} for c in classes}
     records: list[dict] = []
@@ -168,16 +170,22 @@ def main() -> int:
         if n_done % 20 == 0:
             elapsed = time.time() - t_start
             eta = elapsed / n_done * (total_images - n_done)
-            print(f"  {n_done}/{total_images} images done, {elapsed:.0f}s elapsed, ~{eta:.0f}s remaining")
+            print(
+                f"  {n_done}/{total_images} images done, {elapsed:.0f}s elapsed, ~{eta:.0f}s remaining"
+            )
             RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
             with RESULTS_PATH.open("w") as f:
                 json.dump(
                     {"_partial": True, "confusion_matrix": confusion, "records": records},
-                    f, indent=2, sort_keys=True,
+                    f,
+                    indent=2,
+                    sort_keys=True,
                 )
 
     per_class_accuracy = {
-        cls: confusion[cls][cls] / sum(confusion[cls].values()) if sum(confusion[cls].values()) else None
+        cls: confusion[cls][cls] / sum(confusion[cls].values())
+        if sum(confusion[cls].values())
+        else None
         for cls in classes
     }
     n_unparsed = sum(confusion[cls][UNPARSED] for cls in classes)
@@ -212,9 +220,7 @@ def main() -> int:
             "per_class": agreement_per_class,
         },
         "_meta": {
-            "method": "real generation (max_new_tokens={}), matched against the six real class names".format(
-                MAX_NEW_TOKENS
-            ),
+            "method": f"real generation (max_new_tokens={MAX_NEW_TOKENS}), matched against the six real class names",
             "teacher_forced_source": str(TEACHER_FORCED_RESULTS_PATH),
             "total_images": total_images,
             "total_wall_clock_seconds": time.time() - t_start,

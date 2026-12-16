@@ -121,7 +121,9 @@ def main() -> int:
             "extra_sampled": n_extra,
             "total": len(held) + n_extra,
         }
-        print(f"{cls}: {len(held)} held-out + {n_extra}/{len(extra_pool)} extra available = {len(held) + n_extra} total")
+        print(
+            f"{cls}: {len(held)} held-out + {n_extra}/{len(extra_pool)} extra available = {len(held) + n_extra} total"
+        )
 
     confusion: dict[str, dict[str, int]] = {t: {p: 0 for p in classes} for t in classes}
     records: list[dict] = []
@@ -137,34 +139,51 @@ def main() -> int:
             logprobs = {}
             for cls, tok_ids in TARGET_TOKEN_SEQUENCES.items():
                 logprobs[cls] = joint_ablate_neurons_logprob(
-                    model, prepared, architecture, layer=LAYER, neuron_indices=[],
-                    target_token_ids=tok_ids, device=device,
+                    model,
+                    prepared,
+                    architecture,
+                    layer=LAYER,
+                    neuron_indices=[],
+                    target_token_ids=tok_ids,
+                    device=device,
                 )
             predicted = max(logprobs, key=lambda c: logprobs[c])
 
             confusion[true_cls][predicted] += 1
-            records.append({
-                "identity": identity,
-                "true_class": true_cls,
-                "predicted_class": predicted,
-                "logprobs": logprobs,
-            })
+            records.append(
+                {
+                    "identity": identity,
+                    "true_class": true_cls,
+                    "predicted_class": predicted,
+                    "logprobs": logprobs,
+                }
+            )
 
             n_done += 1
             if n_done % 20 == 0:
                 elapsed = time.time() - t_start
                 eta = elapsed / n_done * (total_images - n_done)
-                print(f"  {n_done}/{total_images} images done, {elapsed:.0f}s elapsed, ~{eta:.0f}s remaining")
+                print(
+                    f"  {n_done}/{total_images} images done, {elapsed:.0f}s elapsed, ~{eta:.0f}s remaining"
+                )
                 RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
                 with RESULTS_PATH.open("w") as f:
                     json.dump(
-                        {"_partial": True, "confusion_matrix": confusion, "records": records,
-                         "availability": availability},
-                        f, indent=2, sort_keys=True,
+                        {
+                            "_partial": True,
+                            "confusion_matrix": confusion,
+                            "records": records,
+                            "availability": availability,
+                        },
+                        f,
+                        indent=2,
+                        sort_keys=True,
                     )
 
     per_class_accuracy = {
-        cls: confusion[cls][cls] / sum(confusion[cls].values()) if sum(confusion[cls].values()) else None
+        cls: confusion[cls][cls] / sum(confusion[cls].values())
+        if sum(confusion[cls].values())
+        else None
         for cls in classes
     }
     overall_correct = sum(confusion[cls][cls] for cls in classes)
@@ -180,7 +199,11 @@ def main() -> int:
     print("\nper-class accuracy:")
     for cls, acc in per_class_accuracy.items():
         print(f"  {cls}: {acc:.3f}" if acc is not None else f"  {cls}: n/a")
-    print(f"overall accuracy: {overall_accuracy:.3f}" if overall_accuracy is not None else "overall accuracy: n/a")
+    print(
+        f"overall accuracy: {overall_accuracy:.3f}"
+        if overall_accuracy is not None
+        else "overall accuracy: n/a"
+    )
 
     summary = {
         "confusion_matrix": confusion,

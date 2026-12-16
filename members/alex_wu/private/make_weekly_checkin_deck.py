@@ -58,7 +58,9 @@ DEMO_PHOTO_RELATIVE_PATH = "CarDD_COCO/val2017/000146.jpg"
 def resolve_demo_photo_path() -> Path:
     config = load_config(Path(__file__).parent.parent / "experiments" / "dev-alex.toml")
     if config.paths.cardd_root is None:
-        raise SystemExit("set CARDD_ROOT before running this script -- slide 1 needs the real photo")
+        raise SystemExit(
+            "set CARDD_ROOT before running this script -- slide 1 needs the real photo"
+        )
     return Path(config.paths.cardd_root) / DEMO_PHOTO_RELATIVE_PATH
 
 
@@ -67,7 +69,9 @@ def set_background(slide, color: RGBColor) -> None:
     slide.background.fill.fore_color.rgb = color
 
 
-def add_textbox(slide, left, top, width, height, text, *, size, color, bold=False, align=PP_ALIGN.LEFT):
+def add_textbox(
+    slide, left, top, width, height, text, *, size, color, bold=False, align=PP_ALIGN.LEFT
+):
     box = slide.shapes.add_textbox(left, top, width, height)
     tf = box.text_frame
     tf.word_wrap = True
@@ -82,7 +86,9 @@ def add_textbox(slide, left, top, width, height, text, *, size, color, bold=Fals
     return box
 
 
-def add_lines(slide, left, top, width, height, lines, *, size, color, space_after=Pt(10), bullet=False) -> None:
+def add_lines(
+    slide, left, top, width, height, lines, *, size, color, space_after=Pt(10), bullet=False
+) -> None:
     """Stacked lines for short facts. bullet=True prefixes each with a
     bullet glyph, for an actual list of items rather than a single fact."""
     box = slide.shapes.add_textbox(left, top, width, height)
@@ -100,8 +106,14 @@ def add_lines(slide, left, top, width, height, lines, *, size, color, space_afte
 
 def add_footer(slide, prs, text: str) -> None:
     add_textbox(
-        slide, MARGIN, prs.slide_height - Inches(0.55), prs.slide_width - 2 * MARGIN, Inches(0.35),
-        text, size=Pt(10), color=MUTED,
+        slide,
+        MARGIN,
+        prs.slide_height - Inches(0.55),
+        prs.slide_width - 2 * MARGIN,
+        Inches(0.35),
+        text,
+        size=Pt(10),
+        color=MUTED,
     )
 
 
@@ -117,8 +129,28 @@ def new_slide(prs: Presentation, eyebrow: str, title: str):
     accent.fill.fore_color.rgb = ORANGE
     accent.line.fill.background()
     accent.shadow.inherit = False
-    add_textbox(slide, MARGIN, Inches(0.75), prs.slide_width - 2 * MARGIN, Inches(0.35), eyebrow, size=Pt(13), color=ORANGE, bold=True)
-    add_textbox(slide, MARGIN, Inches(1.1), prs.slide_width - 2 * MARGIN, Inches(0.9), title, size=Pt(28), color=NAVY, bold=True)
+    add_textbox(
+        slide,
+        MARGIN,
+        Inches(0.75),
+        prs.slide_width - 2 * MARGIN,
+        Inches(0.35),
+        eyebrow,
+        size=Pt(13),
+        color=ORANGE,
+        bold=True,
+    )
+    add_textbox(
+        slide,
+        MARGIN,
+        Inches(1.1),
+        prs.slide_width - 2 * MARGIN,
+        Inches(0.9),
+        title,
+        size=Pt(28),
+        color=NAVY,
+        bold=True,
+    )
     add_footer(slide, prs, FOOTER)
     return slide
 
@@ -129,51 +161,139 @@ def new_question_slide(prs: Presentation, eyebrow: str, question: str, support: 
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     set_background(slide, BG)
     add_textbox(
-        slide, MARGIN, Inches(2.6), prs.slide_width - 2 * MARGIN, Inches(0.4),
-        eyebrow, size=Pt(14), color=ORANGE, bold=True, align=PP_ALIGN.CENTER,
+        slide,
+        MARGIN,
+        Inches(2.6),
+        prs.slide_width - 2 * MARGIN,
+        Inches(0.4),
+        eyebrow,
+        size=Pt(14),
+        color=ORANGE,
+        bold=True,
+        align=PP_ALIGN.CENTER,
     )
     add_textbox(
-        slide, MARGIN, Inches(3.1), prs.slide_width - 2 * MARGIN, Inches(1.3),
-        question, size=Pt(34), color=NAVY, bold=True, align=PP_ALIGN.CENTER,
+        slide,
+        MARGIN,
+        Inches(3.1),
+        prs.slide_width - 2 * MARGIN,
+        Inches(1.3),
+        question,
+        size=Pt(34),
+        color=NAVY,
+        bold=True,
+        align=PP_ALIGN.CENTER,
     )
     add_textbox(
-        slide, MARGIN, Inches(4.5), prs.slide_width - 2 * MARGIN, Inches(0.6),
-        support, size=Pt(16), color=MUTED, align=PP_ALIGN.CENTER,
+        slide,
+        MARGIN,
+        Inches(4.5),
+        prs.slide_width - 2 * MARGIN,
+        Inches(0.6),
+        support,
+        size=Pt(16),
+        color=MUTED,
+        align=PP_ALIGN.CENTER,
     )
     add_footer(slide, prs, FOOTER)
     return slide
 
 
 def build_demo_origin_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "WHERE THIS STARTED", "Closing Specific Neurons Changes the Answer, and the Reasoning")
+    slide = new_slide(
+        prs, "WHERE THIS STARTED", "Closing Specific Neurons Changes the Answer, and the Reasoning"
+    )
 
     photo_left = MARGIN
     photo_top = Inches(2.25)
     photo_width = Inches(5.7)
     photo_height = Inches(3.18)  # matches the photo's real 1000x558 aspect ratio
-    slide.shapes.add_picture(str(resolve_demo_photo_path()), photo_left, photo_top, width=photo_width, height=photo_height)
+    slide.shapes.add_picture(
+        str(resolve_demo_photo_path()),
+        photo_left,
+        photo_top,
+        width=photo_width,
+        height=photo_height,
+    )
     add_textbox(
-        slide, photo_left, photo_top + photo_height + Inches(0.1), photo_width, Inches(0.35),
-        "validation:146  ·  labeled crack", size=Pt(12), color=MUTED,
+        slide,
+        photo_left,
+        photo_top + photo_height + Inches(0.1),
+        photo_width,
+        Inches(0.35),
+        "validation:146  ·  labeled crack",
+        size=Pt(12),
+        color=MUTED,
     )
 
     col_left = photo_left + photo_width + Inches(0.5)
     col_width = prs.slide_width - MARGIN - col_left
-    add_textbox(slide, col_left, Inches(2.3), col_width, Inches(0.3), "BEFORE", size=Pt(13), color=ORANGE, bold=True)
-    add_textbox(slide, col_left, Inches(2.65), col_width, Inches(0.75), "crack", size=Pt(40), color=NAVY, bold=True)
-    add_textbox(slide, col_left, Inches(3.9), col_width, Inches(0.65), "AFTER CLOSING NEURONS 7140, 6366", size=Pt(13), color=ORANGE, bold=True)
-    add_textbox(slide, col_left, Inches(4.5), col_width, Inches(0.75), "dent", size=Pt(40), color=ORANGE, bold=True)
-
     add_textbox(
-        slide, MARGIN, Inches(5.85), prs.slide_width - 2 * MARGIN, Inches(0.35),
-        "Two things changed together: the classification, and the model's own stated reasoning.",
-        size=Pt(14), color=TEXT,
+        slide,
+        col_left,
+        Inches(2.3),
+        col_width,
+        Inches(0.3),
+        "BEFORE",
+        size=Pt(13),
+        color=ORANGE,
+        bold=True,
     )
     add_textbox(
-        slide, MARGIN, Inches(6.25), prs.slide_width - 2 * MARGIN, Inches(0.7),
+        slide,
+        col_left,
+        Inches(2.65),
+        col_width,
+        Inches(0.75),
+        "crack",
+        size=Pt(40),
+        color=NAVY,
+        bold=True,
+    )
+    add_textbox(
+        slide,
+        col_left,
+        Inches(3.9),
+        col_width,
+        Inches(0.65),
+        "AFTER CLOSING NEURONS 7140, 6366",
+        size=Pt(13),
+        color=ORANGE,
+        bold=True,
+    )
+    add_textbox(
+        slide,
+        col_left,
+        Inches(4.5),
+        col_width,
+        Inches(0.75),
+        "dent",
+        size=Pt(40),
+        color=ORANGE,
+        bold=True,
+    )
+
+    add_textbox(
+        slide,
+        MARGIN,
+        Inches(5.85),
+        prs.slide_width - 2 * MARGIN,
+        Inches(0.35),
+        "Two things changed together: the classification, and the model's own stated reasoning.",
+        size=Pt(14),
+        color=TEXT,
+    )
+    add_textbox(
+        slide,
+        MARGIN,
+        Inches(6.25),
+        prs.slide_width - 2 * MARGIN,
+        Inches(0.7),
         "This is the thread I want to go deeper on for the final presentation: find the neurons, "
         "close them, and track both the answer and the reasoning.",
-        size=Pt(16), color=NAVY, bold=True,
+        size=Pt(16),
+        color=NAVY,
+        bold=True,
     )
     set_notes(
         slide,
@@ -194,7 +314,8 @@ def build_demo_origin_slide(prs: Presentation) -> None:
 
 def build_idea_one_slide(prs: Presentation) -> None:
     slide = new_question_slide(
-        prs, "RESEARCH QUESTION",
+        prs,
+        "RESEARCH QUESTION",
         "Can we reduce crack-to-dent errors?",
         "Without hurting accuracy on the other five classes.",
     )
@@ -210,30 +331,55 @@ def build_idea_one_slide(prs: Presentation) -> None:
 def build_baseline_results_slide(prs: Presentation) -> None:
     slide = new_slide(prs, "EXPERIMENT 1 RESULTS", "The Model Often Labels Cracks as Dents")
     add_textbox(
-        slide, MARGIN, Inches(2.2), prs.slide_width - 2 * MARGIN, Inches(0.4),
-        "UNTOUCHED MODEL, NO NEURONS TOUCHED -- 390 IMAGES, 65 PER CLASS", size=Pt(13), color=ORANGE, bold=True,
+        slide,
+        MARGIN,
+        Inches(2.2),
+        prs.slide_width - 2 * MARGIN,
+        Inches(0.4),
+        "UNTOUCHED MODEL, NO NEURONS TOUCHED -- 390 IMAGES, 65 PER CLASS",
+        size=Pt(13),
+        color=ORANGE,
+        bold=True,
     )
     add_lines(
-        slide, MARGIN, Inches(2.7), prs.slide_width - 2 * MARGIN, Inches(1.7),
+        slide,
+        MARGIN,
+        Inches(2.7),
+        prs.slide_width - 2 * MARGIN,
+        Inches(1.7),
         [
             "crack labeled dent 35.4% of the time, the sharpest one-directional confusion",
             "lamp broken labeled glass shatter 44.6% of the time, an even bigger gap",
             "68.5% accuracy overall, across all six classes",
         ],
-        size=Pt(18), color=TEXT, space_after=Pt(10), bullet=True,
+        size=Pt(18),
+        color=TEXT,
+        space_after=Pt(10),
+        bullet=True,
     )
     add_textbox(
-        slide, MARGIN, Inches(4.65), prs.slide_width - 2 * MARGIN, Inches(0.4),
+        slide,
+        MARGIN,
+        Inches(4.65),
+        prs.slide_width - 2 * MARGIN,
+        Inches(0.4),
         "lamp broken / glass shatter is the bigger effect, but crack / dent is the pair I'm chasing this week.",
-        size=Pt(13), color=MUTED,
+        size=Pt(13),
+        color=MUTED,
     )
     add_textbox(
-        slide, MARGIN, Inches(5.4), prs.slide_width - 2 * MARGIN, Inches(1.3),
+        slide,
+        MARGIN,
+        Inches(5.4),
+        prs.slide_width - 2 * MARGIN,
+        Inches(1.3),
         "I also checked this against the model's real generated text, not just its "
         "probabilities: 97.7% of outputs matched. Both methods read the same final output "
         "layer, after the full forward pass; generating just samples from it one token at a "
         "time, instead of reading the number off directly.",
-        size=Pt(14), color=NAVY, bold=True,
+        size=Pt(14),
+        color=NAVY,
+        bold=True,
     )
     set_notes(
         slide,
@@ -257,7 +403,8 @@ def build_baseline_results_slide(prs: Presentation) -> None:
 
 def build_idea_two_slide(prs: Presentation) -> None:
     slide = new_question_slide(
-        prs, "RESEARCH QUESTION, STILL OPEN",
+        prs,
+        "RESEARCH QUESTION, STILL OPEN",
         "Does glare affect how the model classifies damage?",
         "Not tested yet.",
     )
@@ -275,20 +422,53 @@ def build_approach_slide(prs: Presentation) -> None:
     slide = new_slide(prs, "HOW I MIGHT APPROACH IT", "What I'd Try, and What It Would Show")
     rows = [
         ("Add a synthetic glare or noise patch to the background", "See which neurons react to it"),
-        ("Group images by how much glare or clutter they have", "Compare accuracy and neuron activity between groups"),
-        ("Same damage under different lighting or angles (need to confirm CarDD has this)", "See if the same neurons stay active"),
-        ("Read the vision encoder's attention weights (not built yet)", "See where the model is actually looking, more directly"),
+        (
+            "Group images by how much glare or clutter they have",
+            "Compare accuracy and neuron activity between groups",
+        ),
+        (
+            "Same damage under different lighting or angles (need to confirm CarDD has this)",
+            "See if the same neurons stay active",
+        ),
+        (
+            "Read the vision encoder's attention weights (not built yet)",
+            "See where the model is actually looking, more directly",
+        ),
     ]
     col_left = MARGIN
     col_right = MARGIN + Inches(6.1)
     top = Inches(2.3)
-    add_textbox(slide, col_left, top, Inches(5.8), Inches(0.3), "WHAT I'D TRY", size=Pt(12), color=ORANGE, bold=True)
-    add_textbox(slide, col_right, top, Inches(5.8), Inches(0.3), "WHAT IT WOULD SHOW", size=Pt(12), color=ORANGE, bold=True)
+    add_textbox(
+        slide,
+        col_left,
+        top,
+        Inches(5.8),
+        Inches(0.3),
+        "WHAT I'D TRY",
+        size=Pt(12),
+        color=ORANGE,
+        bold=True,
+    )
+    add_textbox(
+        slide,
+        col_right,
+        top,
+        Inches(5.8),
+        Inches(0.3),
+        "WHAT IT WOULD SHOW",
+        size=Pt(12),
+        color=ORANGE,
+        bold=True,
+    )
     row_top = top + Inches(0.5)
     row_height = Inches(1.1)
     for left_text, right_text in rows:
-        add_textbox(slide, col_left, row_top, Inches(5.8), row_height, left_text, size=Pt(14), color=TEXT)
-        add_textbox(slide, col_right, row_top, Inches(5.8), row_height, right_text, size=Pt(14), color=TEXT)
+        add_textbox(
+            slide, col_left, row_top, Inches(5.8), row_height, left_text, size=Pt(14), color=TEXT
+        )
+        add_textbox(
+            slide, col_right, row_top, Inches(5.8), row_height, right_text, size=Pt(14), color=TEXT
+        )
         row_top += row_height
     set_notes(
         slide,
@@ -314,19 +494,32 @@ def build_approach_slide(prs: Presentation) -> None:
 def build_open_directions_slide(prs: Presentation) -> None:
     slide = new_slide(prs, "OTHER DIRECTIONS", "Open for Discussion")
     add_lines(
-        slide, MARGIN, Inches(2.4), prs.slide_width - 2 * MARGIN, Inches(2.6),
+        slide,
+        MARGIN,
+        Inches(2.4),
+        prs.slide_width - 2 * MARGIN,
+        Inches(2.6),
         [
             "Continuous suppression dial  ·  concept only",
             "Self-explanation audit  ·  early demo already exists",
             "Mislabeled-data detection  ·  not tested",
             "Model compression / version comparison  ·  not tested",
         ],
-        size=Pt(18), color=TEXT, space_after=Pt(14), bullet=True,
+        size=Pt(18),
+        color=TEXT,
+        space_after=Pt(14),
+        bullet=True,
     )
     add_textbox(
-        slide, MARGIN, Inches(5.5), prs.slide_width - 2 * MARGIN, Inches(1.0),
+        slide,
+        MARGIN,
+        Inches(5.5),
+        prs.slide_width - 2 * MARGIN,
+        Inches(1.0),
         "Which of these would be most useful to test next?",
-        size=Pt(24), color=NAVY, bold=True,
+        size=Pt(24),
+        color=NAVY,
+        bold=True,
     )
     set_notes(
         slide,

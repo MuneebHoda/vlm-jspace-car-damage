@@ -85,7 +85,9 @@ def main() -> int:
 
     selected_union: set[int] = set()
     for cls in classes:
-        selected_union.update(neuron_data.get(cls, {}).get(str(LAYER), {}).get("stable_neurons", []))
+        selected_union.update(
+            neuron_data.get(cls, {}).get(str(LAYER), {}).get("stable_neurons", [])
+        )
 
     # Fix 1: equal-size groups. Draw a FRESH random sample of exactly
     # len(selected_union) neurons from the full non-selected pool (fixed
@@ -97,7 +99,9 @@ def main() -> int:
     random_union = set(rng.sample(non_selected_pool, len(selected_union)))
 
     print(f"selected union size: {len(selected_union)}")
-    print(f"random union size: {len(random_union)} (fresh draw, seed={RANDOM_SEED}, equal to selected)")
+    print(
+        f"random union size: {len(random_union)} (fresh draw, seed={RANDOM_SEED}, equal to selected)"
+    )
     assert len(selected_union) == len(random_union), "group sizes must match"
     assert not (selected_union & random_union), "groups must not overlap"
 

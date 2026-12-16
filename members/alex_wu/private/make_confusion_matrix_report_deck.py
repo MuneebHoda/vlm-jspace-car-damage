@@ -53,7 +53,9 @@ def set_background(slide, color: RGBColor) -> None:
     fill.fore_color.rgb = color
 
 
-def add_textbox(slide, left, top, width, height, text, *, size, color, bold=False, align=PP_ALIGN.LEFT):
+def add_textbox(
+    slide, left, top, width, height, text, *, size, color, bold=False, align=PP_ALIGN.LEFT
+):
     box = slide.shapes.add_textbox(left, top, width, height)
     tf = box.text_frame
     tf.word_wrap = True
@@ -70,20 +72,51 @@ def add_textbox(slide, left, top, width, height, text, *, size, color, bold=Fals
 
 
 def add_footer(slide, prs, text: str) -> None:
-    add_textbox(slide, MARGIN, prs.slide_height - Inches(0.4), Inches(10.0), Inches(0.3), text, size=Pt(11), color=MUTED)
+    add_textbox(
+        slide,
+        MARGIN,
+        prs.slide_height - Inches(0.4),
+        Inches(10.0),
+        Inches(0.3),
+        text,
+        size=Pt(11),
+        color=MUTED,
+    )
 
 
 def new_slide(prs: Presentation, eyebrow: str, title: str):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     set_background(slide, BG)
     usable_width = prs.slide_width - 2 * MARGIN
-    add_textbox(slide, MARGIN, Inches(0.35), usable_width, Inches(0.35), eyebrow, size=Pt(12), color=ORANGE, bold=True)
-    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, MARGIN, Inches(0.72), Inches(0.5), Inches(0.05))
+    add_textbox(
+        slide,
+        MARGIN,
+        Inches(0.35),
+        usable_width,
+        Inches(0.35),
+        eyebrow,
+        size=Pt(12),
+        color=ORANGE,
+        bold=True,
+    )
+    bar = slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, MARGIN, Inches(0.72), Inches(0.5), Inches(0.05)
+    )
     bar.fill.solid()
     bar.fill.fore_color.rgb = ORANGE
     bar.line.fill.background()
     bar.shadow.inherit = False
-    add_textbox(slide, MARGIN, Inches(0.82), usable_width, Inches(0.7), title, size=Pt(26), color=NAVY, bold=True)
+    add_textbox(
+        slide,
+        MARGIN,
+        Inches(0.82),
+        usable_width,
+        Inches(0.7),
+        title,
+        size=Pt(26),
+        color=NAVY,
+        bold=True,
+    )
     add_footer(slide, prs, FOOTER)
     return slide
 
@@ -91,12 +124,34 @@ def new_slide(prs: Presentation, eyebrow: str, title: str):
 def new_part_divider(prs: Presentation, part_label: str, title: str):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     set_background(slide, NAVY)
-    add_textbox(slide, Inches(0.9), Inches(3.0), Inches(10.0), Inches(0.4), part_label, size=Pt(14), color=ORANGE, bold=True)
-    add_textbox(slide, Inches(0.9), Inches(3.4), Inches(11.0), Inches(1.0), title, size=Pt(32), color=WHITE, bold=True)
+    add_textbox(
+        slide,
+        Inches(0.9),
+        Inches(3.0),
+        Inches(10.0),
+        Inches(0.4),
+        part_label,
+        size=Pt(14),
+        color=ORANGE,
+        bold=True,
+    )
+    add_textbox(
+        slide,
+        Inches(0.9),
+        Inches(3.4),
+        Inches(11.0),
+        Inches(1.0),
+        title,
+        size=Pt(32),
+        color=WHITE,
+        bold=True,
+    )
     return slide
 
 
-def build_boxed_note(slide, prs, label: str, lines: list[str], *, top=Inches(5.5), height=Inches(1.6)) -> None:
+def build_boxed_note(
+    slide, prs, label: str, lines: list[str], *, top=Inches(5.5), height=Inches(1.6)
+) -> None:
     """Same bordered-box shape as make_progress_summary_deck.py's NEXT STEP
     box, generalized to take a label and multiple lines -- used here for
     both "NEXT STEP" and "OPEN QUESTION" style callouts."""
@@ -107,8 +162,20 @@ def build_boxed_note(slide, prs, label: str, lines: list[str], *, top=Inches(5.5
     box.line.color.rgb = ORANGE
     box.line.width = Pt(1.5)
     box.shadow.inherit = False
-    add_textbox(slide, MARGIN + Inches(0.3), top + Inches(0.15), Inches(4.0), Inches(0.35), label, size=Pt(13), color=ORANGE, bold=True)
-    text_box = slide.shapes.add_textbox(MARGIN + Inches(0.3), top + Inches(0.55), usable_width - Inches(0.6), height - Inches(0.75))
+    add_textbox(
+        slide,
+        MARGIN + Inches(0.3),
+        top + Inches(0.15),
+        Inches(4.0),
+        Inches(0.35),
+        label,
+        size=Pt(13),
+        color=ORANGE,
+        bold=True,
+    )
+    text_box = slide.shapes.add_textbox(
+        MARGIN + Inches(0.3), top + Inches(0.55), usable_width - Inches(0.6), height - Inches(0.75)
+    )
     tf = text_box.text_frame
     tf.word_wrap = True
     for i, line in enumerate(lines):
@@ -145,17 +212,73 @@ def build_compare_card(slide, left, top, width, height, title, worse, better, ve
     frame.shadow.inherit = False
 
     pad = Inches(0.3)
-    add_textbox(slide, left + pad, top + pad, width - 2 * pad, Inches(0.35), title, size=Pt(14), color=ORANGE, bold=True)
+    add_textbox(
+        slide,
+        left + pad,
+        top + pad,
+        width - 2 * pad,
+        Inches(0.35),
+        title,
+        size=Pt(14),
+        color=ORANGE,
+        bold=True,
+    )
 
     half = (width - 2 * pad) / 2
     worse_label, worse_value = worse
     better_label, better_value = better
-    add_textbox(slide, left + pad, top + Inches(0.85), half, Inches(0.3), worse_label, size=Pt(12), color=MUTED)
-    add_textbox(slide, left + pad, top + Inches(1.15), half, Inches(0.8), worse_value, size=Pt(30), color=MUTED)
-    add_textbox(slide, left + pad + half, top + Inches(0.85), half, Inches(0.3), better_label, size=Pt(12), color=MUTED)
-    add_textbox(slide, left + pad + half, top + Inches(1.1), half, Inches(0.85), better_value, size=Pt(36), color=NAVY, bold=True)
+    add_textbox(
+        slide,
+        left + pad,
+        top + Inches(0.85),
+        half,
+        Inches(0.3),
+        worse_label,
+        size=Pt(12),
+        color=MUTED,
+    )
+    add_textbox(
+        slide,
+        left + pad,
+        top + Inches(1.15),
+        half,
+        Inches(0.8),
+        worse_value,
+        size=Pt(30),
+        color=MUTED,
+    )
+    add_textbox(
+        slide,
+        left + pad + half,
+        top + Inches(0.85),
+        half,
+        Inches(0.3),
+        better_label,
+        size=Pt(12),
+        color=MUTED,
+    )
+    add_textbox(
+        slide,
+        left + pad + half,
+        top + Inches(1.1),
+        half,
+        Inches(0.85),
+        better_value,
+        size=Pt(36),
+        color=NAVY,
+        bold=True,
+    )
 
-    add_textbox(slide, left + pad, top + height - Inches(0.9), width - 2 * pad, Inches(0.75), verdict, size=Pt(12.5), color=TEXT)
+    add_textbox(
+        slide,
+        left + pad,
+        top + height - Inches(0.9),
+        width - 2 * pad,
+        Inches(0.75),
+        verdict,
+        size=Pt(12.5),
+        color=TEXT,
+    )
 
 
 def build_hero_card(slide, left, top, width, height, number, caption) -> None:
@@ -166,8 +289,21 @@ def build_hero_card(slide, left, top, width, height, number, caption) -> None:
     frame.line.color.rgb = BORDER
     frame.line.width = Pt(1)
     frame.shadow.inherit = False
-    add_textbox(slide, left, top + Inches(0.6), width, Inches(0.75), number, size=Pt(36), color=NAVY, bold=True, align=PP_ALIGN.CENTER)
-    cap_box = slide.shapes.add_textbox(left + Inches(0.3), top + Inches(1.4), width - Inches(0.6), Inches(1.0))
+    add_textbox(
+        slide,
+        left,
+        top + Inches(0.6),
+        width,
+        Inches(0.75),
+        number,
+        size=Pt(36),
+        color=NAVY,
+        bold=True,
+        align=PP_ALIGN.CENTER,
+    )
+    cap_box = slide.shapes.add_textbox(
+        left + Inches(0.3), top + Inches(1.4), width - Inches(0.6), Inches(1.0)
+    )
     tf = cap_box.text_frame
     tf.word_wrap = True
     for i, line in enumerate(caption.split("\n")):
@@ -180,7 +316,9 @@ def build_hero_card(slide, left, top, width, height, number, caption) -> None:
         run.font.name = FONT
 
 
-def build_class_card(slide, left, top, width, height, class_name, pct_text, *, flagged: bool) -> None:
+def build_class_card(
+    slide, left, top, width, height, class_name, pct_text, *, flagged: bool
+) -> None:
     frame = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left, top, width, height)
     frame.adjustments[0] = 0.1
     frame.fill.solid()
@@ -188,10 +326,28 @@ def build_class_card(slide, left, top, width, height, class_name, pct_text, *, f
     frame.line.color.rgb = ORANGE if flagged else BORDER
     frame.line.width = Pt(1.5) if flagged else Pt(1)
     frame.shadow.inherit = False
-    add_textbox(slide, left, top + Inches(0.2), width, Inches(0.3), class_name, size=Pt(11), color=MUTED, align=PP_ALIGN.CENTER)
     add_textbox(
-        slide, left, top + Inches(0.55), width, Inches(0.6), pct_text,
-        size=Pt(24), color=ORANGE if flagged else NAVY, bold=True, align=PP_ALIGN.CENTER,
+        slide,
+        left,
+        top + Inches(0.2),
+        width,
+        Inches(0.3),
+        class_name,
+        size=Pt(11),
+        color=MUTED,
+        align=PP_ALIGN.CENTER,
+    )
+    add_textbox(
+        slide,
+        left,
+        top + Inches(0.55),
+        width,
+        Inches(0.6),
+        pct_text,
+        size=Pt(24),
+        color=ORANGE if flagged else NAVY,
+        bold=True,
+        align=PP_ALIGN.CENTER,
     )
 
 
@@ -220,32 +376,83 @@ def add_table(prs, slide, left, top, width, height, rows: list[list[str]]) -> No
 # Title slide
 
 THREADS = [
-    ("01", "Is There a Real Confusion Pattern?",
-     "Before chasing a neuron-level mechanism, we checked whether the model systematically mixes up specific "
-     "damage pairs at all, using 390 images and no ablation."),
-    ("02", "Where Could the Neuron Tool Go Next?",
-     "Application ideas for the ablate/suppress/enhance tool, a sketch of what the site could grow into, and a "
-     "draft 8-minute live-demo structure."),
+    (
+        "01",
+        "Is There a Real Confusion Pattern?",
+        "Before chasing a neuron-level mechanism, we checked whether the model systematically mixes up specific "
+        "damage pairs at all, using 390 images and no ablation.",
+    ),
+    (
+        "02",
+        "Where Could the Neuron Tool Go Next?",
+        "Application ideas for the ablate/suppress/enhance tool, a sketch of what the site could grow into, and a "
+        "draft 8-minute live-demo structure.",
+    ),
 ]
 
 
 def build_title_slide(prs: Presentation) -> None:
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     set_background(slide, BG)
-    add_textbox(slide, MARGIN, Inches(0.35), Inches(10.0), Inches(0.35), "DISCUSSION DRAFT", size=Pt(12), color=ORANGE, bold=True)
-    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, MARGIN, Inches(0.72), Inches(0.5), Inches(0.05))
+    add_textbox(
+        slide,
+        MARGIN,
+        Inches(0.35),
+        Inches(10.0),
+        Inches(0.35),
+        "DISCUSSION DRAFT",
+        size=Pt(12),
+        color=ORANGE,
+        bold=True,
+    )
+    bar = slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, MARGIN, Inches(0.72), Inches(0.5), Inches(0.05)
+    )
     bar.fill.solid()
     bar.fill.fore_color.rgb = ORANGE
     bar.line.fill.background()
     bar.shadow.inherit = False
-    add_textbox(slide, MARGIN, Inches(0.82), Inches(12.0), Inches(0.9), "Two Threads", size=Pt(32), color=NAVY, bold=True)
+    add_textbox(
+        slide,
+        MARGIN,
+        Inches(0.82),
+        Inches(12.0),
+        Inches(0.9),
+        "Two Threads",
+        size=Pt(32),
+        color=NAVY,
+        bold=True,
+    )
 
     top = Inches(2.1)
     for number, heading, body in THREADS:
-        add_textbox(slide, MARGIN, top, Inches(1.3), Inches(0.9), number, size=Pt(36), color=NAVY, bold=True)
-        add_textbox(slide, Inches(2.0), top + Inches(0.05), Inches(10.3), Inches(0.5), heading, size=Pt(18), color=NAVY, bold=True)
-        add_textbox(slide, Inches(2.0), top + Inches(0.55), Inches(10.3), Inches(0.9), body, size=Pt(13), color=TEXT)
-        line = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, MARGIN, top + Inches(1.65), Inches(12.1), Pt(1))
+        add_textbox(
+            slide, MARGIN, top, Inches(1.3), Inches(0.9), number, size=Pt(36), color=NAVY, bold=True
+        )
+        add_textbox(
+            slide,
+            Inches(2.0),
+            top + Inches(0.05),
+            Inches(10.3),
+            Inches(0.5),
+            heading,
+            size=Pt(18),
+            color=NAVY,
+            bold=True,
+        )
+        add_textbox(
+            slide,
+            Inches(2.0),
+            top + Inches(0.55),
+            Inches(10.3),
+            Inches(0.9),
+            body,
+            size=Pt(13),
+            color=TEXT,
+        )
+        line = slide.shapes.add_shape(
+            MSO_SHAPE.RECTANGLE, MARGIN, top + Inches(1.65), Inches(12.1), Pt(1)
+        )
         line.fill.solid()
         line.fill.fore_color.rgb = BORDER
         line.line.fill.background()
@@ -263,29 +470,45 @@ def build_background_slide(prs: Presentation) -> None:
     slide = new_slide(prs, "PART ONE", "A Flip Seen Once. Real Pattern, or One Photo?")
     usable_width = prs.slide_width - 2 * MARGIN
     add_bullets(
-        slide, MARGIN, Inches(1.6), usable_width, Inches(2.2),
+        slide,
+        MARGIN,
+        Inches(1.6),
+        usable_width,
+        Inches(2.2),
         [
             "2026-10-16 demo: closing a handful of neurons on one crack photo flipped the model's answer to dent.",
             "That happened on one photo, one time. It does not yet say whether this is a real, repeatable pattern.",
             "Before chasing a neuron-level mechanism for any specific pair, we checked whether a systematic "
             "confusion pattern exists at all, using the untouched model and no ablation.",
         ],
-        size=Pt(15), color=TEXT,
+        size=Pt(15),
+        color=TEXT,
     )
     build_boxed_note(
-        slide, prs, "QUESTION FOR THIS SECTION",
+        slide,
+        prs,
+        "QUESTION FOR THIS SECTION",
         ["Is crack/dent the real pair to chase, or did we just happen to notice it first?"],
     )
 
 
 METHOD_STEPS = [
-    ("1", "Ask a forced six-way choice question: all six class names are listed in the prompt, and the model is "
-          "told to answer with exactly one of them."),
-    ("2", "Score the answer by teacher-forced log-probability, comparing the six known class-name token "
-          "sequences, not by reading generated text."),
+    (
+        "1",
+        "Ask a forced six-way choice question: all six class names are listed in the prompt, and the model is "
+        "told to answer with exactly one of them.",
+    ),
+    (
+        "2",
+        "Score the answer by teacher-forced log-probability, comparing the six known class-name token "
+        "sequences, not by reading generated text.",
+    ),
     ("3", "Take the highest-scoring class as the prediction and compare it to the real label."),
-    ("4", "390 images, 65 per class, drawn from train/validation/test combined. No neuron selection involved, "
-          "so there is no leakage concern in testing on more images than the original held-out set."),
+    (
+        "4",
+        "390 images, 65 per class, drawn from train/validation/test combined. No neuron selection involved, "
+        "so there is no leakage concern in testing on more images than the original held-out set.",
+    ),
 ]
 
 
@@ -305,7 +528,9 @@ def build_method_slide(prs: Presentation) -> None:
         frame.line.color.rgb = BORDER
         frame.line.width = Pt(1)
         frame.shadow.inherit = False
-        badge = slide.shapes.add_shape(MSO_SHAPE.OVAL, left + Inches(0.2), top + Inches(0.2), Inches(0.4), Inches(0.4))
+        badge = slide.shapes.add_shape(
+            MSO_SHAPE.OVAL, left + Inches(0.2), top + Inches(0.2), Inches(0.4), Inches(0.4)
+        )
         badge.fill.solid()
         badge.fill.fore_color.rgb = ORANGE
         badge.line.fill.background()
@@ -320,11 +545,26 @@ def build_method_slide(prs: Presentation) -> None:
         brun.font.bold = True
         brun.font.color.rgb = WHITE
         brun.font.name = FONT
-        add_textbox(slide, left + Inches(0.2), top + Inches(0.75), card_width - Inches(0.4), height - Inches(0.95), text, size=Pt(12), color=TEXT)
+        add_textbox(
+            slide,
+            left + Inches(0.2),
+            top + Inches(0.75),
+            card_width - Inches(0.4),
+            height - Inches(0.95),
+            text,
+            size=Pt(12),
+            color=TEXT,
+        )
     add_textbox(
-        slide, MARGIN, top + height + Inches(0.25), usable_width, Inches(0.5),
+        slide,
+        MARGIN,
+        top + height + Inches(0.25),
+        usable_width,
+        Inches(0.5),
         "Same method pruning_validation_v2.py already uses for its accuracy numbers, so results are directly comparable.",
-        size=Pt(13), color=TEXT, bold=True,
+        size=Pt(13),
+        color=TEXT,
+        bold=True,
     )
 
 
@@ -349,25 +589,42 @@ def build_accuracy_overview_slide(prs: Presentation) -> None:
         left = MARGIN + i * (card_width + gap)
         build_class_card(slide, left, top, card_width, height, name, pct, flagged=flagged)
     add_textbox(
-        slide, MARGIN, top + height + Inches(0.4), usable_width, Inches(0.5),
+        slide,
+        MARGIN,
+        top + height + Inches(0.4),
+        usable_width,
+        Inches(0.5),
         "Overall accuracy: 68.5% (267/390). The two flagged classes drive most of the error.",
-        size=Pt(15), color=TEXT, bold=True,
+        size=Pt(15),
+        color=TEXT,
+        bold=True,
     )
     add_textbox(
-        slide, MARGIN, top + height + Inches(1.0), usable_width, Inches(0.6),
+        slide,
+        MARGIN,
+        top + height + Inches(1.0),
+        usable_width,
+        Inches(0.6),
         "Matches the direction of the earlier 15-image/class held-out result (crack 0.4, lamp broken 0.0) -- "
         "the larger sample confirms it was not a small-sample fluke.",
-        size=Pt(12.5), color=MUTED,
+        size=Pt(12.5),
+        color=MUTED,
     )
 
 
 def build_crack_dent_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "PART ONE, KEY FINDING", "crack Is Mistaken for dent. Not the Other Way.")
+    slide = new_slide(
+        prs, "PART ONE, KEY FINDING", "crack Is Mistaken for dent. Not the Other Way."
+    )
     usable_width = prs.slide_width - 2 * MARGIN
     card_width = Inches(7.5)
     left = MARGIN + (usable_width - card_width) / 2
     build_compare_card(
-        slide, left, Inches(1.8), card_width, Inches(3.0),
+        slide,
+        left,
+        Inches(1.8),
+        card_width,
+        Inches(3.0),
         "crack, TRUE LABEL (n=65)",
         ("correct (crack)", "44.6%"),
         ("mistaken for dent", "35.4%"),
@@ -382,7 +639,11 @@ def build_lamp_glass_slide(prs: Presentation) -> None:
     card_width = Inches(7.5)
     left = MARGIN + (usable_width - card_width) / 2
     build_compare_card(
-        slide, left, Inches(1.8), card_width, Inches(3.0),
+        slide,
+        left,
+        Inches(1.8),
+        card_width,
+        Inches(3.0),
         "lamp broken, TRUE LABEL (n=65)",
         ("correct (lamp broken)", "10.8%"),
         ("mistaken for glass shatter", "44.6%"),
@@ -398,16 +659,45 @@ def build_cross_check_slide(prs: Presentation) -> None:
     card_width = (usable_width - 2 * gap) / 3
     top = Inches(1.7)
     height = Inches(2.1)
-    build_hero_card(slide, MARGIN, top, card_width, height, "97.7%", "agreement with teacher-forced,\nsame 390 images")
-    build_hero_card(slide, MARGIN + card_width + gap, top, card_width, height, "0 / 390", "images where the model's\nanswer did not parse")
-    build_hero_card(slide, MARGIN + 2 * (card_width + gap), top, card_width, height, "37 min", "real generation vs. 3.56 hours\nfor teacher-forced")
+    build_hero_card(
+        slide,
+        MARGIN,
+        top,
+        card_width,
+        height,
+        "97.7%",
+        "agreement with teacher-forced,\nsame 390 images",
+    )
+    build_hero_card(
+        slide,
+        MARGIN + card_width + gap,
+        top,
+        card_width,
+        height,
+        "0 / 390",
+        "images where the model's\nanswer did not parse",
+    )
+    build_hero_card(
+        slide,
+        MARGIN + 2 * (card_width + gap),
+        top,
+        card_width,
+        height,
+        "37 min",
+        "real generation vs. 3.56 hours\nfor teacher-forced",
+    )
     add_textbox(
-        slide, MARGIN, top + height + Inches(0.4), usable_width, Inches(1.3),
+        slide,
+        MARGIN,
+        top + height + Inches(0.4),
+        usable_width,
+        Inches(1.3),
         "Re-answered the same 390 images by letting the model actually generate text, instead of comparing six "
         "candidate answers. Both headline findings reproduce: crack to dent at 32.3% (was 35.4%), lamp broken "
         "to glass shatter at 46.2% (was 44.6%), lamp broken accuracy still 10.8% either way. The forced-choice "
         "method is not distorting the model's real answer.",
-        size=Pt(13.5), color=TEXT,
+        size=Pt(13.5),
+        color=TEXT,
     )
 
 
@@ -418,18 +708,47 @@ def build_neuron_probe_slide(prs: Presentation) -> None:
     card_width = (usable_width - 2 * gap) / 3
     top = Inches(1.7)
     height = Inches(2.0)
-    build_hero_card(slide, MARGIN, top, card_width, height, "6 / 13", "testable crack images where\nclosing specific neurons flipped crack to dent")
-    build_hero_card(slide, MARGIN + card_width + gap, top, card_width, height, "0 / 30", "same-size random neuron sets\nthat caused the same flip")
-    build_hero_card(slide, MARGIN + 2 * (card_width + gap), top, card_width, height, "1-8", "neurons needed to flip,\nmedian around 2-3")
+    build_hero_card(
+        slide,
+        MARGIN,
+        top,
+        card_width,
+        height,
+        "6 / 13",
+        "testable crack images where\nclosing specific neurons flipped crack to dent",
+    )
+    build_hero_card(
+        slide,
+        MARGIN + card_width + gap,
+        top,
+        card_width,
+        height,
+        "0 / 30",
+        "same-size random neuron sets\nthat caused the same flip",
+    )
+    build_hero_card(
+        slide,
+        MARGIN + 2 * (card_width + gap),
+        top,
+        card_width,
+        height,
+        "1-8",
+        "neurons needed to flip,\nmedian around 2-3",
+    )
     add_textbox(
-        slide, MARGIN, top + height + Inches(0.3), usable_width, Inches(1.8),
+        slide,
+        MARGIN,
+        top + height + Inches(0.3),
+        usable_width,
+        Inches(1.8),
         "For each crack image the model already classified correctly, a live gradient ranking picked the 20 "
         "neurons most tied to crack, then closed the ones helping crack more than dent, one at a time, until "
         "dent overtook crack. 6 of 13 testable images flipped this way, 5 confirmed dent as the true winner "
         "across all six classes. A same-size random neuron set never produced the same flip, in 30 tries. "
         "7 of the 13 images never flipped even with every candidate neuron closed, so this is real but not "
         "universal.",
-        size=Pt(13), color=TEXT,
+        size=Pt(13),
+        color=TEXT,
     )
 
 
@@ -440,11 +759,39 @@ def build_shared_neuron_slide(prs: Presentation) -> None:
     card_width = (usable_width - 2 * gap) / 3
     top = Inches(1.7)
     height = Inches(2.0)
-    build_hero_card(slide, MARGIN, top, card_width, height, "5", "neurons in the crack-promoting\nlist of all 6 flipped images")
-    build_hero_card(slide, MARGIN + card_width + gap, top, card_width, height, "6 / 6", "images where neuron 7140\nhad to be closed to flip")
-    build_hero_card(slide, MARGIN + 2 * (card_width + gap), top, card_width, height, "k = 1", "one image flips from\nneuron 7140 alone")
+    build_hero_card(
+        slide,
+        MARGIN,
+        top,
+        card_width,
+        height,
+        "5",
+        "neurons in the crack-promoting\nlist of all 6 flipped images",
+    )
+    build_hero_card(
+        slide,
+        MARGIN + card_width + gap,
+        top,
+        card_width,
+        height,
+        "6 / 6",
+        "images where neuron 7140\nhad to be closed to flip",
+    )
+    build_hero_card(
+        slide,
+        MARGIN + 2 * (card_width + gap),
+        top,
+        card_width,
+        height,
+        "k = 1",
+        "one image flips from\nneuron 7140 alone",
+    )
     add_textbox(
-        slide, MARGIN, top + height + Inches(0.3), usable_width, Inches(2.0),
+        slide,
+        MARGIN,
+        top + height + Inches(0.3),
+        usable_width,
+        Inches(2.0),
         "Comparing the crack-promoting neuron lists across all 6 flipped images, neurons 7140, 260, 2098, "
         "2580, and 6366 appear in every single one, and 9470 in 5 of 6. Neuron 7140 is the strongest "
         "crack-promoting candidate in every image, and is part of the exact neuron set closed to cause the "
@@ -452,12 +799,15 @@ def build_shared_neuron_slide(prs: Presentation) -> None:
         "6 images, closing neuron 7140 both weakens crack and strengthens dent at the same time, the "
         "asymmetric pattern a real confusion neuron should show. The same small neuron set gets reused across "
         "all 6 images.",
-        size=Pt(13), color=TEXT,
+        size=Pt(13),
+        color=TEXT,
     )
 
 
 def build_open_question_part1_slide(prs: Presentation) -> None:
-    slide = new_slide(prs, "PART ONE, FOR DISCUSSION", "Same Probe for lamp broken / glass shatter?")
+    slide = new_slide(
+        prs, "PART ONE, FOR DISCUSSION", "Same Probe for lamp broken / glass shatter?"
+    )
     usable_width = prs.slide_width - 2 * MARGIN
     gap = Inches(0.4)
     card_width = (usable_width - gap) / 2
@@ -472,18 +822,52 @@ def build_open_question_part1_slide(prs: Presentation) -> None:
         frame.line.color.rgb = BORDER
         frame.line.width = Pt(1)
         frame.shadow.inherit = False
-        add_textbox(slide, left + Inches(0.3), top + Inches(0.25), card_width - Inches(0.6), Inches(0.4), title, size=Pt(16), color=NAVY, bold=True)
-        add_bullets(slide, left + Inches(0.3), top + Inches(0.85), card_width - Inches(0.6), height - Inches(1.1), lines, size=Pt(13), color=TEXT)
+        add_textbox(
+            slide,
+            left + Inches(0.3),
+            top + Inches(0.25),
+            card_width - Inches(0.6),
+            Inches(0.4),
+            title,
+            size=Pt(16),
+            color=NAVY,
+            bold=True,
+        )
+        add_bullets(
+            slide,
+            left + Inches(0.3),
+            top + Inches(0.85),
+            card_width - Inches(0.6),
+            height - Inches(1.1),
+            lines,
+            size=Pt(13),
+            color=TEXT,
+        )
 
-    option_card(MARGIN, "crack / dent", [
-        "Done. 46% targeted vs. 0% random control, and the same neuron (7140) drives the flip in all 6 cases.",
-        "Next: check whether 7140 overlaps with the stage3f 72-neuron union, or is a separate circuit.",
-    ])
-    option_card(MARGIN + card_width + gap, "lamp broken / glass shatter", [
-        "Confirmed in the confusion matrix, bigger effect size than crack/dent.",
-        "Baseline accuracy is only 10.8%, so the held-out set gives almost no testable images without a redesign.",
-    ])
-    build_boxed_note(slide, prs, "OPEN QUESTION", ["Widen the pool and accept a thin sample, or reframe the question for lamp broken entirely? This is the call we want to make with the room today."])
+    option_card(
+        MARGIN,
+        "crack / dent",
+        [
+            "Done. 46% targeted vs. 0% random control, and the same neuron (7140) drives the flip in all 6 cases.",
+            "Next: check whether 7140 overlaps with the stage3f 72-neuron union, or is a separate circuit.",
+        ],
+    )
+    option_card(
+        MARGIN + card_width + gap,
+        "lamp broken / glass shatter",
+        [
+            "Confirmed in the confusion matrix, bigger effect size than crack/dent.",
+            "Baseline accuracy is only 10.8%, so the held-out set gives almost no testable images without a redesign.",
+        ],
+    )
+    build_boxed_note(
+        slide,
+        prs,
+        "OPEN QUESTION",
+        [
+            "Widen the pool and accept a thin sample, or reframe the question for lamp broken entirely? This is the call we want to make with the room today."
+        ],
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -510,17 +894,63 @@ def build_applications_slide(prs: Presentation) -> None:
     usable_width = prs.slide_width - 2 * MARGIN
     gap = Inches(0.4)
     col_width = (usable_width - gap) / 2
-    add_textbox(slide, MARGIN, Inches(1.5), col_width, Inches(0.35), "APPLICATION IDEAS", size=Pt(13), color=ORANGE, bold=True)
-    add_bullets(slide, MARGIN, Inches(1.95), col_width, Inches(3.5), APPLICATIONS, size=Pt(13.5), color=TEXT)
-    add_textbox(slide, MARGIN + col_width + gap, Inches(1.5), col_width, Inches(0.35), "SITE DESIGN DIRECTIONS", size=Pt(13), color=ORANGE, bold=True)
-    add_bullets(slide, MARGIN + col_width + gap, Inches(1.95), col_width, Inches(3.5), DESIGN_IDEAS, size=Pt(13.5), color=TEXT)
-    build_boxed_note(slide, prs, "OPEN QUESTION", ["Which of these is actually useful to CCC's own internal workflow? We don't know yet."], top=Inches(5.9), height=Inches(1.2))
+    add_textbox(
+        slide,
+        MARGIN,
+        Inches(1.5),
+        col_width,
+        Inches(0.35),
+        "APPLICATION IDEAS",
+        size=Pt(13),
+        color=ORANGE,
+        bold=True,
+    )
+    add_bullets(
+        slide, MARGIN, Inches(1.95), col_width, Inches(3.5), APPLICATIONS, size=Pt(13.5), color=TEXT
+    )
+    add_textbox(
+        slide,
+        MARGIN + col_width + gap,
+        Inches(1.5),
+        col_width,
+        Inches(0.35),
+        "SITE DESIGN DIRECTIONS",
+        size=Pt(13),
+        color=ORANGE,
+        bold=True,
+    )
+    add_bullets(
+        slide,
+        MARGIN + col_width + gap,
+        Inches(1.95),
+        col_width,
+        Inches(3.5),
+        DESIGN_IDEAS,
+        size=Pt(13.5),
+        color=TEXT,
+    )
+    build_boxed_note(
+        slide,
+        prs,
+        "OPEN QUESTION",
+        ["Which of these is actually useful to CCC's own internal workflow? We don't know yet."],
+        top=Inches(5.9),
+        height=Inches(1.2),
+    )
 
 
 DEMO_SCHEDULE = [
     ["TIME", "SEGMENT", "CONTENT"],
-    ["1 min", "Open", "Position the tool: find the neurons driving a decision, then close or soften them to test it."],
-    ["3 min", "Live demo", "Close neurons, watch probabilities flip, narrated as a diagnostic workflow."],
+    [
+        "1 min",
+        "Open",
+        "Position the tool: find the neurons driving a decision, then close or soften them to test it.",
+    ],
+    [
+        "3 min",
+        "Live demo",
+        "Close neurons, watch probabilities flip, narrated as a diagnostic workflow.",
+    ],
     ["3 min", "Three uses", "Confusion diagnosis, trade-off rebalancing, self-explanation audit."],
     ["1 min", "Close", "What's still being verified, and where this goes next."],
 ]
@@ -530,7 +960,14 @@ def build_demo_plan_slide(prs: Presentation) -> None:
     slide = new_slide(prs, "PART TWO", "Live Demo Draft: 8 Minutes")
     usable_width = prs.slide_width - 2 * MARGIN
     add_table(prs, slide, MARGIN, Inches(1.7), usable_width, Inches(3.2), DEMO_SCHEDULE)
-    build_boxed_note(slide, prs, "OPEN QUESTION", ["Does this split match what you want the room to walk away remembering?"], top=Inches(5.4), height=Inches(1.3))
+    build_boxed_note(
+        slide,
+        prs,
+        "OPEN QUESTION",
+        ["Does this split match what you want the room to walk away remembering?"],
+        top=Inches(5.4),
+        height=Inches(1.3),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -552,15 +989,27 @@ CLOSING_BULLETS = [
 def build_closing_slide(prs: Presentation) -> None:
     slide = new_slide(prs, "WHERE THIS LEAVES US", "Four Real Findings, Three Open Questions")
     usable_width = prs.slide_width - 2 * MARGIN
-    add_bullets(slide, MARGIN, Inches(1.6), usable_width, Inches(2.2), CLOSING_BULLETS, size=Pt(14.5), color=TEXT)
+    add_bullets(
+        slide,
+        MARGIN,
+        Inches(1.6),
+        usable_width,
+        Inches(2.2),
+        CLOSING_BULLETS,
+        size=Pt(14.5),
+        color=TEXT,
+    )
     build_boxed_note(
-        slide, prs, "OPEN QUESTIONS FOR TODAY",
+        slide,
+        prs,
+        "OPEN QUESTIONS FOR TODAY",
         [
             "lamp broken/glass shatter: widen the pool and accept a thinner sample, or reframe the question entirely?",
             "Build the continuous suppression dial now, or wait until a confirmed use case needs it?",
             "Does the 8-minute demo split match what the room wants to see?",
         ],
-        top=Inches(4.3), height=Inches(2.1),
+        top=Inches(4.3),
+        height=Inches(2.1),
     )
 
 

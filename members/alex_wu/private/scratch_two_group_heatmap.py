@@ -84,7 +84,12 @@ def main() -> int:
     print("running baseline forward pass...")
     baseline_prepared = prepare_qwen_input(processor, model.config, prompt, image=pil_image)
     baseline_all = read_neuron_activations(
-        model, baseline_prepared, architecture, layer=LAYER, neuron_indices=all_neurons, device=device
+        model,
+        baseline_prepared,
+        architecture,
+        layer=LAYER,
+        neuron_indices=all_neurons,
+        device=device,
     )
     baseline_sel = {n: baseline_all[n] for n in selected}
     baseline_rand = {n: baseline_all[n] for n in random_group}
@@ -119,20 +124,32 @@ def main() -> int:
     for i, box in enumerate(positions):
         if i == 0:
             masked_all = read_neuron_activations(
-                model, prepared, architecture, layer=LAYER, neuron_indices=all_neurons, device=device
+                model,
+                prepared,
+                architecture,
+                layer=LAYER,
+                neuron_indices=all_neurons,
+                device=device,
             )
         else:
             masked_image = mask_region(pil_image, box)
             prepared_i = prepare_qwen_input(processor, model.config, prompt, image=masked_image)
             masked_all = read_neuron_activations(
-                model, prepared_i, architecture, layer=LAYER, neuron_indices=all_neurons, device=device
+                model,
+                prepared_i,
+                architecture,
+                layer=LAYER,
+                neuron_indices=all_neurons,
+                device=device,
             )
         sel_delta = sum(abs(masked_all[n] - baseline_sel[n]) for n in selected) / len(selected)
         rand_delta = sum(abs(masked_all[n] - baseline_rand[n]) for n in random_group) / len(
             random_group
         )
         results.append((box, sel_delta, rand_delta))
-        print(f"  [{i+1}/{len(positions)}] box={box[:2]} selected={sel_delta:.4f} random={rand_delta:.4f}")
+        print(
+            f"  [{i + 1}/{len(positions)}] box={box[:2]} selected={sel_delta:.4f} random={rand_delta:.4f}"
+        )
     grid_time = time.time() - t_grid_start
     print(f"STEP2 TIMING: full grid ({len(positions)} positions) took {grid_time:.2f}s total")
 

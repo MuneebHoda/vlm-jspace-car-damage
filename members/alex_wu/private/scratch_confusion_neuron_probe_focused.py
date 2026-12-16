@@ -138,41 +138,74 @@ def main() -> int:
 
         baseline_answer = predict_class(model, processor, tokenizer, prepared, device)
         if baseline_answer != "crack":
-            print(f"[{idx}/{len(crack_identities)}] {identity}: baseline answer was {baseline_answer!r}, not 'crack' -- skipping")
-            per_image.append({"identity": identity, "skipped_reason": f"baseline answer was {baseline_answer!r}"})
+            print(
+                f"[{idx}/{len(crack_identities)}] {identity}: baseline answer was {baseline_answer!r}, not 'crack' -- skipping"
+            )
+            per_image.append(
+                {"identity": identity, "skipped_reason": f"baseline answer was {baseline_answer!r}"}
+            )
             continue
 
         with torch.enable_grad():
             gradients = joint_neuron_gradients(
-                model, prepared, architecture, layer=LAYER, target_token_ids=crack_tokens, device=device
+                model,
+                prepared,
+                architecture,
+                layer=LAYER,
+                target_token_ids=crack_tokens,
+                device=device,
             )
         candidates = top_k_neuron_indices(gradients, MAX_CANDIDATE_NEURONS)
 
         baseline_crack = joint_ablate_neurons_logprob(
-            model, prepared, architecture, layer=LAYER, neuron_indices=[],
-            target_token_ids=crack_tokens, device=device,
+            model,
+            prepared,
+            architecture,
+            layer=LAYER,
+            neuron_indices=[],
+            target_token_ids=crack_tokens,
+            device=device,
         )
         baseline_dent = joint_ablate_neurons_logprob(
-            model, prepared, architecture, layer=LAYER, neuron_indices=[],
-            target_token_ids=dent_tokens, device=device,
+            model,
+            prepared,
+            architecture,
+            layer=LAYER,
+            neuron_indices=[],
+            target_token_ids=dent_tokens,
+            device=device,
         )
 
         delta_crack: dict[int, float] = {}
         delta_dent: dict[int, float] = {}
         for n in candidates:
             solo_crack = joint_ablate_neurons_logprob(
-                model, prepared, architecture, layer=LAYER, neuron_indices=[n],
-                target_token_ids=crack_tokens, device=device,
+                model,
+                prepared,
+                architecture,
+                layer=LAYER,
+                neuron_indices=[n],
+                target_token_ids=crack_tokens,
+                device=device,
             )
             solo_dent = joint_ablate_neurons_logprob(
-                model, prepared, architecture, layer=LAYER, neuron_indices=[n],
-                target_token_ids=dent_tokens, device=device,
+                model,
+                prepared,
+                architecture,
+                layer=LAYER,
+                neuron_indices=[n],
+                target_token_ids=dent_tokens,
+                device=device,
             )
             delta_crack[n] = baseline_crack - solo_crack
             delta_dent[n] = baseline_dent - solo_dent
 
-        promoting = sorted((n for n in candidates if delta_crack[n] > 0), key=lambda n: -delta_crack[n])
-        print(f"[{idx}/{len(crack_identities)}] {identity}: {len(promoting)}/{len(candidates)} candidates promote crack")
+        promoting = sorted(
+            (n for n in candidates if delta_crack[n] > 0), key=lambda n: -delta_crack[n]
+        )
+        print(
+            f"[{idx}/{len(crack_identities)}] {identity}: {len(promoting)}/{len(candidates)} candidates promote crack"
+        )
 
         crossover_k: int | None = None
         crack_at_crossover: float | None = None
@@ -180,12 +213,22 @@ def main() -> int:
         for k in range(1, len(promoting) + 1):
             selected = promoting[:k]
             cur_crack = joint_ablate_neurons_logprob(
-                model, prepared, architecture, layer=LAYER, neuron_indices=selected,
-                target_token_ids=crack_tokens, device=device,
+                model,
+                prepared,
+                architecture,
+                layer=LAYER,
+                neuron_indices=selected,
+                target_token_ids=crack_tokens,
+                device=device,
             )
             cur_dent = joint_ablate_neurons_logprob(
-                model, prepared, architecture, layer=LAYER, neuron_indices=selected,
-                target_token_ids=dent_tokens, device=device,
+                model,
+                prepared,
+                architecture,
+                layer=LAYER,
+                neuron_indices=selected,
+                target_token_ids=dent_tokens,
+                device=device,
             )
             if cur_dent > cur_crack:
                 crossover_k = k
@@ -200,7 +243,8 @@ def main() -> int:
             "baseline_crack_logprob": baseline_crack,
             "baseline_dent_logprob": baseline_dent,
             "per_neuron_deltas": {
-                str(n): {"delta_crack": delta_crack[n], "delta_dent": delta_dent[n]} for n in candidates
+                str(n): {"delta_crack": delta_crack[n], "delta_dent": delta_dent[n]}
+                for n in candidates
             },
             "crossover_k": crossover_k,
         }
@@ -214,14 +258,19 @@ def main() -> int:
         all_logprobs = {}
         for cls, tok_ids in TARGET_TOKEN_SEQUENCES.items():
             all_logprobs[cls] = joint_ablate_neurons_logprob(
-                model, prepared, architecture, layer=LAYER, neuron_indices=selected,
-                target_token_ids=tok_ids, device=device,
+                model,
+                prepared,
+                architecture,
+                layer=LAYER,
+                neuron_indices=selected,
+                target_token_ids=tok_ids,
+                device=device,
             )
         true_argmax = max(all_logprobs, key=lambda c: all_logprobs[c])
         record["crack_at_crossover"] = crack_at_crossover
         record["dent_at_crossover"] = dent_at_crossover
-        record["asymmetry_crack_minus_dent_delta"] = (
-            (baseline_crack - crack_at_crossover) - (baseline_dent - dent_at_crossover)
+        record["asymmetry_crack_minus_dent_delta"] = (baseline_crack - crack_at_crossover) - (
+            baseline_dent - dent_at_crossover
         )
         record["true_argmax_at_crossover"] = true_argmax
         record["all_logprobs_at_crossover"] = all_logprobs
@@ -235,42 +284,73 @@ def main() -> int:
         random_flips = 0
         random_runs = []
         pool = [i for i in range(INTERMEDIATE_SIZE) if i not in set(selected)]
-        for draw in range(N_RANDOM_DRAWS):
+        for _draw in range(N_RANDOM_DRAWS):
             random_set = rng.sample(pool, crossover_k)
             rand_crack = joint_ablate_neurons_logprob(
-                model, prepared, architecture, layer=LAYER, neuron_indices=random_set,
-                target_token_ids=crack_tokens, device=device,
+                model,
+                prepared,
+                architecture,
+                layer=LAYER,
+                neuron_indices=random_set,
+                target_token_ids=crack_tokens,
+                device=device,
             )
             rand_dent = joint_ablate_neurons_logprob(
-                model, prepared, architecture, layer=LAYER, neuron_indices=random_set,
-                target_token_ids=dent_tokens, device=device,
+                model,
+                prepared,
+                architecture,
+                layer=LAYER,
+                neuron_indices=random_set,
+                target_token_ids=dent_tokens,
+                device=device,
             )
             flipped = rand_dent > rand_crack
             random_flips += int(flipped)
-            random_runs.append({"neuron_indices": random_set, "crack": rand_crack, "dent": rand_dent, "flipped": flipped})
+            random_runs.append(
+                {
+                    "neuron_indices": random_set,
+                    "crack": rand_crack,
+                    "dent": rand_dent,
+                    "flipped": flipped,
+                }
+            )
         record["random_control"] = {
             "k": crossover_k,
             "n_draws": N_RANDOM_DRAWS,
             "n_flipped": random_flips,
             "runs": random_runs,
         }
-        print(f"    random control: {random_flips}/{N_RANDOM_DRAWS} random {crossover_k}-neuron closures also crossed over")
+        print(
+            f"    random control: {random_flips}/{N_RANDOM_DRAWS} random {crossover_k}-neuron closures also crossed over"
+        )
 
         per_image.append(record)
 
         RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
         with RESULTS_PATH.open("w") as f:
             json.dump(
-                {"_partial": True, "per_image": per_image, "note": "focused rerun, crack->dent direction only, in progress"},
-                f, indent=2, sort_keys=True,
+                {
+                    "_partial": True,
+                    "per_image": per_image,
+                    "note": "focused rerun, crack->dent direction only, in progress",
+                },
+                f,
+                indent=2,
+                sort_keys=True,
             )
 
     n_total = len(crack_identities)
     n_skipped = sum(1 for r in per_image if "skipped_reason" in r)
     n_crossed = sum(1 for r in per_image if r.get("crossover_k") is not None)
-    n_crossed_to_dent_argmax = sum(1 for r in per_image if r.get("true_argmax_at_crossover") == "dent")
-    total_random_flips = sum(r["random_control"]["n_flipped"] for r in per_image if "random_control" in r)
-    total_random_draws = sum(r["random_control"]["n_draws"] for r in per_image if "random_control" in r)
+    n_crossed_to_dent_argmax = sum(
+        1 for r in per_image if r.get("true_argmax_at_crossover") == "dent"
+    )
+    total_random_flips = sum(
+        r["random_control"]["n_flipped"] for r in per_image if "random_control" in r
+    )
+    total_random_draws = sum(
+        r["random_control"]["n_draws"] for r in per_image if "random_control" in r
+    )
 
     summary = {
         "per_image": per_image,
@@ -290,10 +370,16 @@ def main() -> int:
         },
     }
 
-    print(f"\n{n_crossed}/{n_total - n_skipped} testable crack images crossed over to dent-ahead-of-crack")
-    print(f"{n_crossed_to_dent_argmax}/{n_crossed} of those were confirmed dent as the true 6-class argmax")
+    print(
+        f"\n{n_crossed}/{n_total - n_skipped} testable crack images crossed over to dent-ahead-of-crack"
+    )
+    print(
+        f"{n_crossed_to_dent_argmax}/{n_crossed} of those were confirmed dent as the true 6-class argmax"
+    )
     if total_random_draws:
-        print(f"random control: {total_random_flips}/{total_random_draws} random closures also crossed over")
+        print(
+            f"random control: {total_random_flips}/{total_random_draws} random closures also crossed over"
+        )
 
     RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
     with RESULTS_PATH.open("w") as f:
