@@ -3,7 +3,7 @@
 Internal diagnostic tool for exploring and testing neuron-level
 interventions on the damage-classification model.
 
-Read `docs/neuron-tool-architecture.md` first — it covers the layers, the
+Read [`tool/docs/neuron-tool-architecture.md`](docs/neuron-tool-architecture.md) first — it covers the layers, the
 tab contract (how to add your own tab), the model-backend interface, and
 what's built vs. still designed-for.
 
@@ -178,7 +178,7 @@ recorded endpoints and offers the matched region, brightness and blur controls o
 October reference. The study view reads the separate A8 evaluation. Its
 recovery denominator is 53 prompted pairs from 42 photos, and reconstruction
 energy spans all 200 evaluation photos.
-[A8 evaluation report](../results/experiment-a8-v2/README.md)
+[A8 evaluation report](experiment_results/experiment-a8-v2/README.md)
 
 ### Signed dictionary coordinates
 

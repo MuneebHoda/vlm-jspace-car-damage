@@ -2,7 +2,7 @@
 and exports a module-level TAB: TabSpec from its router.py. discover_tabs()
 finds every tab automatically by walking this package -- adding a new tab
 means adding a new directory here; app.py does not change. See
-docs/neuron-tool-architecture.md's "The tab contract" section.
+tool/docs/neuron-tool-architecture.md's "The tab contract" section.
 """
 
 from __future__ import annotations

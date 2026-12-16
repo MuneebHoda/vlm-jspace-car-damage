@@ -3,7 +3,7 @@ the images already verified safe for live use
 (members/alex_wu/private/scratch_photo_prescreen.py's SAFE_DEMO_PHOTOS --
 each one answered correctly 5/5 times on repeated generation). A real
 "import your own dataset" flow is designed for but not built -- see
-docs/neuron-tool-architecture.md's Status table.
+tool/docs/neuron-tool-architecture.md's Status table.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Tool entrypoint. Creates the FastAPI app, loads the model backend once at
 startup, mounts every tab's router under /tabs/<slug>, and serves a shared
-shell page with top navigation. See docs/neuron-tool-architecture.md.
+shell page with top navigation. See tool/docs/neuron-tool-architecture.md.
 
 Usage:
     uv run --group webapp python -m tool.app
@@ -165,7 +165,7 @@ def shell() -> str:
 <main>
   <p class="eyebrow">Internal diagnostic tool</p>
   <h1>Pick a tab to get started</h1>
-  <p class="lead">Each tab is its own self-contained feature. See <code>docs/neuron-tool-architecture.md</code> for how to add one.</p>
+  <p class="lead">Each tab is its own self-contained feature. See <code>tool/docs/neuron-tool-architecture.md</code> for how to add one.</p>
   {tab_cards}
 </main>
 <script src="/static/nav.js?v=2" defer></script>

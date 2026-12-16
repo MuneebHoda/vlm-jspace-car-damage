@@ -2,7 +2,7 @@
 tool/neuron_sets.py -- one JSON file per finding, git-committed and
 git-shared, no database. A finding is only worth flagging here when there's
 a real evidence chain behind it (crack/dent: confusion-matrix finding +
-neuron probe + real-vs-random control -- see docs/neuron-tool-architecture.md's
+neuron probe + real-vs-random control -- see tool/docs/neuron-tool-architecture.md's
 non-goals), which is why it links to actual result files instead of
 re-stating conclusions as free text alone.
 """

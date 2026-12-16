@@ -178,7 +178,7 @@ bytes of process RSS; GPU memory is not applicable.
 
 The fixed corpus/settings live in `configs/jlens-text-reference.json`. Reviewed,
 path-free top-five readouts and hashes are in
-`results/jlens-text-reference.json`. Local manifests, checkpoints, and downloaded
+`tool/experiment_results/jlens-text-reference.json`. Local manifests, checkpoints, and downloaded
 weights remain ignored. No upstream patch or compatibility override was needed.
 
 Run from the repository root with an ignored local environment:

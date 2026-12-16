@@ -3,7 +3,7 @@ wrapping vlm_jspace's and members/alex_wu's already-verified model-loading
 and ablation code (nothing here reimplements the math). A future
 RemoteBackend would implement the same interface against a hosted
 inference service -- no tab would need to change to use it. See
-docs/neuron-tool-architecture.md.
+tool/docs/neuron-tool-architecture.md.
 """
 
 from __future__ import annotations
@@ -200,7 +200,7 @@ class MockRemoteBackend:
     """Demo-only stub proving the ModelBackend swap actually works -- it is
     NOT real inference and never calls any model, local or hosted. There is
     no real remote inference service for this project to point at yet (see
-    docs/neuron-tool-architecture.md's non-goals), so a real RemoteBackend
+    tool/docs/neuron-tool-architecture.md's non-goals), so a real RemoteBackend
     can't be built honestly today. This exists so the architecture claim
     ("point the same interface at a hosted service instead of local
     weights, no tab changes") is demonstrable, not just asserted: set

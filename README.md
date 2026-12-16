@@ -84,7 +84,7 @@ missing a second, co-occurring one.
 
 Full per-run data for every experiment referenced above (and the earlier,
 exploratory A1-A11 series that led to these results) lives under
-[`results/`](results/), one subfolder per run.
+[`tool/experiment_results/`](tool/experiment_results/), one subfolder per run.
 
 ## Team
 
@@ -123,7 +123,7 @@ The official splits have fixed roles:
   dependency rather than copied.
 - Measured compute: NVIDIA H100 with 95,830 MiB total memory; the 7B lens fit
   completed at `dim_batch=8`. See the
-  [resource audit](results/h100-2026-10-02/resources.json).
+  [resource audit](tool/experiment_results/h100-2026-10-02/resources.json).
 - No VLM fine-tuning is part of the core study.
 
 Two prompt protocols prevent a behavioral benchmark from being confused with
@@ -163,7 +163,7 @@ model-loading, hook, and CarDD code that it and the app import.
 
 This version keeps the demo app and the 3B neuron and word-swap work. The 7B
 experiment code, its configs, run scripts, tests, and per-experiment docs were
-removed. They remain in Git history at commit [`3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e). [`results/`](results/)
+removed. They remain in Git history at commit [`3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e). [`tool/experiment_results/`](tool/experiment_results/)
 keeps the main experiment results. Most raw October 2 output and six folders of
 early pilots, unrun plans and side analyses were also removed; see
 [`results/` at `3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/results).
@@ -188,7 +188,7 @@ New to this repo? Start here:
   `deliverables/progress-report/` and `deliverables/proposal/`.
 - **Shared code:** `src/vlm_jspace/` — model loading, hooks, and CarDD
   reading, imported by the demo and the 3B experiments.
-- **Experiment results:** `results/` — one subfolder per experiment run,
+- **Experiment results:** `tool/experiment_results/` — one subfolder per experiment run,
   referenced throughout this README.
 - **Per-contributor work:** `members/` — personal experiment scripts,
   plans, and private notes.
@@ -199,7 +199,6 @@ New to this repo? Start here:
 ├── LICENSE
 ├── pyproject.toml
 ├── run.bat                  # Windows launcher for tool/ (sets CARDD_ROOT + MODEL_4BIT)
-├── docs/                    # tool architecture and the J-Lens contract
 ├── deliverables/
 │   ├── proposal/            # semester proposal (LaTeX + PDF)
 │   ├── progress-report/     # mid-semester progress report (LaTeX + PDF)
@@ -208,9 +207,10 @@ New to this repo? Start here:
 ├── members/
 │   └── alex_wu/             # one contributor's experiment scripts, plans, and private notes
 ├── planning/                # weekly plan, capacity checkpoints
-├── results/                 # one subfolder per experiment run -- aggregate metrics, figures, manifests
 ├── src/vlm_jspace/          # shared model-loading, hook, and CarDD code
 └── tool/                    # the live demo web app (FastAPI) -- see tool/README.md
+    ├── docs/                # tool architecture and the J-Lens contract
+    └── experiment_results/  # one subfolder per 7B experiment run -- metrics, figures, manifests
 ```
 
 See [tool/README.md](tool/README.md) for installation. Heavy run artifacts remain local; only compact aggregate metrics,
@@ -229,7 +229,7 @@ The semester is complete:
 - [x] Final report, poster, and presentation complete (`deliverables/`).
 
 The exploratory A1-A11 experiment series that led to the final 7B restoration
-results is preserved under [`results/`](results/), with its write-ups in
+results is preserved under [`tool/experiment_results/`](tool/experiment_results/), with its write-ups in
 [`docs/` at `3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/docs) for anyone who wants the full trail, but the
 [final report](deliverables/final-report/Overleaf/main.tex) is the
 authoritative summary.

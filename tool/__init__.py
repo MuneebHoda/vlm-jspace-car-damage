@@ -1,1 +1,1 @@
-"""Internal neuron-exploration tool. See docs/neuron-tool-architecture.md."""
+"""Internal neuron-exploration tool. See tool/docs/neuron-tool-architecture.md."""

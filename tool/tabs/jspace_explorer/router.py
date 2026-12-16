@@ -89,19 +89,23 @@ def compare(left: int = Query(ge=0), right: int = Query(ge=0)) -> JSONResponse:
 
 PUBLIC_REPORTS = {
     "jlens": "docs/methods/jlens-contract.md",
-    "mask": "results/h100-followup-2026-10-02/README.md",
-    "a2": "results/experiment-a2-v1-a100/README.md",
-    "a3": "results/experiment-a3-v1-a100/README.md",
-    "a4": "results/experiment-a4-v1-h100/README.md",
-    "a5": "results/experiment-a5-v1-h100/README.md",
-    "a6": "results/experiment-a6-jspace-v1-h100/README.md",
-    "a7": "results/experiment-a7-v1-h100/README.md",
-    "a8": "results/experiment-a8-v2/README.md",
-    "a9": "results/experiment-a9-position-coverage/README.md",
-    "a10": "results/experiment-a10-remainder-v1/cpu-analysis-recovery-2026-11-27/report.md",
-    "a11": "results/experiment-a11-spatial-selectivity-v2/showcase-spatial-comparison.json",
-    "a12": "results/experiment-a12-exploratory/probe-direct-add.json",
-    "alex": "tool/confirmed_findings/crack-is-easily-misread-as-dent.json",
+    "mask": "experiment_results/h100-followup-2026-10-02/README.md",
+    "a2": "experiment_results/experiment-a2-v1-a100/README.md",
+    "a3": "experiment_results/experiment-a3-v1-a100/README.md",
+    "a4": "experiment_results/experiment-a4-v1-h100/README.md",
+    "a5": "experiment_results/experiment-a5-v1-h100/README.md",
+    "a6": "experiment_results/experiment-a6-jspace-v1-h100/README.md",
+    "a7": "experiment_results/experiment-a7-v1-h100/README.md",
+    "a8": "experiment_results/experiment-a8-v2/README.md",
+    "a9": "experiment_results/experiment-a9-position-coverage/README.md",
+    "a10": (
+        "experiment_results/experiment-a10-remainder-v1/cpu-analysis-recovery-2026-11-27/report.md"
+    ),
+    "a11": (
+        "experiment_results/experiment-a11-spatial-selectivity-v2/showcase-spatial-comparison.json"
+    ),
+    "a12": "experiment_results/experiment-a12-exploratory/probe-direct-add.json",
+    "alex": "confirmed_findings/crack-is-easily-misread-as-dent.json",
 }
 
 
@@ -109,4 +113,4 @@ PUBLIC_REPORTS = {
 def report(study: str) -> FileResponse:
     if study not in PUBLIC_REPORTS:
         raise HTTPException(404, "No published report for that study")
-    return FileResponse(ROOT / PUBLIC_REPORTS[study], media_type="text/plain")
+    return FileResponse(ROOT / "tool" / PUBLIC_REPORTS[study], media_type="text/plain")

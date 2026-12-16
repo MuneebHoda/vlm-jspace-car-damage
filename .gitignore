@@ -56,4 +56,4 @@ logs/
 .ipynb_checkpoints/
 wandb/
 
-# Compact aggregate metrics and final figures belong in results/ and are tracked.
+# Compact aggregate metrics and final figures belong in tool/experiment_results/ and are tracked.

@@ -186,7 +186,7 @@ second browser tab is not guarded against.
 
 ## Running it locally
 
-Set `CARDD_ROOT` to the authorized release root. See the [tool guide](../tool/README.md)
+Set `CARDD_ROOT` to the authorized release root. See the [tool guide](../README.md)
 for the Windows launcher and capstone replay.
 
 ```bash

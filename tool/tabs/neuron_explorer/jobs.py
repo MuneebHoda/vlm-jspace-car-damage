@@ -21,7 +21,7 @@ for checking should_cancel() at its own natural checkpoints and raising
 JobCancelled (tool.model_backend.JobCancelled) to stop early.
 
 Single global JOBS dict, no per-session scoping: this tool is used by one
-presenter at a time (see docs/neuron-tool-architecture.md), not many
+presenter at a time (see tool/docs/neuron-tool-architecture.md), not many
 concurrent users.
 """
 

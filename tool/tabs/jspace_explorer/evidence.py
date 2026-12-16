@@ -13,7 +13,7 @@ from vlm_jspace.artifacts import sha256_file
 from vlm_jspace.checkpoints import PINNED_QWEN_7B
 
 ROOT = Path(__file__).resolve().parents[3]
-RESULTS = ROOT / "results"
+RESULTS = ROOT / "tool/experiment_results"
 LOCAL_REPLAY = ROOT / "runs/jspace-studio/replay.json"
 REVISION = PINNED_QWEN_7B.model_revision
 DICTIONARY_SHA256 = "cc5350bf101fe89ae4c39178b8fb046af3c71d856bba721665062c3c425eccc1"

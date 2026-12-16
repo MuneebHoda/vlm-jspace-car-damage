@@ -52,8 +52,8 @@ issue complete because a supporting slice or demo is ready. Mixed and null
 findings are reportable when their methods and limitations are reviewed.
 
 The completed preliminary study is documented in
-[the committed results](../results/h100-2026-10-02/README.md) and
-[completed versus incomplete work](../results/h100-2026-10-02/completed-vs-incomplete.md).
+[the committed results](../tool/experiment_results/h100-2026-10-02/README.md) and
+[completed versus incomplete work](https://github.com/MuneebHoda/vlm-jspace-car-damage/blob/3c7778e/results/h100-2026-10-02/completed-vs-incomplete.md).
 The supplied CCC deck is available locally; its role as a required submission
 template is still unconfirmed.
 

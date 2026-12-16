@@ -88,7 +88,7 @@ async def import_dataset(request: Request) -> JSONResponse:
     return JSONResponse(
         {
             "dataset": entry,
-            "note": "registered locally only, not shared with teammates (machine-specific path). Not yet wired into what Step 3 actually runs against -- see docs/neuron-tool-architecture.md's Status table.",  # noqa: E501
+            "note": "registered locally only, not shared with teammates (machine-specific path). Not yet wired into what Step 3 actually runs against -- see tool/docs/neuron-tool-architecture.md's Status table.",  # noqa: E501
         }
     )
 

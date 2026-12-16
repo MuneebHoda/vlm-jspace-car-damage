@@ -107,7 +107,7 @@ select = ["B", "E", "F", "I", "UP", "W"]
 "members/alex_wu/private/*.py" = ["E501", "B008"]
 # Frozen figure-generation script for an already-published report; its
 # lint failures are pre-existing and documented in
-# results/experiment-a8-v2/readiness.json as "preserved unchanged" --
+# tool/experiment_results/experiment-a8-v2/readiness.json as "preserved unchanged" --
 # config-level suppression instead of touching its content.
 "deliverables/progress-report/figures/make_results_figure.py" = ["E501", "B905"]
 

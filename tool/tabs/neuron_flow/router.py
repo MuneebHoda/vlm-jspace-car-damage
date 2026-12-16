@@ -8,7 +8,7 @@ model being loaded, and the page still tells a true story: 36 layers x
 the answer. The one /api/photo route below reads that same frozen example's
 photo straight off disk (same dataset access neuron_explorer's own /api/photo
 uses) -- no model involved, so the "no model dependency" guarantee still
-holds. See docs/neuron-tool-architecture.md.
+holds. See tool/docs/neuron-tool-architecture.md.
 """
 
 from __future__ import annotations
