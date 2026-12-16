@@ -20,8 +20,6 @@ RESEARCH_COMMANDS = {
     "perturb": "Numerical sensitivity with matched random controls",
     "lens": "Full-width, resumable Jacobian lens fitting",
     "analyze": "Matched ordinary/Jacobian readouts and base-image bootstrap",
-    "demo": "Private localhost image and layer-inspection demo",
-    "report": "Offline viewer, measured figures, and presentation package",
 }
 
 
@@ -126,14 +124,6 @@ def main(argv: Sequence[str] | None = None, *, environ: Mapping[str, str] | None
         from .analysis import main as analysis_main
 
         return analysis_main(arguments[1:])
-    if arguments and arguments[0] == "demo":
-        from .demo import main as demo_main
-
-        return demo_main(arguments[1:])
-    if arguments and arguments[0] == "report":
-        from .reporting import main as reporting_main
-
-        return reporting_main(arguments[1:])
     args = build_parser().parse_args(arguments)
     try:
         if args.command == "data":

@@ -1,21 +1,11 @@
 from __future__ import annotations
 
 import inspect
-from datetime import UTC, datetime
 from pathlib import Path
 
-from vlm_jspace.artifacts import (
-    CodeProvenance,
-    ExecutionProvenance,
-    ResourceProvenance,
-    RunManifest,
-    RunStore,
-    stable_hash,
-)
 from vlm_jspace.data.cardd import CardDImage
 from vlm_jspace.jspace import nonnegative_gradient_pursuit
 from vlm_jspace.restoration import load_restoration_config, summarize_evaluation
-from vlm_jspace.restoration_view import load_restoration_runs
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -57,68 +47,6 @@ def test_evaluation_denominator_keeps_failures_invalid_and_missing() -> None:
     assert jspace["corrected"] == 1 and jspace["broken"] == 1 and jspace["net"] == 0
     assert jspace["failed"] == 1 and jspace["missing"] == 0
     assert ordinary["invalid"] == 1 and ordinary["missing"] == 1
-
-
-def test_running_partial_restoration_is_replayable(tmp_path: Path) -> None:
-    now = datetime.now(UTC).isoformat()
-    config = {
-        "restoration_schema_version": 1,
-        "synthetic": False,
-        "dataset": {"evaluation_ids": [1]},
-    }
-    manifest = RunManifest(
-        schema_version=1,
-        run_id="partial-restoration",
-        parent_run_ids=(),
-        run_kind="exploratory",
-        created_at_utc=now,
-        updated_at_utc=now,
-        command=("test",),
-        config=config,
-        config_hash=stable_hash(config),
-        code=CodeProvenance(None, False, None),
-        resources=ResourceProvenance(
-            model_id="model",
-            model_revision="revision",
-            tokenizer_revision="revision",
-            processor_revision="revision",
-            lens_id=None,
-            lens_hash=None,
-            jspace_dictionary_id=None,
-            jspace_dictionary_hash=None,
-            dataset_manifest_hash=None,
-            dataset_annotation_hash=None,
-        ),
-        execution=ExecutionProvenance(
-            4, "bfloat16", "test", "cuda", (23,), 35, ("pre_generation",)
-        ),
-        lens_fit=None,
-        compatibility_override=None,
-        status="running",
-        diagnostic=None,
-    )
-    store = RunStore(tmp_path)
-    store.create(manifest)
-    store.write_jsonl(
-        manifest.run_id,
-        "predictions",
-        [
-            {
-                "stage": "evaluation",
-                "image_identity": "validation:1",
-                "condition": "degraded",
-                "random_seed": None,
-                "correct": False,
-            }
-        ],
-    )
-    store.write_metrics(manifest.run_id, {"evaluation": {}, "selection": {}})
-
-    loaded = load_restoration_runs(tmp_path)
-
-    assert len(loaded) == 1
-    assert loaded[0].manifest.status == "running"
-    assert loaded[0].case_choices[0] == "Unchanged · validation:1"
 
 
 def _image(image_id: int, label: str) -> CardDImage:

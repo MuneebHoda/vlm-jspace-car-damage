@@ -83,3 +83,6 @@ python -m vlm_jspace.followup_demo \
   --dataset-root "$CARD_DATASET" --manifest "$CARD_MANIFEST" \
   --output "$DELIVERABLES/demo"
 ```
+
+`vlm_jspace.followup_demo` was later removed from the repository; run that second
+command from Git commit `04b5e02`.

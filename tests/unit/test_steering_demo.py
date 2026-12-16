@@ -1,28 +1,13 @@
 from __future__ import annotations
 
-import json
-import subprocess
-import sys
-from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal
 
 import pytest
 
-from vlm_jspace.artifacts import (
-    CodeProvenance,
-    ExecutionProvenance,
-    ResourceProvenance,
-    RunManifest,
-    RunStore,
-    stable_hash,
-)
 from vlm_jspace.steering_demo import (
     DemoError,
     load_demo_config,
-    load_recorded_runs,
     parse_canonical_label,
-    render_case,
     select_target,
     summarize_records,
 )
@@ -110,7 +95,7 @@ artifact_root = "runs/demo"
         load_demo_config(path, environ={})
 
 
-def test_artifact_loading_reuses_saved_metric_definition(tmp_path: Path) -> None:
+def test_summary_counts_changed_invalid_and_failed_records() -> None:
     records = [
         _record("baseline", None, parsed="scratch"),
         _record("no_op", 32, parsed="scratch", changed=False),
@@ -118,66 +103,18 @@ def test_artifact_loading_reuses_saved_metric_definition(tmp_path: Path) -> None
         _record("random", 32, parsed=None, changed=None),
         _record("random", 32, error="CUDA error"),
     ]
-    run_dir = _write_run(tmp_path, records)
 
-    loaded = load_recorded_runs(tmp_path)
+    summary = summarize_records(records)
 
-    assert len(loaded) == 1
-    assert loaded[0].run_dir == run_dir
-    assert loaded[0].summary == summarize_records(records)
-    assert loaded[0].summary["outcome_counts"] == {
+    assert summary["outcome_counts"] == {
         "changed": 1,
         "unchanged": 1,
         "invalid": 1,
         "failed": 1,
         "not_run": 0,
     }
-    assert loaded[0].summary["condition_summaries"]["targeted"]["target_hits"] == 1
-    assert loaded[0].summary["random_pooled"] == {"records": 2, "target_hits": 0}
-
-    (run_dir / "metrics.json").write_text(json.dumps({"summary": {"sample_count": 999}}))
-    assert load_recorded_runs(tmp_path) == ()
-
-
-def test_interrupted_baseline_only_artifact_remains_viewable(tmp_path: Path) -> None:
-    run_dir = _write_run(
-        tmp_path,
-        [_record("baseline", None, error="load stopped")],
-        status="interrupted",
-    )
-
-    loaded = load_recorded_runs(tmp_path)
-
-    assert loaded[0].run_dir == run_dir
-    assert loaded[0].case_keys == ("validation:13 · baseline only",)
-    rendered = render_case(loaded[0], loaded[0].case_keys[0], cardd_root=None)
-    assert "interrupted" in rendered[4]
-    assert "Present hits" in rendered[4]
-    assert rendered[5]["run_status"] == "interrupted"
-
-
-def test_running_partial_artifact_is_viewable(tmp_path: Path) -> None:
-    run_dir = _write_run(tmp_path, [_record("baseline", None)], status="completed")
-    payload = json.loads((run_dir / "manifest.json").read_text())
-    payload["status"] = "running"
-    (run_dir / "manifest.json").write_text(json.dumps(payload))
-
-    loaded = load_recorded_runs(tmp_path)
-
-    assert len(loaded) == 1
-    assert loaded[0].manifest.status == "running"
-
-
-def test_cpu_replay_import_and_empty_app_do_not_initialize_model(tmp_path: Path) -> None:
-    script = (
-        "import sys; "
-        "from vlm_jspace.steering_demo import build_replay_app; "
-        f"build_replay_app({str(tmp_path)!r}); "
-        "assert 'transformers' not in sys.modules; "
-        "assert 'vlm_jspace.models.qwen_vl' not in sys.modules"
-    )
-    result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
-    assert result.returncode == 0, result.stderr
+    assert summary["condition_summaries"]["targeted"]["target_hits"] == 1
+    assert summary["random_pooled"] == {"records": 2, "target_hits": 0}
 
 
 def _record(
@@ -201,54 +138,3 @@ def _record(
         "target_hit": target_hit,
         "error": error,
     }
-
-
-def _write_run(
-    root: Path,
-    records: list[dict[str, object]],
-    *,
-    status: Literal["completed", "failed", "interrupted"] = "completed",
-) -> Path:
-    now = datetime.now(UTC).isoformat()
-    config = {
-        "demo_schema_version": 1,
-        "synthetic": False,
-        "evidence_scope": "exploratory",
-    }
-    manifest = RunManifest(
-        schema_version=1,
-        run_id="demo-test",
-        parent_run_ids=(),
-        run_kind="exploratory",
-        created_at_utc=now,
-        updated_at_utc=now,
-        command=("test",),
-        config=config,
-        config_hash=stable_hash(config),
-        code=CodeProvenance(None, False, None),
-        resources=ResourceProvenance(
-            model_id="Qwen/Qwen2.5-VL-3B-Instruct",
-            model_revision="revision",
-            tokenizer_revision="revision",
-            processor_revision="revision",
-            lens_id=None,
-            lens_hash=None,
-            jspace_dictionary_id=None,
-            jspace_dictionary_hash=None,
-            dataset_manifest_hash=None,
-            dataset_annotation_hash="a" * 64,
-        ),
-        execution=ExecutionProvenance(
-            4, "bfloat16", "test", "cuda", (32,), None, ("final_user", "pre_generation")
-        ),
-        lens_fit=None,
-        compatibility_override=None,
-        status="running",
-        diagnostic=None,
-    )
-    store = RunStore(root)
-    store.create(manifest)
-    store.write_jsonl(manifest.run_id, "predictions", records)
-    store.write_metrics(manifest.run_id, {"summary": summarize_records(records)})
-    store.finish(manifest.run_id, status, diagnostic="stopped" if status != "completed" else None)
-    return root / manifest.run_id

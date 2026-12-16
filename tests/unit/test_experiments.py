@@ -399,36 +399,6 @@ def test_strength_grid_reuses_control_forwards_and_keeps_flat_reporting_schema(
     for invalid in ("", "0", "nan", "0.01,0.01", "abc"):
         with pytest.raises(argparse.ArgumentTypeError):
             experiment.parse_strength_grid(invalid)
-    from vlm_jspace.reporting import load_completed_runs
-
-    run_dir = tmp_path / "perturb-grid"
-    run_dir.mkdir()
-    (run_dir / "manifest.json").write_text(
-        json.dumps(
-            {
-                "status": "completed",
-                "run_id": "perturb-grid",
-                "config": {"stage": "perturb"},
-                "resources": {"model_revision": experiment.REVISION},
-            }
-        )
-    )
-    (run_dir / "predictions.jsonl").write_text(
-        json.dumps(
-            {
-                "image_id": "validation:1",
-                "base_image_id": "validation:1",
-                "split": "validation",
-                "condition": "original",
-                **result,
-            }
-        )
-        + "\n"
-    )
-    flattened = load_completed_runs(tmp_path)[0]["records"]
-    assert len(flattened) == 24
-    assert all(row["record_type"] == "perturbations" for row in flattened)
-    assert all(row["strength"] in grid and "conditions" not in row for row in flattened)
 
 
 def test_bf16_random_calibration_matches_actual_coordinate_norm_and_flags_quantization_limit() -> (

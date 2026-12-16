@@ -165,10 +165,9 @@ restoration and the supervised omission probe).
 The older paired-steering workflow is retained in `vlm_jspace.steering_demo`
 (`vlm-jspace-steering-demo`). It uses the pinned 3B model, a single-label
 forced-choice prompt, and local proxy-token gradients; it is not a fitted
-7B semantic-steering result. Its CPU replay, `vlm_jspace.jlens_view`, and the
-clean-reference restoration workflow below remain available. The current 7B
-research app stays at `python -m vlm_jspace.demo` and keeps semantic steering
-disabled. See [setup commands](docs/setup.md#3b-exploratory-tools).
+7B semantic-steering result. The clean-reference restoration workflow below
+also remains available. Both are command-line experiments; the only web app is
+[`tool/`](tool/README.md). See [setup commands](docs/setup.md#3b-exploratory-tools).
 
 ### Exploratory clean-reference restoration workflow
 
@@ -185,13 +184,9 @@ CPU checks; no executed GPU restoration result is claimed.
 ```bash
 CARDD_ROOT=/authorized/CarDD \
   python -m vlm_jspace.restoration run --config configs/jspace-restoration.toml
-
-CARDD_ROOT=/authorized/CarDD \
-  python -m vlm_jspace.restoration replay --artifacts runs/jspace-restoration
 ```
 
-The replay is CPU-only and reads incrementally persisted records, including
-running, interrupted, and failed runs. Licensed images remain outside Git.
+Licensed images remain outside Git.
 
 ## Semester cadence
 

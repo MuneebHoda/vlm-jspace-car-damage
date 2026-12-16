@@ -58,19 +58,12 @@ pending; all 374 test images remain frozen.
   [grounding contrasts](fixed-grounding-control-pairs.json) and
   [perturbation selection](perturbation-selection.json) retain the analysis
   settings and paired results. PNG/PDF figures accompany the metrics.
-- [Six-slide PDF](briefing.pdf), [HTML briefing](briefing.html),
+- [Six-slide PDF](briefing.pdf),
   [five-minute script](presentation-script.md), and
   [aggregate walkthrough](offline-walkthrough.webm) are presentation-ready.
-- The complete aggregate viewer is stored losslessly as
-  `aggregate-readouts.html.gz` to respect the 10 MiB per-file limit. From this
-  directory, reconstruct and open it without a GPU:
-
-  ```sh
-  mkdir -p /tmp/cardd-aggregate-viewer
-  gzip -dc aggregate-readouts.html.gz > /tmp/cardd-aggregate-viewer/aggregate-readouts.html
-  cp ./*.png /tmp/cardd-aggregate-viewer/
-  open /tmp/cardd-aggregate-viewer/aggregate-readouts.html
-  ```
+- The HTML briefing, aggregate HTML viewer and illustration preview page were
+  later removed from the repository and remain in Git history at `04b5e02`.
+  The checksum and inventory files here still list them as originally packaged.
 
 ## Private preservation boundary
 

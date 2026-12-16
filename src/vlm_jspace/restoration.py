@@ -2072,43 +2072,25 @@ def build_parser() -> argparse.ArgumentParser:
     run = commands.add_parser("run")
     run.add_argument("--config", type=Path, default=Path("configs/jspace-restoration.toml"))
     run.add_argument("--resume-run")
-    replay = commands.add_parser("replay")
-    replay.add_argument("--artifacts", type=Path, default=Path("runs/jspace-restoration"))
-    replay.add_argument("--cardd-root", type=Path)
-    replay.add_argument("--port", type=int, default=7862)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        if args.command == "run":
-            config = load_restoration_config(args.config)
-            command = [
-                "python",
-                "-m",
-                "vlm_jspace.restoration",
-                "run",
-                "--config",
-                str(args.config),
-            ]
-            if args.resume_run:
-                command.extend(("--resume-run", args.resume_run))
-            run_id = run_restoration(config, resume_run=args.resume_run, command=command)
-            print(json.dumps({"run_id": run_id, "artifact_root": str(config.artifact_root)}))
-            return 0
-        from .restoration_view import build_restoration_app
-
-        app = build_restoration_app(
-            args.artifacts, cardd_root=args.cardd_root or os.environ.get("CARDD_ROOT")
-        )
-        app.launch(
-            server_name="127.0.0.1",
-            server_port=args.port,
-            share=False,
-            show_error=True,
-            enable_monitoring=False,
-        )
+        config = load_restoration_config(args.config)
+        command = [
+            "python",
+            "-m",
+            "vlm_jspace.restoration",
+            "run",
+            "--config",
+            str(args.config),
+        ]
+        if args.resume_run:
+            command.extend(("--resume-run", args.resume_run))
+        run_id = run_restoration(config, resume_run=args.resume_run, command=command)
+        print(json.dumps({"run_id": run_id, "artifact_root": str(config.artifact_root)}))
         return 0
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)

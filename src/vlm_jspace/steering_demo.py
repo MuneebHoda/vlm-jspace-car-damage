@@ -1,9 +1,8 @@
-"""Paired steering runner CLI and CPU-only recorded-result viewer."""
+"""Paired steering configuration, record summaries, and runner CLI."""
 
 from __future__ import annotations
 
 import argparse
-import html
 import json
 import os
 import tomllib
@@ -13,7 +12,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, cast
 
-from .artifacts import RunManifest
 from .checkpoints import PINNED_QWEN_3B
 from .data.cardd import EXPECTED_DAMAGE_CLASSES, DamageClass
 
@@ -91,33 +89,6 @@ class DemoConfig:
             },
             "run": {"seed": self.run_seed},
         }
-
-
-@dataclass(frozen=True)
-class RecordedRun:
-    run_dir: Path
-    manifest: RunManifest
-    records: tuple[dict[str, Any], ...]
-    summary: dict[str, Any]
-
-    @property
-    def case_keys(self) -> tuple[str, ...]:
-        images = sorted({str(record["image_identity"]) for record in self.records})
-        keys: list[str] = []
-        for image in images:
-            layers = sorted(
-                {
-                    int(record["layer"])
-                    for record in self.records
-                    if record.get("image_identity") == image and record.get("layer") is not None
-                }
-            )
-            keys.extend(
-                (f"{image} · layer {layer}" for layer in layers),
-            )
-            if not layers:
-                keys.append(f"{image} · baseline only")
-        return tuple(keys)
 
 
 def load_demo_config(path: str | Path, *, environ: Mapping[str, str] | None = None) -> DemoConfig:
@@ -320,242 +291,12 @@ def summarize_records(records: Sequence[Mapping[str, object]]) -> dict[str, Any]
     }
 
 
-def load_recorded_runs(artifact_root: str | Path) -> tuple[RecordedRun, ...]:
-    root = Path(artifact_root).expanduser()
-    if not root.is_dir():
-        return ()
-    loaded: list[RecordedRun] = []
-    for run_dir in root.iterdir():
-        if not run_dir.is_dir():
-            continue
-        try:
-            manifest = RunManifest.from_dict(_read_json(run_dir / "manifest.json"))
-            if manifest.status not in {
-                "running",
-                "completed",
-                "failed",
-                "interrupted",
-            } or manifest.run_kind in {
-                "synthetic_test",
-                "engineering_smoke",
-            }:
-                continue
-            if manifest.config.get("synthetic") is not False:
-                continue
-            if manifest.config.get("demo_schema_version") != DEMO_SCHEMA_VERSION:
-                continue
-            records = tuple(_read_jsonl(run_dir / "predictions.jsonl"))
-            summary = summarize_records(records)
-            metrics = _read_json(run_dir / "metrics.json")
-            if not isinstance(metrics, dict) or metrics.get("summary") != summary:
-                raise DemoError(f"saved metrics disagree with records in {run_dir.name}")
-            loaded.append(RecordedRun(run_dir, manifest, records, summary))
-        except (DemoError, OSError, json.JSONDecodeError, KeyError, TypeError, ValueError):
-            continue
-    return tuple(sorted(loaded, key=lambda run: run.manifest.created_at_utc, reverse=True))
-
-
-def render_case(
-    run: RecordedRun, case_key: str, *, cardd_root: str | Path | None
-) -> tuple[str | None, str, str, list[list[object]], str, dict[str, object]]:
-    if case_key.endswith(" · baseline only"):
-        image_identity = case_key.removesuffix(" · baseline only")
-        layer = None
-    else:
-        try:
-            image_identity, layer_text = case_key.rsplit(" · layer ", 1)
-            layer = int(layer_text)
-        except (ValueError, AttributeError) as exc:
-            raise DemoError("invalid recorded case selection") from exc
-    rows = [
-        record
-        for record in run.records
-        if record.get("image_identity") == image_identity
-        and (
-            record.get("condition") == "baseline"
-            or (layer is not None and record.get("layer") == layer)
-        )
-    ]
-    if not rows:
-        raise DemoError("recorded case is missing")
-    baseline = next((row for row in rows if row.get("condition") == "baseline"), rows[0])
-    labels = baseline.get("annotated_labels", [])
-    target = next((row.get("target_label") for row in rows if row.get("layer") == layer), None)
-    setup = next((row for row in rows if row.get("layer") == layer), baseline)
-    image_path = _authorized_image_path(cardd_root, baseline.get("image_relative_path"))
-    labels_text = (
-        ", ".join(str(value) for value in labels) if isinstance(labels, list) else "unknown"
-    )
-    labels_markdown = f"**Annotated damage labels:** {html.escape(labels_text)}"
-    setup_markdown = (
-        f"**Target:** {html.escape(str(target))}  \n"
-        f"**Layer:** {layer if layer is not None else 'not reached'}"
-        f"{' (zero-indexed post-block residual)' if layer is not None else ''}  \n"
-        f"**Activation source:** {html.escape(str(setup.get('source_position_name')))} "
-        f"at token {setup.get('source_position_index')}  \n"
-        f"**Scoring position:** {html.escape(str(setup.get('score_position_name')))} "
-        f"at token {setup.get('score_position_index')}  \n"
-        f"**Strength:** {setup.get('strength_l2')} L2 units"
-    )
-    condition_order = {"baseline": 0, "no_op": 1, "targeted": 2, "random": 3}
-    table = []
-    for row in sorted(
-        rows,
-        key=lambda item: (
-            condition_order.get(str(item.get("condition")), 9),
-            item.get("random_seed") or -1,
-        ),
-    ):
-        table.append(
-            [
-                row.get("condition"),
-                row.get("random_seed"),
-                row.get("raw_response"),
-                row.get("parsed_label"),
-                row.get("output_valid"),
-                row.get("target_hit"),
-                row.get("actual_delta_l2"),
-                row.get("target_continuation_log_likelihood"),
-                row.get("total_seconds"),
-                row.get("error"),
-            ]
-        )
-    summary = run.summary
-    summary_rows = [
-        "| Condition | Records | Valid | Present hits | Absent hits | Invalid | Failed | Not run |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|",
-    ]
-    for condition, values in summary["condition_summaries"].items():
-        summary_rows.append(
-            f"| {condition} | {values['records']} | {values['valid']} | "
-            f"{values['target_present_hits']}/{values['target_present_records']} | "
-            f"{values['target_absent_hits']}/{values['target_absent_records']} | "
-            f"{values['invalid']} | {values['failed']} | {values['not_run']} |"
-        )
-    pilot_markdown = (
-        f"### Recorded pilot summary — {run.manifest.status}\n"
-        f"{summary['sample_count']} images · {summary['record_count']} records  \n"
-        + "\n".join(summary_rows)
-        + f"\n\nChanged: {summary['outcome_counts']['changed']} · "
-        f"Unchanged: {summary['outcome_counts']['unchanged']} · "
-        f"Invalid: {summary['outcome_counts']['invalid']} · "
-        f"Failed: {summary['outcome_counts']['failed']} · "
-        f"Not run: {summary['outcome_counts']['not_run']}"
-    )
-    provenance = {
-        "run_id": run.manifest.run_id,
-        "evidence_scope": run.manifest.config.get("evidence_scope"),
-        "model": run.manifest.resources.model_id,
-        "model_revision": run.manifest.resources.model_revision,
-        "git_commit": run.manifest.code.git_commit,
-        "git_dirty": run.manifest.code.git_dirty,
-        "run_status": run.manifest.status,
-        "diagnostic": run.manifest.diagnostic,
-        "sample_count": summary["sample_count"],
-        "configuration": run.manifest.config,
-    }
-    return image_path, labels_markdown, setup_markdown, table, pilot_markdown, provenance
-
-
-def build_replay_app(artifact_root: str | Path, *, cardd_root: str | Path | None = None) -> Any:
-    """Build the viewer without importing torch, transformers, or loading a model."""
-    import gradio as gr
-
-    runs = load_recorded_runs(artifact_root)
-    title = "Vehicle Damage: Baseline and Exploratory Activation Steering"
-    if not runs:
-        with gr.Blocks(title=title, analytics_enabled=False) as empty:
-            gr.Markdown(f"# {title}\n\n**Recorded results.**")
-            gr.Markdown(
-                "No real terminal demo records were found. Run an experiment and copy its "
-                "artifact directory here. Synthetic fixtures are intentionally hidden."
-            )
-        return empty
-
-    by_id = {run.manifest.run_id: run for run in runs}
-    first_run = runs[0]
-    first_case = first_run.case_keys[0]
-    initial = render_case(first_run, first_case, cardd_root=cardd_root)
-
-    def choose_run(
-        run_id: str,
-    ) -> tuple[dict[str, object], str | None, str, str, list[list[object]], str, dict[str, object]]:
-        run = by_id[run_id]
-        case = run.case_keys[0]
-        values = render_case(run, case, cardd_root=cardd_root)
-        return gr.update(choices=run.case_keys, value=case), *values
-
-    def choose_case(
-        run_id: str, case: str
-    ) -> tuple[str | None, str, str, list[list[object]], str, dict[str, object]]:
-        return render_case(by_id[run_id], case, cardd_root=cardd_root)
-
-    headers = [
-        "Condition",
-        "Random seed",
-        "Raw response",
-        "Parsed label",
-        "Valid",
-        "Target hit",
-        "Actual Δ L2",
-        "Target continuation log-likelihood",
-        "Latency (s)",
-        "Error",
-    ]
-    with gr.Blocks(title=title, analytics_enabled=False) as app:
-        gr.Markdown(
-            f"# {title}\n\n**Recorded results.** No model weights are loaded in replay mode."
-        )
-        with gr.Row():
-            run_input = gr.Dropdown(
-                choices=tuple(by_id), value=first_run.manifest.run_id, label="Recorded run"
-            )
-            case_input = gr.Dropdown(
-                choices=first_run.case_keys, value=first_case, label="Image / layer"
-            )
-        with gr.Row():
-            image_output = gr.Image(
-                value=initial[0], label="Authorized local image", interactive=False
-            )
-            with gr.Column():
-                labels_output = gr.Markdown(initial[1])
-                setup_output = gr.Markdown(initial[2])
-        comparison_output = gr.Dataframe(
-            value=initial[3],
-            headers=headers,
-            interactive=False,
-            wrap=True,
-            label="Paired comparison",
-        )
-        summary_output = gr.Markdown(initial[4])
-        provenance_output = gr.JSON(value=initial[5], label="Run provenance")
-        case_outputs = [
-            image_output,
-            labels_output,
-            setup_output,
-            comparison_output,
-            summary_output,
-            provenance_output,
-        ]
-        run_input.change(
-            choose_run,
-            inputs=[run_input],
-            outputs=[case_input, *case_outputs],
-        )
-        case_input.change(choose_case, inputs=[run_input, case_input], outputs=case_outputs)
-    return app
-
-
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run or replay the bounded steering demo")
+    parser = argparse.ArgumentParser(description="Run the bounded steering experiment")
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="generate paired GPU experiment artifacts")
     run.add_argument("--config", type=Path, default=Path("configs/demo-pilot.toml"))
     run.add_argument("--limit", type=int, choices=range(1, 11), default=None)
-    replay = commands.add_parser("replay", help="view saved results without loading a model")
-    replay.add_argument("--artifacts", type=Path, default=Path("runs/demo"))
-    replay.add_argument("--cardd-root", type=Path)
-    replay.add_argument("--port", type=int, default=7860)
     return parser
 
 
@@ -563,32 +304,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
-        if args.command == "run":
-            config = load_demo_config(args.config)
-            from .steering import run_experiment
+        config = load_demo_config(args.config)
+        from .steering import run_experiment
 
-            command = [
-                "python",
-                "-m",
-                "vlm_jspace.steering_demo",
-                "run",
-                "--config",
-                str(args.config),
-            ]
-            if args.limit is not None:
-                command.extend(("--limit", str(args.limit)))
-            run_id = run_experiment(config, limit=args.limit, command=command)
-            print(json.dumps({"run_id": run_id, "artifact_root": str(config.artifact_root)}))
-            return 0
-        cardd_root = args.cardd_root or os.environ.get("CARDD_ROOT")
-        app = build_replay_app(args.artifacts, cardd_root=cardd_root)
-        app.launch(
-            server_name="127.0.0.1",
-            server_port=args.port,
-            share=False,
-            show_error=True,
-            enable_monitoring=False,
-        )
+        command = [
+            "python",
+            "-m",
+            "vlm_jspace.steering_demo",
+            "run",
+            "--config",
+            str(args.config),
+        ]
+        if args.limit is not None:
+            command.extend(("--limit", str(args.limit)))
+        run_id = run_experiment(config, limit=args.limit, command=command)
+        print(json.dumps({"run_id": run_id, "artifact_root": str(config.artifact_root)}))
         return 0
     except ValueError as exc:
         parser.error(str(exc))
@@ -626,35 +356,6 @@ def _integers(table: Mapping[str, object], key: str) -> tuple[int, ...]:
 
 def _positive_int(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value > 0
-
-
-def _read_json(path: Path) -> object:
-    with path.open(encoding="utf-8") as file:
-        return json.load(file)
-
-
-def _read_jsonl(path: Path) -> list[dict[str, Any]]:
-    records: list[dict[str, Any]] = []
-    with path.open(encoding="utf-8") as file:
-        for line in file:
-            value = json.loads(line)
-            if not isinstance(value, dict) or any(not isinstance(key, str) for key in value):
-                raise DemoError("prediction JSONL entries must be objects")
-            records.append(cast(dict[str, Any], value))
-    if not records:
-        raise DemoError("prediction JSONL must not be empty")
-    return records
-
-
-def _authorized_image_path(cardd_root: str | Path | None, relative: object) -> str | None:
-    if cardd_root is None or not isinstance(relative, str):
-        return None
-    candidate = Path(relative)
-    if candidate.is_absolute() or ".." in candidate.parts:
-        return None
-    root = Path(cardd_root).expanduser().resolve()
-    resolved = (root / candidate).resolve()
-    return str(resolved) if resolved.is_file() and resolved.is_relative_to(root) else None
 
 
 if __name__ == "__main__":

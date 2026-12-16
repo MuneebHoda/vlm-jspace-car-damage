@@ -121,7 +121,7 @@ requirements; owner/reviewer assignments wait for team agreement.
 
 Current commands and reproduction boundaries are documented in
 [setup](setup.md), [provenance](reproducibility.md) and
-[the private demo guide](research-demo.md). Synthetic fixtures validate code;
+[the web app guide](../tool/README.md). Synthetic fixtures validate code;
 they are not CarDD research results. Keep licensed data, model weights, raw
 tensors, large checkpoints, caches and secrets outside Git; preserve approved
 aggregates and their immutable provenance.
