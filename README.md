@@ -140,8 +140,19 @@ The implementation sequence, controls, metrics, risks, and exit criteria are in
 
 ## Product demo
 
-The shipped demo is the local FastAPI app in [`web_application/`](web_application/README.md)
-(`uv run python -m web_application.app`, `CARDD_ROOT` required). Each finding above has
+The shipped demo is the local FastAPI app in [`web_application/`](web_application/README.md).
+To run it:
+
+```bash
+export CARDD_ROOT=/path/to/your/authorized/CarDD_COCO
+uv sync --locked --group webapp --group qwen --extra cpu
+uv run --no-sync python -m web_application.app
+```
+
+Then open `http://localhost:8765/`. See
+[web_application/README.md](web_application/README.md) for GPU setup, a
+Windows launcher (`run.bat`), and a CPU-only mode that skips the 3B model
+and only needs the saved J-Space Studio results. Each finding above has
 its own tab:
 
 | Tab | Folder | What it shows |
