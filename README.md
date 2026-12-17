@@ -50,10 +50,10 @@ other classes. Keeping only the 72 attribution-selected neurons out of
 11,008 reached 64.4% accuracy, below both the full layer (67.8%) and 72
 random neurons (71.1%) -- the selected neurons alone don't preserve overall
 performance. Code:
-[`members/alex_wu/experiments/stage3a_neuron_attribution.py`](members/alex_wu/experiments/stage3a_neuron_attribution.py)
+[`neuron/stage3a_neuron_attribution.py`](neuron/stage3a_neuron_attribution.py)
 and
-[`stage3f_corrected_neuron_attribution.py`](members/alex_wu/experiments/stage3f_corrected_neuron_attribution.py);
-demo: [Neuron Explorer](tool/tabs/neuron_explorer/).
+[`stage3f_corrected_neuron_attribution.py`](neuron/stage3f_corrected_neuron_attribution.py);
+demo: [Neuron Explorer](web_application/tabs/neuron_explorer/).
 
 **Word swaps and layer readouts (3B).** All 1,003 forced-choice target
 swaps across 200 images succeeded; unrelated-word swaps succeeded on
@@ -61,8 +61,8 @@ swaps across 200 images succeeded; unrelated-word swaps succeeded on
 changed the final answer in most attempts, including 92% of attempts to
 break an already-correct answer. The layer at which a label first ranks
 highest under the Jacobian lens varies by image and by prompt. Code:
-[`members/alex_wu/experiments/stage2_lens_swap.py`](members/alex_wu/experiments/stage2_lens_swap.py);
-demo: [Word Swap](tool/tabs/word_swap/).
+[`word_swap/stage2_lens_swap.py`](word_swap/stage2_lens_swap.py);
+demo: [Word Swap](web_application/tabs/word_swap/).
 
 **Restoring omitted damage (7B).** Copying early clean-image activations
 into a masked photo's forward pass recovered 35/36 induced lamp omissions
@@ -73,7 +73,7 @@ probe reading the pre-generation hidden state reached AUROC 0.977 at
 detecting naturally omitted lamps, and recovered 47/64 missed labels at a
 calibrated threshold (with 11 false additions on 327 lamp-free photos).
 Code (removed from this version): [`src/vlm_jspace/restoration*.py` at `3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/src/vlm_jspace); demo:
-[J-Space Studio](tool/tabs/jspace_explorer/).
+[J-Space Studio](web_application/tabs/jspace_explorer/).
 
 **Occlusion.** On 18 single-label and 30 multilabel validation photos,
 masking the region a fine-tuned 3B model named as evidence lowered its own
@@ -84,7 +84,7 @@ missing a second, co-occurring one.
 
 Full per-run data for every experiment referenced above (and the earlier,
 exploratory A1-A11 series that led to these results) lives under
-[`tool/experiment_results/`](tool/experiment_results/), one subfolder per run.
+[`web_application/experiment_results/`](web_application/experiment_results/), one subfolder per run.
 
 ## Team
 
@@ -123,7 +123,7 @@ The official splits have fixed roles:
   dependency rather than copied.
 - Measured compute: NVIDIA H100 with 95,830 MiB total memory; the 7B lens fit
   completed at `dim_batch=8`. See the
-  [resource audit](tool/experiment_results/h100-2026-10-02/resources.json).
+  [resource audit](web_application/experiment_results/h100-2026-10-02/resources.json).
 - No VLM fine-tuning is part of the core study.
 
 Two prompt protocols prevent a behavioral benchmark from being confused with
@@ -141,29 +141,32 @@ The implementation sequence, controls, metrics, risks, and exit criteria are in
 
 ## Product demo
 
-The shipped demo is the local FastAPI app in [`tool/`](tool/README.md)
-(`uv run python -m tool.app`, `CARDD_ROOT` required). Each finding above has
+The shipped demo is the local FastAPI app in [`web_application/`](web_application/README.md)
+(`uv run python -m web_application.app`, `CARDD_ROOT` required). Each finding above has
 its own tab:
 
 | Tab | Folder | What it shows |
 | --- | --- | --- |
-| Neuron Flow | [`tool/tabs/neuron_flow/`](tool/tabs/neuron_flow/) | How gradient × activation ranks a neuron like 9379, with a click-through model → layers → neurons walkthrough |
-| Neuron Explorer | [`tool/tabs/neuron_explorer/`](tool/tabs/neuron_explorer/) | Live ablation on one photo: baseline vs. post-ablation label and explanation |
-| Batch Validation | [`tool/tabs/batch_validation/`](tool/tabs/batch_validation/) | The same ablation run across a batch, e.g. the 72-selected-vs-random-neuron pruning comparison |
-| Word Swap | [`tool/tabs/word_swap/`](tool/tabs/word_swap/) | The 3B forced-choice and unrelated-word swaps, and the layer-by-layer Jacobian-lens readout |
-| J-Space Studio | [`tool/tabs/jspace_explorer/`](tool/tabs/jspace_explorer/) | Replays the saved 7B restoration cases (Figure 1 in the final report) with no GPU needed |
-| Results | [`tool/tabs/results/`](tool/tabs/results/) | Browses every saved result file and the confirmed-findings writeups |
+| Neuron Flow | [`web_application/tabs/neuron_flow/`](web_application/tabs/neuron_flow/) | How gradient × activation ranks a neuron like 9379, with a click-through model → layers → neurons walkthrough |
+| Neuron Explorer | [`web_application/tabs/neuron_explorer/`](web_application/tabs/neuron_explorer/) | Live ablation on one photo: baseline vs. post-ablation label and explanation |
+| Batch Validation | [`web_application/tabs/batch_validation/`](web_application/tabs/batch_validation/) | The same ablation run across a batch, e.g. the 72-selected-vs-random-neuron pruning comparison |
+| Word Swap | [`web_application/tabs/word_swap/`](web_application/tabs/word_swap/) | The 3B forced-choice and unrelated-word swaps, and the layer-by-layer Jacobian-lens readout |
+| J-Space Studio | [`web_application/tabs/jspace_explorer/`](web_application/tabs/jspace_explorer/) | Replays the saved 7B restoration cases (Figure 1 in the final report) with no GPU needed |
+| Results | [`web_application/tabs/results/`](web_application/tabs/results/) | Browses every saved result file and the confirmed-findings writeups |
 
-The underlying experiment code lives in
-[`members/alex_wu/experiments/`](members/alex_wu/experiments/) (3B neuron
-attribution and word-swap). [`src/vlm_jspace/`](src/vlm_jspace/) holds the shared
-model-loading, hook, and CarDD code that it and the app import.
+The underlying experiment code is split by topic: [`neuron/`](neuron/) (3B
+neuron attribution and ablation) and [`word_swap/`](word_swap/) (3B word
+swaps and layer readouts), both built on shared infrastructure in
+[`shared/`](shared/). The rest of the exploratory work (damage
+localization, pruning, attention probes) is in [`research/`](research/).
+[`src/vlm_jspace/`](src/vlm_jspace/) holds the shared model-loading, hook,
+and CarDD code that these and the app import.
 
 ### Removed experiment code
 
 This version keeps the demo app and the 3B neuron and word-swap work. The 7B
 experiment code, its configs, run scripts, tests, and per-experiment docs were
-removed. They remain in Git history at commit [`3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e). [`tool/experiment_results/`](tool/experiment_results/)
+removed. They remain in Git history at commit [`3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e). [`web_application/experiment_results/`](web_application/experiment_results/)
 keeps the main experiment results. Most raw October 2 output and six folders of
 early pilots, unrun plans and side analyses were also removed; see
 [`results/` at `3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/results).
@@ -181,39 +184,42 @@ early pilots, unrun plans and side analyses were also removed; see
 
 New to this repo? Start here:
 
-- **Live demo:** `tool/` — the six-tab diagnostic/demo web app
-  (`uv run python -m tool.app`). See [tool/README.md](tool/README.md).
+- **Live demo:** `web_application/` — the six-tab diagnostic/demo web app
+  (`uv run python -m web_application.app`). See [web_application/README.md](web_application/README.md).
 - **Final report and poster:** `deliverables/final-report/` and
   `deliverables/presentation/`. Earlier drafts are in
   `deliverables/progress-report/` and `deliverables/proposal/`.
 - **Shared code:** `src/vlm_jspace/` — model loading, hooks, and CarDD
   reading, imported by the demo and the 3B experiments.
-- **Experiment results:** `tool/experiment_results/` — one subfolder per experiment run,
+- **Experiment results:** `web_application/experiment_results/` — one subfolder per experiment run,
   referenced throughout this README.
-- **Per-contributor work:** `members/` — personal experiment scripts,
-  plans, and private notes.
+- **Research code, by topic:** `neuron/`, `word_swap/`, `shared/`,
+  `research/` (the rest of the exploratory work, plus plans, notebooks,
+  and private notes).
 
 ```text
 .
 ├── README.md
 ├── LICENSE
 ├── pyproject.toml
-├── run.bat                  # Windows launcher for tool/ (sets CARDD_ROOT + MODEL_4BIT)
+├── run.bat                  # Windows launcher for web_application/ (sets CARDD_ROOT + MODEL_4BIT)
 ├── deliverables/
 │   ├── proposal/            # semester proposal (LaTeX + PDF)
 │   ├── progress-report/     # mid-semester progress report (LaTeX + PDF)
 │   ├── final-report/        # final report (Overleaf source)
 │   └── presentation/        # poster/slide deck + animation source
-├── members/
-│   └── alex_wu/             # one contributor's experiment scripts, plans, and private notes
+├── shared/                  # stage0/stage1 foundations used by neuron/, word_swap/, and research/
+├── word_swap/               # 3B word-swap and layer-readout experiments
+├── neuron/                  # 3B neuron attribution and ablation experiments
+├── research/                # localization, pruning, attention probes, plans, notebooks, private notes
 ├── planning/                # weekly plan, capacity checkpoints
 ├── src/vlm_jspace/          # shared model-loading, hook, and CarDD code
-└── tool/                    # the live demo web app (FastAPI) -- see tool/README.md
+└── web_application/         # the live demo web app (FastAPI) -- see web_application/README.md
     ├── docs/                # tool architecture and the J-Lens contract
     └── experiment_results/  # one subfolder per 7B experiment run -- metrics, figures, manifests
 ```
 
-See [tool/README.md](tool/README.md) for installation. Heavy run artifacts remain local; only compact aggregate metrics,
+See [web_application/README.md](web_application/README.md) for installation. Heavy run artifacts remain local; only compact aggregate metrics,
 final figures, and their immutable run manifests will be versioned.
 Authorized CarDD copies are handled through the documented
 [local import boundary](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/docs/data-access.md), never through repository storage.
@@ -225,11 +231,11 @@ The semester is complete:
 - [x] Research questions scoped and the CarDD import boundary implemented.
 - [x] 3B neuron attribution, ablation, and word-swap experiments complete.
 - [x] 7B restoration and the omitted-lamp probe complete.
-- [x] Live demo (`tool/`) covering every finding above.
+- [x] Live demo (`web_application/`) covering every finding above.
 - [x] Final report, poster, and presentation complete (`deliverables/`).
 
 The exploratory A1-A11 experiment series that led to the final 7B restoration
-results is preserved under [`tool/experiment_results/`](tool/experiment_results/), with its write-ups in
+results is preserved under [`web_application/experiment_results/`](web_application/experiment_results/), with its write-ups in
 [`docs/` at `3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/docs) for anyone who wants the full trail, but the
 [final report](deliverables/final-report/Overleaf/main.tex) is the
 authoritative summary.

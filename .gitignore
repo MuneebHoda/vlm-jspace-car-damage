@@ -30,8 +30,8 @@ jspace-talk.local.json
 
 # Locally-imported tool datasets: machine-specific paths, not portable
 # across teammates, and may point at licensed image material -- see
-# tool/datasets.py's import_local_folder().
-tool/imported_datasets.json
+# web_application/datasets.py's import_local_folder().
+web_application/imported_datasets.json
 
 # Models, lenses, activations, and heavy experiment artifacts
 /models/
@@ -56,4 +56,4 @@ logs/
 .ipynb_checkpoints/
 wandb/
 
-# Compact aggregate metrics and final figures belong in tool/experiment_results/ and are tracked.
+# Compact aggregate metrics and final figures belong in web_application/experiment_results/ and are tracked.

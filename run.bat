@@ -7,5 +7,5 @@ set "PYTHONPATH=%~dp0src;%PYTHONPATH%"
 set "MODEL_4BIT=1"
 set "CARDD_ROOT=%USERPROFILE%\Downloads\CarDD_release\CarDD_release"
 echo Loading the model, then open http://localhost:8765
-uv run --no-sync uvicorn tool.app:app --host localhost --port 8765
+uv run --no-sync uvicorn web_application.app:app --host localhost --port 8765
 pause
