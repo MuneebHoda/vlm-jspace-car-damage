@@ -5,23 +5,23 @@ the "which MLP neurons causally drive a damage classification" work.
 
 ## Use stage3f, not 3a/3c/3e alone
 
-`neuron/stage3f_corrected_neuron_attribution.py` is
+`neuron/corrected_neuron_attribution.py` is
 the only stage that is both (a) methodologically correct and (b) covers
 all 6 damage classes. The earlier stages exist in git history but each
 has a known flaw:
 
-- **`stage3a_neuron_attribution.py`** — the original method. Correct for
+- **`neuron_attribution.py`** — the original method. Correct for
   the 3 single-token classes (crack, dent, scratch), but ranks the 3
   two-word classes (glass shatter, lamp broken, tire flat) by a single
   proxy word's probability (e.g. just " shattered"), which is only half
   of the actual concept.
-- **`stage3c_expanded_attribution.py`** — reruns 3a's exact method with a
+- **`expanded_attribution.py`** — reruns 3a's exact method with a
   4x larger sample (12 images/class vs 3) to address a small-sample
   concern. Still imports 3a's single-token-only functions
   (`neuron_gradients`, `ablate_neurons_logprob`), so it inherits the
   same two-word-class flaw. Its large-sample data is only trustworthy
   for crack/dent/scratch.
-- **`stage3e_two_word_neuron_attribution.py`** — introduces the correct
+- **`two_word_neuron_attribution.py`** — introduces the correct
   *method* (joint teacher-forced log-probability across a multi-token
   target sequence, one backward pass regardless of sequence length:
   `joint_neuron_gradients`, `joint_ablate_neurons_logprob`). But its own
@@ -29,7 +29,7 @@ has a known flaw:
   (`SECONDARY_PROXY_WORDS` + `single_token_candidates`), never confirmed
   against what the model actually generates. That guess turned out to be
   wrong for several classes, including crack.
-- **`stage3f_corrected_neuron_attribution.py`** — reuses 3e's joint
+- **`corrected_neuron_attribution.py`** — reuses 3e's joint
   method, but replaces the guessed token sequences with
   `TARGET_TOKEN_SEQUENCES`, a hardcoded dict confirmed by actually
   running real generation on real CarDD images and decoding the output
@@ -64,18 +64,18 @@ should only be read for history, not trusted for numbers.**
 ## Files and tools involved
 
 **Core method (all tracked in git, already in the `alex-wu` branch):**
-- `stage3f_corrected_neuron_attribution.py` — orchestrates everything,
+- `corrected_neuron_attribution.py` — orchestrates everything,
   has `TARGET_TOKEN_SEQUENCES`
-- `stage3e_two_word_neuron_attribution.py` — `joint_neuron_gradients`,
+- `two_word_neuron_attribution.py` — `joint_neuron_gradients`,
   `joint_ablate_neurons_logprob` (the actual math)
-- `stage3a_neuron_attribution.py` — `top_k_neuron_indices`,
+- `neuron_attribution.py` — `top_k_neuron_indices`,
   `stable_neurons_across_images`, `select_random_control_neurons`,
   `summarize_ablation_comparison`, and the shared constants
 
 **Shared infrastructure it pulls in:**
-- `stage0_cardd_baseline.py` — `resolve_device`
-- `stage1_jlens_pilot.py` — `CLASS_PROXY_WORDS`
-- `stage2_lens_swap.py` — `FORCED_CHOICE_PROMPT_TEMPLATE`
+- `cardd_baseline.py` — `resolve_device`
+- `jlens_pilot.py` — `CLASS_PROXY_WORDS`
+- `lens_swap.py` — `FORCED_CHOICE_PROMPT_TEMPLATE`
 - `src/vlm_jspace/config.py`, `src/vlm_jspace/data/cardd.py`,
   `src/vlm_jspace/models/qwen_vl.py` — the team's shared model/data
   adapter layer
@@ -89,7 +89,7 @@ not redistributed here.
 
 **To run it:**
 ```
-uv run python -m neuron.stage3f_corrected_neuron_attribution
+uv run python -m neuron.corrected_neuron_attribution
 ```
 Writes partial progress after each class (so a Colab disconnect doesn't
 lose everything) to

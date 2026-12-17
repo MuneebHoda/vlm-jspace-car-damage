@@ -16,7 +16,7 @@ Retired the original mirror-based `download_dataset.py` (HuggingFace
 that reimplemented model loading from scratch) — both were untracked scratch
 files from the initial handoff and never entered git history. Superseded by
 the team's real import pipeline and by `colab_runner.ipynb` +
-`stage0_cardd_baseline.py`.
+`cardd_baseline.py`.
 
 ### Local vs. Colab
 Local M4/MPS was validated as feasible (24GB unified memory, matches the
@@ -29,7 +29,7 @@ only the actual GPU run happens on Colab.
 `research/notebooks/colab_runner.ipynb` is a **runner, not an
 editor** — it only clones the repo, syncs deps, and executes already-
 committed, already-tested `.py` files (`scripts/verify_qwen_adapter.py`,
-`stage0_cardd_baseline.py`). All real logic lives in git as normal Python.
+`cardd_baseline.py`). All real logic lives in git as normal Python.
 GitHub access from Colab uses a token in Colab Secrets, never pasted into a
 cell.
 
@@ -81,7 +81,7 @@ local git identity. Left as-is (not worth rewriting history over); just
 something to expect, not a bug.
 
 ### Verified end-to-end (2026-09-15)
-`stage0_cardd_baseline.py` ran successfully on Colab's T4:
+`cardd_baseline.py` ran successfully on Colab's T4:
 `image=validation:13 labels=('crack', 'glass shatter', 'tire flat')`,
 `logits.shape=(1, 896, 151936)`, each captured layer (`layer_2`, `layer_4`,
 `layer_6`) shape `(1, 896, 2048)`. As far as the repo history shows, this is

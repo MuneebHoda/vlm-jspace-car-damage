@@ -27,14 +27,14 @@ import torch
 from PIL import Image, ImageDraw, ImageFont
 from torch import nn
 
-from neuron.stage3a_neuron_attribution import top_k_neuron_indices
-from neuron.stage3e_two_word_neuron_attribution import (
+from neuron.neuron_attribution import top_k_neuron_indices
+from neuron.two_word_neuron_attribution import (
     joint_ablate_neurons_logprob,
     joint_neuron_gradients,
 )
+from shared.cardd_baseline import resolve_device
+from shared.jlens_pilot import CLASS_PROXY_WORDS
 from shared.scratch_photo_prescreen import SAFE_DEMO_PHOTOS
-from shared.stage0_cardd_baseline import resolve_device
-from shared.stage1_jlens_pilot import CLASS_PROXY_WORDS
 from vlm_jspace.config import load_config
 from vlm_jspace.data.cardd import load_cardd_split
 from vlm_jspace.models.qwen_vl import (
@@ -45,7 +45,7 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.stage2_lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
+from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 _TORCH_DTYPES: dict[str, torch.dtype] = {
     "bfloat16": torch.bfloat16,
@@ -92,7 +92,7 @@ OUT_DIR = Path(__file__).parent / "demo-output"
 
 
 def _generate(model: nn.Module, **inputs: object) -> torch.Tensor:
-    """Mirrors stage2_lens_swap._generate (private there, redefined here
+    """Mirrors lens_swap._generate (private there, redefined here
     per this project's underscore-import convention)."""
     from typing import Any
 
@@ -296,7 +296,7 @@ def main() -> int:
     if predicted_class is None:
         # loose match: the model's free-text answer didn't exactly equal a
         # known label string -- fall back to whichever label is a substring,
-        # same spirit as stage2_lens_swap.partial_success.
+        # same spirit as lens_swap.partial_success.
         predicted_class = next((cls for cls in CLASS_PROXY_WORDS if cls in predicted_raw), None)
     print(f"model's raw answer: {predicted_raw!r} -> matched class: {predicted_class!r}")
     if predicted_class is None:

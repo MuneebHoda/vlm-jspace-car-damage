@@ -15,8 +15,8 @@ import torch
 from PIL import Image
 from torch import Tensor, nn
 
-from shared.stage0_cardd_baseline import resolve_device
-from shared.stage1_jlens_pilot import CLASS_PROXY_WORDS
+from shared.cardd_baseline import resolve_device
+from shared.jlens_pilot import CLASS_PROXY_WORDS
 from vlm_jspace.config import load_config
 from vlm_jspace.data.cardd import load_cardd_split
 from vlm_jspace.models.qwen_vl import (
@@ -26,7 +26,7 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.stage2_lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
+from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 _TORCH_DTYPES: dict[str, torch.dtype] = {
     "bfloat16": torch.bfloat16,
@@ -52,7 +52,7 @@ SAFE_DEMO_PHOTOS: dict[str, list[str]] = {
 
 
 def _generate(model: nn.Module, **inputs: object) -> Tensor:
-    """Mirrors stage2_lens_swap._generate (private there, redefined here
+    """Mirrors lens_swap._generate (private there, redefined here
     per this project's underscore-import convention)."""
     generate = cast(Any, model.generate)
     return cast(Tensor, generate(**inputs))
