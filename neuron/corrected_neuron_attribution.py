@@ -35,6 +35,7 @@ from pathlib import Path
 import torch
 from PIL import Image
 
+from alex_other_research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from neuron.neuron_attribution import (
     IMAGES_PER_CLASS,
     NEURON_ATTRIBUTION_LAYERS,
@@ -61,7 +62,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 # Mirrors lens_swap._TORCH_DTYPES (private there, so redefined here --
 # same convention every prior stage in this project already follows).

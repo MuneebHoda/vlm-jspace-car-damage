@@ -20,6 +20,7 @@ import torch.nn.functional as F
 from PIL import Image
 from torch import Tensor, nn
 
+from alex_other_research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from neuron.neuron_attribution import (
     NEURON_ATTRIBUTION_LAYERS,
     summarize_ablation_comparison,
@@ -41,7 +42,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 # Mirrors lens_swap._TORCH_DTYPES (private there, so redefined here --
 # same convention every prior stage in this project already follows).

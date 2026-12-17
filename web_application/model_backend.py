@@ -22,6 +22,7 @@ import torch
 from PIL import Image
 from torch import Tensor, nn
 
+from alex_other_research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from neuron.neuron_attribution import top_k_neuron_indices
 from neuron.two_word_neuron_attribution import (
     joint_ablate_neurons_logprob,
@@ -39,7 +40,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 # Word Swap's default layers (inclusive, 0-based). Same start as
 # demo_app_swap_local.py's 10-35, but the last layer (35) is left alone.
@@ -122,7 +122,7 @@ QUANTIZE_4BIT = os.environ.get("MODEL_4BIT", "").strip().lower() in {"1", "true"
 _MAX_CACHED_ANSWERS = 12
 
 _REPO_ROOT = Path(__file__).parent.parent
-_DEV_CONFIG_PATH = _REPO_ROOT / "research" / "dev-alex.toml"
+_DEV_CONFIG_PATH = _REPO_ROOT / "alex_other_research" / "dev-alex.toml"
 
 
 @dataclass(frozen=True)

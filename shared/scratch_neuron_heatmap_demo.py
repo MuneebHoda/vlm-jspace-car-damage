@@ -27,6 +27,7 @@ import torch
 from PIL import Image, ImageDraw, ImageFont
 from torch import nn
 
+from alex_other_research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from neuron.neuron_attribution import top_k_neuron_indices
 from neuron.two_word_neuron_attribution import (
     joint_ablate_neurons_logprob,
@@ -45,7 +46,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 _TORCH_DTYPES: dict[str, torch.dtype] = {
     "bfloat16": torch.bfloat16,

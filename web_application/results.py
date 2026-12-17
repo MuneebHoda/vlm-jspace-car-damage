@@ -1,4 +1,4 @@
-"""Read-only browser over research/results/*.json --
+"""Read-only browser over alex_other_research/results/*.json --
 every result this project's scratch scripts and stages have already
 written. Purely reads files already on disk; never runs the model, so
 browsing results costs no local compute. See the Results tab.
@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-RESULTS_DIR = Path(__file__).parent.parent / "research" / "results"
+RESULTS_DIR = Path(__file__).parent.parent / "alex_other_research" / "results"
 
 _FILENAME_COLLAPSE = re.compile(r"[^a-z0-9]+")
 

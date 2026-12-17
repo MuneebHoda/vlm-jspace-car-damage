@@ -61,7 +61,7 @@ swaps across 200 images succeeded; unrelated-word swaps succeeded on
 changed the final answer in most attempts, including 92% of attempts to
 break an already-correct answer. The layer at which a label first ranks
 highest under the Jacobian lens varies by image and by prompt. Code:
-[`word_swap/lens_swap.py`](word_swap/lens_swap.py);
+[`alex_other_research/word_swap/lens_swap.py`](alex_other_research/word_swap/lens_swap.py);
 demo: [Word Swap](web_application/tabs/word_swap/).
 
 **Restoring omitted damage (7B).** Copying early clean-image activations
@@ -140,8 +140,19 @@ The implementation sequence, controls, metrics, risks, and exit criteria are in
 
 ## Product demo
 
-The shipped demo is the local FastAPI app in [`web_application/`](web_application/README.md)
-(`uv run python -m web_application.app`, `CARDD_ROOT` required). Each finding above has
+The shipped demo is the local FastAPI app in [`web_application/`](web_application/README.md).
+To run it:
+
+```bash
+export CARDD_ROOT=/path/to/your/authorized/CarDD_COCO
+uv sync --locked --group webapp --group qwen --extra cpu
+uv run --no-sync python -m web_application.app
+```
+
+Then open `http://localhost:8765/`. See
+[web_application/README.md](web_application/README.md) for GPU setup, a
+Windows launcher (`run.bat`), and a CPU-only mode that skips the 3B model
+and only needs the saved J-Space Studio results. Each finding above has
 its own tab:
 
 | Tab | Folder | What it shows |
@@ -154,12 +165,13 @@ its own tab:
 | Results | [`web_application/tabs/results/`](web_application/tabs/results/) | Browses every saved result file and the confirmed-findings writeups |
 
 The underlying experiment code is split by topic: [`neuron/`](neuron/) (3B
-neuron attribution and ablation) and [`word_swap/`](word_swap/) (3B word
-swaps and layer readouts), both built on shared infrastructure in
-[`shared/`](shared/). The rest of the exploratory work (damage
-localization, pruning, attention probes) is in [`research/`](research/).
-[`src/vlm_jspace/`](src/vlm_jspace/) holds the shared model-loading, hook,
-and CarDD code that these and the app import.
+neuron attribution and ablation) is its own top-level folder; the 3B
+word-swap and layer-readout experiments are in
+[`alex_other_research/word_swap/`](alex_other_research/word_swap/). Both build on shared
+infrastructure in [`shared/`](shared/). The rest of the exploratory work
+(damage localization, pruning, attention probes) is also in
+[`alex_other_research/`](alex_other_research/). [`src/vlm_jspace/`](src/vlm_jspace/) holds the
+shared model-loading, hook, and CarDD code that these and the app import.
 
 ### Removed experiment code
 
@@ -192,9 +204,9 @@ New to this repo? Start here:
   reading, imported by the demo and the 3B experiments.
 - **Experiment results:** `web_application/experiment_results/` — one subfolder per experiment run,
   referenced throughout this README.
-- **Research code, by topic:** `neuron/`, `word_swap/`, `shared/`,
-  `research/` (the rest of the exploratory work, plus plans, notebooks,
-  and private notes).
+- **Research code, by topic:** `neuron/`, `shared/`,
+  `alex_other_research/` (word-swap, localization, pruning, and attention-probe
+  experiments, plus plans, notebooks, and private notes).
 
 ```text
 .
@@ -208,9 +220,8 @@ New to this repo? Start here:
 │   ├── final-report/        # final report (Overleaf source)
 │   └── presentation/        # poster/slide deck + animation source
 ├── shared/                  # dataset loading and J-lens foundations used by every topic folder below
-├── word_swap/               # 3B word-swap and layer-readout experiments
 ├── neuron/                  # 3B neuron attribution and ablation experiments
-├── research/                # localization, pruning, attention probes, plans, notebooks, private notes
+├── alex_other_research/     # word-swap, localization, pruning, attention probes, plans, notebooks, private notes
 ├── src/vlm_jspace/          # shared model-loading, hook, and CarDD code
 └── web_application/         # the live demo web app (FastAPI) -- see web_application/README.md
     ├── docs/                # tool architecture and the J-Lens contract
