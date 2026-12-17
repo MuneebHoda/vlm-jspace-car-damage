@@ -20,7 +20,7 @@ most of them:
 | Restoration (J-Space) | If damage is hidden and the model stops reporting it, can internal states bring the report back? | 7B | [`web_application/experiment_results/`](web_application/experiment_results/) |
 
 Findings and methods are written up in the
-[final report](deliverables/final-report/Overleaf/main.tex). This README explains
+[final report](deliverables/CS598_final_report.pdf). This README explains
 how the repository is organized.
 
 ## Repository structure
@@ -39,7 +39,7 @@ how the repository is organized.
 ├── alex_other_research/     # further 3B experiments and their saved results
 ├── shared/                  # baseline and lens code reused by the 3B experiments
 ├── src/vlm_jspace/          # core library: model loading, hooks, dataset reading
-├── deliverables/            # proposal, progress report, final report, slides
+├── deliverables/            # proposal, progress report, final report, slides, poster
 ├── run.bat                  # starts the web app on Windows
 ├── pyproject.toml           # Python dependencies
 └── uv.lock                  # exact dependency versions
@@ -143,10 +143,18 @@ commit [`3c7778e`](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c77
 
 ### `deliverables/`
 
-- `proposal/`: semester proposal (PDF and LaTeX).
-- `progress-report/`: mid-semester report (PDF and LaTeX).
-- `final-report/`: final report (LaTeX source).
-- `presentation/`: project-brief slides and the script for the presentation animation.
+The documents produced during the semester, in order:
+
+- [`CS598_proposal.pdf`](deliverables/CS598_proposal.pdf): the proposal from September,
+  with the original goals and plan.
+- [`CS598_progress_report.pdf`](deliverables/CS598_progress_report.pdf): the mid-semester
+  report on the experiments completed by then.
+- [`CS598_final_report.pdf`](deliverables/CS598_final_report.pdf): the full write-up of
+  methods, results, and limitations. Start here for the findings.
+- [`CS598_final_presentation.pptx`](deliverables/CS598_final_presentation.pptx): the final slides,
+  focused on the 3B neuron, word-swap, and occlusion work.
+- [`CS598_poster.pdf`](deliverables/CS598_poster.pdf):
+  a one-page poster summarizing the same three 3B studies.
 
 ## Running the web app
 
