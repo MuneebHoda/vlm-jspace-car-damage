@@ -671,7 +671,7 @@ s.beat(
 s.note(
     "The dictionary idea; entries and scale are held back.",
     "The full-width dictionary contains 151,651 eligible tokenizer entries in a 3,584-dimensional activation space. Familiar labels are shorthand for token pieces.",
-    "tool/experiment_results/experiment-a6-jspace-v1-h100/README.md",
+    "web_application/experiment_results/experiment-a6-jspace-v1-h100/README.md",
 )
 
 s = start(10, "RETURN TO THE RIDDLE", "Now describe part of the activity", "What animal barks?")
@@ -778,7 +778,7 @@ s.beat(
 s.note(
     "Constructed teaching example; not a logged response.",
     "Omission of an annotated lamp does not show that internal evidence is absent.",
-    "tool/experiment_results/h100-followup-2026-10-02/README.md",
+    "web_application/experiment_results/h100-followup-2026-10-02/README.md",
 )
 
 
@@ -856,7 +856,7 @@ s.text("Mask placement schematic", 3.08, 4.11, 4, 0.21, 12, INK)
 s.note(
     "The cohort and metric before the three conditions.",
     "Paired target minus matched control: −22.20 percentage points. Matching and aggregation are at the original-image level. No synthetic car is shown as an actual data point.",
-    "tool/experiment_results/h100-followup-2026-10-02/README.md",
+    "web_application/experiment_results/h100-followup-2026-10-02/README.md",
 )
 s = start(
     15,
@@ -878,7 +878,7 @@ chart(
 s.note(
     "Explain AUROC as how well a score ranks positives above negatives.",
     "Closed prompt, layer 22/pre-generation, same subset across readouts. AUROC is discrimination, not answer accuracy or causal use.",
-    "tool/experiment_results/h100-followup-2026-10-02/README.md",
+    "web_application/experiment_results/h100-followup-2026-10-02/README.md",
 )
 
 s = start(
@@ -904,7 +904,7 @@ s.beat(
 s.note(
     "Two aligned runs of the same input, one intact and one masked.",
     "Eligible pairs are clean-report/ masked-omission pairs. Copying with frozen weights changes activations, not the input image or model weights.",
-    "tool/experiment_results/experiment-a2-v1-a100/README.md",
+    "web_application/experiment_results/experiment-a2-v1-a100/README.md",
 )
 
 s = start(
@@ -928,7 +928,7 @@ s.label("SAME MODEL, DIFFERENT BLOCKS", 3.10, 3.94, 4.05)
 s.note(
     "Same source, different destination layer.",
     "Earlier late-layer studies shifted scores and had no generated lamp recovery. The matched earlier-prefix comparison used 36 eligible pairs.",
-    "results/experiment-a-v1-a100/README.md; tool/experiment_results/experiment-a2-v1-a100/README.md",
+    "results/experiment-a-v1-a100/README.md; web_application/experiment_results/experiment-a2-v1-a100/README.md",
 )
 s = start(
     18,
@@ -954,7 +954,7 @@ s.text("Non-image", 6.17, 4.06, 1.27, 0.22, 13, N)
 s.note(
     "Separate image positions from everything else.",
     "Earlier initial image-only 29/34; this slide shows the repeat study. All patched inputs remain masked.",
-    "tool/experiment_results/experiment-a4-v1-h100/README.md",
+    "web_application/experiment_results/experiment-a4-v1-h100/README.md",
 )
 s = start(
     19,
@@ -982,7 +982,7 @@ s.text("Lamp-position schematic", 5.61, 3.60, 3.56, 0.27, 15, N)
 s.note(
     "Move from all image positions to a small annotated region.",
     "Full prefix: 39/40; lamp region used 20.00% of visual tokens on average over photos. Region selection uses annotation access.",
-    "tool/experiment_results/experiment-a5-v1-h100/README.md",
+    "web_application/experiment_results/experiment-a5-v1-h100/README.md",
 )
 
 s = start(
@@ -1015,7 +1015,7 @@ s.beat(
 s.note(
     "Introduce the full activation change as the object to compress.",
     "SVD is a data-fitted numerical basis; the J-Space dictionary uses vocabulary-linked directions. The native copy is distinct from both.",
-    "tool/experiment_results/experiment-a6-jspace-v1-h100/README.md; tool/experiment_results/experiment-a8-v2/README.md",
+    "web_application/experiment_results/experiment-a6-jspace-v1-h100/README.md; web_application/experiment_results/experiment-a8-v2/README.md",
 )
 
 s = start(
@@ -1039,7 +1039,7 @@ chart(
 s.note(
     "Use the same axis and denominator for all controls.",
     "J-Space K=1/5/10/25 and all tested ordinary/rank-norm-matched random families recovered 0/10 each; sham was also 0/10. Do not infer absence of all useful information.",
-    "tool/experiment_results/experiment-a6-jspace-v1-h100/README.md",
+    "web_application/experiment_results/experiment-a6-jspace-v1-h100/README.md",
 )
 s = start(
     22,
@@ -1074,7 +1074,7 @@ s.beat(
 s.note(
     "Equal visual emphasis for positive and annotation-negative strata.",
     "The fixed prototype was trained outside the evaluation photos. Forty non-lamp label instances were added across 32 prototype/baseline comparisons, and two correct labels were removed. This is exploratory.",
-    "tool/experiment_results/experiment-a7-v1-h100/README.md",
+    "web_application/experiment_results/experiment-a7-v1-h100/README.md",
 )
 s = start(
     23,
@@ -1098,7 +1098,7 @@ chart(
 s.note(
     "State the full cohort and eligible subset before revealing results.",
     "200 photographs: 80 lamp, 60 dent, 60 scratch; no dent omissions qualified. No frozen final test was used.",
-    "tool/experiment_results/experiment-a8-v2/README.md",
+    "web_application/experiment_results/experiment-a8-v2/README.md",
 )
 s = start(
     24,
@@ -1123,7 +1123,7 @@ chart(
 s.note(
     "Specify the geometry metric before any numbers appear.",
     "Image→pooled was the best new position variant at 7.73%; image→prediction was the preregistered variant at 5.91%. SVD 49.53%, original J 7.57%. A matched A8/A9 retrospective comparison ruled out interpreting 6/9 as an independent improvement.",
-    "tool/experiment_results/experiment-a9-position-coverage/README.md",
+    "web_application/experiment_results/experiment-a9-position-coverage/README.md",
 )
 s = start(
     25,
