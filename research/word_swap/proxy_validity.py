@@ -22,6 +22,13 @@ import torch
 from PIL import Image
 from torch import Tensor, nn
 
+from research.word_swap.lens_swap import (
+    FORCED_CHOICE_PROMPT_TEMPLATE,
+    other_classes,
+    partial_success,
+    scoped_swap_hooks,
+    swap_succeeded,
+)
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import (
     CLASS_PROXY_WORDS,
@@ -36,13 +43,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_model,
     load_qwen_processor,
     prepare_qwen_input,
-)
-from word_swap.lens_swap import (
-    FORCED_CHOICE_PROMPT_TEMPLATE,
-    other_classes,
-    partial_success,
-    scoped_swap_hooks,
-    swap_succeeded,
 )
 
 # Mirrors cardd_baseline._TORCH_DTYPES / jlens_pilot._TORCH_DTYPES

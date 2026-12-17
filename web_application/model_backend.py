@@ -27,6 +27,7 @@ from neuron.two_word_neuron_attribution import (
     joint_ablate_neurons_logprob,
     joint_neuron_gradients,
 )
+from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import CLASS_PROXY_WORDS
 from shared.scratch_neuron_heatmap_demo import TARGET_TOKEN_SEQUENCES
@@ -39,7 +40,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 # Word Swap's default layers (inclusive, 0-based). Same start as
 # demo_app_swap_local.py's 10-35, but the last layer (35) is left alone.

@@ -85,7 +85,7 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = [
     "shared/tests",
-    "word_swap/tests",
+    "research/word_swap/tests",
     "neuron/tests",
     "research/tests",
     "research/localization/tests",

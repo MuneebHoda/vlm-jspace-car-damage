@@ -8,8 +8,7 @@ import pytest
 import torch
 from torch import nn
 
-from vlm_jspace.data.cardd import CardDImage, CardDSplit
-from word_swap.lens_swap import (
+from research.word_swap.lens_swap import (
     SwapTrial,
     aggregate_success_by_layer,
     aggregate_success_by_source_group,
@@ -22,6 +21,7 @@ from word_swap.lens_swap import (
     scoped_swap_hooks,
     swap_succeeded,
 )
+from vlm_jspace.data.cardd import CardDImage, CardDSplit
 
 
 def _image(image_id: int, *, labels: tuple[str, ...], eligible: bool = True) -> CardDImage:

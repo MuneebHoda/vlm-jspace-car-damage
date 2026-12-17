@@ -19,6 +19,7 @@ import torch
 from PIL import Image, ImageDraw
 from torch import Tensor, nn
 
+from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import CLASS_PROXY_WORDS
 from vlm_jspace.config import load_config
@@ -31,7 +32,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 GRID_COLS = 10
 GRID_ROWS = 7

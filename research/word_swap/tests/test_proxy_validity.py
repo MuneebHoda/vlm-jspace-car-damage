@@ -5,7 +5,7 @@ from __future__ import annotations
 import torch
 from torch import nn
 
-from word_swap.proxy_validity import (
+from research.word_swap.proxy_validity import (
     ProxyValidityTrial,
     aggregate_proxy_validity,
     apply_multi_source_swap,

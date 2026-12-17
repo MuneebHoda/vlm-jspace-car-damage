@@ -24,6 +24,7 @@ from research.localization.damage_localization import (
     mask_region,
     read_neuron_activations,
 )
+from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import CLASS_PROXY_WORDS
 from shared.scratch_neuron_heatmap_demo import load_merged_neuron_lists
@@ -36,7 +37,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 LAYER = 34
 IDENTITY = "validation:16"

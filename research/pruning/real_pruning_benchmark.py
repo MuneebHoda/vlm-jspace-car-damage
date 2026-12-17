@@ -25,6 +25,8 @@ from torch import nn
 from neuron.corrected_neuron_attribution import (
     TARGET_TOKEN_SEQUENCES,
 )
+from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
+from research.word_swap.multi_token_target import extend_prepared_input
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import CLASS_PROXY_WORDS
 from shared.scratch_neuron_heatmap_demo import load_merged_neuron_lists
@@ -38,8 +40,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
-from word_swap.multi_token_target import extend_prepared_input
 
 _REQUIRED_MLP_ATTRS = ("gate_proj", "up_proj", "down_proj", "act_fn")
 

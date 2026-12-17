@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from word_swap.target_injection_sweep import (
+from research.word_swap.target_injection_sweep import (
     TargetSweepTrial,
     aggregate_target_sweep,
 )

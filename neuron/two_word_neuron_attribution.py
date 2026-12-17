@@ -34,6 +34,12 @@ from neuron.neuron_attribution import (
     summarize_ablation_comparison,
     top_k_neuron_indices,
 )
+from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
+from research.word_swap.multi_token_target import (
+    TWO_WORD_TARGET_CLASSES,
+    extend_prepared_input,
+)
+from research.word_swap.proxy_validity import SECONDARY_PROXY_WORDS
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import (
     CLASS_PROXY_WORDS,
@@ -51,12 +57,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
-from word_swap.multi_token_target import (
-    TWO_WORD_TARGET_CLASSES,
-    extend_prepared_input,
-)
-from word_swap.proxy_validity import SECONDARY_PROXY_WORDS
 
 # Mirrors lens_swap._TORCH_DTYPES (private there, so redefined here --
 # same convention every prior stage in this project already follows).

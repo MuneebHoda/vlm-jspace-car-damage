@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from word_swap.joint_source_direction import (
+from research.word_swap.joint_source_direction import (
     JointSourceTrial,
     aggregate_joint_source_trials,
 )

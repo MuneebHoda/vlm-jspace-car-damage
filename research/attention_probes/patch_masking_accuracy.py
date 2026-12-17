@@ -29,6 +29,8 @@ from research.attention_probes.attention_map_comparison import (
     cell_overlap_fraction,
 )
 from research.localization.damage_localization import mask_region
+from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
+from research.word_swap.multi_token_target import extend_prepared_input
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import CLASS_PROXY_WORDS
 from vlm_jspace.config import load_config
@@ -41,8 +43,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
-from word_swap.multi_token_target import extend_prepared_input
 
 
 def classify_prediction_shift(

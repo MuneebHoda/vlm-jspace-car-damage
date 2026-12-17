@@ -39,6 +39,7 @@ from pathlib import Path
 import torch
 from PIL import Image
 
+from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE, _generate
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import CLASS_PROXY_WORDS
 from vlm_jspace.config import load_config
@@ -49,7 +50,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE, _generate
 
 TEACHER_FORCED_RESULTS_PATH = (
     Path(__file__).parent.parent / "experiments" / "results" / "confusion_matrix_results.json"

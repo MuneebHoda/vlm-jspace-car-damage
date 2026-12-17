@@ -19,6 +19,13 @@ import torch.nn.functional as F
 from PIL import Image
 from torch import Tensor, nn
 
+from research.word_swap.lens_swap import (
+    FORCED_CHOICE_PROMPT_TEMPLATE,
+    partial_success,
+    scoped_swap_hooks,
+    swap_succeeded,
+)
+from research.word_swap.proxy_validity import SECONDARY_PROXY_WORDS
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import (
     CLASS_PROXY_WORDS,
@@ -38,13 +45,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import (
-    FORCED_CHOICE_PROMPT_TEMPLATE,
-    partial_success,
-    scoped_swap_hooks,
-    swap_succeeded,
-)
-from word_swap.proxy_validity import SECONDARY_PROXY_WORDS
 
 # Mirrors lens_swap._TORCH_DTYPES (private there, so redefined here --
 # same convention every prior stage in this project already follows).

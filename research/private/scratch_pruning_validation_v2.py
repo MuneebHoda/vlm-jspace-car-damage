@@ -34,6 +34,7 @@ from neuron.corrected_neuron_attribution import (
 from neuron.two_word_neuron_attribution import (
     joint_ablate_neurons_logprob,
 )
+from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import CLASS_PROXY_WORDS
 from shared.scratch_neuron_heatmap_demo import load_merged_neuron_lists
@@ -46,7 +47,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 LAYER = 34
 INTERMEDIATE_SIZE = 11008

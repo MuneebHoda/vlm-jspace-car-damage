@@ -50,6 +50,7 @@ from neuron.two_word_neuron_attribution import (
     joint_ablate_neurons_logprob,
     joint_neuron_gradients,
 )
+from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import CLASS_PROXY_WORDS
 from vlm_jspace.config import load_config
@@ -61,7 +62,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 # Mirrors lens_swap._TORCH_DTYPES (private there, so redefined here --
 # same convention every prior stage in this project already follows).

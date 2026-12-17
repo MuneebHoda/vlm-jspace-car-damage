@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import torch
 
-from vlm_jspace.models.qwen_vl import PreparedQwenInput, QwenSequencePositions
-from word_swap.multi_token_target import (
+from research.word_swap.multi_token_target import (
     TargetInjectionTrial,
     _teacher_forcing_start,
     aggregate_target_injection,
     extend_prepared_input,
 )
+from vlm_jspace.models.qwen_vl import PreparedQwenInput, QwenSequencePositions
 
 
 def _positions(seq_len: int = 3) -> QwenSequencePositions:

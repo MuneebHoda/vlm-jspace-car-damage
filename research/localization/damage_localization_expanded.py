@@ -33,6 +33,7 @@ from research.localization.damage_localization import (
     select_random_control_region,
     summarize_localization_comparison,
 )
+from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import CLASS_PROXY_WORDS
 from shared.scratch_neuron_heatmap_demo import load_merged_neuron_lists
@@ -45,7 +46,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 LOCALIZATION_LAYER = 34
 IMAGES_PER_CLASS = 10

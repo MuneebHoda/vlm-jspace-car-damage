@@ -28,6 +28,7 @@ from research.pruning.real_pruning_benchmark import (
     build_pruned_mlp,
     score_target_logprob,
 )
+from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import CLASS_PROXY_WORDS
 from shared.scratch_neuron_heatmap_demo import load_merged_neuron_lists
@@ -40,7 +41,6 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 
 def compute_weight_memory_bytes(num_params_removed: int, dtype: torch.dtype) -> int:
