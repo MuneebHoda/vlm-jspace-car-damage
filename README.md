@@ -136,8 +136,7 @@ the interpretability measurement:
   for behavioral and causal evaluation.
 
 The implementation sequence, controls, metrics, risks, and exit criteria are in
-[docs/milestones.md](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/docs/milestones.md). Capacity checkpoints are in
-[planning/weekly-plan.md](planning/weekly-plan.md).
+[docs/milestones.md](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/docs/milestones.md).
 
 ## Product demo
 
@@ -212,7 +211,6 @@ New to this repo? Start here:
 ├── word_swap/               # 3B word-swap and layer-readout experiments
 ├── neuron/                  # 3B neuron attribution and ablation experiments
 ├── research/                # localization, pruning, attention probes, plans, notebooks, private notes
-├── planning/                # weekly plan, capacity checkpoints
 ├── src/vlm_jspace/          # shared model-loading, hook, and CarDD code
 └── web_application/         # the live demo web app (FastAPI) -- see web_application/README.md
     ├── docs/                # tool architecture and the J-Lens contract
