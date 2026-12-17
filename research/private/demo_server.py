@@ -31,9 +31,6 @@ import torch
 from PIL import Image
 from torch import Tensor, nn
 
-from shared.stage0_cardd_baseline import resolve_device
-from shared.stage1_jlens_pilot import CLASS_PROXY_WORDS
-from word_swap.stage2_lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from neuron.stage3a_neuron_attribution import top_k_neuron_indices
 from neuron.stage3e_two_word_neuron_attribution import (
     joint_ablate_neurons_logprob,
@@ -46,6 +43,8 @@ from shared.scratch_neuron_heatmap_demo import (
     predict_class,
 )
 from shared.scratch_photo_prescreen import SAFE_DEMO_PHOTOS
+from shared.stage0_cardd_baseline import resolve_device
+from shared.stage1_jlens_pilot import CLASS_PROXY_WORDS
 from vlm_jspace.config import load_config
 from vlm_jspace.data.cardd import load_cardd_split
 from vlm_jspace.models.qwen_vl import (
@@ -55,6 +54,7 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
+from word_swap.stage2_lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 PORT = 8765
 
