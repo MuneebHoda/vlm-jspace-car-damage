@@ -15,8 +15,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from shared.jlens_pilot import CLASS_PROXY_WORDS
 from shared.scratch_photo_prescreen import SAFE_DEMO_PHOTOS
-from shared.stage1_jlens_pilot import CLASS_PROXY_WORDS
 from vlm_jspace.config import load_config
 from vlm_jspace.data.cardd import load_cardd_split
 

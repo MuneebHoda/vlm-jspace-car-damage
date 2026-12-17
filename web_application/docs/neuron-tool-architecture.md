@@ -140,7 +140,7 @@ Two implementations today:
 
 - `LocalQwenBackend` calls straight into `vlm_jspace.models.qwen_vl` and the
   existing `joint_neuron_gradients` / `joint_ablate_neurons_logprob` helpers
-  in `stage3e_two_word_neuron_attribution.py` -- the tool does not
+  in `two_word_neuron_attribution.py` -- the tool does not
   reimplement the math, it wraps the already-verified functions behind
   this interface. This is the real one.
 - `MockRemoteBackend` is a demo-only stub that never touches any model --

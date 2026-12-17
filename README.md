@@ -50,9 +50,9 @@ other classes. Keeping only the 72 attribution-selected neurons out of
 11,008 reached 64.4% accuracy, below both the full layer (67.8%) and 72
 random neurons (71.1%) -- the selected neurons alone don't preserve overall
 performance. Code:
-[`neuron/stage3a_neuron_attribution.py`](neuron/stage3a_neuron_attribution.py)
+[`neuron/neuron_attribution.py`](neuron/neuron_attribution.py)
 and
-[`stage3f_corrected_neuron_attribution.py`](neuron/stage3f_corrected_neuron_attribution.py);
+[`corrected_neuron_attribution.py`](neuron/corrected_neuron_attribution.py);
 demo: [Neuron Explorer](web_application/tabs/neuron_explorer/).
 
 **Word swaps and layer readouts (3B).** All 1,003 forced-choice target
@@ -61,7 +61,7 @@ swaps across 200 images succeeded; unrelated-word swaps succeeded on
 changed the final answer in most attempts, including 92% of attempts to
 break an already-correct answer. The layer at which a label first ranks
 highest under the Jacobian lens varies by image and by prompt. Code:
-[`word_swap/stage2_lens_swap.py`](word_swap/stage2_lens_swap.py);
+[`word_swap/lens_swap.py`](word_swap/lens_swap.py);
 demo: [Word Swap](web_application/tabs/word_swap/).
 
 **Restoring omitted damage (7B).** Copying early clean-image activations
@@ -136,8 +136,7 @@ the interpretability measurement:
   for behavioral and causal evaluation.
 
 The implementation sequence, controls, metrics, risks, and exit criteria are in
-[docs/milestones.md](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/docs/milestones.md). Capacity checkpoints are in
-[planning/weekly-plan.md](planning/weekly-plan.md).
+[docs/milestones.md](https://github.com/MuneebHoda/vlm-jspace-car-damage/tree/3c7778e/docs/milestones.md).
 
 ## Product demo
 
@@ -208,11 +207,10 @@ New to this repo? Start here:
 │   ├── progress-report/     # mid-semester progress report (LaTeX + PDF)
 │   ├── final-report/        # final report (Overleaf source)
 │   └── presentation/        # poster/slide deck + animation source
-├── shared/                  # stage0/stage1 foundations used by neuron/, word_swap/, and research/
+├── shared/                  # dataset loading and J-lens foundations used by every topic folder below
 ├── word_swap/               # 3B word-swap and layer-readout experiments
 ├── neuron/                  # 3B neuron attribution and ablation experiments
 ├── research/                # localization, pruning, attention probes, plans, notebooks, private notes
-├── planning/                # weekly plan, capacity checkpoints
 ├── src/vlm_jspace/          # shared model-loading, hook, and CarDD code
 └── web_application/         # the live demo web app (FastAPI) -- see web_application/README.md
     ├── docs/                # tool architecture and the J-Lens contract

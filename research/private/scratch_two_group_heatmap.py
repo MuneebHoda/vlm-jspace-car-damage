@@ -28,13 +28,13 @@ from pathlib import Path
 import torch
 from PIL import Image, ImageDraw
 
-from research.stage4a_damage_localization import (
+from research.localization.damage_localization import (
     mask_region,
     read_neuron_activations,
 )
+from shared.cardd_baseline import resolve_device
+from shared.jlens_pilot import CLASS_PROXY_WORDS
 from shared.scratch_neuron_heatmap_demo import load_merged_neuron_lists
-from shared.stage0_cardd_baseline import resolve_device
-from shared.stage1_jlens_pilot import CLASS_PROXY_WORDS
 from vlm_jspace.config import load_config
 from vlm_jspace.data.cardd import load_cardd_split
 from vlm_jspace.models.qwen_vl import (
@@ -44,7 +44,7 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.stage2_lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
+from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 
 LAYER = 34
 IDENTITY = "validation:423"

@@ -14,7 +14,7 @@ every image this confusion matrix touches. This script is the real check:
 does the model's own free-text answer, on every one of the 390 images,
 land on the same class the teacher-forced method picked?
 
-Method: real generation (same `_generate` helper as stage2_lens_swap and
+Method: real generation (same `_generate` helper as lens_swap and
 scratch_neuron_heatmap_demo.py's predict_class), max_new_tokens=16,
 greedy/whatever the model's default generation config does (unchanged
 from how the rest of the project already calls it -- no sampling
@@ -39,8 +39,8 @@ from pathlib import Path
 import torch
 from PIL import Image
 
-from shared.stage0_cardd_baseline import resolve_device
-from shared.stage1_jlens_pilot import CLASS_PROXY_WORDS
+from shared.cardd_baseline import resolve_device
+from shared.jlens_pilot import CLASS_PROXY_WORDS
 from vlm_jspace.config import load_config
 from vlm_jspace.data.cardd import load_cardd_split
 from vlm_jspace.models.qwen_vl import (
@@ -49,7 +49,7 @@ from vlm_jspace.models.qwen_vl import (
     load_qwen_processor,
     prepare_qwen_input,
 )
-from word_swap.stage2_lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE, _generate
+from word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE, _generate
 
 TEACHER_FORCED_RESULTS_PATH = (
     Path(__file__).parent.parent / "experiments" / "results" / "confusion_matrix_results.json"
