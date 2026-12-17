@@ -24,6 +24,12 @@ import torch.nn.functional as F
 from PIL import Image
 from torch import Tensor, nn
 
+from alex_other_research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
+from alex_other_research.word_swap.multi_token_target import (
+    TWO_WORD_TARGET_CLASSES,
+    extend_prepared_input,
+)
+from alex_other_research.word_swap.proxy_validity import SECONDARY_PROXY_WORDS
 from neuron.neuron_attribution import (
     NEURON_ATTRIBUTION_LAYERS,
     RANDOM_SEED,
@@ -34,12 +40,6 @@ from neuron.neuron_attribution import (
     summarize_ablation_comparison,
     top_k_neuron_indices,
 )
-from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
-from research.word_swap.multi_token_target import (
-    TWO_WORD_TARGET_CLASSES,
-    extend_prepared_input,
-)
-from research.word_swap.proxy_validity import SECONDARY_PROXY_WORDS
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import (
     CLASS_PROXY_WORDS,

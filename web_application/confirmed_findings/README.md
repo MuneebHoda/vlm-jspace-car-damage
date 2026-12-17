@@ -19,7 +19,7 @@ in the Results tab's "Confirmed findings" section.
 }
 ```
 
-- `evidence_files` names files under `research/results/`,
+- `evidence_files` names files under `alex_other_research/results/`,
   the same files the Results tab's "All results" list shows.
 - `slug` / `author` / `created_at` follow the same conventions as
   `web_application/neuron_sets/README.md`.

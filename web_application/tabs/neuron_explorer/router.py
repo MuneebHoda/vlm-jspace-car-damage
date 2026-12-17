@@ -14,7 +14,7 @@ demo_server.py's own step boundaries split the forced-choice answer
 (step 1) from the self-explanation (its step 2a) into two separate model
 calls; here they're combined into step 1 instead, since there's no reason
 they need to stay apart. demo_server.py stays as-is in
-research/private/, untouched, as a reference.
+alex_other_research/private/, untouched, as a reference.
 """
 
 from __future__ import annotations

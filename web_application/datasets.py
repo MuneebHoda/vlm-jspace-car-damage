@@ -21,7 +21,7 @@ from vlm_jspace.config import load_config
 from vlm_jspace.data.cardd import load_cardd_split
 
 _REPO_ROOT = Path(__file__).parent.parent
-_DEV_CONFIG_PATH = _REPO_ROOT / "research" / "dev-alex.toml"
+_DEV_CONFIG_PATH = _REPO_ROOT / "alex_other_research" / "dev-alex.toml"
 _SPLITS = ("train", "validation", "test")
 _POOL_RANDOM_SEED = 0  # matches scratch_confusion_matrix.py / confusion_neuron_probe's own seed
 

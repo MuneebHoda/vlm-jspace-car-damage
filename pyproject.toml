@@ -85,12 +85,12 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = [
     "shared/tests",
-    "research/word_swap/tests",
+    "alex_other_research/word_swap/tests",
     "neuron/tests",
-    "research/tests",
-    "research/localization/tests",
-    "research/pruning/tests",
-    "research/attention_probes/tests",
+    "alex_other_research/tests",
+    "alex_other_research/localization/tests",
+    "alex_other_research/pruning/tests",
+    "alex_other_research/attention_probes/tests",
 ]
 pythonpath = [".", "src"]
 
@@ -112,7 +112,7 @@ select = ["B", "E", "F", "I", "UP", "W"]
 # demo app. Long lines are mostly narration/log strings. python-pptx's
 # Inches()/Pt() return immutable Length objects, so using them as default
 # argument values (B008) is safe despite the usual mutable-default risk.
-"research/private/*.py" = ["E501", "B008"]
+"alex_other_research/private/*.py" = ["E501", "B008"]
 # Frozen figure-generation script for an already-published report; its
 # lint failures are pre-existing and documented in
 # web_application/experiment_results/experiment-a8-v2/readiness.json as "preserved unchanged" --

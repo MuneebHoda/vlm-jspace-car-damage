@@ -22,6 +22,7 @@ import torch
 import torch.nn.functional as F
 from PIL import Image
 
+from alex_other_research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from neuron.neuron_attribution import (
     NEURON_ATTRIBUTION_LAYERS,
     TOP_K,
@@ -32,7 +33,6 @@ from neuron.neuron_attribution import (
     summarize_ablation_comparison,
     top_k_neuron_indices,
 )
-from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import (
     CLASS_PROXY_WORDS,

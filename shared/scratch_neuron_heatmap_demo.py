@@ -27,12 +27,12 @@ import torch
 from PIL import Image, ImageDraw, ImageFont
 from torch import nn
 
+from alex_other_research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from neuron.neuron_attribution import top_k_neuron_indices
 from neuron.two_word_neuron_attribution import (
     joint_ablate_neurons_logprob,
     joint_neuron_gradients,
 )
-from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import CLASS_PROXY_WORDS
 from shared.scratch_photo_prescreen import SAFE_DEMO_PHOTOS

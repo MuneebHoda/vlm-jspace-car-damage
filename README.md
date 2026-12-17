@@ -61,7 +61,7 @@ swaps across 200 images succeeded; unrelated-word swaps succeeded on
 changed the final answer in most attempts, including 92% of attempts to
 break an already-correct answer. The layer at which a label first ranks
 highest under the Jacobian lens varies by image and by prompt. Code:
-[`research/word_swap/lens_swap.py`](research/word_swap/lens_swap.py);
+[`alex_other_research/word_swap/lens_swap.py`](alex_other_research/word_swap/lens_swap.py);
 demo: [Word Swap](web_application/tabs/word_swap/).
 
 **Restoring omitted damage (7B).** Copying early clean-image activations
@@ -156,10 +156,10 @@ its own tab:
 The underlying experiment code is split by topic: [`neuron/`](neuron/) (3B
 neuron attribution and ablation) is its own top-level folder; the 3B
 word-swap and layer-readout experiments are in
-[`research/word_swap/`](research/word_swap/). Both build on shared
+[`alex_other_research/word_swap/`](alex_other_research/word_swap/). Both build on shared
 infrastructure in [`shared/`](shared/). The rest of the exploratory work
 (damage localization, pruning, attention probes) is also in
-[`research/`](research/). [`src/vlm_jspace/`](src/vlm_jspace/) holds the
+[`alex_other_research/`](alex_other_research/). [`src/vlm_jspace/`](src/vlm_jspace/) holds the
 shared model-loading, hook, and CarDD code that these and the app import.
 
 ### Removed experiment code
@@ -194,7 +194,7 @@ New to this repo? Start here:
 - **Experiment results:** `web_application/experiment_results/` — one subfolder per experiment run,
   referenced throughout this README.
 - **Research code, by topic:** `neuron/`, `shared/`,
-  `research/` (word-swap, localization, pruning, and attention-probe
+  `alex_other_research/` (word-swap, localization, pruning, and attention-probe
   experiments, plus plans, notebooks, and private notes).
 
 ```text
@@ -210,7 +210,7 @@ New to this repo? Start here:
 │   └── presentation/        # poster/slide deck + animation source
 ├── shared/                  # dataset loading and J-lens foundations used by every topic folder below
 ├── neuron/                  # 3B neuron attribution and ablation experiments
-├── research/                # word-swap, localization, pruning, attention probes, plans, notebooks, private notes
+├── alex_other_research/     # word-swap, localization, pruning, attention probes, plans, notebooks, private notes
 ├── src/vlm_jspace/          # shared model-loading, hook, and CarDD code
 └── web_application/         # the live demo web app (FastAPI) -- see web_application/README.md
     ├── docs/                # tool architecture and the J-Lens contract

@@ -61,7 +61,7 @@ tool/
                        real evidence chain (links to files under
                        experiments/results/, not free-standing claims).
   results.py            Read-only browser over
-                       research/results/*.json -- list
+                       alex_other_research/results/*.json -- list
                        every file with a short preview, or read one in
                        full. Never calls the model; pure disk reads.
   tabs/
@@ -196,7 +196,7 @@ PYTHONPATH=src uv run --group webapp --group qwen --extra cpu python -m web_appl
 
 Opens on the same port `demo_server.py` used (8765), since this replaces
 it for anyone using the tool going forward. `demo_server.py` stays in
-`research/private/` untouched for now as a reference, not deleted.
+`alex_other_research/private/` untouched for now as a reference, not deleted.
 
 To try the demo-only mock backend instead of loading the real model
 (instant startup, synthetic data, every tab still works):

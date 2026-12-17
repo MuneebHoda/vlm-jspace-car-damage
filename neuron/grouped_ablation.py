@@ -25,6 +25,7 @@ from typing import Any
 import torch
 from PIL import Image
 
+from alex_other_research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from neuron.cross_class_ablation import (
     extract_neuron_sets,
     resolve_results_dir,
@@ -33,7 +34,6 @@ from neuron.neuron_attribution import (
     NEURON_ATTRIBUTION_LAYERS,
     ablate_neurons_logprob,
 )
-from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import (
     CLASS_PROXY_WORDS,

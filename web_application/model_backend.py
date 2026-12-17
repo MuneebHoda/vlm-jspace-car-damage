@@ -22,12 +22,12 @@ import torch
 from PIL import Image
 from torch import Tensor, nn
 
+from alex_other_research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from neuron.neuron_attribution import top_k_neuron_indices
 from neuron.two_word_neuron_attribution import (
     joint_ablate_neurons_logprob,
     joint_neuron_gradients,
 )
-from research.word_swap.lens_swap import FORCED_CHOICE_PROMPT_TEMPLATE
 from shared.cardd_baseline import resolve_device
 from shared.jlens_pilot import CLASS_PROXY_WORDS
 from shared.scratch_neuron_heatmap_demo import TARGET_TOKEN_SEQUENCES
@@ -122,7 +122,7 @@ QUANTIZE_4BIT = os.environ.get("MODEL_4BIT", "").strip().lower() in {"1", "true"
 _MAX_CACHED_ANSWERS = 12
 
 _REPO_ROOT = Path(__file__).parent.parent
-_DEV_CONFIG_PATH = _REPO_ROOT / "research" / "dev-alex.toml"
+_DEV_CONFIG_PATH = _REPO_ROOT / "alex_other_research" / "dev-alex.toml"
 
 
 @dataclass(frozen=True)
