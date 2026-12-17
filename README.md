@@ -183,7 +183,10 @@ output, so this repository should stay private.
 ## Team
 
 - Contributors: Muneeb Hoda, Chenxin Yan, and Shang-Ming Wu.
-- Technical advisors: Prateek Burman and Kasra Darvish.
+- CCC sponsor: Reza Rooholamini.
+- CCC mentors: Kasra Darvish and Prateek Burman.
+- Project manager: Gelareh Kalantari.
+- UIUC mentors: Matt Hebron and Brian P. Bailey.
 
 ## References
 
