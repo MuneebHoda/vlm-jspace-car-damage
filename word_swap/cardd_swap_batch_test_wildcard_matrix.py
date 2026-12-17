@@ -22,7 +22,6 @@ Outputs (written under OUTPUT_DIR):
   - swap_batch_wildcard_matrix_summary.json
   - swap_batch_wildcard_matrix_summary.txt   (includes a printable category x word table)
 """
-import glob
 import json
 import os
 import random
@@ -86,10 +85,7 @@ def mount_drive_if_colab():
 
 
 def load_cardd_index():
-    coco_root_candidates = glob.glob(os.path.join(CARDD_DIR, '**', 'CarDD_COCO'), recursive=True)
-    if not coco_root_candidates:
-        raise FileNotFoundError(f'No CarDD_COCO folder found under {CARDD_DIR}')
-    coco_root = coco_root_candidates[0]
+    coco_root = os.path.join(CARDD_DIR, 'CarDD_release', 'CarDD_COCO')
     coco_json_path = os.path.join(coco_root, 'annotations', f'instances_{COCO_SPLIT}.json')
     coco_images_dir = os.path.join(coco_root, COCO_SPLIT)
 
